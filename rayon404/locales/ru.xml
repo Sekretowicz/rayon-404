@@ -6,7 +6,7 @@
   <s id="…"><one>…</one><few>…</few><many>…</many></s> — склонение по числу {n}.
   <list id="…"><s>…</s>…</list> — список строк (реплики, названия улиц).
 -->
-<locale id="ru" title="Russian" selfTitle="Русский">
+<locale id="ru" title="Russian" selfTitle="Русский" flag="🇷🇺">
 
   <menu>
     <s id="title">РАЙОН 404</s>
@@ -25,11 +25,17 @@
       Копы стоят рядом, а ты пешком или зажат — <b>приняли</b>.
     </s>
     <s id="play">ПОГНАЛИ</s>
-    <s id="map_osm">Южное Бутово по OpenStreetMap (прототип) →</s>
-    <s id="map_random">← Случайный город</s>
+    <s id="map">Карта</s>
     <s id="credit">Карта: © участники OpenStreetMap, ODbL</s>
     <s id="language">Язык</s>
   </menu>
+
+  <!-- названия карт из maps/maps.json: id — название, id_note — подпись помельче (необязательно) -->
+  <maps>
+    <s id="random">Случайный город</s>
+    <s id="butovo">Южное Бутово</s>
+    <s id="butovo_note">OpenStreetMap · прототип</s>
+  </maps>
 
   <buttons>
     <s id="enter">СЕСТЬ</s>

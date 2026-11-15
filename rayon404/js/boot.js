@@ -29,7 +29,7 @@ const I18N=await(async()=>{
       else if(e.tagName==='s'){const kids=[...e.children];
         if(kids.length&&kids.every(k=>PLURAL.has(k.tagName))){const p={};for(const k of kids)p[k.tagName]=norm(k.textContent);map.set(key,{plural:p});}
         else map.set(key,{text:norm(e.textContent),html:[...e.childNodes].map(n=>ser.serializeToString(n)).join('').trim()});}}
-    return{id,title:root.getAttribute('title')||id,selfTitle:root.getAttribute('selfTitle')||id,map,pr:new Intl.PluralRules(id)};}
+    return{id,title:root.getAttribute('title')||id,selfTitle:root.getAttribute('selfTitle')||id,flag:root.getAttribute('flag')||'',map,pr:new Intl.PluralRules(id)};}
   try{
     const man=(await xml('locales.xml')).documentElement,files=[...man.children].filter(e=>e.tagName==='locale');
     const list=await Promise.all(files.map(async e=>{const f=e.getAttribute('file');const L=parse(await xml(f),f);
@@ -51,10 +51,29 @@ t.html=key=>{const[v]=tEntry(key);return v&&v.html!=null?v.html:key;};
 document.documentElement.lang=I18N.cur.id;
 for(const el of document.querySelectorAll('[data-i18n]'))el.textContent=t(el.dataset.i18n);
 for(const el of document.querySelectorAll('[data-i18n-html]'))el.innerHTML=t.html(el.dataset.i18nHtml);
-{const box=document.getElementById('langs');
-  if(I18N.list.length>1){const lb=document.createElement('span');lb.textContent=t('menu.language')+':';box.appendChild(lb);
-    for(const L of I18N.list){const b=document.createElement('button');b.textContent=L.selfTitle;b.title=L.title;if(L===I18N.cur)b.className='on';
-      b.onclick=()=>{try{localStorage.setItem('r404lang',L.id);}catch(_){}const u=new URL(location.href);u.searchParams.set('lang',L.id);location.href=u.href;};box.appendChild(b);}}}
+
+// ---------- МЕНЮ: ВЫБОР КАРТЫ И ЯЗЫКА ----------
+// Карты — rayon404/maps/maps.json (названия — locales, группа <maps>), языки — locales/locales.xml.
+// Выбор меняет параметры адреса (?map=…&lang=…) и перезагружает страницу: карта грузится до старта игры.
+function pickRow(boxId,label,items){const box=document.getElementById(boxId);if(items.length<2)return;
+  const lb=document.createElement('span');lb.textContent=label;box.appendChild(lb);
+  for(const it of items){const b=document.createElement('button');if(it.on)b.className='on';if(it.tip)b.title=it.tip;
+    if(it.icon){const i=document.createElement('span');i.className='ico';i.textContent=it.icon;b.appendChild(i);}
+    const n=document.createElement('span');n.textContent=it.name;b.appendChild(n);
+    if(it.note){const s=document.createElement('small');s.textContent=it.note;b.appendChild(s);}
+    b.onclick=it.go;box.appendChild(b);}}
+const goWith=(k,v)=>{const u=new URL(location.href);if(v==null)u.searchParams.delete(k);else u.searchParams.set(k,v);location.href=u.href;};
+const MAPS=await fetch('maps/maps.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status)))
+  .then(j=>j.maps||[]).catch(e=>{console.warn('maps/maps.json: '+e.message);return[];});
+{const want=new URLSearchParams(location.search).get('map'),cur=window.CITYMAP&&want?want:(MAPS.find(m=>m.procedural)||{}).id;
+  pickRow('maps',t('menu.map'),MAPS.map(m=>({icon:m.icon,name:t('maps.'+m.id),note:I18N.cur.map.has('maps.'+m.id+'_note')||I18N.def.map.has('maps.'+m.id+'_note')?t('maps.'+m.id+'_note'):'',
+    on:m.id===cur,go:()=>goWith('map',m.procedural?null:m.id)})));}
+pickRow('langs',t('menu.language'),I18N.list.map(L=>({icon:L.flag,name:L.selfTitle,tip:L.title,on:L===I18N.cur,
+  go:()=>{try{localStorage.setItem('r404lang',L.id);}catch(_){}goWith('lang',L.id);}})));
+// флаги-эмодзи: в Windows их нет в системном шрифте (видно буквы «RU»), поэтому подгружаем Noto Color Emoji
+// только с нужными символами (параметр text=). Без интернета останутся буквы — играть это не мешает.
+{const flags=I18N.list.map(L=>L.flag).join('');
+  if(flags){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&text='+encodeURIComponent(flags);document.head.appendChild(l);}}
 
 // ---------- ЗАГРУЗКА ИГРЫ ----------
 // Остальной код — обычные скрипты, которые делят глобальные переменные. Они грузятся строго по порядку:

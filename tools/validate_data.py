@@ -142,6 +142,8 @@ def check_locales(loc_dir, game_dir, docs):
             err.append(f"{file}: {e}")
             continue
         err += [f"{file}: {x}" for x in errors]
+        if not ET.parse(loc_dir / file).getroot().get("flag"):
+            warn.append(f"{file}: нет атрибута flag (эмодзи флага для меню)")
         if got_id != lid:
             err.append(f"{file}: id=\"{got_id}\", а в locales.xml — \"{lid}\"")
         locs[lid] = (file, keys)
@@ -161,6 +163,23 @@ def check_locales(loc_dir, game_dir, docs):
         stars = docs["law"].get("max_stars", 0)
         if dkeys.get("wanted.by_stars", ("list", 0))[1] <= stars:
             err.append(f"{dfile}: в <wanted> › by_stars нужно {stars + 1} строк (от 0 до {stars} звёзд)")
+    maps_json = game_dir / "maps" / "maps.json"           # список карт для меню
+    if maps_json.exists():
+        try:
+            maps = json.loads(maps_json.read_text(encoding="utf-8")).get("maps", [])
+        except json.JSONDecodeError as e:
+            err.append(f"maps/maps.json: {e}")
+            maps = []
+        for m in maps:
+            mid = m.get("id")
+            if not isinstance(mid, str) or not re.fullmatch(r"[a-z0-9_-]+", mid, re.I):
+                err.append(f"maps/maps.json: плохой id {mid!r}")
+                continue
+            if not m.get("procedural") and not (game_dir / "maps" / f"{mid}.js").exists():
+                err.append(f"maps/maps.json: нет файла maps/{mid}.js (сделай его tools/citymap2js.py)")
+            need.add(f"maps.{mid}")
+            if f"maps.{mid}_note" in dkeys:
+                need.add(f"maps.{mid}_note")
     for k in sorted(need - dkeys.keys()):
         err.append(f"{dfile}: нет строки «{k}» (её использует игра или данные)")
     unused = sorted(k for k in dkeys.keys() - need if not k.startswith("streets."))

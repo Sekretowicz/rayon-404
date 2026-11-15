@@ -8,7 +8,7 @@ let seed=404;function srnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294
 const K=1.5,U=v=>v*K;                              // масштаб мира: все размеры карты умножаются на K
 const CM=window.CITYMAP&&window.CITYMAP.format==='citymap'?window.CITYMAP:null; // реальная карта (CityMap v2) или процедурный город
 const PXM=CM?10:12;                                 // пикселей на метр (машина 40 px)
-if(CM){document.querySelector('#menu .sub').textContent=CM.meta.name;const l=document.getElementById('mapLink');l.textContent=t('menu.map_random');l.href='?';document.getElementById('credit').style.display='block';}
+if(CM)document.getElementById('credit').style.display='block';   // данные OSM: подпись обязательна
 const W=CM?Math.ceil(Math.max(CM.meta.width,CM.meta.height)*PXM/64)*64:4800*K,WORLD=W,M=U(170),SW=U(14),RHW=U(85),EMB=U(52);   // мир, отступ кольцевой, ширина тротуара, полуширина реки, отступ набережной
 const C={x:W*.3,y:W*.45},RING=[125,470,880].map(U);        // старый центр: площадь с фонтаном и два кольца
 function riverX(y){return W*.6+Math.sin(y/W*PI*1.7+.6)*W*.09-(y-W/2)*.12;}

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Strings for «Район 404» in English. Format: see locales/README.md. -->
-<locale id="en" title="English" selfTitle="English">
+<locale id="en" title="English" selfTitle="English" flag="🇬🇧">
 
   <menu>
     <s id="title">DISTRICT 404</s>
@@ -19,11 +19,16 @@
       Cops standing next to you while you are on foot or stuck — <b>busted</b>.
     </s>
     <s id="play">LET'S GO</s>
-    <s id="map_osm">South Butovo from OpenStreetMap (prototype) →</s>
-    <s id="map_random">← Random city</s>
+    <s id="map">Map</s>
     <s id="credit">Map: © OpenStreetMap contributors, ODbL</s>
     <s id="language">Language</s>
   </menu>
+
+  <maps>
+    <s id="random">Random city</s>
+    <s id="butovo">South Butovo</s>
+    <s id="butovo_note">OpenStreetMap · prototype</s>
+  </maps>
 
   <buttons>
     <s id="enter">ENTER</s>
