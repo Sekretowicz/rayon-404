@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Район 404 — вертолёт</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  body{margin:0;background:#15171b;color:#ddd;font:14px system-ui,sans-serif}
+  header{padding:12px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  button{background:#2a2e36;color:#eee;border:1px solid #444;border-radius:6px;padding:6px 12px;cursor:pointer}
+  button.on{background:#3b5bdb;border-color:#5c7cfa}
+  canvas{display:block;margin:0 auto;max-width:100%}
+</style></head><body>
+<header>
+  <b>Вертолёт</b>
+  <button id="bRot">Вращать</button>
+  <button id="bFly" class="on">Взлёт / посадка</button>
+  <button id="bLight" class="on">Прожектор</button>
+  <button id="bLiv">Окраска: полиция</button>
+  <button id="bDead">Сбит</button>
+  <span style="opacity:.6">сверху — крупно ×3, снизу — в масштабе игры над дорогой рядом с седаном</span>
+</header>
+<canvas id="cv" width="1000" height="640"></canvas>
+<script>
+// ===== хелперы как в игре (js/core.js, js/render/vehicles.js) =====
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function shade(hex,k){let n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;
+  const f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));
+  return'#'+((1<<24)+(f(r)<<16)+(f(g)<<8)+f(b)).toString(16).slice(1);}
+let time=0;const PI=Math.PI;
+function carLights(w,h){ctx.fillStyle='#fff6c2';ctx.fillRect(w/2-3,-h/2+2,3,4);ctx.fillRect(w/2-3,h/2-6,3,4);
+  ctx.fillStyle='#a01818';ctx.fillRect(-w/2,-h/2+2,2,4);ctx.fillRect(-w/2,h/2-6,2,4);}
+
+// ===== ЭТО МОЖНО ПЕРЕНЕСТИ В js/render/heli.js =====
+// Лёгкий вертолёт: кабина-«капля» с остеклением, капот двигателя, хвостовая балка со стабилизатором,
+// рулевой винт сбоку, полозья. Перед — +x, правый борт — +y. 1 м = 10 px: фюзеляж ~13 м, несущий винт Ø10 м.
+// c.alt — высота 0..1 (0 — стоит на земле), c.rot — угол несущего винта, c.rpm — обороты 0..1,
+// c.liv — окраска, c.light — прожектор, c.dead — сбит.
+const HELI={R:50,shX:24,shY:34};            // радиус винта; куда уезжает тень на полной высоте
+const HELI_LIV={
+  police:{body:'#1d3f7a',stripe:'#f1f1ee',text:'ПОЛИЦИЯ',tcol:'#f1f1ee'},
+  news:  {body:'#eceef0',stripe:'#f08c00',text:'404 ТВ', tcol:'#1d1d20'},
+  med:   {body:'#f1f1ee',stripe:'#d6202a',text:'САНАВИА',tcol:'#d6202a'},
+};
+function heliShape(){                       // силуэт для тени: фюзеляж + балка + стабилизатор
+  ctx.beginPath();ctx.ellipse(4,0,25,10.5,0,0,7);
+  ctx.moveTo(-14,-3.5);ctx.lineTo(-64,-1.8);ctx.lineTo(-64,1.8);ctx.lineTo(-14,3.5);ctx.closePath();
+  ctx.rect(-50,-8,5,16);ctx.rect(-16,-13,36,2.4);ctx.rect(-16,10.6,36,2.4);
+}
+// то, что лежит на земле: тень и пятно прожектора (рисовать ДО машин/людей поверх дороги)
+function drawHeliGround(c){
+  const alt=c.alt,gx=c.x+alt*HELI.shX,gy=c.y+alt*HELI.shY;
+  ctx.save();ctx.translate(gx,gy);ctx.rotate(c.a);ctx.scale(1-alt*.12,1-alt*.12);
+  ctx.fillStyle='rgba(0,0,0,'+(.38-alt*.12)+')';heliShape();ctx.fill();
+  if(c.rpm>.2){ctx.fillStyle='rgba(0,0,0,'+(.09*c.rpm)+')';ctx.beginPath();ctx.arc(0,0,HELI.R,0,7);ctx.fill();}
+  ctx.restore();
+  if(c.light&&!c.dead&&alt>.3){            // пятно света впереди-внизу, слегка «ищет»
+    const d=70+Math.sin(time*.7)*14,sw=Math.sin(time*1.3)*.35,a=c.a+sw;
+    const lx=c.x+Math.cos(a)*d*alt,ly=c.y+Math.sin(a)*d*alt,r=24*alt;
+    const g=ctx.createRadialGradient(lx,ly,0,lx,ly,r);
+    g.addColorStop(0,'rgba(255,250,215,'+(.5*alt)+')');g.addColorStop(.7,'rgba(255,250,215,'+(.22*alt)+')');g.addColorStop(1,'rgba(255,250,215,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(lx,ly,r,0,7);ctx.fill();
+    c._spot={x:lx,y:ly,r};
+  } else c._spot=null;
+}
+// сам вертолёт (рисовать ПОСЛЕ всего наземного — он сверху)
+function drawHeli(c){
+  const L=HELI_LIV[c.liv]||HELI_LIV.police,dead=c.dead,body=dead?'#2a2626':L.body,s=1+c.alt*.14;
+  if(c._spot){                               // луч прожектора от носа к пятну
+    const ca=Math.cos(c.a),sa=Math.sin(c.a),nx=c.x+ca*24*s,ny=c.y+sa*24*s,p=c._spot;
+    const ang=Math.atan2(p.y-ny,p.x-nx),px=-Math.sin(ang),py=Math.cos(ang);
+    ctx.fillStyle='rgba(255,250,215,.10)';ctx.beginPath();ctx.moveTo(nx+px*1.5,ny+py*1.5);ctx.lineTo(p.x+px*p.r*.8,p.y+py*p.r*.8);
+    ctx.lineTo(p.x-px*p.r*.8,p.y-py*p.r*.8);ctx.lineTo(nx-px*1.5,ny-py*1.5);ctx.fill();
+  }
+  ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);ctx.scale(s,s);
+  // полозья с поперечинами
+  ctx.fillStyle='#2a2c30';
+  for(const y of[-1,1]){rr(-16,y*11.8-1.2,36,2.4,1.2);ctx.fill();}
+  ctx.fillRect(-9,-12,1.8,24);ctx.fillRect(10,-12,1.8,24);
+  // хвостовая балка, стабилизатор, киль
+  ctx.fillStyle=shade(body,-.08);ctx.beginPath();ctx.moveTo(-14,-3.5);ctx.lineTo(-64,-1.8);ctx.lineTo(-64,1.8);ctx.lineTo(-14,3.5);ctx.fill();
+  ctx.fillStyle=shade(body,-.2);rr(-50,-8,5,16,2);ctx.fill();
+  ctx.fillStyle=dead?'#1a1818':L.stripe;rr(-49,-8,1.4,16,.7);ctx.fill();
+  ctx.fillStyle=shade(body,-.15);rr(-68,-1.6,9,3.2,1.6);ctx.fill();
+  if(!dead){ctx.fillStyle=L.stripe;ctx.fillRect(-58,-.5,40,1);                         // полоса по балке
+    ctx.fillStyle=L.tcol;ctx.font='bold 5px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='rgba(0,0,0,.0)';}
+  // рулевой винт на правом борту киля (сверху виден «ребром»)
+  if(!dead){
+    ctx.fillStyle='#3a3d42';ctx.fillRect(-64.5,1.6,1.6,2.2);
+    if(c.rpm>.2){ctx.fillStyle='rgba(25,25,28,'+(.25+.15*c.rpm)+')';rr(-70.5,3.4,13,1.6,.8);ctx.fill();}
+    const tl=6.5*Math.cos(time*70*c.rpm);ctx.fillStyle='#1b1c1f';ctx.fillRect(-63.7-Math.abs(tl),3.6,Math.abs(tl)*2,1.2);
+  }
+  // фюзеляж
+  ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(4,0,25,10.5,0,0,7);ctx.fill();
+  ctx.save();ctx.beginPath();ctx.ellipse(4,0,25,10.5,0,0,7);ctx.clip();
+  if(dead){ctx.fillStyle='#111';ctx.fillRect(-6,-7,26,14);ctx.restore();ctx.restore();
+    ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a+.7);ctx.fillStyle='#1a1a1c';                // погнутые лопасти
+    ctx.fillRect(2,-1.4,34,2.8);ctx.rotate(2.1);ctx.fillRect(2,-1.4,22,2.8);ctx.rotate(2.4);ctx.fillRect(2,-1.4,28,2.8);
+    ctx.fillStyle='#3a3d42';ctx.beginPath();ctx.arc(0,0,3,0,7);ctx.fill();ctx.restore();return;}
+  ctx.fillStyle=L.stripe;ctx.fillRect(-22,-10.5,50,2.2);ctx.fillRect(-22,8.3,50,2.2);            // полосы по бортам
+  ctx.fillStyle=shade(body,.18);ctx.fillRect(-20,-6,40,2);                                       // блик по крыше
+  ctx.fillStyle='#16222e';ctx.fillRect(14,-12,18,24);                                            // остекление кабины
+  ctx.fillStyle='#1d2c3a';ctx.fillRect(2,-12,11,3.3);ctx.fillRect(2,8.7,11,3.3);                 // окна дверей
+  ctx.fillStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.ellipse(22,-4.5,5,2,-.35,0,7);ctx.fill();
+  ctx.restore();
+  ctx.fillStyle=shade(body,-.1);ctx.fillRect(14,-.6,15,1.2);ctx.fillRect(13.4,-9,1.4,18);        // переплёт остекления
+  // капот двигателя с решётками и выхлопом
+  ctx.fillStyle=shade(body,-.14);rr(-15,-5,21,10,4);ctx.fill();
+  ctx.fillStyle=shade(body,-.4);for(let x=-11;x<-3;x+=2)ctx.fillRect(x,-4,1,2.4),ctx.fillRect(x,1.6,1,2.4);
+  ctx.fillStyle='#1b1c1f';ctx.beginPath();ctx.arc(-15,-3.2,1.6,0,7);ctx.arc(-15,3.2,1.6,0,7);ctx.fill();
+  // надпись на балке
+  ctx.fillStyle=L.tcol;ctx.font='bold 4.6px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.save();ctx.translate(-36,0);ctx.fillStyle=L.body;rr(-12,-2.6,24,5.2,1.5);ctx.fill();ctx.fillStyle=L.tcol;ctx.fillText(L.text,0,.2);ctx.restore();
+  // огни: красный — левый борт, зелёный — правый, белый строб на хвосте, красный маяк на балке
+  const blink=(time*1.4%1)<.12;
+  ctx.fillStyle='#ff3030';ctx.fillRect(3,-11.2,2,1.6);ctx.fillStyle='#30ff6a';ctx.fillRect(3,9.6,2,1.6);
+  ctx.fillStyle=blink?'#ffffff':'#666';ctx.beginPath();ctx.arc(-68,0,1.1,0,7);ctx.fill();
+  ctx.fillStyle=(time*1.4%1+.5)%1<.12?'#ff2020':'#5a1a1a';ctx.beginPath();ctx.arc(-18,0,1.3,0,7);ctx.fill();
+  ctx.fillStyle='#d9dde2';ctx.beginPath();ctx.arc(26,7,1.6,0,7);ctx.fill();                       // прожектор под носом
+  // несущий винт: размытый диск + лопасти со шлейфом
+  if(c.rpm>.25){ctx.fillStyle='rgba(18,18,20,'+(.13*c.rpm)+')';ctx.beginPath();ctx.arc(0,0,HELI.R,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(230,230,230,'+(.12*c.rpm)+')';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(0,0,HELI.R-2,0,7);ctx.stroke();}
+  const trails=c.rpm>.25?4:1;
+  for(let k=trails-1;k>=0;k--){
+    const al=k===0?(1-c.rpm*.55):(.18*c.rpm*(1-k/trails));
+    for(let b=0;b<4;b++){ctx.save();ctx.rotate(c.rot-k*.09+b*PI/2);
+      ctx.fillStyle='rgba(28,29,32,'+al+')';ctx.fillRect(3,-1.6,HELI.R-3,3.2);
+      ctx.fillStyle='rgba(240,200,40,'+al+')';ctx.fillRect(HELI.R-4,-1.6,4,3.2);ctx.restore();}
+  }
+  ctx.fillStyle='#3a3d42';ctx.beginPath();ctx.arc(0,0,3.4,0,7);ctx.fill();
+  ctx.fillStyle='#8a9098';ctx.beginPath();ctx.arc(0,0,1.5,0,7);ctx.fill();
+  ctx.restore();
+}
+function heliStep(c,dt){                    // взлёт/посадка, раскрутка винта
+  const tAlt=c.dead?0:(c.fly?1:0),tRpm=c.dead?0:1;
+  c.rpm+=(tRpm-c.rpm)*Math.min(1,dt*(c.dead?3:.8));
+  if(c.rpm>.85||tAlt<c.alt)c.alt+=(tAlt-c.alt)*Math.min(1,dt*.9);   // отрывается, только когда винт раскрутился
+  c.rot+=dt*PI*2*5.5*c.rpm;
+}
+// =====================================================================
+
+function drawSedan(c,w,h){ctx.fillStyle=c.col;rr(-w/2,-h/2,w,h,5);ctx.fill();ctx.fillStyle='#1c2833';ctx.fillRect(w*.08,-h/2+3,w*.17,h-6);ctx.fillRect(-w*.34,-h/2+3,w*.12,h-6);
+  ctx.fillStyle=shade(c.col,.15);ctx.fillRect(-w*.22,-h/2+3,w*.3,h-6);carLights(w,h);}
+function drawCar(c){const w=40,h=20;ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);
+  ctx.fillStyle='rgba(0,0,0,.35)';rr(-w/2+3,-h/2+4,w,h,5);ctx.fill();drawSedan(c,w,h);ctx.restore();}
+
+const BIG={x:440,y:220,a:0,alt:1,rot:0,rpm:1,fly:true,light:true,liv:'police',dead:false};
+const SMALL={...BIG,x:0,y:520};
+const CAR={col:'#2f6fd6',x:0,y:555,a:0};
+const LIVS=Object.keys(HELI_LIV),LIVN={police:'полиция',news:'новости',med:'санавиация'};
+let spin=false,last=0;
+const tg=(id,fn)=>document.getElementById(id).onclick=e=>{fn(e);e.target.classList.toggle('on');};
+tg('bRot',()=>spin=!spin);
+tg('bFly',()=>{BIG.fly=SMALL.fly=!BIG.fly;});
+tg('bLight',()=>{BIG.light=SMALL.light=!BIG.light;});
+tg('bDead',()=>{BIG.dead=SMALL.dead=!BIG.dead;if(!BIG.dead)BIG.rpm=SMALL.rpm=0;});
+document.getElementById('bLiv').onclick=e=>{const n=LIVS[(LIVS.indexOf(BIG.liv)+1)%LIVS.length];BIG.liv=SMALL.liv=n;e.target.textContent='Окраска: '+LIVN[n];};
+
+function frame(t){
+  const dt=Math.min(.05,(t-last)/1000||0);last=t;time+=dt;
+  ctx.fillStyle='#2b2d31';ctx.fillRect(0,0,cv.width,cv.height);
+  // площадка с «H» под крупным вертолётом
+  ctx.strokeStyle='#4a4d53';ctx.lineWidth=6;ctx.beginPath();ctx.arc(BIG.x,BIG.y,120,0,7);ctx.stroke();
+  ctx.fillStyle='#4a4d53';ctx.font='bold 120px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('H',BIG.x,BIG.y+6);
+  ctx.fillStyle='#3a3c41';ctx.fillRect(0,480,cv.width,110);
+  ctx.fillStyle='#d8d8d8';for(let x=((-time*60)%40);x<cv.width;x+=40)ctx.fillRect(x,534,20,2);
+
+  BIG.a=spin?time*.4:0;heliStep(BIG,dt);heliStep(SMALL,dt);
+  ctx.save();ctx.translate(BIG.x,BIG.y);ctx.scale(3,3);ctx.translate(-BIG.x,-BIG.y);
+  // в крупном виде тень уезжает меньше, иначе вылезет за холст
+  const sx=HELI.shX,sy=HELI.shY;HELI.shX=10;HELI.shY=14;drawHeliGround(BIG);HELI.shX=sx;HELI.shY=sy;
+  drawHeli(BIG);ctx.restore();
+  ctx.font='13px system-ui';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle='#bbb';
+  ctx.fillText('Лёгкий вертолёт — '+LIVN[BIG.liv],880,200);ctx.fillStyle='#777';
+  ctx.fillText('фюзеляж ~13 м · винт Ø10 м',880,218);ctx.fillText('высота '+BIG.alt.toFixed(2),880,236);
+
+  CAR.x=((time*70)%(cv.width+120))-60;
+  SMALL.x=((time*55+500)%(cv.width+240))-120;SMALL.y=505+Math.sin(time*.8)*12;
+  drawHeliGround(SMALL);drawCar(CAR);drawHeli(SMALL);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></body></html>
