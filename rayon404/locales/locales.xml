@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Список языков игры. default — язык по умолчанию: из него берутся строки, которых нет в других файлах. -->
+<locales default="ru">
+  <locale id="ru" file="ru.xml"/>
+  <locale id="en" file="en.xml"/>
+</locales>

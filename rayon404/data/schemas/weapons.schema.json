@@ -13,15 +13,14 @@
       "additionalProperties": {
         "oneOf": [
           {
-            "type": "object", "required": ["label", "melee"],
-            "properties": { "label": { "type": "string" }, "melee": { "const": true } },
+            "type": "object", "required": ["melee"],
+            "properties": { "melee": { "const": true } },
             "additionalProperties": false
           },
           {
             "type": "object",
-            "required": ["label", "damage", "car_damage", "fire_interval", "clip", "reload", "range", "spread", "noise", "pickup_ammo"],
+            "required": ["damage", "car_damage", "fire_interval", "clip", "reload", "range", "spread", "noise", "pickup_ammo"],
             "properties": {
-              "label": { "type": "string", "description": "Подпись в HUD" },
               "damage": { "type": "number", "minimum": 0, "description": "Урон по людям" },
               "car_damage": { "type": "number", "minimum": 0, "description": "Урон по машинам" },
               "fire_interval": { "type": "number", "exclusiveMinimum": 0, "description": "Секунд между выстрелами" },

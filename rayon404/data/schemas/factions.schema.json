@@ -11,9 +11,8 @@
       "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
       "additionalProperties": {
         "type": "object",
-        "required": ["name", "color", "vehicle", "outfits", "crew", "bail_at_health", "car_spawn_chance", "shooter"],
+        "required": ["color", "vehicle", "outfits", "crew", "bail_at_health", "car_spawn_chance", "shooter"],
         "properties": {
-          "name": { "type": "string" },
           "color": { "$ref": "common.schema.json#/$defs/color", "description": "Цвет сообщений о банде" },
           "vehicle": { "$ref": "common.schema.json#/$defs/id", "description": "id машины из vehicles.json" },
           "outfits": { "$ref": "common.schema.json#/$defs/colors", "description": "Цвета одежды" },

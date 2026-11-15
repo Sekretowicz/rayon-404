@@ -1,8 +1,9 @@
-"""Проверка игровых данных «Района 404» (rayon404/data/*.json) по JSON Schema и ссылкам между файлами.
+"""Проверка игровых данных «Района 404»: rayon404/data/*.json (JSON Schema и ссылки между файлами)
+и языков rayon404/locales/*.xml (все ли строки на месте).
 
 Использование:
-    python tools/validate_data.py            # все файлы из rayon404/data
-    python tools/validate_data.py путь/к/data
+    python tools/validate_data.py            # rayon404/data и rayon404/locales
+    python tools/validate_data.py путь/к/data   (locales/ и index.html ищутся рядом с ней)
 Требуется: pip install jsonschema
 Код возврата 0 — всё в порядке, 1 — есть ошибки.
 
@@ -10,7 +11,9 @@
 этот скрипт удобен, чтобы проверить файлы, не открывая браузер.
 """
 import json
+import re
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 try:
@@ -86,6 +89,100 @@ def cross_refs(d):
     return err
 
 
+PLURAL = {"zero", "one", "two", "few", "many", "other"}
+
+
+def parse_locale(path):
+    """{ключ: ('s'|'plural'|'list', длина списка)} и id из корня <locale>."""
+    root = ET.parse(path).getroot()
+    if root.tag != "locale":
+        raise ValueError("корневой тег должен быть <locale>")
+    keys, errors = {}, []
+    for g in root:
+        for e in g:
+            key = f"{g.tag}.{e.get('id')}"
+            if e.get("id") is None:
+                errors.append(f"<{g.tag}> › <{e.tag}> без id")
+            elif key in keys:
+                errors.append(f"{key}: повторяется")
+            if e.tag == "list":
+                keys[key] = ("list", len(list(e)))
+            elif e.tag == "s":
+                kids = list(e)
+                keys[key] = ("plural", 0) if kids and all(k.tag in PLURAL for k in kids) else ("s", 0)
+            else:
+                errors.append(f"<{g.tag}> › <{e.tag}>: ожидался <s> или <list>")
+    return root.get("id"), keys, errors
+
+
+def code_keys(index_html, groups):
+    """Ключи, которые код запрашивает буквально: 'группа.id' в кавычках и data-i18n в HTML."""
+    src = index_html.read_text(encoding="utf-8")
+    keys = {f"{g}.{i}" for g, i in re.findall(r"""['"]([a-z_]+)\.([a-z0-9_]+)['"]""", src) if g in groups}
+    keys |= set(re.findall(r'data-i18n(?:-html)?="([\w.]+)"', src))
+    hk = re.search(r"const hk=(.*?);", src)             # подсказки внизу экрана: t('hints.'+hk)
+    if hk:
+        keys |= {f"hints.{w}" for w in re.findall(r"(?<!===)'([a-z_]+)'", hk.group(1))}
+    return keys
+
+
+def check_locales(loc_dir, index_html, docs):
+    """Ошибки и предупреждения по языкам."""
+    err, warn = [], []
+    man = ET.parse(loc_dir / "locales.xml").getroot()
+    entries = [(e.get("id"), e.get("file")) for e in man if e.tag == "locale"]
+    default = man.get("default") or entries[0][0]
+    locs = {}
+    for lid, file in entries:
+        try:
+            got_id, keys, errors = parse_locale(loc_dir / file)
+        except (OSError, ET.ParseError, ValueError) as e:
+            err.append(f"{file}: {e}")
+            continue
+        err += [f"{file}: {x}" for x in errors]
+        if got_id != lid:
+            err.append(f"{file}: id=\"{got_id}\", а в locales.xml — \"{lid}\"")
+        locs[lid] = (file, keys)
+    if default not in locs:
+        err.append(f"locales.xml: нет языка по умолчанию «{default}»")
+        return err, warn
+    dfile, dkeys = locs[default]
+    groups = {k.split(".")[0] for k in dkeys}
+
+    need = code_keys(index_html, groups) if index_html.exists() else set()
+    if docs:
+        for vid in docs["vehicles"].get("vehicles", {}):
+            need |= {f"cars.{vid}", f"car_roles.{vid}"}
+        need |= {f"weapons.{w}" for w in docs["weapons"].get("weapons", {})}
+        for gid in docs["factions"].get("gangs", {}):
+            need |= {f"gangs.{gid}", f"gang_bail.{gid}"}
+        stars = docs["law"].get("max_stars", 0)
+        if dkeys.get("wanted.by_stars", ("list", 0))[1] <= stars:
+            err.append(f"{dfile}: в <wanted> › by_stars нужно {stars + 1} строк (от 0 до {stars} звёзд)")
+    for k in sorted(need - dkeys.keys()):
+        err.append(f"{dfile}: нет строки «{k}» (её использует игра или данные)")
+    unused = sorted(k for k in dkeys.keys() - need if not k.startswith("streets."))
+    if unused:
+        warn.append(f"{dfile}: строки не используются в коде: " + ", ".join(unused))
+
+    for lid, (file, keys) in locs.items():
+        if lid == default:
+            continue
+        missing = sorted(dkeys.keys() - keys.keys())
+        if missing:
+            warn.append(f"{file}: нет {len(missing)} строк — будут взяты из {dfile}: " + ", ".join(missing))
+        extra = sorted(keys.keys() - dkeys.keys())
+        if extra:
+            warn.append(f"{file}: лишние строки (их нет в {dfile}): " + ", ".join(extra))
+        for k in sorted(keys.keys() & dkeys.keys()):
+            (a, na), (b, nb) = dkeys[k], keys[k]
+            if a != b:
+                err.append(f"{file}: «{k}» — {b}, а в {dfile} — {a}")
+            elif k.startswith("streets.") and a == "list" and nb < na:
+                err.append(f"{file}: в списке «{k}» {nb} названий, а нужно {na}")
+    return err, warn
+
+
 def main(argv):
     data_dir = Path(argv[1]) if len(argv) > 1 else DATA
     registry, schemas = load_registry(data_dir / "schemas")
@@ -108,7 +205,8 @@ def main(argv):
         else:
             print(f"✔ {path.name}")
         docs[name] = doc
-    if len(docs) == len(FILES):
+    full = len(docs) == len(FILES)
+    if full:
         refs = cross_refs(docs)
         if refs:
             failed = True
@@ -117,6 +215,19 @@ def main(argv):
                 print("   ", e)
         else:
             print("✔ ссылки между файлами")
+
+    loc_dir = data_dir.parent / "locales"
+    if loc_dir.exists():
+        lerr, lwarn = check_locales(loc_dir, data_dir.parent / "index.html", docs if full else None)
+        if lerr:
+            failed = True
+            print(f"✖ языки (locales): ошибок {len(lerr)}")
+            for e in lerr:
+                print("   ", e)
+        else:
+            print("✔ языки (locales)")
+        for w in lwarn:
+            print("  ⚠", w)
     return 1 if failed else 0
 
 

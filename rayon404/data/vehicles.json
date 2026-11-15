@@ -9,67 +9,56 @@
   "delivery_reward": { "base": 120, "per_condition": 150 },
   "vehicles": {
     "sedan": {
-      "name": "Седан", "role": "Гражданский трафик",
       "length_m": 4.0, "width_m": 2.0, "mass_kg": 1200, "health": 100, "max_speed_kmh": 95,
       "colors": "civilian", "steal_bonus": 0,
       "handling": { "accel": 0.1, "brake": 0.3, "turn": 0.05, "grip": 0.82, "coast": 0.983, "steer": 1 }
     },
     "sport": {
-      "name": "Спорткар", "role": "Гражданский · шустрый",
       "length_m": 4.0, "width_m": 1.9, "mass_kg": 1020, "health": 80, "max_speed_kmh": 121,
       "colors": "civilian", "steal_bonus": 120,
       "handling": { "accel": 0.15, "brake": 0.34, "turn": 0.058, "grip": 0.78, "coast": 0.985, "steer": 1 }
     },
     "gang": {
-      "name": "Бандитский спорткар", "role": "Банда «Черепа»",
       "length_m": 4.2, "width_m": 1.9, "mass_kg": 1140, "health": 110, "max_speed_kmh": 127,
       "colors": "civilian", "steal_bonus": 220,
       "handling": { "accel": 0.16, "brake": 0.35, "turn": 0.06, "grip": 0.77, "coast": 0.986, "steer": 1 }
     },
     "van": {
-      "name": "Фургон", "role": "Гражданский · тяжёлый",
       "length_m": 4.8, "width_m": 2.3, "mass_kg": 2040, "health": 150, "max_speed_kmh": 82,
       "colors": "civilian", "steal_bonus": 0,
       "handling": { "accel": 0.065, "brake": 0.22, "turn": 0.04, "grip": 0.86, "coast": 0.988, "steer": 0.3 }
     },
     "police": {
-      "name": "Полицейская машина", "role": "Полиция · 1–3★ · патруль на V",
       "length_m": 4.2, "width_m": 2.0, "mass_kg": 1320, "health": 130, "max_speed_kmh": 112,
       "colors": ["#f4f4f4"], "steal_bonus": 250,
       "handling": { "accel": 0.13, "brake": 0.34, "turn": 0.056, "grip": 0.8, "coast": 0.983, "steer": 1 }
     },
     "lux": {
-      "name": "Представительский седан", "role": "Гражданский · дорогой",
       "length_m": 5.2, "width_m": 2.1, "mass_kg": 1620, "health": 140, "max_speed_kmh": 108,
       "colors": "lux", "steal_bonus": 260,
       "handling": { "accel": 0.11, "brake": 0.33, "turn": 0.046, "grip": 0.84, "coast": 0.987, "steer": 0.7 }
     },
     "mafia": {
-      "name": "Машина мафии", "role": "Мафия",
       "length_m": 5.2, "width_m": 2.1, "mass_kg": 1800, "health": 180, "max_speed_kmh": 112,
       "colors": "mafia", "steal_bonus": 320,
       "handling": { "accel": 0.115, "brake": 0.33, "turn": 0.046, "grip": 0.84, "coast": 0.987, "steer": 0.7 }
     },
     "taxi": {
-      "name": "Такси", "role": "Такси · смена на T",
       "length_m": 4.0, "width_m": 2.0, "mass_kg": 1200, "health": 110, "max_speed_kmh": 102,
       "colors": ["#f2c21b"], "steal_bonus": 0,
       "handling": { "accel": 0.11, "brake": 0.32, "turn": 0.053, "grip": 0.82, "coast": 0.983, "steer": 1 }
     },
     "swat": {
-      "name": "Броневик спецназа", "role": "Спецназ · с 4★",
       "length_m": 5.4, "width_m": 2.4, "mass_kg": 2880, "health": 260, "max_speed_kmh": 102,
       "colors": ["#f4f4f4"], "steal_bonus": 250,
       "handling": { "accel": 0.08, "brake": 0.22, "turn": 0.042, "grip": 0.87, "coast": 0.99, "steer": 0.2 }
     },
     "fbi": {
-      "name": "Внедорожник ФБР", "role": "ФБР · с 5★",
       "length_m": 4.4, "width_m": 2.2, "mass_kg": 1560, "health": 170, "max_speed_kmh": 119,
       "colors": ["#16181d"], "steal_bonus": 250,
       "handling": { "accel": 0.13, "brake": 0.33, "turn": 0.054, "grip": 0.81, "coast": 0.984, "steer": 0.8 }
     },
     "army": {
-      "name": "Военный грузовик", "role": "Армия · 6★",
       "length_m": 8.0, "width_m": 2.8, "mass_kg": 4200, "health": 320, "max_speed_kmh": 91,
       "colors": ["#55613a"], "steal_bonus": 250,
       "handling": { "accel": 0.05, "brake": 0.15, "turn": 0.034, "grip": 0.9, "coast": 0.992, "steer": 0.1 }

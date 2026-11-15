@@ -2,6 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://gorodok.local/rayon404/data/schemas/vehicles.schema.json",
   "title": "Машины (data/vehicles.json)",
+  "description": "Названия и подписи машин — в locales/*.xml, группы <cars> и <car_roles>",
   "type": "object",
   "required": ["palettes", "vehicles"],
   "properties": {
@@ -28,10 +29,8 @@
   "$defs": {
     "vehicle": {
       "type": "object",
-      "required": ["name", "length_m", "width_m", "mass_kg", "health", "max_speed_kmh", "colors", "handling"],
+      "required": ["length_m", "width_m", "mass_kg", "health", "max_speed_kmh", "colors", "handling"],
       "properties": {
-        "name": { "type": "string" },
-        "role": { "type": "string", "description": "Подпись в справочнике машин (G)" },
         "length_m": { "type": "number", "exclusiveMinimum": 0, "description": "Длина, м (1 м = 10 px)" },
         "width_m": { "type": "number", "exclusiveMinimum": 0, "description": "Ширина, м" },
         "mass_kg": { "type": "number", "exclusiveMinimum": 0, "description": "Масса, кг; в столкновениях делится на 1200 (седан = 1)" },

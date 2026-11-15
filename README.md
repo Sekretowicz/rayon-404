@@ -95,7 +95,9 @@ python tools/citymap2js.py maps/butovo.citymap.json rayon404/maps/butovo.js
 
 Машины, оружие, полиция, банды, пешеходы, состав трафика и предметы описаны в JSON-файлах
 `rayon404/data/*.json` (схемы — `rayon404/data/schemas/`, описание полей — [rayon404/data/README.md](rayon404/data/README.md)).
-Игра читает их при запуске через `fetch`, поэтому открывать её нужно через локальный сервер. Проверка файлов без браузера:
+Все тексты игры — в `rayon404/locales/*.xml` (русский и английский, язык выбирается в меню или `?lang=en`;
+формат — [rayon404/locales/README.md](rayon404/locales/README.md)).
+Игра читает их при запуске через `fetch`, поэтому открывать её нужно через локальный сервер. Проверка данных и языков без браузера:
 
 ```bash
 python tools/validate_data.py

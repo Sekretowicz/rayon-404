@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Strings for «Район 404» in English. Format: see locales/README.md. -->
+<locale id="en" title="English" selfTitle="English">
+
+  <menu>
+    <s id="title">DISTRICT 404</s>
+    <s id="subtitle">Grand theft budget edition. Budget: $0.</s>
+    <s id="help">
+      <b>Phone:</b> drag your finger across the screen to walk or steer — the car goes where you drag. Buttons on the right: <b>ENTER/EXIT</b> and <b>PUNCH/HANDBRAKE</b>.<br/>
+      <b>Keyboard:</b> WASD or arrows, <b>E</b> — enter/exit, <b>Space</b> — punch/handbrake.<br/>
+      <b>Zoom:</b> mouse wheel or <b>+</b>/<b>−</b>, on a phone — pinch with two fingers.<br/>
+      <b>G</b> — car guide (on a phone — the «CARS» button on the big map).<br/>
+      <b>Map:</b> <b>M</b> or tap the minimap. Click the map to set a waypoint.<br/><br/>
+      🟩 Bring cars to the green marker for cash.<br/>
+      🚕 Get into a yellow <b>taxi</b> and press <b>T</b> (on a phone — the <b>TAXI</b> button) to start a shift: pick up people waving at you and drive them to the address. Fast and without crashes — bigger tips.<br/>
+      🚓 Steal a <b>police</b> car and press <b>V</b> (the <b>PATROL</b> button): bandits flee in a car — ram it until they jump out, then finish them. Each level adds one more bandit, and the reward grows: $50, $150, $300, $500…<br/>
+      🔫 There is a <b>pistol</b> near the hospital. Shooting: <b>LMB</b> — towards the cursor, <b>Space</b> or the <b>FIRE</b> button — with auto-aim. <b>Q</b> — switch weapon, <b>R</b> — reload. Gunshots scare people and call the cops.<br/>
+      ⭐ Make trouble and the cops come. From ⭐⭐ they get out of their cars and <b>shoot to kill</b>. Shake them off or drive into the 🟦 <b>paint shop</b> ($100).<br/>
+      Cops standing next to you while you are on foot or stuck — <b>busted</b>.
+    </s>
+    <s id="play">LET'S GO</s>
+    <s id="map_osm">South Butovo from OpenStreetMap (prototype) →</s>
+    <s id="map_random">← Random city</s>
+    <s id="credit">Map: © OpenStreetMap contributors, ODbL</s>
+    <s id="language">Language</s>
+  </menu>
+
+  <buttons>
+    <s id="enter">ENTER</s>
+    <s id="exit">EXIT</s>
+    <s id="punch">PUNCH</s>
+    <s id="fire">FIRE</s>
+    <s id="handbrake">BRAKE</s>
+    <s id="gun">GUN</s>
+    <s id="fist">FIST</s>
+    <s id="taxi">TAXI</s>
+    <s id="patrol">PATROL</s>
+    <s id="stop">STOP</s>
+    <s id="shift">SHIFT</s>
+  </buttons>
+
+  <cars>
+    <s id="sedan">Sedan</s>
+    <s id="sport">Sports car</s>
+    <s id="gang">Gang sports car</s>
+    <s id="van">Van</s>
+    <s id="police">Police car</s>
+    <s id="lux">Executive sedan</s>
+    <s id="mafia">Mafia car</s>
+    <s id="taxi">Taxi</s>
+    <s id="swat">SWAT truck</s>
+    <s id="fbi">FBI SUV</s>
+    <s id="army">Army truck</s>
+  </cars>
+
+  <car_roles>
+    <s id="sedan">Civilian traffic</s>
+    <s id="sport">Civilian · quick</s>
+    <s id="gang">The Skulls gang</s>
+    <s id="van">Civilian · heavy</s>
+    <s id="police">Police · 1–3★ · patrol with V</s>
+    <s id="lux">Civilian · expensive</s>
+    <s id="mafia">Mafia</s>
+    <s id="taxi">Taxi · shift with T</s>
+    <s id="swat">SWAT · from 4★</s>
+    <s id="fbi">FBI · from 5★</s>
+    <s id="army">Army · 6★</s>
+  </car_roles>
+
+  <weapons>
+    <s id="fist">fist</s>
+    <s id="pistol">pistol</s>
+  </weapons>
+
+  <gangs>
+    <s id="skull">The Skulls</s>
+    <s id="mafia">The Mafia</s>
+  </gangs>
+
+  <gang_bail>
+    <s id="skull">The Skulls jumped out — shooting!</s>
+    <s id="mafia">The Mafia got out — guns drawn!</s>
+  </gang_bail>
+
+  <wanted>
+    <list id="by_stars">
+      <s></s>
+      <s>Cops on the way!</s>
+      <s>Cops on the way!</s>
+      <s>Cops on the way!</s>
+      <s>SWAT is coming!</s>
+      <s>The FBI is in!</s>
+      <s>They called the army!</s>
+    </list>
+    <s id="lost">Lost them!</s>
+    <s id="losing">The cops are losing your trail…</s>
+  </wanted>
+
+  <toast>
+    <s id="intro">Walk up to a car and press ENTER (E)</s>
+    <s id="car_burning">The car is on fire — GET OUT!</s>
+    <s id="out_of_ammo">Out of ammo</s>
+    <s id="ammo_float">+{n} rounds</s>
+    <s id="armor_float">+{n} armor</s>
+    <s id="picked_up_touch">Picked up: {weapon} · GUN button — switch</s>
+    <s id="picked_up_keys">Picked up: {weapon} · LMB — fire, Q — switch, R — reload</s>
+    <s id="cant_exit">Can't get out here</s>
+    <s id="no_car">No car nearby</s>
+    <s id="car_on_fire">It's on fire!</s>
+    <s id="hospital">Hospital: −$100</s>
+    <s id="released">Released. 30% fine</s>
+    <s id="released_armed">Released. 30% fine, gun confiscated</s>
+    <s id="delivered">Car delivered: +${n}</s>
+    <s id="repaint_not_needed">Paint shop: nobody is looking for you anyway</s>
+    <s id="repaint_cost">A respray costs $100</s>
+    <s id="repainted">Fresh paint — the cops won't recognize you</s>
+    <s id="waypoint_reached">Waypoint reached</s>
+  </toast>
+
+  <taxi>
+    <list id="talk">
+      <s>To the station, and make it quick!</s>
+      <s>Driver, I'm late for a job interview!</s>
+      <s>Careful, please, I've got a cake</s>
+      <s>Get me there fast and I'll tip extra</s>
+      <s>To my mother-in-law. No rush… actually, rush</s>
+      <s>Step on it, my ex is after me!</s>
+      <s>No radio, please</s>
+      <s>I'll show you the way… oh, no, I won't</s>
+    </list>
+    <list id="complain">
+      <s>“Hey, take it easy!”</s>
+      <s>“I want to live!”</s>
+    </list>
+    <s id="quote">“{text}”</s>
+    <s id="passenger_angry">Passenger: “What are you doing?!”</s>
+    <s id="client_changed_mind">The client changed their mind</s>
+    <s id="fare">Fare ${n}</s>
+    <s id="tip">+ tip ${n}</s>
+    <s id="streak_bonus">+ streak ${n}</s>
+    <s id="deliver_first">Drop off the passenger first</s>
+    <s id="shift_over">Shift over</s>
+    <s id="rides_in_row">rides in a row: {n}</s>
+    <s id="only_in_taxi">You can only start a shift in a taxi</s>
+    <s id="car_broken">This car is done working</s>
+    <s id="shift_started">Shift started!</s>
+    <s id="hint_touch">Press TAXI to start a shift</s>
+    <s id="hint_keys">Press T to start a shift</s>
+    <s id="left_unpaid">The passenger left without paying</s>
+    <s id="client_gone">The client is gone…</s>
+    <s id="wont_board">The client won't get in while the cops are after you</s>
+    <s id="fled_cops">The passenger ran: not riding with cops around</s>
+    <s id="late">Too late — the passenger got out and didn't pay</s>
+    <s id="hud">🚕 TAXI</s>
+    <s id="searching">looking for a client…</s>
+    <s id="boarding">client getting in…</s>
+    <s id="client_at">client {n} m away</s>
+    <s id="streak">streak ×{n}</s>
+    <s id="address">Address: {street}</s>
+    <s id="drop_marker">DROP-OFF</s>
+    <s id="drop_pin">Drop-off</s>
+    <s id="client_marker">CLIENT</s>
+    <s id="client_pin">Client</s>
+  </taxi>
+
+  <patrol>
+    <s id="bandits"><one>{n} bandit</one><other>{n} bandits</other></s>
+    <s id="cars"><one>{n} car</one><other>{n} cars</other></s>
+    <s id="level_start">Level {level}: {bandits} — catch them!</s>
+    <s id="level_start_cars">Level {level}: {bandits} in {cars} — catch them!</s>
+    <s id="bandits_bail">The bandits jumped out — firing back!</s>
+    <s id="levels_done">levels cleared: {n}</s>
+    <s id="over">Patrol over</s>
+    <s id="abandoned">Patrol over: you abandoned the car</s>
+    <s id="only_police">Patrol works only in a police car</s>
+    <s id="started">Patrol started! Waiting for a call…</s>
+    <s id="hint_touch">PATROL button — catch bandits</s>
+    <s id="hint_keys">Press V to catch bandits</s>
+    <s id="bandit_down">Bandit down! Left: {n}</s>
+    <s id="level_done">Level {level} cleared: +${n}</s>
+    <s id="timeout">Time's up — the bandits got away</s>
+    <s id="hud">🚓 PATROL · lvl {n}</s>
+    <s id="waiting">waiting for a call…</s>
+    <s id="return">back to the car: {n} s</s>
+  </patrol>
+
+  <hints>
+    <s id="patrol_wait">New call coming soon…</s>
+    <s id="patrol_return">Get back into the police car</s>
+    <s id="patrol_ram">Ram the bandits — they'll jump out, finish them</s>
+    <s id="patrol_touch">PATROL button — catch bandits</s>
+    <s id="patrol_keys">V — patrol: catch bandits</s>
+    <s id="taxi_touch">TAXI button — start a shift</s>
+    <s id="taxi_keys">T — start a taxi shift</s>
+    <s id="taxi_ride">Drive the passenger to the yellow arrow</s>
+    <s id="taxi_pickup">Drive up to the client and stop</s>
+    <s id="find_car">Find a car and steal it (yellow ones are taxis)</s>
+    <s id="deliver">Drive the car to the green arrow</s>
+  </hints>
+
+  <hud>
+    <s id="busting">ARRESTING…</s>
+    <s id="wasted">WASTED</s>
+    <s id="busted">BUSTED</s>
+    <s id="marker_deliver">DROP THE CAR</s>
+    <s id="marker_waypoint">WAYPOINT</s>
+    <s id="marker_repaint">PAINT SHOP</s>
+    <s id="meters">{n} m</s>
+    <s id="km">{n} km</s>
+  </hud>
+
+  <map>
+    <s id="city">District 404</s>
+    <s id="hospital">Hospital</s>
+    <s id="police">Police station</s>
+    <s id="repaint">Paint shop</s>
+    <s id="deliver">Drop the car</s>
+    <s id="bandits">Bandits</s>
+    <s id="waypoint">Waypoint</s>
+    <s id="hint_touch">Drag — move · pinch — zoom · tap — waypoint</s>
+    <s id="hint_keys">M / Esc — close · wheel — zoom · drag or WASD — move · click — waypoint</s>
+    <s id="cars_touch">CARS</s>
+    <s id="cars_keys">CARS (G)</s>
+  </map>
+
+  <garage>
+    <s id="title">City cars</s>
+    <s id="hint_touch">tap — another color · drag — scroll</s>
+    <s id="hint_keys">G / Esc — close · click — another color · wheel — scroll</s>
+    <s id="speed">Speed</s>
+    <s id="speed_value">~{n} km/h</s>
+    <s id="accel">Acceleration</s>
+    <s id="turn">Handling</s>
+    <s id="heavy_steering">heavy steering</s>
+    <s id="health">Durability</s>
+    <s id="mass">Mass</s>
+  </garage>
+
+  <streets>
+    <s id="ring_road">Bypass Highway</s>
+    <list id="rings">
+      <s>Fountain Square</s>
+      <s>Boulevard Ring</s>
+      <s>Garden Street</s>
+    </list>
+    <list id="avenues">
+      <s>Station Avenue</s>
+      <s>Factory Avenue</s>
+      <s>Peace Avenue</s>
+      <s>River Avenue</s>
+      <s>Forest Avenue</s>
+      <s>Builders Avenue</s>
+      <s>Post Avenue</s>
+    </list>
+    <list id="lanes">
+      <s>Crooked Lane</s>
+      <s>Bathhouse Lane</s>
+      <s>Pharmacy Lane</s>
+      <s>Dead-End Lane</s>
+      <s>Hay Lane</s>
+      <s>Quiet Lane</s>
+      <s>Bread Lane</s>
+    </list>
+    <s id="embankment_west">West Embankment</s>
+    <s id="embankment_east">East Embankment</s>
+    <list id="bridges">
+      <s>North Bridge</s>
+      <s>Old Bridge</s>
+      <s>South Bridge</s>
+    </list>
+    <list id="west">
+      <s>Linden Street</s>
+      <s>School Street</s>
+      <s>Gagarin Street</s>
+      <s>Garden Drive</s>
+      <s>Field Street</s>
+      <s>Maple Street</s>
+      <s>Chekhov Street</s>
+      <s>New Street</s>
+      <s>Workers Street</s>
+      <s>Allotment Drive</s>
+      <s>Meadow Street</s>
+      <s>Pushkin Street</s>
+      <s>Shore Street</s>
+      <s>Youth Street</s>
+      <s>Lake Street</s>
+      <s>Lilac Street</s>
+    </list>
+    <list id="east">
+      <s>Industrial Street</s>
+      <s>Workshop Street</s>
+      <s>Warehouse Drive</s>
+      <s>Foundry Street</s>
+      <s>Enthusiasts Street</s>
+      <s>Depot Street</s>
+      <s>Brick Street</s>
+      <s>Assembly Street</s>
+      <s>Pipe Drive</s>
+      <s>Boiler Street</s>
+      <s>Mechanics Street</s>
+      <s>Garage Drive</s>
+      <s>Welders Street</s>
+      <s>Locomotive Street</s>
+    </list>
+  </streets>
+
+</locale>
