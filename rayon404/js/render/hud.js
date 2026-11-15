@@ -1,0 +1,71 @@
+// «Район 404» — интерфейс поверх игры.
+// Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
+'use strict';
+function outlined(txt,x,y,col,lw=4){ctx.lineWidth=lw;ctx.strokeStyle='#000';ctx.strokeText(txt,x,y);ctx.fillStyle=col;ctx.fillText(txt,x,y);}
+function drawHUD(){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  if(state==='menu')return;
+  if(waypoint&&Math.hypot(waypoint.x-player.x,waypoint.y-player.y)<U(60)){waypoint=null;toast(t('toast.waypoint_reached'),'#d9a3ff',1.6);}
+  if(waypoint)edgeArrow(waypoint.x,waypoint.y,'#c45cff');
+  if(mission)edgeArrow(mission.x,mission.y,'#2ee66b');
+  if(stars()>0)edgeArrow(GARAGE.x,GARAGE.y,'#3d8bff');
+  const tt=taxiTarget();if(tt)edgeArrow(tt.x,tt.y,'#ffd23a');
+  const vt=vigTargets();for(const t of vt.slice(0,4))edgeArrow(t.x,t.y,'#ff3a3a');
+  ctx.textAlign='left';ctx.font='900 26px system-ui';
+  outlined('$'+String(money).padStart(7,'0'),14,38,'#5fe37a');
+  ctx.font='900 24px system-ui';
+  const blink=calm>4&&(time*4|0)%2===0;
+  for(let i=0;i<MAXSTARS;i++){const on=i<stars();outlined('★',14+i*26,68,on?(blink?'#7a6a2a':'#ffd23a'):'rgba(120,120,120,.6)',3);}
+  ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(14,80,130,10);ctx.fillStyle='#e8433a';ctx.fillRect(16,82,126*player.hp/100,6);
+  ctx.save();ctx.translate(156,85);drawHeartIcon(ctx,.5);ctx.restore();
+  let hy=94;
+  if(player.armor>0){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(14,hy,130,8);ctx.fillStyle='#b9c9db';ctx.fillRect(16,hy+2,126*player.armor/100,4);ctx.save();ctx.translate(156,hy+4);drawVestIcon(ctx,.42);ctx.restore();hy+=12;}
+  if(player.car){const c=player.car;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(14,hy,130,8);ctx.fillStyle=c.burnT>0?'#ff8a1a':'#4ea3ff';ctx.fillRect(16,hy+2,126*clamp(c.hp/c.spec.hp,0,1),4);}
+  if(streetName){ctx.font='bold 14px system-ui';outlined(streetName,14,126,'#e6e6e6',3);}
+  if(taxi){ctx.font='900 15px system-ui';let s=t('taxi.hud'),col='#ffd23a';
+    if(taxi.retry>0)s+=' · '+t('taxi.searching');
+    else if(taxi.stage==='pickup')s+=' · '+(taxi.walk?t('taxi.boarding'):t('taxi.client_at',{n:Math.round(Math.hypot(taxi.ped.x-player.x,taxi.ped.y-player.y)/PXM)}));
+    else{const l=Math.max(0,taxi.T-taxi.t);s+=' · '+(l/60|0)+':'+String(l%60|0).padStart(2,'0')+' · ☺ '+Math.max(0,Math.round(taxi.comfort))+'%';if(l<10&&(time*4|0)%2)col='#ff6b6b';}
+    if(taxiStreak)s+=' · '+t('taxi.streak',{n:taxiStreak});
+    outlined(s,14,150,col,3);
+    if(taxi.stage==='ride'&&taxi.street){ctx.font='bold 13px system-ui';outlined('→ '+taxi.street,14,170,'#ffe9a8',3);}
+    if(taxi.stage==='ride'&&taxi.street&&taxi.t<3.5){ctx.textAlign='center';ctx.font='900 17px system-ui';outlined(t('taxi.address',{street:taxi.street}),VW/2,VH*.28+26,'#ffe9a8',4);ctx.textAlign='left';}}
+  if(vig){ctx.font='900 15px system-ui';let s=t('patrol.hud',{n:vig.L}),col='#7fb4ff';
+    if(vig.retry>0)s+=' · '+(isPolice(player.car)?t('patrol.waiting'):t('patrol.return',{n:Math.ceil(vig.back)}));
+    else{const l=Math.max(0,vig.T-vig.t);s+=' · '+nBand(vig.left)+' · '+(l/60|0)+':'+String(l%60|0).padStart(2,'0');if(l<15&&(time*4|0)%2)col='#ff6b6b';}
+    if(vig.retry>0&&!isPolice(player.car)&&(time*4|0)%2)col='#ff6b6b';
+    outlined(s,14,taxi?172:150,col,3);}
+  // миникарта
+  // радар: перерисовать, если игрок отъехал от центра готовой картинки
+  if(CM&&(Math.abs(player.x-mmOrg.x-RCW/2)>RCW/2-VIEWW||Math.abs(player.y-mmOrg.y-RCW/2)>RCW/2-VIEWW))renderRadar(player.x-RCW/2,player.y-RCW/2);
+  const mx=VW-MM-12,my=12,vw=VIEWW*mmSc,sx0=clamp((player.x-mmOrg.x)*mmSc-vw/2,0,RCS-vw),sy0=clamp((player.y-mmOrg.y)*mmSc-vw/2,0,RCS-vw),k=MM/vw;
+  ctx.globalAlpha=.9;ctx.drawImage(mm,sx0,sy0,vw,vw,mx,my,MM,MM);ctx.globalAlpha=1;ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.strokeRect(mx,my,MM,MM);
+  // pin — прижать к краю миникарты, если цель за её пределами
+  const dot=(x,y,c,r,pin)=>{let px=((x-mmOrg.x)*mmSc-sx0)*k,py=((y-mmOrg.y)*mmSc-sy0)*k;if(px<0||py<0||px>MM||py>MM){if(!pin)return;px=clamp(px,3,MM-3);py=clamp(py,3,MM-3);}ctx.fillStyle=c;ctx.beginPath();ctx.arc(mx+px,my+py,r,0,7);ctx.fill();};
+  if(mission)dot(mission.x,mission.y,'#2ee66b',4,true);
+  if(tt)dot(tt.x,tt.y,'#ffd23a',4,true);
+  if(waypoint)dot(waypoint.x,waypoint.y,'#c45cff',4,true);
+  dot(GARAGE.x,GARAGE.y,'#3d8bff',4,true);
+  for(const c of cars)if(c.police&&!c.dead&&c.driver==='ai')dot(c.x,c.y,(time*6|0)%2?'#ff3a3a':'#5a7aff',2.5);
+  for(const t of vt)dot(t.x,t.y,'#ff2020',t.car?4:3,true);
+  dot(player.x,player.y,'#fff',3.5);
+  // оружие: под миникартой — значок, патроны в магазине / в запасе, полоска перезарядки
+  if(player.gun!=='fist'&&player.weapons[player.gun]){const g=player.weapons[player.gun],wp=WEAPONS[player.gun],y=my+MM+24;
+    ctx.save();ctx.translate(mx+14,y-6);drawPistolIcon(ctx,1.5,'#e6e6e6');ctx.restore();
+    ctx.textAlign='right';ctx.font='900 20px system-ui';outlined(g.clip+' / '+g.ammo,VW-12,y,g.clip===0?'#ff6b6b':'#fff',3);
+    if(player.rl>0){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(mx,y+8,MM,6);ctx.fillStyle='#ffd23a';ctx.fillRect(mx+1,y+9,(MM-2)*(1-player.rl/wp.reload),4);}}
+  ctx.textAlign='center';ctx.font='bold 14px system-ui';
+  const hk=vig?(vig.retry>0?(isPolice(player.car)?'patrol_wait':'patrol_return'):'patrol_ram'):isPolice(player.car)&&!taxi?(isCoarse()?'patrol_touch':'patrol_keys'):!taxi&&player.car&&player.car.type==='taxi'?(isCoarse()?'taxi_touch':'taxi_keys'):taxi&&!(taxi.retry>0)?(taxi.stage==='ride'?'taxi_ride':'taxi_pickup'):!player.car?'find_car':mission?'deliver':'',hint=hk?t('hints.'+hk):'';
+  if(state==='play'&&stars()===0)outlined(hint,VW/2,VH-(matchMedia('(pointer:coarse)').matches?200:26),'#e6e6e6',3);
+  if(bustT>0){ctx.font='900 18px system-ui';outlined(t('hud.busting'),VW/2,120,'#7fb4ff');ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(VW/2-60,128,120,8);ctx.fillStyle='#7fb4ff';ctx.fillRect(VW/2-58,130,116*Math.min(1,bustT/(player.car?2.6:1.4)),4);}
+  if(carNameT>0&&player.car){ctx.globalAlpha=clamp(carNameT*2,0,1);ctx.font='italic 900 26px system-ui';outlined(carName,VW/2,VH*.7,'#f4f4f4',4);ctx.globalAlpha=1;}
+  if(toastT>0){ctx.globalAlpha=clamp(toastT*2,0,1);ctx.font='900 18px system-ui';outlined(toastMsg,VW/2,VH*.28,toastCol);ctx.globalAlpha=1;}
+  if(hurtFlash>0){ctx.fillStyle=`rgba(255,0,0,${hurtFlash*.5})`;ctx.fillRect(0,0,VW,VH);}
+  if(state==='dead'||state==='busted'){
+    ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,VW,VH);
+    ctx.font=`900 ${Math.min(72,VW/7)|0}px system-ui`;
+    outlined(t(state==='dead'?'hud.wasted':'hud.busted'),VW/2,VH/2,state==='dead'?'#d92b2b':'#4c8dff',6);
+  }
+  if(joy){const[jx,jy]=joyVec();ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(joy.ox,joy.oy,60,0,7);ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(joy.ox+jx*60,joy.oy+jy*60,24,0,7);ctx.fill();}
+}

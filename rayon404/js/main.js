@@ -1,0 +1,13 @@
+// «Район 404» — старт: первые машины и пешеходы, главный цикл.
+// Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
+'use strict';
+// ---------- СТАРТ ----------
+{const e=EDGES[HOSP.e],sd=HOSP.side,o=sd*(e.hw-11);
+  const mk=(type,s)=>{const p=pointAt(e,clamp(s,e.ta+20,e.len-e.tb-20));cars.push(makeCar(type,p[0]-p[3]*o,p[1]+p[2]*o,Math.atan2(p[3],p[2])+(sd<0?PI:0),null));};
+  mk('sport',HOSP.s+30);mk('taxi',HOSP.s-30);}
+for(let i=0;i<20;i++)spawnCar(150,1300,false);
+for(let i=0;i<38;i++)spawnPed(60,1100);
+newMission();
+let last=performance.now();
+function frame(now){dt=Math.min(.05,(now-last)/1000);last=now;if(!BM.open&&!GR.open)update();draw();if(BM.open)drawBigMap();if(GR.open)drawGarage();requestAnimationFrame(frame);}
+requestAnimationFrame(frame);

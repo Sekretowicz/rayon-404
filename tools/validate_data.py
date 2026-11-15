@@ -3,7 +3,7 @@
 
 Использование:
     python tools/validate_data.py            # rayon404/data и rayon404/locales
-    python tools/validate_data.py путь/к/data   (locales/ и index.html ищутся рядом с ней)
+    python tools/validate_data.py путь/к/data   (locales/, js/ и index.html ищутся рядом с ней)
 Требуется: pip install jsonschema
 Код возврата 0 — всё в порядке, 1 — есть ошибки.
 
@@ -115,10 +115,12 @@ def parse_locale(path):
     return root.get("id"), keys, errors
 
 
-def code_keys(index_html, groups):
+def code_keys(game_dir, groups):
     """Ключи, которые код запрашивает буквально: 'группа.id' в кавычках и data-i18n в HTML."""
-    src = index_html.read_text(encoding="utf-8")
-    keys = {f"{g}.{i}" for g, i in re.findall(r"""['"]([a-z_]+)\.([a-z0-9_]+)['"]""", src) if g in groups}
+    files = [game_dir / "index.html", *sorted((game_dir / "js").rglob("*.js"))]
+    src = "\n".join(f.read_text(encoding="utf-8") for f in files if f.exists())
+    keys = {f"{g}.{i}" for g, i in re.findall(r"""['"]([a-z_]+)\.([a-z0-9_]+)['"]""", src)
+            if g in groups and i not in {"js", "json", "xml"}}   # 'gangs.js' — имя файла, не строка
     keys |= set(re.findall(r'data-i18n(?:-html)?="([\w.]+)"', src))
     hk = re.search(r"const hk=(.*?);", src)             # подсказки внизу экрана: t('hints.'+hk)
     if hk:
@@ -126,7 +128,7 @@ def code_keys(index_html, groups):
     return keys
 
 
-def check_locales(loc_dir, index_html, docs):
+def check_locales(loc_dir, game_dir, docs):
     """Ошибки и предупреждения по языкам."""
     err, warn = [], []
     man = ET.parse(loc_dir / "locales.xml").getroot()
@@ -149,7 +151,7 @@ def check_locales(loc_dir, index_html, docs):
     dfile, dkeys = locs[default]
     groups = {k.split(".")[0] for k in dkeys}
 
-    need = code_keys(index_html, groups) if index_html.exists() else set()
+    need = code_keys(game_dir, groups)
     if docs:
         for vid in docs["vehicles"].get("vehicles", {}):
             need |= {f"cars.{vid}", f"car_roles.{vid}"}
@@ -218,7 +220,7 @@ def main(argv):
 
     loc_dir = data_dir.parent / "locales"
     if loc_dir.exists():
-        lerr, lwarn = check_locales(loc_dir, data_dir.parent / "index.html", docs if full else None)
+        lerr, lwarn = check_locales(loc_dir, data_dir.parent, docs if full else None)
         if lerr:
             failed = True
             print(f"✖ языки (locales): ошибок {len(lerr)}")

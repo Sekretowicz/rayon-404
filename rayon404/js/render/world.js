@@ -1,0 +1,198 @@
+// «Район 404» — рисование людей, маркеров, карты и кадра: draw().
+// Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
+'use strict';
+function drawPed(p,shirt,skin,isPlayer){
+  ctx.save();ctx.translate(p.x,p.y);
+  if(p.dead){ctx.rotate(p.a+1.2);ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,0,10,5.5,0,0,7);ctx.fill();ctx.fillStyle=skin;ctx.beginPath();ctx.arc(9,0,4,0,7);ctx.fill();ctx.restore();return;}
+  ctx.rotate(p.a);
+  const sw=Math.sin(p.step)*4;
+  ctx.fillStyle='#222';ctx.beginPath();ctx.ellipse(sw,-3.5,3.2,2,0,0,7);ctx.ellipse(-sw,3.5,3.2,2,0,0,7);ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(2,2,6,8,0,0,7);ctx.fill();
+  ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,0,5,8,0,0,7);ctx.fill();
+  if(p.unit==='swat'){ctx.fillStyle='#111317';ctx.fillRect(-3.5,-6,7,12);ctx.fillStyle='#3a3f47';ctx.fillRect(-3,-5,1.5,10);}   // бронежилет
+  if(p.unit==='fbi'){ctx.fillStyle='#f2c21b';ctx.fillRect(-4.6,-3.5,1.6,7);}                                     // жёлтое FBI на спине
+  if(p.unit==='army'){ctx.fillStyle='#3a4623';ctx.beginPath();ctx.arc(-2,-4,1.8,0,7);ctx.arc(1.5,4.5,1.6,0,7);ctx.arc(-1,2,1.2,0,7);ctx.fill();}   // камуфляж
+  if(isPlayer?player.gun!=='fist':p.aim){           // ствол в вытянутой правой руке
+    ctx.fillStyle=skin;ctx.beginPath();ctx.arc(9,2.4,2.8,0,7);ctx.fill();
+    ctx.fillStyle='#1d1d21';ctx.fillRect(9,.8,9,3.2);
+    if(p.flash>0){ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.arc(21,2.4,4.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(20,2.4,2,0,7);ctx.fill();}}
+  if(isPlayer&&player.punch>0){ctx.fillStyle=skin;ctx.beginPath();ctx.arc(10+player.punch*20,4,3,0,7);ctx.fill();}
+  ctx.fillStyle=skin;ctx.beginPath();ctx.arc(1,0,4.3,0,7);ctx.fill();
+  if(isPlayer){ctx.fillStyle='#1a1a1a';ctx.beginPath();ctx.arc(-.5,0,4.4,PI*.5,PI*1.5);ctx.fill();}
+  if(p.uni){ctx.fillStyle='#14204a';ctx.beginPath();ctx.arc(0,0,4.6,0,7);ctx.fill();ctx.fillRect(2.5,-3.5,3,7);   // фуражка с козырьком
+    ctx.fillStyle='#e3c04a';ctx.fillRect(-.6,-1,1.6,2);}
+  if(p.unit==='swat'){ctx.fillStyle='#16181c';ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();ctx.fillStyle='#4a5a70';ctx.fillRect(2.6,-3,1.6,6);}   // шлем с забралом
+  if(p.unit==='fbi'){ctx.fillStyle='#2b2118';ctx.beginPath();ctx.arc(-.5,0,4.2,PI*.5,PI*1.5);ctx.fill();ctx.fillStyle='#0c0c0e';ctx.fillRect(3.3,-3,1.6,6);}   // причёска и тёмные очки
+  if(p.unit==='army'){ctx.fillStyle='#4f5d33';ctx.beginPath();ctx.arc(0,0,5.2,0,7);ctx.fill();ctx.fillStyle='#3a4623';ctx.beginPath();ctx.arc(-.6,-.6,3,0,7);ctx.fill();}   // каска
+  if(p.gang&&p.fac==='mafia'){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(1.5,1.5,5.8,0,7);ctx.fill();   // шляпа-федора: широкие поля, тулья с лентой
+    ctx.fillStyle='#5a534a';ctx.beginPath();ctx.arc(.5,0,5.6,0,7);ctx.fill();
+    ctx.fillStyle='#8a1c24';ctx.beginPath();ctx.arc(.5,0,3.7,0,7);ctx.fill();
+    ctx.fillStyle='#4a443c';ctx.beginPath();ctx.ellipse(.5,0,3,2.8,0,0,7);ctx.fill();
+    ctx.fillStyle='#2e2a25';ctx.fillRect(-.6,-.35,2.4,.7);}   // залом на тулье
+  else if(p.gang){ctx.fillStyle=GANG.band;ctx.beginPath();ctx.arc(-.3,0,4.6,PI*.45,PI*1.55);ctx.fill();   // фиолетовая бандана, узел на затылке
+    ctx.fillRect(-6.6,-1,2.6,2);}
+  ctx.restore();
+}
+function drawMarker(x,y,col,label){
+  const pulse=1+Math.sin(time*5)*.08;
+  ctx.fillStyle=col+'44';ctx.strokeStyle=col;ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(x,y,48*pulse,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText(label,x,y+5);
+}
+// неподвижная часть карты: рисуется в тайлы один раз, а не каждый кадр
+const TCOL=[['plaza','#7d7b74'],['sand','#b9a77a'],['hill','#5d6a4c'],['park','#4c8a3a'],['forest','#356b2e'],['lake','#2c5f80']];
+// x0..y1 — область в мировых координатах (по умолчанию вся карта): рисуются только пути её регионов
+function drawFootBridges(L,Rr,Tp,B){
+  const R=regionsIn(L,Tp,Rr,B);if(!R.some(r=>r.fbr.size))return;
+  ctx.lineJoin='round';ctx.lineCap='butt';
+  ctx.save();ctx.translate(6,8);ctx.strokeStyle='rgba(0,0,0,.28)';for(const r of R)for(const[w,p]of r.fbr){ctx.lineWidth=w+12;ctx.stroke(p);}ctx.restore();   // тень
+  ctx.strokeStyle='#55595e';for(const r of R)for(const[w,p]of r.fbr){ctx.lineWidth=w+10;ctx.stroke(p);}   // перила
+  ctx.strokeStyle='#bdb6a6';for(const r of R)for(const[w,p]of r.fbr){ctx.lineWidth=w;ctx.stroke(p);}       // настил
+  ctx.lineJoin='miter';
+}
+function drawStatic(g,x0=0,y0=0,x1=W,y1=W){
+  const R=regionsIn(x0,y0,x1,y1);
+  g.fillStyle='#55604a';g.fill(GROUND);
+  g.fillStyle='#4c8a3a';g.fill(PARKP);
+  g.fillStyle='#2c5f80';g.fill(WATER);
+  for(const[k,c]of TCOL){g.fillStyle=c;for(const r of R)if(r.terr[k])g.fill(r.terr[k]);}
+  g.lineCap='round';g.lineJoin='round';
+  g.strokeStyle='#2c5f80';for(const r of R)for(const[w,p]of r.river){g.lineWidth=w;g.stroke(p);}
+  g.strokeStyle='#a39d8c';for(const r of R)for(const[w,p]of r.foot){g.lineWidth=w;g.stroke(p);}
+  g.strokeStyle='#7a766c';g.lineWidth=U(12);g.stroke(BANKS);
+  g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=U(96);g.stroke(BRIDGE);
+  g.strokeStyle='#4d5054';for(const r of R)for(const[hw,p]of r.rbr){g.lineWidth=2*(hw+SW)+10;g.stroke(p);}   // мосты: кант-перила
+  g.strokeStyle='#a3a6a9';for(const r of R)for(const[hw,p]of r.roads){g.lineWidth=2*(hw+SW);g.stroke(p);}
+  g.strokeStyle='#76797d';for(const r of R)for(const[hw,p]of r.roads){g.lineWidth=2*hw+4;g.stroke(p);}
+  g.strokeStyle='#36393e';for(const r of R)for(const[hw,p]of r.roads){g.lineWidth=2*hw;g.stroke(p);}
+  g.strokeStyle='#d8d8c8';g.lineWidth=2.5;g.setLineDash([18,16]);for(const r of R)g.stroke(r.dash);g.setLineDash([]);
+  g.strokeStyle='#d9c25a';g.lineWidth=2;for(const r of R)g.stroke(r.ave);
+  g.fillStyle='rgba(235,235,235,.55)';for(const r of R)g.fill(r.zeb);
+  g.strokeStyle='#8c8f93';g.lineWidth=3;g.stroke(RAIL);
+  g.lineCap='butt';g.lineJoin='miter';
+  clipOutside(g);
+}
+// тайлы TPX×TPX экранных пикселей; уровень детализации lv — степень двойки под текущий масштаб
+const TPX=512,TMAX=56,tiles=new Map(),tilePool=[];let tClock=0;
+function makeTile(lv,tx,ty){
+  // холсты выгруженных тайлов переиспользуются: создавать и бросать по мегабайту на тайл дорого для видеопамяти
+  const ws=TPX/lv;let c=tilePool.pop();if(!c){c=document.createElement('canvas');c.width=c.height=TPX+2;}const g=c.getContext('2d');
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#22331f';g.fillRect(0,0,TPX+2,TPX+2);
+  g.setTransform(lv,0,0,lv,1-tx*ws*lv,1-ty*ws*lv);drawStatic(g,tx*ws-2/lv,ty*ws-2/lv,(tx+1)*ws+2/lv,(ty+1)*ws+2/lv);
+  const t={c,used:tClock};tiles.set(lv+':'+tx+':'+ty,t);
+  const tmax=Math.max(TMAX,2*Math.ceil(cv.width/TPX+2)*Math.ceil(cv.height/TPX+2)); // не меньше двух экранов
+  if(tiles.size>tmax){let ok=null,ou=1e18;for(const[k,v]of tiles)if(v.used<ou&&v!==t){ou=v.used;ok=k;}tilePool.push(tiles.get(ok).c);tiles.delete(ok);}
+  return t;
+}
+function drawMap(L,Rr,Tp,B){
+  tClock++;
+  const lv=Math.pow(2,clamp(Math.ceil(Math.log2(cam.z*DPR)-.15),-3,3)),ws=TPX/lv;
+  let budget=tClock<4?999:3;                         // новых тайлов за кадр; остальные пока из грубого уровня
+  const tx0=Math.max(0,Math.floor(L/ws)),tx1=Math.min(Math.ceil(W/ws)-1,Math.floor(Rr/ws)),ty0=Math.max(0,Math.floor(Tp/ws)),ty1=Math.min(Math.ceil(W/ws)-1,Math.floor(B/ws));
+  for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){
+    let t=tiles.get(lv+':'+tx+':'+ty);
+    if(!t&&budget>0){budget--;t=makeTile(lv,tx,ty);}
+    if(t){t.used=tClock;ctx.drawImage(t.c,tx*ws-1/lv,ty*ws-1/lv,ws+2/lv,ws+2/lv);continue;}
+    // лимит исчерпан: временно берём грубый тайл (lv/2) или четыре подробных (lv*2); если нет ни того, ни другого — строим сразу, без дыр
+    const l2=lv/2,w2=TPX/l2,X=Math.floor(tx*ws/w2),Y=Math.floor(ty*ws/w2),t2=tiles.get(l2+':'+X+':'+Y);
+    if(t2){t2.used=tClock;ctx.drawImage(t2.c,1+(tx*ws-X*w2)*l2,1+(ty*ws-Y*w2)*l2,ws*l2,ws*l2,tx*ws,ty*ws,ws,ws);continue;}
+    const l4=lv*2,w4=ws/2,kids=[];for(let j=0;j<2;j++)for(let i=0;i<2;i++)kids.push([tiles.get(l4+':'+(tx*2+i)+':'+(ty*2+j)),i,j]);
+    if(kids.every(k=>k[0])){for(const[k,i,j]of kids){k.used=tClock;ctx.drawImage(k.c,(tx*2+i)*w4-1/l4,(ty*2+j)*w4-1/l4,w4+2/l4,w4+2/l4);}continue;}
+    t=makeTile(lv,tx,ty);ctx.drawImage(t.c,tx*ws-1/lv,ty*ws-1/lv,ws+2/lv,ws+2/lv);
+  }
+  if(CM)return;
+  // фонтан на центральной площади
+  ctx.fillStyle='#9aa3a8';ctx.beginPath();ctx.arc(C.x,C.y,U(44),0,7);ctx.fill();
+  ctx.fillStyle='#3f8fc4';ctx.beginPath();ctx.arc(C.x,C.y,U(36),0,7);ctx.fill();
+  ctx.fillStyle='rgba(220,240,255,.7)';for(let i=0;i<6;i++){const a=i/6*2*PI+time*.6,r=U(14+Math.sin(time*3+i)*4);ctx.beginPath();ctx.arc(C.x+Math.cos(a)*r,C.y+Math.sin(a)*r,U(3),0,7);ctx.fill();}
+  ctx.fillStyle='#c9ced1';ctx.beginPath();ctx.arc(C.x,C.y,U(8),0,7);ctx.fill();
+}
+function draw(){
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#22331f';ctx.fillRect(0,0,cv.width,cv.height);
+  const z=cam.z,shx=(R()-.5)*shake,shy=(R()-.5)*shake;
+  ctx.setTransform(DPR*z,0,0,DPR*z,DPR*(VW/2-cam.x*z+shx),DPR*(VH/2-cam.y*z+shy));
+  const L=cam.x-VW/2/z-80,Rr=cam.x+VW/2/z+80,Tp=cam.y-VH/2/z-80,B=cam.y+VH/2/z+80;
+  drawMap(L,Rr,Tp,B);
+  // следы
+  for(const d of decals){if(d.x<L||d.x>Rr||d.y<Tp||d.y>B)continue;
+    if(d.k===1){ctx.fillStyle='rgba(15,15,15,.32)';ctx.fillRect(d.x-2,d.y-2,4,4);}
+    else if(d.k===0){ctx.fillStyle='rgba(120,10,10,.75)';ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,7);ctx.arc(d.x+d.r*.7,d.y-d.r*.4,d.r*.5,0,7);ctx.fill();}
+    else{ctx.fillStyle='rgba(10,10,10,.5)';ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,7);ctx.fill();}}
+  // маркеры
+  if(mission)drawMarker(mission.x,mission.y,'#2ee66b',t('hud.marker_deliver'));
+  if(waypoint)drawMarker(waypoint.x,waypoint.y,'#c45cff',t('hud.marker_waypoint'));
+  drawMarker(GARAGE.x,GARAGE.y,'#3d8bff',t('hud.marker_repaint'));
+  {const t=taxiTarget();if(t)drawMarker(t.x,t.y,'#ffd23a',t.label);}
+  for(const m of cash){ctx.save();ctx.translate(m.x,m.y);ctx.rotate(Math.sin(m.t*3)*.3);ctx.fillStyle='#2f9e4a';ctx.fillRect(-7,-4,14,8);ctx.fillStyle='#bff5c9';ctx.font='bold 8px system-ui';ctx.textAlign='center';ctx.fillText('$',0,3);ctx.restore();}
+  for(const it of items){if(it.x<L||it.x>Rr||it.y<Tp||it.y>B)continue;
+    ctx.save();ctx.translate(it.x,it.y);
+    const glow=it.kind==='med'?'255,70,90':it.kind==='armor'?'110,170,255':'255,210,58';
+    ctx.fillStyle=`rgba(${glow},${.18+Math.sin(time*4)*.08})`;ctx.beginPath();ctx.arc(0,0,it.kind==='ammo'?13:17,0,7);ctx.fill();   // подсветка
+    if(it.kind==='med'){const b=Math.max(0,Math.sin(time*6))**8*.12;drawHeartIcon(ctx,.95,b);ctx.restore();continue;}   // сердце «бьётся»
+    ctx.rotate(Math.sin(time*2+it.x)*.25);
+    if(it.kind==='armor')drawVestIcon(ctx,.95);
+    else if(it.kind==='gun')drawPistolIcon(ctx,1.2);
+    else{ctx.fillStyle='#5b4a1f';ctx.fillRect(-7,-5,14,10);ctx.fillStyle='#d9b44a';for(let i=0;i<4;i++)ctx.fillRect(-5.5+i*3.2,-3,2,6);}
+    ctx.restore();}
+  for(const p of peds)if(p.dead)drawPed(p,p.shirt,p.skin);
+  for(const c of cars)if(c.x>L-40&&c.x<Rr+40&&c.y>Tp-40&&c.y<B+40)drawCar(c);
+  drawFootBridges(L,Rr,Tp,B);                       // пешеходные мосты — над машинами, под людьми
+  for(const p of peds)if(!p.dead&&p.x>L&&p.x<Rr&&p.y>Tp&&p.y<B){drawPed(p,p.shirt,p.skin);
+    if(p.fare&&!(taxi&&taxi.walk)){const a=p.a-PI/2,w=Math.sin(time*9)*3;ctx.fillStyle=p.skin;ctx.beginPath();ctx.arc(p.x+Math.cos(p.a)*4+Math.cos(a)*(9+w),p.y+Math.sin(p.a)*4+Math.sin(a)*(9+w),3,0,7);ctx.fill();}}  // клиент машет рукой
+  if(!player.car&&state!=='menu'&&!(state==='dead'))drawPed(player,'#f4f4f4','#c68642',true);
+  if(state==='dead'&&!player.car)drawPed({x:player.x,y:player.y,a:player.a,dead:true},'#f4f4f4','#c68642');
+  // деревья
+  let TV=trees;
+  if(CM){TV=[];for(let i=Math.max(0,Math.floor((L-40)/CSP));i<=Math.min(NCH-1,Math.floor((Rr+40)/CSP));i++)for(let j=Math.max(0,Math.floor((Tp-40)/CSP));j<=Math.min(NCH-1,Math.floor((B+40)/CSP));j++)for(const t of chunkTrees(chunk(i,j)))TV.push(t);}
+  for(const t of TV){if(t.x<L-40||t.x>Rr+40||t.y<Tp-40||t.y>B+40)continue;
+    const ox=(t.x-cam.x)*.05,oy=(t.y-cam.y)*.05;
+    ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(t.x+4,t.y+5,t.r,0,7);ctx.fill();
+    ctx.fillStyle='#2d6b27';ctx.beginPath();ctx.arc(t.x+ox,t.y+oy,t.r,0,7);ctx.fill();
+    ctx.fillStyle='#3f8a35';ctx.beginPath();ctx.arc(t.x+ox-t.r*.25,t.y+oy-t.r*.25,t.r*.55,0,7);ctx.fill();}
+  // здания с псевдо-3D (повёрнутые прямоугольники)
+  for(const b of buildings){
+    if(b.cx+b.rad<L-200||b.cx-b.rad>Rr+200||b.cy+b.rad<Tp-200||b.cy-b.rad>B+200)continue;
+    const kk=.075*b.hgt,ox=(b.cx-cam.x)*kk,oy=(b.cy-cam.y)*kk,P=b.pts;
+    ctx.fillStyle=b.side;
+    // стены: полоса вдоль каждого ребра (одним цветом, так что порядок не важен и вогнутые контуры тоже верны)
+    ctx.beginPath();for(let i=0,n=P.length;i<n;i++){let a=P[i],c2=P[(i+1)%n];if((c2[0]-a[0])*oy-(c2[1]-a[1])*ox<0){const t=a;a=c2;c2=t;} // все полосы одной ориентации — иначе nonzero даст дыры
+      ctx.moveTo(a[0],a[1]);ctx.lineTo(c2[0],c2[1]);ctx.lineTo(c2[0]+ox,c2[1]+oy);ctx.lineTo(a[0]+ox,a[1]+oy);ctx.closePath();}
+    ctx.fill('nonzero');
+    if(b.poly){                                       // крыша по настоящему контуру: заливка + кант внутрь
+      ctx.save();ctx.translate(b.cx+ox,b.cy+oy);ctx.fillStyle=b.roof;ctx.fill(b.path);ctx.clip(b.path);
+      ctx.strokeStyle=b.edge;ctx.lineWidth=10;ctx.lineJoin='round';ctx.stroke(b.path);ctx.restore();continue;}
+    ctx.save();ctx.translate(b.cx+ox,b.cy+oy);ctx.rotate(b.a);
+    ctx.fillStyle=b.edge;ctx.fillRect(-b.hw,-b.hh,b.hw*2,b.hh*2);
+    ctx.fillStyle=b.roof;ctx.fillRect(-b.hw+5,-b.hh+5,b.hw*2-10,b.hh*2-10);
+    if(b.hw>22&&b.hh>18){const ax=-b.hw+8+b.ac*(b.hw*2-38);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(ax,-b.hh+9,22,16);ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(ax+2,-b.hh+11,18,4);}
+    ctx.restore();
+  }
+  if(taxi&&taxi.stage==='ride'&&taxi.bld){const b=taxi.bld,kk=.075*b.hgt,ox=(b.cx-cam.x)*kk,oy=(b.cy-cam.y)*kk;   // дом назначения — жёлтый контур крыши
+    ctx.strokeStyle=`rgba(255,210,58,${.6+Math.sin(time*5)*.3})`;ctx.lineWidth=5;ctx.lineJoin='round';ctx.beginPath();
+    b.pts.forEach((q,i)=>i?ctx.lineTo(q[0]+ox,q[1]+oy):ctx.moveTo(q[0]+ox,q[1]+oy));ctx.closePath();ctx.stroke();}
+  for(const p of parts){const a=clamp(p.life/p.ml,0,1);ctx.globalAlpha=a;ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1.6-a*.6),0,7);ctx.fill();}
+  ctx.globalAlpha=1;
+  for(const t of vigTargets()){const y=t.y-(t.car?30:22)+Math.sin(time*6)*3;   // красный указатель над бандитами
+    ctx.fillStyle='#ff3a3a';ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(t.x,y+9);ctx.lineTo(t.x-7,y-3);ctx.lineTo(t.x+7,y-3);ctx.closePath();ctx.fill();ctx.stroke();}
+  ctx.lineCap='round';for(const t of tracers){ctx.strokeStyle=`rgba(255,236,170,${clamp(t.life/.09,0,1)*.85})`;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(t.x1,t.y1);ctx.lineTo(t.x2,t.y2);ctx.stroke();}ctx.lineCap='butt';
+  ctx.textAlign='center';ctx.font='bold 16px system-ui';
+  for(const f of floats){ctx.globalAlpha=clamp(f.life,0,1);ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.strokeText(f.txt,f.x,f.y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,f.y);}
+  ctx.globalAlpha=1;
+  drawHUD();
+}
+function taxiTarget(){
+  if(!taxi||taxi.retry>0)return null;
+  if(taxi.stage==='ride')return{x:taxi.dx,y:taxi.dy,label:t('taxi.drop_marker'),pin:taxi.street||t('taxi.drop_pin')};
+  if(taxi.ped)return{x:taxi.ped.x,y:taxi.ped.y,label:t('taxi.client_marker'),pin:t('taxi.client_pin')};
+  return null;
+}
+function edgeArrow(wx,wy,col){
+  const z=cam.z,sx=VW/2+(wx-cam.x)*z,sy=VH/2+(wy-cam.y)*z;
+  if(sx>30&&sx<VW-30&&sy>30&&sy<VH-30)return;
+  const dx=sx-VW/2,dy=sy-VH/2,sc=Math.min((VW/2-34)/Math.abs(dx||1e-6),(VH/2-90)/Math.abs(dy||1e-6));
+  const x=VW/2+dx*sc,y=VH/2+dy*sc,a=Math.atan2(dy,dx);
+  ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle=col;ctx.strokeStyle='#000';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-10,-11);ctx.lineTo(-5,0);ctx.lineTo(-10,11);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+  ctx.fillStyle='#fff';ctx.font='bold 11px system-ui';ctx.textAlign='center';
+  ctx.fillText(t('hud.meters',{n:Math.round(Math.hypot(wx-player.x,wy-player.y)/PXM)}),x-Math.cos(a)*24,y-Math.sin(a)*24+4);
+}

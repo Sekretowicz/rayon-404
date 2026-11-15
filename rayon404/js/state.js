@@ -1,0 +1,36 @@
+// «Район 404» — состояние игры, игрок, точки на карте, розыск.
+// Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
+'use strict';
+let cars=[],peds=[],parts=[],decals=[],cash=[],floats=[];
+let money=0,wanted=0,calm=0,bustT=0,shake=0,dt=0,time=0,hurtFlash=0;
+let carName='',carNameT=0;
+let state='menu',stateT=0,toastMsg='',toastT=0,toastCol='#fff',streetName='';
+function sidewalkNear(x,y){const q=nearest(x,y),e=EDGES[q.e],s=clamp(q.s,e.ta+10,e.len-e.tb-10),side=((x-q.x)*-q.ty+(y-q.y)*q.tx)>=0?1:-1,p=pointAt(e,s),o=side*(e.hw+SW*.5);return{x:p[0]-p[3]*o,y:p[1]+p[2]*o,e:e.id,s,side};}
+const MW=CM?CM.meta.width*PXM:W,MH=CM?CM.meta.height*PXM:W;
+// реальная карта большая: участок и перекраска — в паре километров от больницы, а не по углам карты
+const HOSP=CM?sidewalkNear(MW*.5,MH*.5):sidewalkNear(C.x+RING[1]+U(10),C.y+U(60));
+const COPS=CM?sidewalkNear(clamp(HOSP.x-9000,0,MW),clamp(HOSP.y+6000,0,MH)):sidewalkNear(MW*.15,MH*.82);
+const GARAGE=CM?sidewalkNear(clamp(HOSP.x+8000,0,MW),clamp(HOSP.y-6000,0,MH)):sidewalkNear(MW*.82,MH*.28);
+const player={x:HOSP.x,y:HOSP.y,a:0,hp:100,armor:0,car:null,punch:0,step:0,
+  gun:'fist',weapons:{},cd:0,rl:0,flash:0};          // weapons: id -> {clip, ammo}; cd — пауза до выстрела, rl — перезарядка
+// стартовый пистолет лежит на тротуаре у больницы (появляется снова, если ствола у игрока нет)
+const GUNSPOT=(()=>{const e=EDGES[HOSP.e],s=clamp(HOSP.s+U(50),e.ta+10,e.len-e.tb-10),p=pointAt(e,s),o=HOSP.side*(e.hw+SW*.5);return{x:p[0]-p[3]*o,y:p[1]+p[2]*o};})();
+const cam={x:player.x,y:player.y,z:1};
+let mission=null;
+const stars=()=>Math.floor(wanted);
+
+function makeCar(type,x,y,a,driver){const s=SPECS[type];return{type,spec:s,x,y,a,vx:0,vy:0,col:pickOne(s.colors),hp:s.hp,driver,police:isLaw(type),troops:type==='army'?UNITS.army.crew:0,cab:type==='army'?UNITS.army.cab:0,e:-1,dir:1,path:null,pi:0,tIdx:0,ns:0,ne:-1,ndir:1,turnAng:0,wx:x,wy:y,routeOk:false,chaseMode:false,stuck:0,rev:0,revN:0,gone:false,wait:0,ign:0,burnT:-1,dead:false,deadT:0};}
+function mkPed(x,y){return{x,y,a:0,e:-1,s:0,side:1,dir:1,stk:0,hp:PEDS.health,dead:false,flee:0,fx:0,fy:0,vx:0,vy:0,step:R()*9,shirt:SHIRT[R()*SHIRT.length|0],skin:SKIN[R()*SKIN.length|0],dt:0};}
+function toast(m,c='#fff',t=2.4){toastMsg=m;toastCol=c;toastT=t;}
+function addFloat(x,y,txt,col){floats.push({x,y,txt,col,life:1.3});}
+function puff(x,y,col,n,spd,life,r){for(let i=0;i<n;i++)parts.push({x,y,vx:(R()-.5)*spd,vy:(R()-.5)*spd,life:life*(.6+R()*.6),ml:life,col,r:r*(.6+R()*.8)});}
+// звёзды по одной: чем выше розыск, тем больше надо натворить, и после новой звезды — пауза,
+// за которую следующая не загорится (прогресс копится, но упирается в потолок текущей звезды)
+let starCD=0;
+const STAR_GAP=LAW.star_cooldown;
+function addWanted(v){const before=stars();calm=0;
+  v/=1+before*.4;
+  const cap=starCD>0?before+.95:before+1.5;      // за одно событие — максимум одна звезда
+  wanted=Math.min(MAXSTARS+.99,cap,wanted+v);if(wanted<before)wanted=before;
+  if(stars()>before)starCD=STAR_GAP[stars()];
+  if(stars()>before)toast('★'.repeat(stars())+'  '+(t.list('wanted.by_stars')[stars()]||''),'#ffd23a',2);}
