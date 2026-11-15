@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gorodok.local/rayon404/data/schemas/peds.schema.json",
+  "title": "Пешеходы (data/peds.json)",
+  "type": "object",
+  "required": ["health", "shirts", "skins"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "health": { "type": "number", "exclusiveMinimum": 0 },
+    "shirts": { "$ref": "common.schema.json#/$defs/colors" },
+    "skins": { "$ref": "common.schema.json#/$defs/colors" }
+  },
+  "additionalProperties": false
+}

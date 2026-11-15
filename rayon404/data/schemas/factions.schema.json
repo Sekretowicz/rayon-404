@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gorodok.local/rayon404/data/schemas/factions.schema.json",
+  "title": "Банды и бандиты (data/factions.json)",
+  "type": "object",
+  "required": ["gangs", "bandits"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "gangs": {
+      "type": "object", "required": ["skull"],
+      "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["name", "color", "vehicle", "outfits", "crew", "bail_at_health", "car_spawn_chance", "shooter"],
+        "properties": {
+          "name": { "type": "string" },
+          "color": { "$ref": "common.schema.json#/$defs/color", "description": "Цвет сообщений о банде" },
+          "vehicle": { "$ref": "common.schema.json#/$defs/id", "description": "id машины из vehicles.json" },
+          "outfits": { "$ref": "common.schema.json#/$defs/colors", "description": "Цвета одежды" },
+          "bandana": { "$ref": "common.schema.json#/$defs/color" },
+          "crew": {
+            "type": "object", "required": ["min", "extra_chance"],
+            "properties": { "min": { "type": "integer", "minimum": 0 }, "extra_chance": { "$ref": "common.schema.json#/$defs/chance" } },
+            "additionalProperties": false, "description": "В машине min человек, и с шансом extra_chance — ещё один"
+          },
+          "bail_at_health": { "$ref": "common.schema.json#/$defs/chance", "description": "Выскакивают, когда прочность машины ниже этой доли" },
+          "car_spawn_chance": { "$ref": "common.schema.json#/$defs/chance", "description": "Шанс за тик выпустить машину банды в город" },
+          "shooter": { "allOf": [{ "$ref": "common.schema.json#/$defs/shooter" }, { "required": ["calm_distance", "alert_radius"] }] }
+        },
+        "additionalProperties": false
+      }
+    },
+    "bandits": {
+      "type": "object", "description": "Бандиты из полицейского патруля (V)",
+      "required": ["crew_per_car", "max_cars", "return_to_car_time", "vehicles", "shooter"],
+      "properties": {
+        "crew_per_car": { "type": "integer", "minimum": 1 },
+        "max_cars": { "type": "integer", "minimum": 1 },
+        "return_to_car_time": { "type": "number", "minimum": 0, "description": "Секунд, чтобы вернуться в полицейскую машину, иначе патруль окончен" },
+        "vehicles": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/id" }, "description": "На чём удирают; повтор = больший вес" },
+        "shooter": { "$ref": "common.schema.json#/$defs/shooter" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gorodok.local/rayon404/data/schemas/common.schema.json",
+  "title": "Общие типы данных «Района 404»",
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "Машинный ключ: латиница в нижнем регистре, цифры, _" },
+    "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Цвет #rrggbb" },
+    "colors": { "type": "array", "items": { "$ref": "#/$defs/color" }, "minItems": 1, "description": "Список цветов; повтор = больший вес" },
+    "chance": { "type": "number", "minimum": 0, "maximum": 1 },
+    "weights": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "type": "number", "minimum": 0 },
+      "description": "Веса случайного выбора: ключ → вес (доли не обязаны давать 100)"
+    },
+    "byStars": { "type": "array", "items": { "type": "number", "minimum": 0 }, "description": "Значение для 0, 1, 2… звёзд розыска (длина = max_stars + 1)" },
+    "shooter": {
+      "type": "object",
+      "description": "Пеший стрелок. Дистанции — в px до масштаба мира K (×1.5)",
+      "required": ["health", "damage", "car_damage", "fire_interval", "range", "spread", "reaction", "walk_speed"],
+      "properties": {
+        "health": { "type": "number", "exclusiveMinimum": 0 },
+        "damage": { "type": "number", "minimum": 0, "description": "Урон по игроку за попадание" },
+        "car_damage": { "type": "number", "minimum": 0, "description": "Урон по машине за попадание" },
+        "fire_interval": { "type": "number", "exclusiveMinimum": 0, "description": "Секунд между выстрелами" },
+        "range": { "type": "number", "exclusiveMinimum": 0, "description": "Дальность стрельбы, px до K" },
+        "spread": { "type": "number", "minimum": 0, "description": "Разброс, радианы" },
+        "reaction": { "type": "number", "minimum": 0, "description": "Секунд на прицеливание, когда заметил" },
+        "walk_speed": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость бега, px за кадр" },
+        "calm_distance": { "type": "number", "exclusiveMinimum": 0, "description": "Только банды: дальше этого — успокаиваются" },
+        "alert_radius": { "type": "number", "exclusiveMinimum": 0, "description": "Только банды: в этом радиусе злятся все свои" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

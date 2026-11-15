@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gorodok.local/rayon404/data/schemas/pickups.schema.json",
+  "title": "Предметы на тротуарах (data/pickups.json)",
+  "type": "object",
+  "required": ["medkit", "armor", "ammo_box"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "medkit": { "allOf": [{ "$ref": "#/$defs/spawn" }, { "required": ["heal"], "properties": { "heal": { "type": "number", "minimum": 0 } } }] },
+    "armor": { "allOf": [{ "$ref": "#/$defs/spawn" }, { "required": ["armor"], "properties": { "armor": { "type": "number", "minimum": 0 } } }] },
+    "ammo_box": {
+      "allOf": [{ "$ref": "#/$defs/spawn" }, {
+        "required": ["weapon", "ammo"],
+        "properties": { "weapon": { "$ref": "common.schema.json#/$defs/id" }, "ammo": { "type": "integer", "minimum": 1 } }
+      }]
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "spawn": {
+      "type": "object", "required": ["max_on_map", "spawn_chance"],
+      "properties": {
+        "max_on_map": { "type": "integer", "minimum": 0, "description": "Сколько штук одновременно лежит вокруг игрока" },
+        "spawn_chance": { "$ref": "common.schema.json#/$defs/chance", "description": "Шанс за тик положить ещё одну" }
+      }
+    }
+  }
+}

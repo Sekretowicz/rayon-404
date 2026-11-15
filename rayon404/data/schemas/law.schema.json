@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gorodok.local/rayon404/data/schemas/law.schema.json",
+  "title": "Полиция и розыск (data/law.json)",
+  "type": "object",
+  "required": ["max_stars", "star_cooldown", "cars_by_stars", "foot_cap_by_stars", "dispatch", "default_unit", "shooter", "units"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "max_stars": { "type": "integer", "minimum": 1 },
+    "star_cooldown": { "$ref": "common.schema.json#/$defs/byStars", "description": "Секунд после получения N-й звезды, пока следующая растёт медленнее" },
+    "cars_by_stars": { "$ref": "common.schema.json#/$defs/byStars", "description": "Сколько полицейских машин держать рядом" },
+    "foot_cap_by_stars": { "$ref": "common.schema.json#/$defs/byStars", "description": "Максимум пеших бойцов" },
+    "dispatch": {
+      "type": "array", "description": "Проверяется по порядку с одним броском кубика: первый подошедший отряд и приезжает",
+      "items": {
+        "type": "object", "required": ["min_stars", "unit", "chance"],
+        "properties": {
+          "min_stars": { "type": "integer", "minimum": 0 },
+          "unit": { "$ref": "common.schema.json#/$defs/id" },
+          "chance": { "$ref": "common.schema.json#/$defs/chance" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "default_unit": { "$ref": "common.schema.json#/$defs/id" },
+    "shooter": { "$ref": "common.schema.json#/$defs/shooter", "description": "Как стреляют все силовики" },
+    "units": {
+      "type": "object", "description": "Ключ — id отряда, он же id машины в vehicles.json",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+      "additionalProperties": {
+        "type": "object", "required": ["health", "shirt"],
+        "properties": {
+          "health": { "type": "number", "exclusiveMinimum": 0 },
+          "crew": { "type": "integer", "minimum": 0, "description": "Сколько выходит из машины" },
+          "crew_by_stars": { "$ref": "common.schema.json#/$defs/byStars", "description": "Или: сколько выходит при 0…max звёздах" },
+          "cab": { "type": "integer", "minimum": 0, "description": "Сидят в кабине (армия)" },
+          "shirt": { "$ref": "common.schema.json#/$defs/color" }
+        },
+        "oneOf": [{ "required": ["crew"] }, { "required": ["crew_by_stars"] }],
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

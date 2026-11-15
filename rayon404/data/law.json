@@ -1,0 +1,23 @@
+{
+  "$schema": "schemas/law.schema.json",
+  "max_stars": 6,
+  "star_cooldown": [0, 6, 8, 10, 12, 14, 14],
+  "cars_by_stars": [0, 2, 3, 5, 6, 7, 8],
+  "foot_cap_by_stars": [0, 0, 3, 5, 10, 14, 18],
+  "dispatch": [
+    { "min_stars": 6, "unit": "army", "chance": 0.45 },
+    { "min_stars": 5, "unit": "fbi", "chance": 0.55 },
+    { "min_stars": 4, "unit": "swat", "chance": 0.55 }
+  ],
+  "default_unit": "police",
+  "shooter": {
+    "health": 60, "damage": 9, "car_damage": 5, "fire_interval": 1.15, "range": 250,
+    "spread": 0.11, "reaction": 0.7, "walk_speed": 2
+  },
+  "units": {
+    "police": { "health": 60, "crew_by_stars": [1, 1, 1, 1, 2, 2, 2], "shirt": "#1f3a8a" },
+    "swat": { "health": 110, "crew": 4, "shirt": "#23272e" },
+    "fbi": { "health": 80, "crew": 3, "shirt": "#17191e" },
+    "army": { "health": 100, "crew": 6, "cab": 2, "shirt": "#4b5a2e" }
+  }
+}

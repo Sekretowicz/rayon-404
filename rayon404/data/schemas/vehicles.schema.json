@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gorodok.local/rayon404/data/schemas/vehicles.schema.json",
+  "title": "Машины (data/vehicles.json)",
+  "type": "object",
+  "required": ["palettes", "vehicles"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "palettes": {
+      "type": "object", "description": "Именованные наборы цветов: на них ссылаются vehicles.*.colors",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+      "additionalProperties": { "$ref": "common.schema.json#/$defs/colors" }
+    },
+    "repaint_palette": { "$ref": "common.schema.json#/$defs/id", "description": "Палитра для перекраски в гараже" },
+    "delivery_reward": {
+      "type": "object", "description": "Награда за пригнанную машину: base + per_condition × (прочность / макс.) + steal_bonus",
+      "required": ["base", "per_condition"],
+      "properties": { "base": { "type": "number" }, "per_condition": { "type": "number" } },
+      "additionalProperties": false
+    },
+    "vehicles": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+      "additionalProperties": { "$ref": "#/$defs/vehicle" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "vehicle": {
+      "type": "object",
+      "required": ["name", "length_m", "width_m", "mass_kg", "health", "max_speed_kmh", "colors", "handling"],
+      "properties": {
+        "name": { "type": "string" },
+        "role": { "type": "string", "description": "Подпись в справочнике машин (G)" },
+        "length_m": { "type": "number", "exclusiveMinimum": 0, "description": "Длина, м (1 м = 10 px)" },
+        "width_m": { "type": "number", "exclusiveMinimum": 0, "description": "Ширина, м" },
+        "mass_kg": { "type": "number", "exclusiveMinimum": 0, "description": "Масса, кг; в столкновениях делится на 1200 (седан = 1)" },
+        "health": { "type": "number", "exclusiveMinimum": 0 },
+        "max_speed_kmh": { "type": "number", "exclusiveMinimum": 0, "description": "Макс. скорость, км/ч (по масштабу реальной карты)" },
+        "colors": {
+          "description": "Имя палитры из palettes или свой список цветов",
+          "oneOf": [{ "$ref": "common.schema.json#/$defs/id" }, { "$ref": "common.schema.json#/$defs/colors" }]
+        },
+        "steal_bonus": { "type": "number", "description": "Доплата за угон этой машины" },
+        "handling": {
+          "type": "object",
+          "required": ["accel", "brake", "turn", "grip", "coast"],
+          "properties": {
+            "accel": { "type": "number", "exclusiveMinimum": 0, "description": "Разгон, px/кадр²" },
+            "brake": { "type": "number", "exclusiveMinimum": 0, "description": "Торможение" },
+            "turn": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость поворота, рад/кадр" },
+            "grip": { "type": "number", "minimum": 0, "maximum": 1, "description": "Гашение заноса за кадр (меньше — цепче)" },
+            "coast": { "type": "number", "minimum": 0, "maximum": 1, "description": "Накат без газа (ближе к 1 — дольше катится)" },
+            "steer": { "type": "number", "minimum": 0, "maximum": 1, "description": "Как быстро руль доходит до упора (1 — мгновенно)" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -51,8 +51,21 @@ canvas{display:block;width:100vw;height:100vh}
   <a id="mapLink" href="?map=butovo">Южное Бутово по OpenStreetMap (прототип) →</a>
 </div>
 <div id="credit">Карта: © участники OpenStreetMap, ODbL</div>
-<script>
+<script type="module">
 'use strict';
+// ---------- ДАННЫЕ ИГРЫ: rayon404/data/*.json (описание полей — data/README.md) ----------
+function dataFail(msg){const d=document.createElement('pre');d.style.cssText='position:fixed;inset:0;z-index:99;margin:0;padding:24px;background:#1a0d0d;color:#ffb3b3;font:15px/1.5 monospace;white-space:pre-wrap;overflow:auto';
+  d.textContent='Ошибка в файлах данных (rayon404/data):\n\n'+msg;document.body.appendChild(d);}
+const DATA=await(async()=>{
+  const req={vehicles:['palettes','vehicles'],weapons:['weapons'],law:['max_stars','star_cooldown','cars_by_stars','foot_cap_by_stars','dispatch','default_unit','shooter','units'],
+    factions:['gangs','bandits'],peds:['health','shirts','skins'],traffic:['civilian_cars','street_gangs'],pickups:['medkit','armor','ammo_box']};
+  const out={},err=[];
+  await Promise.all(Object.keys(req).map(async n=>{
+    try{const r=await fetch('data/'+n+'.json',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);out[n]=await r.json();
+      for(const k of req[n])if(out[n][k]==null)err.push(n+'.json: нет поля «'+k+'»');}
+    catch(e){err.push(n+'.json: '+e.message);}}));
+  if(err.length){dataFail(err.join('\n'));throw new Error('data: '+err.join('; '));}
+  return out;})();
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let VW=0,VH=0,DPR=1;
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);}
@@ -562,52 +575,74 @@ renderRadar(0,0);
 // =====================================================================
 // СУЩНОСТИ
 // =====================================================================
-const SPECS={
-// mass — масса в столкновениях (седан = 1); grip — гашение бокового скольжения за кадр (меньше — цепче);
-// coast — накат без газа (ближе к 1 — дольше катится); steer — как быстро руль доходит до упора (1 — мгновенно)
-  sedan:{name:'Седан',w:40,h:20,acc:.1,brake:.3,max:4.4,turn:.05,hp:100,mass:1,grip:.82,coast:.983,steer:1},
-  sport:{name:'Спорткар',w:40,h:19,acc:.15,brake:.34,max:5.6,turn:.058,hp:80,mass:.85,grip:.78,coast:.985,steer:1},
-  gang:{name:'Бандитский спорткар',w:42,h:19,acc:.16,brake:.35,max:5.9,turn:.06,hp:110,mass:.95,grip:.77,coast:.986,steer:1},   // банда «Черепа»
-  van:{name:'Фургон',w:48,h:23,acc:.065,brake:.22,max:3.8,turn:.04,hp:150,mass:1.7,grip:.86,coast:.988,steer:.3},
-  police:{name:'Полицейская машина',w:42,h:20,acc:.13,brake:.34,max:5.2,turn:.056,hp:130,mass:1.1,grip:.8,coast:.983,steer:1},
-  lux:{name:'Представительский седан',w:52,h:21,acc:.11,brake:.33,max:5,turn:.046,hp:140,mass:1.35,grip:.84,coast:.987,steer:.7},   // длинная база, мягкий и тяжёлый
-  mafia:{name:'Машина мафии',w:52,h:21,acc:.115,brake:.33,max:5.2,turn:.046,hp:180,mass:1.5,grip:.84,coast:.987,steer:.7},   // тот же лимузин, но бронированный
-  taxi:{name:'Такси',w:40,h:20,acc:.11,brake:.32,max:4.7,turn:.053,hp:110,mass:1,grip:.82,coast:.983,steer:1},
-  swat:{name:'Броневик спецназа',w:54,h:24,acc:.08,brake:.22,max:4.7,turn:.042,hp:260,mass:2.4,grip:.87,coast:.99,steer:.2},    // спецназ — 4★
-  fbi:{name:'Внедорожник ФБР',w:44,h:22,acc:.13,brake:.33,max:5.5,turn:.054,hp:170,mass:1.3,grip:.81,coast:.984,steer:.8},   // ФБР — 5★
-  army:{name:'Военный грузовик',w:80,h:28,acc:.05,brake:.15,max:4.2,turn:.034,hp:320,mass:3.5,grip:.9,coast:.992,steer:.1},   // армия — 6★
-};
+// ---------- ТАБЛИЦЫ ИЗ data/*.json ----------
+// В файлах — понятные единицы (км/ч, кг, метры), здесь они переводятся во внутренние: px/кадр, масса седана = 1, px.
+// Дистанции (range, calm_distance, alert_radius) в файлах — в px до масштаба мира K, как раньше U(…).
+const DATA_PXM=10,DATA_KG=1200;                    // 1 м = 10 px (масштаб реальной карты); масса 1 — седан 1200 кг
+const DERR=[],dcheck=(ok,msg)=>{if(!ok)DERR.push(msg);return ok;};
+const pickOne=a=>a[R()*a.length|0];
+function pickWeighted(w){let t=0;for(const k in w)t+=w[k];let r=R()*t;for(const k in w){r-=w[k];if(r<0)return k;}return Object.keys(w)[0];}
+const PAL=DATA.vehicles.palettes;
+function colorsOf(c,where){const a=typeof c==='string'?PAL[c]:c;dcheck(Array.isArray(a)&&a.length>0&&a.every(x=>/^#[0-9a-f]{6}$/i.test(x)),where+': нужны цвета #rrggbb или имя палитры, а не '+JSON.stringify(c));return Array.isArray(a)&&a.length?a:['#888888'];}
+const nums=(o,keys,where)=>{for(const k of keys)dcheck(Number.isFinite(o[k]),where+': нет числа «'+k+'»');};
+// стрелок (копы, банды, бандиты): поля файла → короткие внутренние имена
+function shooter(s,where,gang){const o={hp:s.health,dmg:s.damage,carDmg:s.car_damage,rate:s.fire_interval,range:U(s.range),spread:s.spread,react:s.reaction,speed:s.walk_speed};
+  if(gang){o.calm=U(s.calm_distance);o.alert=U(s.alert_radius);}nums(o,Object.keys(o),where+' › shooter');return o;}
+// машины: длина/ширина — для коллизий и рисования, mass — в столкновениях (седан = 1); grip — гашение бокового скольжения
+// за кадр (меньше — цепче); coast — накат без газа (ближе к 1 — дольше катится); steer — как быстро руль доходит до упора (1 — мгновенно)
+const SPECS={};
+for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{},w='vehicles.json › '+id;
+  const s=SPECS[id]={name:v.name||id,role:v.role||'',w:Math.round(v.length_m*DATA_PXM),h:Math.round(v.width_m*DATA_PXM),acc:h.accel,brake:h.brake,
+    max:v.max_speed_kmh/3.6*DATA_PXM/60,turn:h.turn,hp:v.health,mass:v.mass_kg/DATA_KG,grip:h.grip,coast:h.coast,steer:h.steer??1,colors:colorsOf(v.colors,w+' › colors'),bonus:v.steal_bonus||0};
+  nums(s,['w','h','acc','brake','max','turn','hp','mass','grip','coast','steer'],w);}
+const REPAINT=colorsOf(DATA.vehicles.repaint_palette||'civilian','vehicles.json › repaint_palette');
+const DELIVERY=DATA.vehicles.delivery_reward||{base:120,per_condition:150};
 // силовые структуры: кто едет в машине, сколько выходит, как одет; оружие пока у всех — пистолет (COP)
-const UNITS={
-  police:{hp:60, crew:[1,1,1,1,2,2,2],shirt:'#1f3a8a',col:'#f4f4f4'},
-  swat:  {hp:110,crew:4,shirt:'#23272e',col:'#f4f4f4'},
-  fbi:   {hp:80, crew:3,shirt:'#17191e',col:'#16181d'},
-  army:  {hp:100,crew:6,cab:2,shirt:'#4b5a2e',col:'#55613a'},
-};
-const LAW_TYPES=['police','swat','fbi','army'];
+const LAW=DATA.law,MAXSTARS=LAW.max_stars;
+for(const k of['star_cooldown','cars_by_stars','foot_cap_by_stars'])dcheck(Array.isArray(LAW[k])&&LAW[k].length>MAXSTARS,'law.json › '+k+': нужно '+(MAXSTARS+1)+' чисел (от 0 до '+MAXSTARS+' звёзд)');
+const UNITS={};
+for(const[id,u]of Object.entries(LAW.units)){const w='law.json › units › '+id;dcheck(SPECS[id],w+': нет машины «'+id+'» в vehicles.json');
+  UNITS[id]={hp:u.health,crew:u.crew_by_stars||u.crew,cab:u.cab||0,shirt:u.shirt};
+  dcheck(Array.isArray(UNITS[id].crew)?UNITS[id].crew.length>MAXSTARS:Number.isFinite(UNITS[id].crew),w+': нужен crew (число) или crew_by_stars ('+(MAXSTARS+1)+' чисел)');}
+dcheck(UNITS.police&&UNITS.army,'law.json › units: нужны police и army (на них пока ссылается код)');
+const LAW_TYPES=Object.keys(UNITS);
 const isLaw=type=>LAW_TYPES.includes(type);
+for(const d of LAW.dispatch)dcheck(UNITS[d.unit],'law.json › dispatch: нет отряда «'+d.unit+'»');
+dcheck(UNITS[LAW.default_unit],'law.json › default_unit: нет отряда «'+LAW.default_unit+'»');
 function lawType(){const s=stars(),r=R();   // кого присылают — как в GTA: 4★ спецназ, 5★ ФБР, 6★ армия
-  if(s>=6&&r<.45)return'army';if(s>=5&&r<.55)return'fbi';if(s>=4&&r<.55)return'swat';return'police';}
+  for(const d of LAW.dispatch)if(s>=d.min_stars&&r<d.chance)return d.unit;return LAW.default_unit;}
+const COP=shooter(LAW.shooter,'law.json');
 // ---------- ОРУЖИЕ ----------
-// новое оружие — новая строка: урон по людям и машинам, пауза между выстрелами (с), магазин, перезарядка (с),
-// дальность (px), разброс (рад), радиус, в котором выстрел слышат и пугаются, патроны в найденном стволе
-const WEAPONS={
-  fist:{label:'КУЛАК',melee:true},
-  pistol:{label:'ПИСТОЛЕТ',dmg:40,carDmg:14,rate:.28,clip:12,reload:1.2,range:U(380),spread:.035,noise:360,start:36},
-};
-// ---------- БАНДА «ЧЕРЕПА» ----------
-// чёрные спорткары с черепом на капоте ездят по городу; внутри 2–3 бандита с пистолетами. Пока не трогаешь — не трогают.
+// урон по людям и машинам, пауза между выстрелами (с), магазин, перезарядка (с), дальность (px до K),
+// разброс (рад), радиус, в котором выстрел слышат и пугаются, патроны в найденном стволе
+const WEAPONS={};
+for(const[id,g]of Object.entries(DATA.weapons.weapons)){
+  WEAPONS[id]=g.melee?{label:g.label||id,melee:true}:{label:g.label||id,dmg:g.damage,carDmg:g.car_damage,rate:g.fire_interval,clip:g.clip,reload:g.reload,range:U(g.range),spread:g.spread,noise:g.noise,start:g.pickup_ammo};
+  if(!g.melee)nums(WEAPONS[id],['dmg','carDmg','rate','clip','reload','range','spread','noise','start'],'weapons.json › '+id);}
+dcheck(WEAPONS.fist&&WEAPONS.pistol,'weapons.json: нужны fist и pistol (на них пока ссылается код)');
+// ---------- БАНДЫ ----------
+// «Черепа» ездят по городу на спорткарах; внутри 2–3 бандита с пистолетами. Пока не трогаешь — не трогают.
 // стрельнул по ним, протаранил, полез в их тачку, задел своих — выскакивают и палят; убежал далеко — успокаиваются.
-const GANG={hp:70,dmg:8,carDmg:4,rate:1.1,range:U(250),spread:.12,react:.7,speed:2,calm:U(900),alert:U(450),band:'#8e3fd6'};
-const GANG_SHIRT=['#4a1f6e','#2a1238','#3b1a52'];
-// мафия: в костюмах и шляпах, с пистолетами; стреляют реже, но точнее и больнее, держатся дальше
-const MAFIA={hp:85,dmg:10,carDmg:5,rate:1.25,range:U(280),spread:.08,react:.6,speed:1.8,calm:U(1000),alert:U(500)};
-const MAFIA_SUIT=['#1b1c20','#24262b','#2c2a33','#3a3d44'];
-const FAC={skull:{st:GANG,car:'gang',name:'«Черепа»',col:'#c58aff'},mafia:{st:MAFIA,car:'mafia',name:'Мафия',col:'#e8c37a'}};
-const LUXCOL=['#121316','#121316','#1a1c22','#b9bec5','#8d939b','#1d2a40','#f1f1ee','#3b2f2a'];   // чёрный, графит, серебро, тёмно-синий, белый, мокко
-const CARCOL=['#d23c3c','#2f6fd6','#e8b923','#2fa35a','#e6e6e6','#333a44','#8e44ad','#e67e22','#16a2a8','#7f8c8d','#c0392b','#f5f0dc'];
-const SHIRT=['#e74c3c','#3498db','#2ecc71','#f1c40f','#9b59b6','#ecf0f1','#34495e','#e67e22','#1abc9c','#ff7eb6'];
-const SKIN=['#f1c27d','#e0ac69','#c68642','#8d5524','#ffdbac'];
+// мафия: в костюмах и шляпах, стреляют реже, но точнее и больнее, держатся дальше. Механика общая, параметры свои.
+const FAC={};
+for(const[id,g]of Object.entries(DATA.factions.gangs)){const w='factions.json › gangs › '+id;dcheck(SPECS[g.vehicle],w+': нет машины «'+g.vehicle+'» в vehicles.json');
+  FAC[id]={st:shooter(g.shooter||{},w,true),car:g.vehicle,name:g.name||id,col:g.color||'#ffffff',outfits:colorsOf(g.outfits,w+' › outfits'),
+    crew:g.crew||{min:2,extra_chance:0},bailAt:g.bail_at_health??.8,spawnChance:g.car_spawn_chance??0};
+  FAC[id].st.band=g.bandana||'#8e3fd6';}
+dcheck(FAC.skull,'factions.json › gangs: нужна skull (на неё пока ссылается код)');
+const GANG=FAC.skull?FAC.skull.st:{};
+// бандиты из патруля (V): сколько на машину, сколько машин максимум, сколько секунд можно быть вне полицейской машины
+const BAN=DATA.factions.bandits;
+const VIG=Object.assign(shooter(BAN.shooter||{},'factions.json › bandits'),{crew:BAN.crew_per_car??3,maxCars:BAN.max_cars??4,back:BAN.return_to_car_time??30,vehicles:BAN.vehicles||['sedan']});
+for(const t of VIG.vehicles)dcheck(SPECS[t],'factions.json › bandits › vehicles: нет машины «'+t+'»');
+// ---------- ПЕШЕХОДЫ, ТРАФИК, ПРЕДМЕТЫ ----------
+const PEDS=DATA.peds,SHIRT=colorsOf(PEDS.shirts,'peds.json › shirts'),SKIN=colorsOf(PEDS.skins,'peds.json › skins');
+const TRAFFIC=DATA.traffic;
+for(const t in TRAFFIC.civilian_cars)dcheck(SPECS[t],'traffic.json › civilian_cars: нет машины «'+t+'»');
+for(const f in TRAFFIC.street_gangs.factions)dcheck(FAC[f],'traffic.json › street_gangs: нет банды «'+f+'»');
+const PICK=DATA.pickups;
+dcheck(WEAPONS[PICK.ammo_box.weapon],'pickups.json › ammo_box: нет оружия «'+PICK.ammo_box.weapon+'»');
+if(DERR.length){dataFail(DERR.join('\n'));throw new Error('data: '+DERR.join('; '));}
 let cars=[],peds=[],parts=[],decals=[],cash=[],floats=[];
 let money=0,wanted=0,calm=0,bustT=0,shake=0,dt=0,time=0,hurtFlash=0;
 let carName='',carNameT=0;
@@ -626,16 +661,15 @@ const cam={x:player.x,y:player.y,z:1};
 let mission=null;
 const stars=()=>Math.floor(wanted);
 
-function makeCar(type,x,y,a,driver){const s=SPECS[type];return{type,spec:s,x,y,a,vx:0,vy:0,col:isLaw(type)?UNITS[type].col:type==='taxi'?'#f2c21b':type==='lux'?LUXCOL[R()*LUXCOL.length|0]:type==='mafia'?(R()<.75?'#0e0f12':'#2a0f14'):CARCOL[R()*CARCOL.length|0],hp:s.hp,driver,police:isLaw(type),troops:type==='army'?UNITS.army.crew:0,cab:type==='army'?UNITS.army.cab:0,e:-1,dir:1,path:null,pi:0,tIdx:0,ns:0,ne:-1,ndir:1,turnAng:0,wx:x,wy:y,routeOk:false,chaseMode:false,stuck:0,rev:0,revN:0,gone:false,wait:0,ign:0,burnT:-1,dead:false,deadT:0};}
-function mkPed(x,y){return{x,y,a:0,e:-1,s:0,side:1,dir:1,stk:0,hp:50,dead:false,flee:0,fx:0,fy:0,vx:0,vy:0,step:R()*9,shirt:SHIRT[R()*SHIRT.length|0],skin:SKIN[R()*SKIN.length|0],dt:0};}
+function makeCar(type,x,y,a,driver){const s=SPECS[type];return{type,spec:s,x,y,a,vx:0,vy:0,col:pickOne(s.colors),hp:s.hp,driver,police:isLaw(type),troops:type==='army'?UNITS.army.crew:0,cab:type==='army'?UNITS.army.cab:0,e:-1,dir:1,path:null,pi:0,tIdx:0,ns:0,ne:-1,ndir:1,turnAng:0,wx:x,wy:y,routeOk:false,chaseMode:false,stuck:0,rev:0,revN:0,gone:false,wait:0,ign:0,burnT:-1,dead:false,deadT:0};}
+function mkPed(x,y){return{x,y,a:0,e:-1,s:0,side:1,dir:1,stk:0,hp:PEDS.health,dead:false,flee:0,fx:0,fy:0,vx:0,vy:0,step:R()*9,shirt:SHIRT[R()*SHIRT.length|0],skin:SKIN[R()*SKIN.length|0],dt:0};}
 function toast(m,c='#fff',t=2.4){toastMsg=m;toastCol=c;toastT=t;}
 function addFloat(x,y,txt,col){floats.push({x,y,txt,col,life:1.3});}
 function puff(x,y,col,n,spd,life,r){for(let i=0;i<n;i++)parts.push({x,y,vx:(R()-.5)*spd,vy:(R()-.5)*spd,life:life*(.6+R()*.6),ml:life,col,r:r*(.6+R()*.8)});}
-const MAXSTARS=6;
 // звёзды по одной: чем выше розыск, тем больше надо натворить, и после новой звезды — пауза,
 // за которую следующая не загорится (прогресс копится, но упирается в потолок текущей звезды)
 let starCD=0;
-const STAR_GAP=[0,6,8,10,12,14,14];
+const STAR_GAP=LAW.star_cooldown;
 function addWanted(v){const before=stars();calm=0;
   v/=1+before*.4;
   const cap=starCD>0?before+.95:before+1.5;      // за одно событие — максимум одна звезда
@@ -890,7 +924,6 @@ function shotFx(o,x0,y0,x,y,ca,sa){
 
 // ---------- ПЕШИЕ КОПЫ ----------
 // с двух звёзд копы выходят из машин и стреляют на поражение; звёзды сбросились — идут обратно и уезжают
-const COP={hp:60,dmg:9,carDmg:5,rate:1.15,range:U(250),spread:.11,react:.7,speed:2};
 // сколько бойцов выходит из машины этого типа при текущих звёздах
 function crewOf(c){const u=UNITS[c.type]||UNITS.police;return c.type==='army'?c.troops+c.cab:Array.isArray(u.crew)?u.crew[stars()]:u.crew;}
 function deployCops(c,n){
@@ -975,7 +1008,7 @@ function updWeapons(){
     else if(player.weapons[it.gun]){player.weapons[it.gun].ammo+=it.n;addFloat(it.x,it.y,'+'+it.n+' патр.','#ffd23a');it.n=0;}}
   items=items.filter(it=>it.n>0);
 }
-const MEDHP=40,ARMORPT=50;                         // сколько даёт аптечка / бронежилет
+const MEDHP=PICK.medkit.heal,ARMORPT=PICK.armor.armor;                         // сколько даёт аптечка / бронежилет
 // сердечко-аптечка: две дуги + острый низ, с бликом и белым крестиком; центр в начале координат, ~22×20 при s=1
 function heartPath(g){g.beginPath();g.moveTo(0,9.5);g.bezierCurveTo(-4,6,-11,1.5,-11,-4);g.bezierCurveTo(-11,-8.5,-7.5,-10.5,-5,-10.5);g.bezierCurveTo(-2.5,-10.5,-.8,-9,0,-7);
   g.bezierCurveTo(.8,-9,2.5,-10.5,5,-10.5);g.bezierCurveTo(7.5,-10.5,11,-8.5,11,-4);g.bezierCurveTo(11,1.5,4,6,0,9.5);g.closePath();}
@@ -1047,7 +1080,7 @@ function spawnRoadPos(minD,maxD){
 }
 function spawnCar(minD,maxD,police,force){
   const p=spawnRoadPos(minD,maxD);if(!p)return null;
-  const r=R(),type=force?force:police?lawType():r<.12?'sport':r<.3?'van':r<.36?'police':r<.46?'taxi':r<.52?'lux':'sedan';
+  const type=force?force:police?lawType():pickWeighted(TRAFFIC.civilian_cars);
   const c=makeCar(type,p.x,p.y,p.a,'ai');c.e=p.e;c.dir=p.dir;buildCarPath(c,EDGES[p.e].lane[p.dir>0?0:1][p.i].s+36,false);c.routeOk=true;
   const sp=police?3.4:2.1;c.vx=Math.cos(c.a)*sp;c.vy=Math.sin(c.a)*sp;
   cars.push(c);return c;
@@ -1059,7 +1092,7 @@ function spawnPed(minD,maxD){
     if(!best)continue;const e=PEDGES[best.e],span=e.len-e.ta-e.tb;if(span<10)continue;
     const s=clamp(best.s0+R()*best.len,e.ta,e.len-e.tb),side=R()<.5?1:-1,q=pointAt(e,s),o=side*pedOff(e),x=q[0]-q[3]*o,y=q[1]+q[2]*o,d=Math.hypot(x-player.x,y-player.y);
     if(d<minD||d>maxD||solidCircle(x,y,7))continue;
-    const p=R()<.05?mkGang(x,y,false,R()<.35?'mafia':'skull'):mkPed(x,y);p.e=e.id;p.s=s;p.side=side;p.dir=R()<.5?1:-1;peds.push(p);return;}   // изредка на тротуаре — «Черепа»
+    const p=R()<TRAFFIC.street_gangs.chance?mkGang(x,y,false,pickWeighted(TRAFFIC.street_gangs.factions)):mkPed(x,y);p.e=e.id;p.s=s;p.side=side;p.dir=R()<.5?1:-1;peds.push(p);return;}   // изредка на тротуаре — «Черепа»
 }
 function newMission(){
   const p=CM?spawnRoadPos(3000,9000)||spawnRoadPos(1500,15000):spawnRoadPos(1100,2800)||spawnRoadPos(600,4000);   // реальная карта: 300–900 м
@@ -1167,14 +1200,13 @@ function updTaxi(){
 // и отстреливаются; можно и взорвать тачку вместе с ними. Уровень L — L бандитов (по 3 на машину), награда 25·L·(L+1):
 // 50, 150, 300, 500, 750… — прирост за уровень растёт на 50. Провал — только если вышло время.
 let vig=null,vigHinted=null;
-const VIG={hp:55,dmg:7,carDmg:4,rate:1.3,range:U(230),spread:.14,react:.8,speed:1.9,crew:3,back:30};
 const vigReward=L=>25*L*(L+1);
 const isPolice=c=>!!(c&&c.police&&!c.dead&&c.burnT<0);
 const nBand=n=>n+' '+(n%10===1&&n%100!==11?'бандит':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'бандита':'бандитов');
 function vigLevel(L){
-  const nCars=Math.min(4,Math.ceil(L/VIG.crew)),list=[];
+  const nCars=Math.min(VIG.maxCars,Math.ceil(L/VIG.crew)),list=[];
   for(let i=0;i<nCars;i++){
-    const crew=Math.floor(L/nCars)+(i<L%nCars?1:0),type=['sedan','sport','van','sedan','taxi'][R()*5|0];
+    const crew=Math.floor(L/nCars)+(i<L%nCars?1:0),type=pickOne(VIG.vehicles);
     const c=spawnCar(500,900,false,type)||spawnCar(350,1500,false,type);if(!c)continue;
     Object.assign(c,{bandit:true,crew,routeOk:false});c.vx*=1.8;c.vy*=1.8;list.push(c);
   }
@@ -1206,7 +1238,7 @@ function updBandit(p,k){                             // пеший бандит:
 }
 // банды: fac — 'skull' («Черепа») или 'mafia'; механика общая, параметры и внешность свои
 function mkGang(x,y,angry,fac='skull'){
-  const G=FAC[fac].st,sh=fac==='mafia'?MAFIA_SUIT:GANG_SHIRT;
+  const G=FAC[fac].st,sh=FAC[fac].outfits;
   return Object.assign(mkPed(x,y),{gang:true,fac,angry,hp:G.hp,shirt:sh[R()*sh.length|0],cd:G.react+R()*.9,aim:false,flash:0,det:0,da:0});}
 function gangAlert(x,y,fac='skull'){                 // задели банду — злятся все СВОИ рядом, из их тачек выскакивают (чужая банда не вмешивается)
   const G=FAC[fac].st;
@@ -1226,12 +1258,12 @@ function updGang(p,k){                               // злой бандит: �
   }else{p.aim=false;copStep(p,tx,ty,G.speed,k);}
 }
 function updGangCars(){                              // побили тачку — выскакивают
-  for(const c of cars)if(c.gang&&c.crew>0&&!c.dead&&(c.burnT>0||c.hp<c.spec.hp*(c.fac==='mafia'?.7:.8)))
+  for(const c of cars)if(c.gang&&c.crew>0&&!c.dead&&(c.burnT>0||c.hp<c.spec.hp*FAC[c.fac||'skull'].bailAt))
     if(Math.hypot(c.x-player.x,c.y-player.y)<FAC[c.fac||'skull'].st.calm)gangAlert(c.x,c.y,c.fac);else{c.gang=false;c.crew=0;}
 }
 function spawnGangCar(fac='skull'){
   const c=spawnCar(800,1400,false,FAC[fac].car);if(!c)return;
-  c.gang=true;c.fac=fac;c.crew=fac==='mafia'?3+(R()<.35):2+(R()<.4);   // мафия ездит плотнее — по трое-четверо
+  c.gang=true;c.fac=fac;c.crew=FAC[fac].crew.min+(R()<FAC[fac].crew.extra_chance);   // мафия ездит плотнее — по трое-четверо
 }
 function vigTargets(){
   if(!vig||vig.retry>0)return[];
@@ -1282,12 +1314,12 @@ function population(){
   cash=cash.filter(m=>!far(m,1600));
   items=items.filter(it=>it.home||!far(it,1800));
   if(!player.weapons.pistol&&!items.some(it=>it.home))items.push({x:GUNSPOT.x,y:GUNSPOT.y,kind:'gun',gun:'pistol',n:WEAPONS.pistol.start,home:true});
-  if(player.weapons.pistol&&items.filter(it=>it.kind==='ammo').length<2&&R()<.3){   // коробки патронов на тротуарах вокруг
-    const r=spawnRoadPos(500,1300);if(r){const s=sidewalkNear(r.x,r.y);items.push({x:s.x,y:s.y,kind:'ammo',gun:'pistol',n:12});}}
-  for(const[kind,max,ch]of[['med',3,.25],['armor',2,.15]])   // аптечки и бронежилеты — случайно на тротуарах вокруг
+  const AB=PICK.ammo_box;if(player.weapons[AB.weapon]&&items.filter(it=>it.kind==='ammo').length<AB.max_on_map&&R()<AB.spawn_chance){   // коробки патронов на тротуарах вокруг
+    const r=spawnRoadPos(500,1300);if(r){const s=sidewalkNear(r.x,r.y);items.push({x:s.x,y:s.y,kind:'ammo',gun:AB.weapon,n:AB.ammo});}}
+  for(const[kind,max,ch]of[['med',PICK.medkit.max_on_map,PICK.medkit.spawn_chance],['armor',PICK.armor.max_on_map,PICK.armor.spawn_chance]])   // аптечки и бронежилеты — случайно на тротуарах вокруг
     if(items.filter(it=>it.kind===kind).length<max&&R()<ch){const r=spawnRoadPos(450,1500);if(r){const s=sidewalkNear(r.x,r.y);items.push({x:s.x,y:s.y,kind,n:1});}}
   const civ=cars.filter(c=>c.driver==='ai'&&!c.police&&!c.bandit&&!c.gang).length;
-  for(const f of['skull','mafia'])if(cars.filter(c=>c.gang&&c.crew>0&&(c.fac||'skull')===f).length<(CM?2:1)&&R()<(f==='mafia'?.015:.025))spawnGangCar(f);   // банды иногда выезжают в город
+  for(const f of Object.keys(FAC))if(cars.filter(c=>c.gang&&c.crew>0&&(c.fac||'skull')===f).length<(CM?2:1)&&R()<FAC[f].spawnChance)spawnGangCar(f);   // банды иногда выезжают в город
   for(let i=civ;i<20;i++)spawnCar(720,1400,false);
   const alive=peds.filter(p=>!p.dead).length;
   for(let i=alive;i<38;i++)spawnPed(560,1200);
@@ -1439,9 +1471,9 @@ function update(){
     copT-=dt;
     const cops=cars.filter(c=>c.police&&!c.dead&&c.driver==='ai');
     const foot=peds.filter(p=>p.cop&&!p.dead),footCars=new Set(foot.map(p=>p.car));   // машина, чьи копы ушли пешком, — тоже в деле
-    const need=[0,2,3,5,6,7,8][stars()];
+    const need=LAW.cars_by_stars[stars()];
     if(copT<=0&&cops.length+cars.filter(c=>!c.dead&&c.driver!=='ai'&&footCars.has(c)).length<need){spawnCar(650,1150,true);copT=1.2;}
-    if(stars()>=2){let n=foot.length;const cap=[0,0,3,5,10,14,18][stars()];   // с двух звёзд — выходят из машин
+    if(stars()>=2){let n=foot.length;const cap=LAW.foot_cap_by_stars[stars()];   // с двух звёзд — выходят из машин
       for(const c of cops){if(n>=cap)break;const d=Math.hypot(c.x-player.x,c.y-player.y),k=crewOf(c);
         if(k>0&&d<200&&(!player.car||Math.abs(fwdOf(c))<2.2)&&rayClear(c.x,c.y,player.x,player.y)){deployCops(c,k);n+=k;}}}
     if(stars()>0){
@@ -1460,14 +1492,14 @@ function update(){
   if(state==='play'&&player.car&&!player.car.dead){
     const c=player.car,sp=Math.hypot(c.vx,c.vy);
     if(mission&&!(taxi&&taxi.stage==='ride')&&!vig&&Math.hypot(c.x-mission.x,c.y-mission.y)<60&&sp<4){
-      const rew=120+Math.round(Math.max(0,c.hp)/c.spec.hp*150)+(c.police?250:0)+(c.type==='sport'?120:c.type==='gang'?220:c.type==='lux'?260:c.type==='mafia'?320:0);
+      const rew=DELIVERY.base+Math.round(Math.max(0,c.hp)/c.spec.hp*DELIVERY.per_condition)+c.spec.bonus;
       money+=rew;addFloat(c.x,c.y,'+$'+rew,'#6dff8a');toast('Тачку забрали: +$'+rew,'#6dff8a');
       player.car=null;cars.splice(cars.indexOf(c),1);newMission();
     }else if(Math.hypot(c.x-GARAGE.x,c.y-GARAGE.y)<70&&sp<4&&!c.sprayed){
       c.sprayed=true;
       if(wanted<1&&c.hp>=c.spec.hp)toast('Перекраска: тебя и так не ищут','#7fb4ff',1.6);
       else if(money<100)toast('Перекраска стоит $100','#ff6b6b',1.6);
-      else{money-=100;wanted=0;c.hp=c.spec.hp;c.burnT=-1;c.col=CARCOL[R()*CARCOL.length|0];toast('Свежая краска — копы не узнают','#7fb4ff');puff(c.x,c.y,'#9ecbff',20,5,.8,8);}
+      else{money-=100;wanted=0;c.hp=c.spec.hp;c.burnT=-1;c.col=pickOne(REPAINT);toast('Свежая краска — копы не узнают','#7fb4ff');puff(c.x,c.y,'#9ecbff',20,5,.8,8);}
     }
     if(Math.hypot(c.x-GARAGE.x,c.y-GARAGE.y)>120)c.sprayed=false;
   }
@@ -2033,12 +2065,9 @@ function drawBigMap(){
 }
 
 // ---------- СПРАВОЧНИК МАШИН (G / кнопка «МАШИНЫ» на большой карте) ----------
-// рисуется той же drawCar по SPECS — новая строка в SPECS появится здесь сама. Пока открыт — игра на паузе.
+// рисуется той же drawCar по SPECS — новая машина в data/vehicles.json появится здесь сама. Пока открыт — игра на паузе.
 // все машины в одном масштабе (видно, кто крупнее); клик/тап по карточке — другой цвет; колесо/тяни — прокрутка
 const GR={open:false,cars:null,scroll:0,t:0,drag:null};
-const CAR_ROLE={sedan:'Гражданский трафик',sport:'Гражданский · шустрый',van:'Гражданский · тяжёлый',taxi:'Такси · смена на T',
-  lux:'Гражданский · дорогой',police:'Полиция · 1–3★ · патруль на V',swat:'Спецназ · с 4★',fbi:'ФБР · с 5★',army:'Армия · 6★',
-  gang:'Банда «Черепа»',mafia:'Мафия'};
 const GR_STATS=[['Скорость',s=>s.max,s=>'~'+Math.round(s.max*60/PXM*3.6)+' км/ч'],['Разгон',s=>s.acc,s=>''],['Поворот',s=>s.turn*s.steer**.25,s=>s.steer<.75?'руль тяжёлый':''],
   ['Прочность',s=>s.hp,s=>s.hp+''],['Масса',s=>s.mass,s=>'×'+s.mass.toFixed(1)]];
 const grMax=GR_STATS.map(([,f])=>Math.max(...Object.values(SPECS).map(f)));
@@ -2075,7 +2104,7 @@ function drawGarage(){
     if(y>VH||y+L.ch<0)return;
     ctx.fillStyle='rgba(255,255,255,.06)';ctx.strokeStyle='rgba(255,255,255,.14)';ctx.lineWidth=1;rr(x,y,L.cw,L.ch,10);ctx.fill();ctx.stroke();
     ctx.textAlign='left';ctx.fillStyle='#ffd23a';ctx.font='800 15px system-ui';ctx.fillText(s.name,x+12,y+22);
-    ctx.fillStyle='#9aa0a8';ctx.font='12px system-ui';ctx.fillText(CAR_ROLE[c.type]||c.type,x+12,y+40);
+    ctx.fillStyle='#9aa0a8';ctx.font='12px system-ui';ctx.fillText(c.spec.role||c.type,x+12,y+40);
     ctx.textAlign='right';ctx.fillStyle='#5d636b';ctx.fillText(c.type,x+L.cw-12,y+22);
     // асфальт с разметкой и сама машина в масштабе L.s
     const ay=y+50;ctx.fillStyle='#2b2d31';rr(x+8,ay,L.cw-16,L.carH,6);ctx.fill();

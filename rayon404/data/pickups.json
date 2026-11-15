@@ -1,0 +1,6 @@
+{
+  "$schema": "schemas/pickups.schema.json",
+  "medkit": { "heal": 40, "max_on_map": 3, "spawn_chance": 0.25 },
+  "armor": { "armor": 50, "max_on_map": 2, "spawn_chance": 0.15 },
+  "ammo_box": { "weapon": "pistol", "ammo": 12, "max_on_map": 2, "spawn_chance": 0.3 }
+}

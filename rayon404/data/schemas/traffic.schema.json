@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gorodok.local/rayon404/data/schemas/traffic.schema.json",
+  "title": "Население города (data/traffic.json)",
+  "type": "object",
+  "required": ["civilian_cars", "street_gangs"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "civilian_cars": { "$ref": "common.schema.json#/$defs/weights", "description": "Какие машины ездят в трафике: id машины → вес" },
+    "street_gangs": {
+      "type": "object", "required": ["chance", "factions"],
+      "properties": {
+        "chance": { "$ref": "common.schema.json#/$defs/chance", "description": "Доля бандитов среди новых пешеходов" },
+        "factions": { "$ref": "common.schema.json#/$defs/weights", "description": "id банды → вес" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

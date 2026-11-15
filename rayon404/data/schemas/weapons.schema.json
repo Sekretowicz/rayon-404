@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gorodok.local/rayon404/data/schemas/weapons.schema.json",
+  "title": "Оружие (data/weapons.json)",
+  "type": "object",
+  "required": ["weapons"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "weapons": {
+      "type": "object",
+      "required": ["fist", "pistol"],
+      "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object", "required": ["label", "melee"],
+            "properties": { "label": { "type": "string" }, "melee": { "const": true } },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": ["label", "damage", "car_damage", "fire_interval", "clip", "reload", "range", "spread", "noise", "pickup_ammo"],
+            "properties": {
+              "label": { "type": "string", "description": "Подпись в HUD" },
+              "damage": { "type": "number", "minimum": 0, "description": "Урон по людям" },
+              "car_damage": { "type": "number", "minimum": 0, "description": "Урон по машинам" },
+              "fire_interval": { "type": "number", "exclusiveMinimum": 0, "description": "Секунд между выстрелами" },
+              "clip": { "type": "integer", "minimum": 1, "description": "Патронов в магазине" },
+              "reload": { "type": "number", "minimum": 0, "description": "Перезарядка, с" },
+              "range": { "type": "number", "exclusiveMinimum": 0, "description": "Дальность, px до K" },
+              "spread": { "type": "number", "minimum": 0, "description": "Разброс, рад" },
+              "noise": { "type": "number", "minimum": 0, "description": "Радиус, в котором выстрел слышат и пугаются, px" },
+              "pickup_ammo": { "type": "integer", "minimum": 0, "description": "Патронов в найденном стволе" }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}
