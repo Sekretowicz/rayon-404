@@ -1,0 +1,80 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "citymap",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "rayon404",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8777",
+        "--directory",
+        "C:/Users/Pirate/Gorodok"
+      ],
+      "port": 8777,
+      "autoPort": false
+    },
+    {
+      "name": "rayon404-3",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8779",
+        "--directory",
+        "C:/Users/Pirate/Gorodok"
+      ],
+      "port": 8779,
+      "autoPort": false
+    },
+    {
+      "name": "rayon404-4",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8780",
+        "--directory",
+        "C:/Users/Pirate/Gorodok"
+      ],
+      "port": 8780,
+      "autoPort": false
+    },
+    {
+      "name": "rayon404-2",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8778",
+        "--directory",
+        "C:/Users/Pirate/Gorodok"
+      ],
+      "port": 8778,
+      "autoPort": false
+    },
+    {
+      "name": "rayon404-5",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8781",
+        "--directory",
+        "C:/Users/Pirate/Gorodok"
+      ],
+      "port": 8781,
+      "autoPort": false
+    }
+  ]
+}

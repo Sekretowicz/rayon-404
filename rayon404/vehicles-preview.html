@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Район 404 — спецтехника</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  body{margin:0;background:#15171b;color:#ddd;font:14px system-ui,sans-serif}
+  header{padding:12px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  button{background:#2a2e36;color:#eee;border:1px solid #444;border-radius:6px;padding:6px 12px;cursor:pointer}
+  button.on{background:#3b5bdb;border-color:#5c7cfa}
+  canvas{display:block;margin:0 auto;max-width:100%}
+</style></head><body>
+<header>
+  <b>Спецтехника</b>
+  <button id="bRot">Вращать</button>
+  <button id="bSir" class="on">Мигалки</button>
+  <button id="bDead">Сгоревшие</button>
+  <button id="bOut">Солдат: 6 (−1)</button>
+  <span style="opacity:.6">сверху — крупно ×3, снизу — в масштабе игры</span>
+</header>
+<canvas id="cv" width="1000" height="640"></canvas>
+<script>
+// ===== хелперы как в игре =====
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function shade(hex,k){let n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;
+  const f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));
+  return'#'+((1<<24)+(f(r)<<16)+(f(g)<<8)+f(b)).toString(16).slice(1);}
+let time=0;const PI=Math.PI;
+
+// ===== спеки (вставляются в SPECS) =====
+const SPECS={
+  swat:{w:54,h:24,acc:.08,brake:.26,max:4.3,turn:.044,hp:260},
+  fbi :{w:44,h:22,acc:.13,brake:.34,max:5.3,turn:.054,hp:170},
+  tank:{w:62,h:34,acc:.04,brake:.2, max:2.6,turn:.03, hp:900},
+  army:{w:80,h:28,acc:.06,brake:.22,max:3.6,turn:.036,hp:320},
+};
+const COL={swat:'#f4f4f4',fbi:'#16181d',tank:'#4d5b2c',army:'#55613a'};
+
+// мигалка: синий/красный по очереди
+function flash(x,y,w,h,a,b){const f=(time*8|0)%2===0;ctx.fillStyle=f?a:b;ctx.fillRect(x,y,w,h/2);ctx.fillStyle=f?b:a;ctx.fillRect(x,y+h/2,w,h/2);}
+function lights(w,h){ // фары и стопы, перед — +x
+  ctx.fillStyle='#fff6c2';ctx.fillRect(w/2-3,-h/2+2,3,4);ctx.fillRect(w/2-3,h/2-6,3,4);
+  ctx.fillStyle='#a01818';ctx.fillRect(-w/2,-h/2+2,2,4);ctx.fillRect(-w/2,h/2-6,2,4);}
+function wheelsOut(xs,h,ww=8){ // колёса чуть торчат из-под кузова
+  ctx.fillStyle='#0d0d0f';for(const x of xs){ctx.fillRect(x-ww/2,-h/2-1.5,ww,3);ctx.fillRect(x-ww/2,h/2-1.5,ww,3);}}
+
+// ---------- ФУРГОН СПЕЦНАЗА ----------
+function drawSwat(c){ // ливрея как у обычной полицейской машины, кузов — фургон
+  const w=c.spec.w,h=c.spec.h,col=c.dead?'#2a2626':c.col;
+  ctx.fillStyle=col;rr(-w/2,-h/2,w,h,5);ctx.fill();
+  if(c.dead){ctx.fillStyle='#111';ctx.fillRect(-w*.35,-h/2+3,w*.7,h-6);return;}
+  ctx.fillStyle=shade(col,-.25);ctx.fillRect(-w/2+2,-h/2,w-4,2);ctx.fillRect(-w/2+2,h/2-2,w-4,2);
+  ctx.fillStyle='#1b2333';ctx.fillRect(w/2-9,-h/2,7,h);ctx.fillRect(-w/2+2,-h/2,6,h);   // тёмные капот и корма
+  ctx.fillStyle='#1c2833';ctx.fillRect(w*.22,-h/2+3,w*.12,h-6);                        // лобовое
+  ctx.fillStyle=shade(col,.18);ctx.fillRect(-w/2+9,-h/2+3,w*.22+w/2-10,h-6);            // крыша кузова
+  ctx.fillStyle='#fff6c2';ctx.fillRect(w/2-3,-h/2+2,3,4);ctx.fillRect(w/2-3,h/2-6,3,4);
+  ctx.fillStyle='#a01818';ctx.fillRect(-w/2,-h/2+2,2,4);ctx.fillRect(-w/2,h/2-6,2,4);
+  if(c.siren){const f=(time*8|0)%2===0,x=w*.22-7;ctx.fillStyle=f?'#ff2a2a':'#4466ff';ctx.fillRect(x,-h/2+3,6,(h-6)/2);ctx.fillStyle=f?'#4466ff':'#ff2a2a';ctx.fillRect(x,0,6,(h-6)/2);}
+}
+
+// ---------- ДЖИП ФБР ----------
+function drawFbi(c){
+  const w=c.spec.w,h=c.spec.h,col=c.dead?'#2a2626':c.col;
+  wheelsOut([w/2-9,-w/2+9],h,8);
+  ctx.fillStyle=col;rr(-w/2,-h/2,w,h,4);ctx.fill();
+  if(c.dead){ctx.fillStyle='#111';ctx.fillRect(-w*.3,-h/2+3,w*.6,h-6);return;}
+  // блик по бортам — «лакированный» чёрный
+  ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(-w/2+3,-h/2+1,w-6,1.5);
+  // капот с выштамповкой
+  ctx.fillStyle=shade(col,.1);ctx.fillRect(w/2-9,-h/2+3,7,h-6);ctx.fillStyle=shade(col,-.3);ctx.fillRect(w/2-9,-.4,7,.8);
+  // тонированные стёкла
+  ctx.fillStyle='#0a0d12';ctx.fillRect(w/2-14,-h/2+2.5,5,h-5);ctx.fillRect(-w/2+2,-h/2+3,3,h-6);
+  // крыша + рейлинги
+  ctx.fillStyle=shade(col,.14);ctx.fillRect(-w/2+5,-h/2+3,w-19,h-6);
+  ctx.fillStyle='#55595f';ctx.fillRect(-w/2+6,-h/2+3.5,w-21,1);ctx.fillRect(-w/2+6,h/2-4.5,w-21,1);
+  ctx.fillStyle='#f2c21b';ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('FBI',-3,0.5);
+  // зеркала
+  ctx.fillStyle='#0a0a0c';ctx.fillRect(w/2-14,-h/2-1.5,2.5,1.5);ctx.fillRect(w/2-14,h/2,2.5,1.5);
+  lights(w,h);
+  // скрытые стробы в решётке и маячок на торпеде
+  if(c.siren){const f=(time*10|0)%2===0;
+    ctx.fillStyle=f?'#ff2a2a':'#222';ctx.fillRect(w/2-1.5,-3.5,1.5,3);ctx.fillStyle=f?'#222':'#4466ff';ctx.fillRect(w/2-1.5,.5,1.5,3);
+    ctx.fillStyle=f?'#4466ff':'#ff2a2a';ctx.beginPath();ctx.arc(w/2-13,-h/2+6,1.6,0,7);ctx.fill();}
+}
+
+// ---------- ТАНК ----------
+function drawTank(c){
+  const w=c.spec.w,h=c.spec.h,col=c.dead?'#2b2a26':c.col,tw=7;
+  // гусеницы с бегущими траками
+  for(const s of[-1,1]){const y=s<0?-h/2:h/2-tw;
+    ctx.fillStyle='#1a1a17';rr(-w/2,y,w,tw,3);ctx.fill();
+    ctx.fillStyle='#34342e';const off=((c.odo||0)%4+4)%4;
+    for(let x=-w/2+1+off;x<w/2-1;x+=4)ctx.fillRect(x,y+.5,1.6,tw-1);}
+  // корпус
+  ctx.fillStyle=col;ctx.beginPath();
+  ctx.moveTo(-w/2+2,-h/2+tw-1);ctx.lineTo(w/2-6,-h/2+tw-1);ctx.lineTo(w/2,-h/2+tw+4);ctx.lineTo(w/2,h/2-tw-4);ctx.lineTo(w/2-6,h/2-tw+1);ctx.lineTo(-w/2+2,h/2-tw+1);ctx.closePath();ctx.fill();
+  ctx.fillStyle=shade(col,-.2);ctx.fillRect(-w/2+2,-h/2+tw-1,w-8,1.5);ctx.fillRect(-w/2+2,h/2-tw-.5,w-8,1.5);
+  // надгусеничные ящики и МТО (решётка сзади)
+  ctx.fillStyle=shade(col,-.12);ctx.fillRect(-w/2+3,-h/2+tw+1,12,h-2*tw-2);
+  ctx.fillStyle=shade(col,-.35);for(let y=-h/2+tw+2;y<h/2-tw-1;y+=2.5)ctx.fillRect(-w/2+4,y,10,1);
+  // люк мехвода
+  ctx.fillStyle=shade(col,-.3);ctx.beginPath();ctx.arc(w/2-7,-4,2.5,0,7);ctx.fill();
+  if(c.dead){ctx.fillStyle='rgba(0,0,0,.5)';ctx.beginPath();ctx.arc(0,0,12,0,7);ctx.fill();}
+  // башня — вращается отдельно (c.tur — угол относительно корпуса)
+  ctx.save();ctx.translate(-2,0);ctx.rotate(c.tur||0);
+  ctx.fillStyle=shade(col,-.25);ctx.fillRect(10,-1.8,30,3.6);              // ствол
+  ctx.fillStyle=shade(col,-.4);ctx.fillRect(36,-2.6,5,5.2);               // дульный тормоз
+  ctx.fillStyle=shade(col,-.15);ctx.fillRect(8,-3,5,6);                   // маска
+  ctx.fillStyle=c.dead?'#1e1d1a':shade(col,.12);ctx.beginPath();
+  ctx.moveTo(-12,-8);ctx.lineTo(4,-10);ctx.lineTo(11,-5);ctx.lineTo(11,5);ctx.lineTo(4,10);ctx.lineTo(-12,8);ctx.lineTo(-14,0);ctx.closePath();ctx.fill();
+  ctx.fillStyle=shade(col,-.1);ctx.fillRect(-15,-6,3,12);                 // корзина сзади башни
+  ctx.fillStyle=shade(col,-.3);ctx.beginPath();ctx.arc(-4,-3.5,3.2,0,7);ctx.fill(); // командирская башенка
+  ctx.fillStyle=shade(col,.25);ctx.beginPath();ctx.arc(-4,-3.5,2,0,7);ctx.fill();
+  ctx.fillStyle='#1a1a17';ctx.fillRect(-2,2,6,1.2);                       // пулемёт
+  ctx.restore();
+}
+
+// ---------- ГРУЗОВИК С СОЛДАТАМИ ----------
+function soldier(x,y,face){   // сидящий солдат в пропорциях пешехода (drawPed), чуть ужат, чтобы влезли 4 в ряд
+  ctx.save();ctx.translate(x,y);ctx.rotate(face*PI/2);ctx.scale(.85,.85);    // face: +1 — лицом к +y
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(1.5,1.5,6,8,0,0,7);ctx.fill();
+  ctx.fillStyle='#4b5a2e';ctx.beginPath();ctx.ellipse(0,0,5,8,0,0,7);ctx.fill();
+  ctx.fillStyle='#3a4623';ctx.beginPath();ctx.arc(-2,-4,1.8,0,7);ctx.arc(1.5,4.5,1.6,0,7);ctx.arc(-1,2,1.2,0,7);ctx.fill();
+  ctx.fillStyle='#4f5d33';ctx.beginPath();ctx.arc(0,0,5.2,0,7);ctx.fill();
+  ctx.fillStyle='#3a4623';ctx.beginPath();ctx.arc(-.6,-.6,3,0,7);ctx.fill();
+  ctx.restore();}
+const drawSoldierTop=(x,y,f)=>soldier(x,y,f);
+function drawArmyCar(c,w,h){  // армейский грузовик: массивный капот, кабина на двоих, открытый кузов на 6 (сидят c.troops)
+  const col=c.dead?'#2a2626':c.col,hood=13,cabL=13,cab=hood+cabL,bx=-w/2,bw=w-cab-3,hx=w/2-hood,cx=hx-cabL;
+  wheelsOut([w/2-7,-w/2+9,-w/2+19],h,9);
+  ctx.fillStyle='#1d1f1a';ctx.fillRect(cx-4,-h/2+5,5,h-10);                                   // рама
+  ctx.fillStyle=col;rr(cx,-h/2+1,cabL+2,h-2,3);ctx.fill();                                     // кабина
+  ctx.fillStyle=shade(col,-.12);rr(hx,-h/2,hood,h,3);ctx.fill();                               // капот во всю ширину, с крыльями
+  ctx.fillStyle=shade(col,-.08);rr(bx,-h/2,bw,h,2);ctx.fill();                                 // кузов
+  if(c.dead){ctx.fillStyle='#111';ctx.fillRect(bx+3,-h/2+3,bw-6,h-6);ctx.fillRect(cx+2,-h/2+4,cab-6,h-8);return;}
+  // капот: крылья по бокам, выпуклая середина с рёбрами, бампер и решётка
+  ctx.fillStyle=shade(col,-.28);ctx.fillRect(hx+1,-h/2+4.5,hood-3,1);ctx.fillRect(hx+1,h/2-5.5,hood-3,1);
+  ctx.fillStyle=shade(col,.08);rr(hx+1,-h/2+5.5,hood-3,h-11,2);ctx.fill();
+  ctx.fillStyle=shade(col,-.2);for(let y=-4;y<=4;y+=4)ctx.fillRect(hx+3,y-.4,hood-7,.8);
+  ctx.fillStyle='#22261a';ctx.fillRect(w/2-2.5,-h/2+4,2,h-8);                                  // решётка
+  ctx.fillStyle='#16180f';ctx.fillRect(w/2-.8,-h/2+1,1.6,h-2);                                 // бампер
+  ctx.fillStyle='#fff6c2';ctx.beginPath();ctx.arc(w/2-3,-h/2+2.8,2,0,7);ctx.arc(w/2-3,h/2-2.8,2,0,7);ctx.fill();   // круглые фары на крыльях
+  // кабина: лобовое, крыша, зеркала
+  ctx.fillStyle='#1c2833';ctx.fillRect(hx-3,-h/2+3,3,h-6);
+  ctx.fillStyle=shade(col,.18);ctx.fillRect(cx+2,-h/2+3,cabL-6,h-6);
+  ctx.fillStyle='#0f1210';ctx.fillRect(hx-3,-h/2-1.5,2.5,1.5);ctx.fillRect(hx-3,h/2,2.5,1.5);
+  // кузов
+  ctx.fillStyle='#3a3226';ctx.fillRect(bx+2,-h/2+2,bw-4,h-4);
+  ctx.fillStyle='#2e281e';for(let x=bx+5;x<bx+bw-2;x+=4)ctx.fillRect(x,-h/2+2,.8,h-4);
+  ctx.fillStyle=shade(col,-.2);ctx.fillRect(bx,-h/2,bw,2);ctx.fillRect(bx,h/2-2,bw,2);ctx.fillRect(bx,-h/2,2,h);ctx.fillRect(bx+bw-2,-h/2,2,h);
+  ctx.fillStyle='#6b5d40';for(let x=bx+8;x<bx+bw-3;x+=12)ctx.fillRect(x,-h/2+1,1.2,h-2);
+  const n=Math.min(6,c.troops|0);   // рисуем ровно столько, сколько сидит в кузове (3 на лавку)
+  for(let i=0;i<n;i++){const row=i%2?1:-1,k=i>>1;drawSoldierTop(bx+bw-10-k*(bw-20)/2,row*(h/2-7),-row);}
+  ctx.fillStyle='#a01818';ctx.fillRect(-w/2,-h/2+2,2,4);ctx.fillRect(-w/2,h/2-6,2,4);         // стопы
+}
+function drawArmy(c){drawArmyCar(c,c.spec.w,c.spec.h);}
+
+const DRAW={swat:drawSwat,fbi:drawFbi,tank:drawTank,army:drawArmy};
+function drawVehicle(c){
+  const w=c.spec.w,h=c.spec.h;
+  ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);
+  ctx.fillStyle='rgba(0,0,0,.35)';rr(-w/2+3,-h/2+4,w,h,5);ctx.fill();
+  DRAW[c.type](c);
+  ctx.restore();
+  if(!c.noGlow&&c.siren&&!c.dead&&(c.type==='swat'||c.type==='fbi')){const f=(time*8|0)%2===0;ctx.fillStyle=f?'rgba(255,40,40,.13)':'rgba(60,90,255,.13)';ctx.beginPath();ctx.arc(c.x,c.y,52,0,7);ctx.fill();}
+}
+
+// ===== сцена превью =====
+const types=['swat','fbi','tank','army'],names=['Фургон спецназа','Джип ФБР','Танк','Грузовик с солдатами'];
+const big=types.map((t,i)=>({type:t,troops:t==='army'?6:0,spec:SPECS[t],col:COL[t],x:0,y:0,a:0,tur:0,odo:0,siren:true,dead:false,noGlow:true}));
+const small=types.map(t=>({type:t,troops:t==='army'?6:0,spec:SPECS[t],col:COL[t],x:0,y:540,a:0,tur:0,odo:0,siren:true,dead:false}));
+let rot=false,dead=false,siren=true,last=0;
+const tg=(id,fn)=>document.getElementById(id).onclick=e=>{fn();e.target.classList.toggle('on');};
+document.getElementById('bOut').onclick=e=>{for(const c of[big[3],small[3]])c.troops=c.troops>0?c.troops-1:6;e.target.textContent='Солдат: '+big[3].troops+(big[3].troops?' (−1)':' (посадить)');};
+tg('bRot',()=>rot=!rot);tg('bSir',()=>siren=!siren);tg('bDead',()=>dead=!dead);
+
+function frame(t){
+  const dt=Math.min(.05,(t-last)/1000||0);last=t;time+=dt;
+  ctx.fillStyle='#2b2d31';ctx.fillRect(0,0,cv.width,cv.height);
+  // разметка дороги внизу
+  ctx.fillStyle='#3a3c41';ctx.fillRect(0,490,cv.width,100);
+  ctx.fillStyle='#d8d8d8';for(let x=((-time*60)%40);x<cv.width;x+=40)ctx.fillRect(x,539,20,2);
+  ctx.font='13px system-ui';ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  big.forEach((c,i)=>{
+    const cx=125+i*250,cy=230;
+    c.siren=siren;c.dead=dead;c.a=rot?time*.5:0;c.odo+=dt*20;
+    c.tur=c.type==='tank'?Math.sin(time*.7)*.9:0;
+    ctx.save();ctx.translate(cx,cy);ctx.scale(3,3);ctx.translate(-cx,-cy);c.x=cx;c.y=cy;drawVehicle(c);ctx.restore();
+    ctx.fillStyle='#bbb';ctx.fillText(names[i],cx,410);
+    ctx.fillStyle='#777';ctx.fillText(c.spec.w+'×'+c.spec.h+' · hp '+c.spec.hp,cx,428);
+  });
+  // в игровом масштабе — едут по дороге
+  small.forEach((c,i)=>{c.siren=siren;c.dead=dead;c.odo+=dt*40;c.x=((time*70+i*250)%(cv.width+120))-60;c.y=i%2?555:525;
+    c.tur=c.type==='tank'?Math.sin(time)*.6:0;drawVehicle(c);});
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></body></html>

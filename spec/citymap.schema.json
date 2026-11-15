@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://citymap.local/schema/citymap.schema.json",
+  "title": "CityMap — исходный документ карты, версия 2",
+  "description": "Редактируемый формат: контрольные точки и параметры. Геометрия кривых строится по алгоритмам из spec/FORMAT.md. Ссылочная целостность (уникальность id, существование typeId) проверяется валидатором редактора, не схемой.",
+  "type": "object",
+  "required": ["format", "version", "meta", "buildingTypes", "roads", "terrain", "buildings", "districts"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "citymap" },
+    "version": { "const": 2 },
+    "meta": { "$ref": "#/$defs/meta" },
+    "propDefs": { "type": "array", "items": { "$ref": "#/$defs/propDef" } },
+    "buildingTypes": { "type": "array", "items": { "$ref": "#/$defs/buildingType" } },
+    "roads": { "type": "array", "items": { "$ref": "#/$defs/road" } },
+    "terrain": { "type": "array", "items": { "$ref": "#/$defs/terrain" } },
+    "buildings": { "type": "array", "items": { "$ref": "#/$defs/building" } },
+    "districts": { "type": "array", "items": { "$ref": "#/$defs/district" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,64}$" },
+    "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "meters": { "type": "number", "minimum": 0 },
+    "angle": { "type": "number", "minimum": 0, "exclusiveMaximum": 360, "description": "Градусы, по часовой стрелке на экране (y вниз)" },
+    "props": {
+      "type": "object",
+      "description": "Произвольные данные для движка. Значения — только скаляры.",
+      "propertyNames": { "minLength": 1, "maxLength": 64 },
+      "additionalProperties": { "type": ["string", "number", "boolean"] }
+    },
+    "point": {
+      "type": "object",
+      "required": ["x", "y"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "r": { "type": "number", "minimum": 0, "description": "Только для дорог с corner=fillet: свой радиус скругления в этом узле" }
+      }
+    },
+    "crs": {
+      "type": "object",
+      "required": ["units", "axes", "rotation", "origin"],
+      "additionalProperties": false,
+      "properties": {
+        "units": { "const": "m" },
+        "axes": { "const": "x-right-y-down" },
+        "rotation": { "const": "deg-cw" },
+        "origin": { "const": "top-left" }
+      }
+    },
+    "underlay": {
+      "type": "object",
+      "description": "Растровая подложка (снимок, скан, схема). Мир = (x, y) + R(rotation) · (px · metersPerPixel, py · metersPerPixel).",
+      "required": ["id", "src", "widthPx", "heightPx", "x", "y", "metersPerPixel"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "src": { "type": "string", "minLength": 1, "description": "Относительный путь от файла карты, URL или data: URI" },
+        "widthPx": { "type": "integer", "minimum": 1 },
+        "heightPx": { "type": "integer", "minimum": 1 },
+        "x": { "type": "number", "description": "Положение левого верхнего пикселя в метрах" },
+        "y": { "type": "number" },
+        "metersPerPixel": { "type": "number", "exclusiveMinimum": 0 },
+        "rotation": { "type": "number", "default": 0, "description": "Градусы по часовой стрелке вокруг левого верхнего пикселя" },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.5 },
+        "visible": { "type": "boolean", "default": true },
+        "locked": { "type": "boolean", "default": true }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "required": ["name", "width", "height", "gridSize", "crs"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "width": { "type": "number", "exclusiveMinimum": 0, "description": "Размер карты в метрах по x" },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "gridSize": { "type": "number", "exclusiveMinimum": 0 },
+        "crs": { "$ref": "#/$defs/crs" },
+        "underlays": { "type": "array", "items": { "$ref": "#/$defs/underlay" } }
+      }
+    },
+    "propDef": {
+      "type": "object",
+      "description": "Объявление известного ключа props: тип, значение по умолчанию, описание.",
+      "required": ["entity", "key", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "entity": { "enum": ["road", "terrain", "buildingType", "building", "district"] },
+        "key": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "enum": ["string", "int", "number", "bool", "enum"] },
+        "values": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Допустимые значения для type=enum" },
+        "default": { "type": ["string", "number", "boolean"] },
+        "description": { "type": "string" }
+      },
+      "if": { "properties": { "type": { "const": "enum" } } },
+      "then": { "required": ["values"] }
+    },
+    "buildingFields": {
+      "type": "object",
+      "properties": {
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "depth": { "type": "number", "exclusiveMinimum": 0 },
+        "floors": { "type": "integer", "minimum": 1 },
+        "floorHeight": { "type": "number", "exclusiveMinimum": 0 },
+        "color": { "$ref": "#/$defs/color" },
+        "roof": { "enum": ["flat", "pitched", "hip"] }
+      }
+    },
+    "buildingType": {
+      "type": "object",
+      "required": ["id", "name", "width", "depth", "floors", "floorHeight", "color", "roof", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "width": { "$ref": "#/$defs/buildingFields/properties/width" },
+        "depth": { "$ref": "#/$defs/buildingFields/properties/depth" },
+        "floors": { "$ref": "#/$defs/buildingFields/properties/floors" },
+        "floorHeight": { "$ref": "#/$defs/buildingFields/properties/floorHeight" },
+        "color": { "$ref": "#/$defs/color" },
+        "roof": { "$ref": "#/$defs/buildingFields/properties/roof" },
+        "asset": {
+          "type": "object",
+          "description": "Ссылки на ресурсы движка для этого типа",
+          "additionalProperties": false,
+          "properties": {
+            "model": { "type": "string" },
+            "material": { "type": "string" },
+            "icon": { "type": "string" }
+          }
+        },
+        "props": { "$ref": "#/$defs/props" }
+      }
+    },
+    "building": {
+      "type": "object",
+      "required": ["id", "typeId", "x", "y", "rot", "overrides", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "typeId": { "$ref": "#/$defs/id" },
+        "x": { "type": "number", "description": "Центр пятна застройки" },
+        "y": { "type": "number" },
+        "rot": { "$ref": "#/$defs/angle" },
+        "overrides": { "allOf": [{ "$ref": "#/$defs/buildingFields" }], "unevaluatedProperties": false },
+        "footprint": {
+          "type": "array", "minItems": 3,
+          "description": "Необязательный контур сложной формы (Г, П, дуга...). Точки в долях итоговой ширины (x) и глубины (y) в локальных осях здания, от −0.5 до 0.5; замыкание подразумевается. Без него здание — прямоугольник width × depth",
+          "items": {
+            "type": "object", "required": ["x", "y"], "additionalProperties": false,
+            "properties": { "x": { "type": "number", "minimum": -0.5, "maximum": 0.5 }, "y": { "type": "number", "minimum": -0.5, "maximum": 0.5 } }
+          }
+        },
+        "props": { "$ref": "#/$defs/props" }
+      }
+    },
+    "road": {
+      "type": "object",
+      "required": ["id", "name", "preset", "width", "lanes", "sidewalk", "direction", "surface", "corner", "radius", "points", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "preset": { "type": "string", "description": "highway | avenue | street | lane | alley | path | custom (или свой ключ)" },
+        "width": { "type": "number", "exclusiveMinimum": 0, "description": "Ширина проезжей части, м" },
+        "lanes": { "type": "integer", "minimum": 0 },
+        "sidewalk": { "$ref": "#/$defs/meters", "description": "Ширина тротуара с каждой стороны, м" },
+        "direction": { "enum": ["two-way", "forward", "backward"] },
+        "surface": { "enum": ["asphalt", "paving", "dirt"] },
+        "corner": { "enum": ["sharp", "fillet", "spline"] },
+        "radius": { "$ref": "#/$defs/meters", "description": "Радиус скругления по умолчанию для corner=fillet" },
+        "points": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/point" } },
+        "props": { "$ref": "#/$defs/props" }
+      }
+    },
+    "terrain": {
+      "type": "object",
+      "required": ["id", "kind", "name", "smooth", "elevation", "points", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "enum": ["plaza", "sand", "hill", "park", "forest", "lake", "river"] },
+        "name": { "type": "string" },
+        "smooth": { "type": "boolean", "description": "true — сплайн Катмулла–Рома через точки" },
+        "width": { "type": "number", "exclusiveMinimum": 0, "description": "Только для линейных видов (river)" },
+        "elevation": { "type": "number", "description": "Отметка высоты, м (для воды — отрицательная глубина)" },
+        "points": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/point" } },
+        "props": { "$ref": "#/$defs/props" }
+      },
+      "if": { "properties": { "kind": { "const": "river" } } },
+      "then": { "required": ["width"] },
+      "else": { "properties": { "points": { "minItems": 3 }, "width": false } }
+    },
+    "district": {
+      "type": "object",
+      "required": ["id", "name", "color", "smooth", "points", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "color": { "$ref": "#/$defs/color" },
+        "smooth": { "type": "boolean" },
+        "points": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/point" } },
+        "props": { "$ref": "#/$defs/props" }
+      }
+    }
+  }
+}

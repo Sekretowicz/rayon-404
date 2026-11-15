@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://citymap.local/schema/citymap-baked.schema.json",
+  "title": "CityMap — экспорт для движка, версия 2",
+  "description": "Только чтение. Вся геометрия уже построена (ломаные массивами [x, y]); движку не нужно повторять алгоритмы кривых.",
+  "type": "object",
+  "required": ["format", "version", "generator", "meta", "roads", "roadGraph", "terrain", "buildingTypes", "buildings", "districts"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "citymap-baked" },
+    "version": { "const": 2 },
+    "generator": { "type": "string" },
+    "meta": {
+      "type": "object",
+      "required": ["name", "width", "height", "crs"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "crs": { "$ref": "citymap.schema.json#/$defs/crs" }
+      }
+    },
+    "propDefs": { "type": "array", "items": { "$ref": "citymap.schema.json#/$defs/propDef" } },
+    "roads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "preset", "width", "lanes", "sidewalk", "direction", "surface", "length", "centerline", "leftEdge", "rightEdge", "props"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string" },
+          "preset": { "type": "string" },
+          "width": { "type": "number" },
+          "lanes": { "type": "integer" },
+          "sidewalk": { "type": "number" },
+          "direction": { "enum": ["two-way", "forward", "backward"] },
+          "surface": { "enum": ["asphalt", "paving", "dirt"] },
+          "length": { "type": "number" },
+          "centerline": { "$ref": "#/$defs/polyline" },
+          "leftEdge": { "$ref": "#/$defs/polyline", "description": "Кромка проезжей части слева по ходу точек" },
+          "rightEdge": { "$ref": "#/$defs/polyline" },
+          "props": { "$ref": "#/$defs/props" }
+        }
+      }
+    },
+    "roadGraph": {
+      "type": "object",
+      "required": ["nodes", "edges"],
+      "additionalProperties": false,
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "x", "y", "roads", "junction"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "x": { "type": "number" },
+              "y": { "type": "number" },
+              "roads": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+              "junction": { "type": "boolean", "description": "Узел принадлежит нескольким дорогам" }
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "road", "from", "to", "length", "width", "lanes", "oneway", "points"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "road": { "$ref": "#/$defs/id" },
+              "from": { "type": "string" },
+              "to": { "type": "string" },
+              "length": { "type": "number" },
+              "width": { "type": "number" },
+              "lanes": { "type": "integer" },
+              "oneway": { "enum": [null, "forward", "backward"], "description": "forward: from→to, backward: to→from, null: в обе стороны" },
+              "points": { "$ref": "#/$defs/polyline" }
+            }
+          }
+        }
+      }
+    },
+    "terrain": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "name", "shape", "elevation", "props"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "kind": { "type": "string" },
+          "name": { "type": "string" },
+          "shape": { "enum": ["polygon", "line"] },
+          "elevation": { "type": "number" },
+          "outline": { "$ref": "#/$defs/polyline", "description": "Для shape=polygon; замыкание подразумевается" },
+          "area": { "type": "number" },
+          "centerline": { "$ref": "#/$defs/polyline", "description": "Для shape=line" },
+          "width": { "type": "number" },
+          "length": { "type": "number" },
+          "props": { "$ref": "#/$defs/props" }
+        },
+        "oneOf": [
+          { "properties": { "shape": { "const": "polygon" } }, "required": ["outline", "area"] },
+          { "properties": { "shape": { "const": "line" } }, "required": ["centerline", "width", "length"] }
+        ]
+      }
+    },
+    "buildingTypes": { "type": "array", "items": { "$ref": "citymap.schema.json#/$defs/buildingType" } },
+    "buildings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "typeId", "typeName", "x", "y", "rot", "width", "depth", "floors", "floorHeight", "height", "roof", "color", "overridden", "footprint", "district", "props"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "typeId": { "$ref": "#/$defs/id" },
+          "typeName": { "type": "string" },
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "rot": { "type": "number" },
+          "width": { "type": "number" },
+          "depth": { "type": "number" },
+          "floors": { "type": "integer" },
+          "floorHeight": { "type": "number" },
+          "height": { "type": "number" },
+          "roof": { "enum": ["flat", "pitched", "hip"] },
+          "color": { "type": "string" },
+          "overridden": { "type": "array", "items": { "type": "string" } },
+          "footprint": { "$ref": "#/$defs/polyline", "minItems": 4, "maxItems": 4, "description": "Углы в порядке локальных координат (−w/2,−d/2), (+w/2,−d/2), (+w/2,+d/2), (−w/2,+d/2); первые два — сторона фасада" },
+          "outline": { "$ref": "#/$defs/polyline", "minItems": 3, "description": "Только у зданий с footprint: настоящий контур в координатах карты, замыкание подразумевается. footprint тогда — описанный прямоугольник" },
+          "district": { "type": ["string", "null"] },
+          "props": { "$ref": "#/$defs/props" }
+        }
+      }
+    },
+    "districts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "color", "outline", "area", "buildings", "props"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string" },
+          "color": { "type": "string" },
+          "outline": { "$ref": "#/$defs/polyline" },
+          "area": { "type": "number" },
+          "buildings": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+          "props": { "$ref": "#/$defs/props" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "$ref": "citymap.schema.json#/$defs/id" },
+    "props": { "$ref": "citymap.schema.json#/$defs/props" },
+    "polyline": {
+      "type": "array",
+      "items": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }], "minItems": 2, "maxItems": 2 }
+    }
+  }
+}

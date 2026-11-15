@@ -1,0 +1,7460 @@
+{
+ "format": "citymap",
+ "version": 2,
+ "meta": {
+  "name": "Фрагмент OSM (Щербинка)",
+  "width": 1149.74,
+  "height": 997.54,
+  "gridSize": 5,
+  "crs": {
+   "units": "m",
+   "axes": "x-right-y-down",
+   "rotation": "deg-cw",
+   "origin": "top-left"
+  },
+  "underlays": []
+ },
+ "propDefs": [
+  {
+   "entity": "road",
+   "key": "osm",
+   "type": "string",
+   "description": "Источник: OSM way/<id>. Данные © участники OpenStreetMap, ODbL"
+  },
+  {
+   "entity": "road",
+   "key": "highway",
+   "type": "string",
+   "description": "Исходный тег highway"
+  },
+  {
+   "entity": "building",
+   "key": "osm",
+   "type": "string",
+   "description": "Источник: OSM way/<id>"
+  },
+  {
+   "entity": "building",
+   "key": "footprint_fill",
+   "type": "number",
+   "description": "Доля площади настоящего контура в прямоугольнике; < 0.8 — здание сложной формы"
+  },
+  {
+   "entity": "building",
+   "key": "addr_street",
+   "type": "string",
+   "description": "Улица"
+  },
+  {
+   "entity": "building",
+   "key": "addr_housenumber",
+   "type": "string",
+   "description": "Номер дома"
+  },
+  {
+   "entity": "terrain",
+   "key": "osm",
+   "type": "string",
+   "description": "Источник OSM"
+  },
+  {
+   "entity": "district",
+   "key": "osm",
+   "type": "string",
+   "description": "Источник OSM"
+  },
+  {
+   "entity": "building",
+   "key": "series",
+   "type": "string",
+   "description": "Серия / типовой проект; пусто — не установлен"
+  },
+  {
+   "entity": "building",
+   "key": "series_group",
+   "type": "enum",
+   "values": [
+    "1-206",
+    "1-464D",
+    "1-464",
+    "1-447",
+    "postwar_pitched",
+    "unique"
+   ],
+   "description": "Группа домов одного типа (общий набор модулей)"
+  },
+  {
+   "entity": "building",
+   "key": "series_confidence",
+   "type": "enum",
+   "values": [
+    "known",
+    "medium_high",
+    "medium",
+    "low_medium",
+    "low",
+    "unknown"
+   ],
+   "description": "Уверенность в серии (unknown — тип отдельный, номер не найден)"
+  },
+  {
+   "entity": "building",
+   "key": "series_source",
+   "type": "string",
+   "description": "Откуда взята серия"
+  },
+  {
+   "entity": "building",
+   "key": "series_note",
+   "type": "string",
+   "description": "Примечание к серии"
+  }
+ ],
+ "buildingTypes": [
+  {
+   "id": "bt_apartments",
+   "name": "Жилой дом",
+   "width": 60,
+   "depth": 12,
+   "floors": 5,
+   "floorHeight": 2.8,
+   "color": "#c6ccd3",
+   "roof": "flat",
+   "props": {}
+  },
+  {
+   "id": "bt_generic",
+   "name": "Здание (без уточнения)",
+   "width": 20,
+   "depth": 12,
+   "floors": 2,
+   "floorHeight": 3,
+   "color": "#cbbba3",
+   "roof": "flat",
+   "props": {}
+  },
+  {
+   "id": "bt_kiosk",
+   "name": "Киоск",
+   "width": 4,
+   "depth": 3,
+   "floors": 1,
+   "floorHeight": 3,
+   "color": "#a9d1b3",
+   "roof": "flat",
+   "props": {}
+  },
+  {
+   "id": "bt_school",
+   "name": "Школа",
+   "width": 60,
+   "depth": 20,
+   "floors": 3,
+   "floorHeight": 3.6,
+   "color": "#e8a87c",
+   "roof": "flat",
+   "props": {}
+  },
+  {
+   "id": "bt_shop",
+   "name": "Магазин",
+   "width": 30,
+   "depth": 20,
+   "floors": 1,
+   "floorHeight": 4.5,
+   "color": "#9fc3c9",
+   "roof": "flat",
+   "props": {}
+  },
+  {
+   "id": "bt_dormitory",
+   "name": "Общежитие",
+   "width": 40,
+   "depth": 12,
+   "floors": 5,
+   "floorHeight": 2.8,
+   "color": "#c9c1d8",
+   "roof": "flat",
+   "props": {}
+  },
+  {
+   "id": "bt_kindergarten",
+   "name": "Детский сад",
+   "width": 40,
+   "depth": 25,
+   "floors": 2,
+   "floorHeight": 3.2,
+   "color": "#f2d27a",
+   "roof": "flat",
+   "props": {}
+  },
+  {
+   "id": "bt_house",
+   "name": "Частный дом",
+   "width": 10,
+   "depth": 9,
+   "floors": 2,
+   "floorHeight": 3,
+   "color": "#e2b98f",
+   "roof": "pitched",
+   "props": {}
+  },
+  {
+   "id": "bt_industrial",
+   "name": "Производственное",
+   "width": 50,
+   "depth": 30,
+   "floors": 1,
+   "floorHeight": 6,
+   "color": "#b5a99a",
+   "roof": "flat",
+   "props": {}
+  }
+ ],
+ "roads": [
+  {
+   "id": "r_30067392",
+   "name": "Молодёжная улица",
+   "preset": "street",
+   "width": 8,
+   "lanes": 2,
+   "sidewalk": 3,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 12,
+   "points": [
+    {
+     "x": 944.53,
+     "y": 997.54
+    },
+    {
+     "x": 955.73,
+     "y": 948.98
+    },
+    {
+     "x": 967.42,
+     "y": 889.63
+    },
+    {
+     "x": 967.87,
+     "y": 886.94
+    },
+    {
+     "x": 969.76,
+     "y": 875.72
+    },
+    {
+     "x": 971.99,
+     "y": 862.49
+    },
+    {
+     "x": 972.8,
+     "y": 854.58
+    },
+    {
+     "x": 974.2,
+     "y": 840.72
+    },
+    {
+     "x": 974.78,
+     "y": 834.96
+    },
+    {
+     "x": 983.01,
+     "y": 750.55
+    },
+    {
+     "x": 992.99,
+     "y": 636.75
+    }
+   ],
+   "props": {
+    "osm": "way/30067392",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "id": "r_30067395",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "paving",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 777.86,
+     "y": 262.51
+    },
+    {
+     "x": 775.6,
+     "y": 256.59
+    },
+    {
+     "x": 759.64,
+     "y": 245.6
+    },
+    {
+     "x": 708.87,
+     "y": 210.68
+    },
+    {
+     "x": 696.9,
+     "y": 204.7
+    },
+    {
+     "x": 609.06,
+     "y": 182.34
+    },
+    {
+     "x": 562.98,
+     "y": 169.58
+    }
+   ],
+   "props": {
+    "osm": "way/30067395",
+    "highway": "footway"
+   }
+  },
+  {
+   "id": "r_40141755",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "paving",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 777.49,
+     "y": 554.94
+    },
+    {
+     "x": 807.44,
+     "y": 479.43
+    },
+    {
+     "x": 812.06,
+     "y": 470.31
+    },
+    {
+     "x": 824.14,
+     "y": 446.45
+    }
+   ],
+   "props": {
+    "osm": "way/40141755",
+    "highway": "footway"
+   }
+  },
+  {
+   "id": "r_40291453",
+   "name": "",
+   "preset": "lane",
+   "width": 5,
+   "lanes": 1,
+   "sidewalk": 1.5,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 777.86,
+     "y": 262.51
+    },
+    {
+     "x": 873.18,
+     "y": 302.6
+    },
+    {
+     "x": 880.07,
+     "y": 307.65
+    },
+    {
+     "x": 963.36,
+     "y": 341.41
+    },
+    {
+     "x": 927.14,
+     "y": 436.47
+    }
+   ],
+   "props": {
+    "osm": "way/40291453",
+    "highway": "service"
+   }
+  },
+  {
+   "id": "r_40291455",
+   "name": "",
+   "preset": "lane",
+   "width": 5,
+   "lanes": 1,
+   "sidewalk": 1.5,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 983.39,
+     "y": 504.75
+    },
+    {
+     "x": 984.91,
+     "y": 497.61
+    },
+    {
+     "x": 995.18,
+     "y": 459.73
+    },
+    {
+     "x": 927.14,
+     "y": 436.47
+    },
+    {
+     "x": 845.53,
+     "y": 405.39
+    }
+   ],
+   "props": {
+    "osm": "way/40291455",
+    "highway": "service"
+   }
+  },
+  {
+   "id": "r_40291458",
+   "name": "",
+   "preset": "lane",
+   "width": 5,
+   "lanes": 1,
+   "sidewalk": 1.5,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 879.83,
+     "y": 320.22
+    },
+    {
+     "x": 868.56,
+     "y": 347.69
+    },
+    {
+     "x": 845.53,
+     "y": 405.39
+    },
+    {
+     "x": 824.14,
+     "y": 446.45
+    }
+   ],
+   "props": {
+    "osm": "way/40291458",
+    "highway": "service"
+   }
+  },
+  {
+   "id": "r_40291462",
+   "name": "",
+   "preset": "lane",
+   "width": 5,
+   "lanes": 1,
+   "sidewalk": 1.5,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 752.46,
+     "y": 420.73
+    },
+    {
+     "x": 793.32,
+     "y": 317.91
+    }
+   ],
+   "props": {
+    "osm": "way/40291462",
+    "highway": "service"
+   }
+  },
+  {
+   "id": "r_40291464",
+   "name": "",
+   "preset": "lane",
+   "width": 5,
+   "lanes": 1,
+   "sidewalk": 1.5,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 868.56,
+     "y": 347.69
+    },
+    {
+     "x": 824.16,
+     "y": 330.98
+    },
+    {
+     "x": 809.25,
+     "y": 324.89
+    },
+    {
+     "x": 793.32,
+     "y": 317.91
+    },
+    {
+     "x": 762.32,
+     "y": 303.71
+    }
+   ],
+   "props": {
+    "osm": "way/40291464",
+    "highway": "service"
+   }
+  },
+  {
+   "id": "r_40291465",
+   "name": "",
+   "preset": "lane",
+   "width": 5,
+   "lanes": 1,
+   "sidewalk": 1.5,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 879.83,
+     "y": 320.22
+    },
+    {
+     "x": 880.07,
+     "y": 307.65
+    }
+   ],
+   "props": {
+    "osm": "way/40291465",
+    "highway": "service"
+   }
+  },
+  {
+   "id": "r_40309247",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 926.04,
+     "y": 192.7
+    },
+    {
+     "x": 920.69,
+     "y": 202.11
+    },
+    {
+     "x": 910.93,
+     "y": 202.67
+    },
+    {
+     "x": 895.86,
+     "y": 240.06
+    },
+    {
+     "x": 883.86,
+     "y": 270.76
+    },
+    {
+     "x": 876.6,
+     "y": 277.45
+    },
+    {
+     "x": 870.92,
+     "y": 290.06
+    },
+    {
+     "x": 870.56,
+     "y": 297.79
+    },
+    {
+     "x": 873.18,
+     "y": 302.6
+    }
+   ],
+   "props": {
+    "osm": "way/40309247",
+    "highway": "footway"
+   }
+  },
+  {
+   "id": "r_50052901",
+   "name": "",
+   "preset": "taxiway",
+   "width": 18,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 30,
+   "points": [
+    {
+     "x": 0.0,
+     "y": 852.83
+    },
+    {
+     "x": 47.1,
+     "y": 674.21
+    },
+    {
+     "x": 51.08,
+     "y": 659.32
+    },
+    {
+     "x": 52.69,
+     "y": 643.35
+    },
+    {
+     "x": 52.27,
+     "y": 629.06
+    },
+    {
+     "x": 51.29,
+     "y": 620.75
+    },
+    {
+     "x": 48.46,
+     "y": 609.79
+    },
+    {
+     "x": 44.05,
+     "y": 596.6
+    },
+    {
+     "x": 36.34,
+     "y": 581.47
+    },
+    {
+     "x": 31.39,
+     "y": 572.13
+    },
+    {
+     "x": 20.88,
+     "y": 552.31
+    },
+    {
+     "x": 5.65,
+     "y": 523.59
+    },
+    {
+     "x": 0.0,
+     "y": 512.93
+    }
+   ],
+   "props": {
+    "osm": "way/50052901"
+   }
+  },
+  {
+   "id": "r_72858216",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "paving",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 779.39,
+     "y": 997.54
+    },
+    {
+     "x": 726.8,
+     "y": 940.46
+    },
+    {
+     "x": 691.46,
+     "y": 869.28
+    }
+   ],
+   "props": {
+    "osm": "way/72858216",
+    "highway": "footway"
+   }
+  },
+  {
+   "id": "r_72858223",
+   "name": "",
+   "preset": "street",
+   "width": 8,
+   "lanes": 2,
+   "sidewalk": 3,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 12,
+   "points": [
+    {
+     "x": 11.6,
+     "y": 351.14
+    },
+    {
+     "x": 89.09,
+     "y": 307.96
+    },
+    {
+     "x": 180.25,
+     "y": 261.81
+    },
+    {
+     "x": 246.66,
+     "y": 231.54
+    },
+    {
+     "x": 309.53,
+     "y": 197.23
+    },
+    {
+     "x": 330.56,
+     "y": 182.89
+    },
+    {
+     "x": 342.37,
+     "y": 177.31
+    },
+    {
+     "x": 354.94,
+     "y": 181.33
+    },
+    {
+     "x": 403.06,
+     "y": 175.25
+    },
+    {
+     "x": 453.89,
+     "y": 144.81
+    },
+    {
+     "x": 488.8,
+     "y": 104.58
+    },
+    {
+     "x": 510.22,
+     "y": 84.61
+    },
+    {
+     "x": 518.96,
+     "y": 67.04
+    },
+    {
+     "x": 532.51,
+     "y": 22.41
+    },
+    {
+     "x": 532.75,
+     "y": 0.0
+    }
+   ],
+   "props": {
+    "osm": "way/72858223",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "id": "r_72858225",
+   "name": "",
+   "preset": "street",
+   "width": 8,
+   "lanes": 2,
+   "sidewalk": 3,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 12,
+   "points": [
+    {
+     "x": 342.37,
+     "y": 177.31
+    },
+    {
+     "x": 336.24,
+     "y": 168.4
+    },
+    {
+     "x": 327.83,
+     "y": 156.31
+    },
+    {
+     "x": 288.52,
+     "y": 88.69
+    },
+    {
+     "x": 279.32,
+     "y": 70.59
+    },
+    {
+     "x": 275.6,
+     "y": 61.48
+    },
+    {
+     "x": 270.2,
+     "y": 47.52
+    },
+    {
+     "x": 264.55,
+     "y": 16.9
+    },
+    {
+     "x": 260.26,
+     "y": 0.0
+    }
+   ],
+   "props": {
+    "osm": "way/72858225",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "id": "r_72858229",
+   "name": "",
+   "preset": "street",
+   "width": 8,
+   "lanes": 2,
+   "sidewalk": 3,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 12,
+   "points": [
+    {
+     "x": 342.37,
+     "y": 177.31
+    },
+    {
+     "x": 352.13,
+     "y": 172.57
+    },
+    {
+     "x": 365.22,
+     "y": 164.37
+    },
+    {
+     "x": 371.52,
+     "y": 160.65
+    },
+    {
+     "x": 376.53,
+     "y": 155.14
+    },
+    {
+     "x": 378.71,
+     "y": 134.51
+    },
+    {
+     "x": 382.94,
+     "y": 93.76
+    },
+    {
+     "x": 377.78,
+     "y": 0.0
+    }
+   ],
+   "props": {
+    "osm": "way/72858229",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "id": "r_109860785",
+   "name": "Остафьевская улица",
+   "preset": "street",
+   "width": 8,
+   "lanes": 2,
+   "sidewalk": 3,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 12,
+   "points": [
+    {
+     "x": 447.88,
+     "y": 664.66
+    },
+    {
+     "x": 729.34,
+     "y": 718.98
+    },
+    {
+     "x": 913.98,
+     "y": 761.48
+    }
+   ],
+   "props": {
+    "osm": "way/109860785",
+    "highway": "residential"
+   }
+  },
+  {
+   "id": "r_109861639",
+   "name": "Флотская улица",
+   "preset": "street",
+   "width": 8,
+   "lanes": 2,
+   "sidewalk": 3,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 12,
+   "points": [
+    {
+     "x": 859.02,
+     "y": 900.83
+    },
+    {
+     "x": 881.59,
+     "y": 843.6
+    },
+    {
+     "x": 902.06,
+     "y": 791.72
+    },
+    {
+     "x": 913.98,
+     "y": 761.48
+    },
+    {
+     "x": 968.75,
+     "y": 628.07
+    }
+   ],
+   "props": {
+    "osm": "way/109861639",
+    "highway": "residential"
+   }
+  },
+  {
+   "id": "r_109861641",
+   "name": "Берёзовая улица",
+   "preset": "street",
+   "width": 8,
+   "lanes": 2,
+   "sidewalk": 3,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 12,
+   "points": [
+    {
+     "x": 421.23,
+     "y": 813.16
+    },
+    {
+     "x": 616.19,
+     "y": 853.58
+    },
+    {
+     "x": 691.46,
+     "y": 869.28
+    },
+    {
+     "x": 825.83,
+     "y": 894.57
+    },
+    {
+     "x": 859.02,
+     "y": 900.83
+    }
+   ],
+   "props": {
+    "osm": "way/109861641",
+    "highway": "residential"
+   }
+  },
+  {
+   "id": "r_155879890",
+   "name": "",
+   "preset": "lane",
+   "width": 5,
+   "lanes": 1,
+   "sidewalk": 1.5,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 752.46,
+     "y": 420.73
+    },
+    {
+     "x": 726.6,
+     "y": 407.49
+    },
+    {
+     "x": 724.15,
+     "y": 403.38
+    },
+    {
+     "x": 723.71,
+     "y": 397.49
+    },
+    {
+     "x": 762.32,
+     "y": 303.71
+    },
+    {
+     "x": 777.86,
+     "y": 262.51
+    }
+   ],
+   "props": {
+    "osm": "way/155879890",
+    "highway": "service"
+   }
+  },
+  {
+   "id": "r_155879900",
+   "name": "проектируемый проезд № 661",
+   "preset": "lane",
+   "width": 5,
+   "lanes": 1,
+   "sidewalk": 1.5,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 911.59,
+     "y": 142.5
+    },
+    {
+     "x": 898.04,
+     "y": 137.61
+    },
+    {
+     "x": 876.45,
+     "y": 124.39
+    },
+    {
+     "x": 785.86,
+     "y": 71.29
+    },
+    {
+     "x": 775.77,
+     "y": 65.61
+    },
+    {
+     "x": 723.86,
+     "y": 29.34
+    },
+    {
+     "x": 693.63,
+     "y": 0.0
+    }
+   ],
+   "props": {
+    "osm": "way/155879900",
+    "highway": "service"
+   }
+  },
+  {
+   "id": "r_155879907",
+   "name": "Флотская улица",
+   "preset": "street",
+   "width": 8,
+   "lanes": 2,
+   "sidewalk": 3,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 12,
+   "points": [
+    {
+     "x": 364.07,
+     "y": 997.54
+    },
+    {
+     "x": 348.94,
+     "y": 969.43
+    },
+    {
+     "x": 326.98,
+     "y": 928.62
+    },
+    {
+     "x": 288.38,
+     "y": 856.87
+    },
+    {
+     "x": 204.34,
+     "y": 699.96
+    },
+    {
+     "x": 201.36,
+     "y": 696.78
+    },
+    {
+     "x": 180.32,
+     "y": 657.57
+    },
+    {
+     "x": 119.05,
+     "y": 547.8
+    }
+   ],
+   "props": {
+    "osm": "way/155879907",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "id": "r_155879928",
+   "name": "улица Авиаторов",
+   "preset": "street",
+   "width": 8,
+   "lanes": 2,
+   "sidewalk": 3,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 12,
+   "points": [
+    {
+     "x": 119.05,
+     "y": 547.8
+    },
+    {
+     "x": 139.64,
+     "y": 539.33
+    },
+    {
+     "x": 191.95,
+     "y": 529.66
+    },
+    {
+     "x": 218.44,
+     "y": 526.17
+    },
+    {
+     "x": 244.6,
+     "y": 524.71
+    },
+    {
+     "x": 373.89,
+     "y": 513.88
+    },
+    {
+     "x": 452.34,
+     "y": 508.99
+    },
+    {
+     "x": 470.17,
+     "y": 507.88
+    }
+   ],
+   "props": {
+    "osm": "way/155879928",
+    "highway": "residential"
+   }
+  },
+  {
+   "id": "r_155879953",
+   "name": "Дорожная улица",
+   "preset": "street",
+   "width": 8,
+   "lanes": 2,
+   "sidewalk": 3,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 12,
+   "points": [
+    {
+     "x": 386.2,
+     "y": 997.54
+    },
+    {
+     "x": 387.95,
+     "y": 994.46
+    },
+    {
+     "x": 421.23,
+     "y": 813.16
+    },
+    {
+     "x": 442.39,
+     "y": 688.74
+    },
+    {
+     "x": 447.88,
+     "y": 664.66
+    },
+    {
+     "x": 470.17,
+     "y": 507.88
+    }
+   ],
+   "props": {
+    "osm": "way/155879953",
+    "highway": "residential"
+   }
+  },
+  {
+   "id": "r_189193845",
+   "name": "улица Авиаторов",
+   "preset": "street",
+   "width": 8,
+   "lanes": 2,
+   "sidewalk": 3,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 12,
+   "points": [
+    {
+     "x": 470.17,
+     "y": 507.88
+    },
+    {
+     "x": 534.9,
+     "y": 510.55
+    },
+    {
+     "x": 549.97,
+     "y": 511.75
+    },
+    {
+     "x": 617.15,
+     "y": 517.12
+    },
+    {
+     "x": 673.04,
+     "y": 523.24
+    },
+    {
+     "x": 701.0,
+     "y": 528.33
+    },
+    {
+     "x": 728.94,
+     "y": 535.11
+    },
+    {
+     "x": 754.33,
+     "y": 545.48
+    },
+    {
+     "x": 777.49,
+     "y": 554.94
+    },
+    {
+     "x": 846.07,
+     "y": 581.16
+    }
+   ],
+   "props": {
+    "osm": "way/189193845",
+    "highway": "residential"
+   }
+  },
+  {
+   "id": "r_189193846",
+   "name": "Дорожная улица",
+   "preset": "street",
+   "width": 8,
+   "lanes": 2,
+   "sidewalk": 3,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 12,
+   "points": [
+    {
+     "x": 470.17,
+     "y": 507.88
+    },
+    {
+     "x": 476.3,
+     "y": 447.44
+    },
+    {
+     "x": 505.87,
+     "y": 357.09
+    },
+    {
+     "x": 507.53,
+     "y": 351.66
+    },
+    {
+     "x": 516.77,
+     "y": 321.43
+    },
+    {
+     "x": 541.11,
+     "y": 241.85
+    },
+    {
+     "x": 562.98,
+     "y": 169.58
+    },
+    {
+     "x": 575.27,
+     "y": 121.21
+    },
+    {
+     "x": 585.2,
+     "y": 85.44
+    },
+    {
+     "x": 599.92,
+     "y": 41.17
+    },
+    {
+     "x": 603.47,
+     "y": 25.45
+    },
+    {
+     "x": 602.27,
+     "y": 18.38
+    },
+    {
+     "x": 595.66,
+     "y": 10.31
+    }
+   ],
+   "props": {
+    "osm": "way/189193846",
+    "highway": "residential"
+   }
+  },
+  {
+   "id": "r_199275982",
+   "name": "Молодёжная улица",
+   "preset": "street",
+   "width": 8,
+   "lanes": 2,
+   "sidewalk": 3,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 12,
+   "points": [
+    {
+     "x": 992.99,
+     "y": 636.75
+    },
+    {
+     "x": 993.09,
+     "y": 627.82
+    },
+    {
+     "x": 995.69,
+     "y": 610.78
+    },
+    {
+     "x": 1023.21,
+     "y": 536.58
+    }
+   ],
+   "props": {
+    "osm": "way/199275982",
+    "highway": "residential"
+   }
+  },
+  {
+   "id": "r_222001041",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "paving",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 995.18,
+     "y": 459.73
+    },
+    {
+     "x": 1001.01,
+     "y": 446.52
+    },
+    {
+     "x": 995.06,
+     "y": 389.39
+    },
+    {
+     "x": 976.27,
+     "y": 355.55
+    },
+    {
+     "x": 969.72,
+     "y": 336.09
+    }
+   ],
+   "props": {
+    "osm": "way/222001041",
+    "highway": "footway"
+   }
+  },
+  {
+   "id": "r_235372223",
+   "name": "Флотская улица",
+   "preset": "street",
+   "width": 8,
+   "lanes": 2,
+   "sidewalk": 3,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 12,
+   "points": [
+    {
+     "x": 4.16,
+     "y": 335.96
+    },
+    {
+     "x": 0.0,
+     "y": 328.92
+    }
+   ],
+   "props": {
+    "osm": "way/235372223",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "id": "r_235429436",
+   "name": "",
+   "preset": "alley",
+   "width": 4,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "dirt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 403.06,
+     "y": 175.25
+    },
+    {
+     "x": 408.71,
+     "y": 189.47
+    },
+    {
+     "x": 421.93,
+     "y": 234.44
+    },
+    {
+     "x": 428.71,
+     "y": 274.68
+    },
+    {
+     "x": 449.04,
+     "y": 301.39
+    },
+    {
+     "x": 467.68,
+     "y": 308.83
+    },
+    {
+     "x": 516.77,
+     "y": 321.43
+    }
+   ],
+   "props": {
+    "osm": "way/235429436",
+    "highway": "track"
+   }
+  },
+  {
+   "id": "r_236735372",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "paving",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 330.56,
+     "y": 182.89
+    },
+    {
+     "x": 322.36,
+     "y": 174.93
+    },
+    {
+     "x": 252.53,
+     "y": 138.41
+    },
+    {
+     "x": 190.51,
+     "y": 114.74
+    },
+    {
+     "x": 166.12,
+     "y": 103.25
+    },
+    {
+     "x": 122.4,
+     "y": 41.71
+    },
+    {
+     "x": 97.63,
+     "y": 0.0
+    }
+   ],
+   "props": {
+    "osm": "way/236735372",
+    "highway": "path"
+   }
+  },
+  {
+   "id": "r_293584752",
+   "name": "",
+   "preset": "lane",
+   "width": 5,
+   "lanes": 1,
+   "sidewalk": 1.5,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 963.36,
+     "y": 341.41
+    },
+    {
+     "x": 967.57,
+     "y": 338.79
+    },
+    {
+     "x": 969.72,
+     "y": 336.09
+    },
+    {
+     "x": 976.7,
+     "y": 323.0
+    },
+    {
+     "x": 985.39,
+     "y": 315.84
+    },
+    {
+     "x": 988.62,
+     "y": 313.61
+    },
+    {
+     "x": 1001.21,
+     "y": 305.43
+    }
+   ],
+   "props": {
+    "osm": "way/293584752",
+    "highway": "service"
+   }
+  },
+  {
+   "id": "r_297867713",
+   "name": "проектируемый проезд № 661",
+   "preset": "avenue",
+   "width": 16,
+   "lanes": 4,
+   "sidewalk": 4,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 40,
+   "points": [
+    {
+     "x": 1149.74,
+     "y": 482.42
+    },
+    {
+     "x": 1126.7,
+     "y": 459.91
+    },
+    {
+     "x": 1106.62,
+     "y": 439.44
+    },
+    {
+     "x": 1082.31,
+     "y": 412.31
+    },
+    {
+     "x": 1052.7,
+     "y": 377.04
+    },
+    {
+     "x": 1032.83,
+     "y": 351.52
+    },
+    {
+     "x": 1014.48,
+     "y": 325.01
+    },
+    {
+     "x": 1006.29,
+     "y": 313.17
+    },
+    {
+     "x": 1001.21,
+     "y": 305.43
+    }
+   ],
+   "props": {
+    "osm": "way/297867713",
+    "highway": "secondary",
+    "maxspeed": "RU:urban"
+   }
+  },
+  {
+   "id": "r_298979818",
+   "name": "Флотская улица",
+   "preset": "street",
+   "width": 8,
+   "lanes": 2,
+   "sidewalk": 3,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 12,
+   "points": [
+    {
+     "x": 119.05,
+     "y": 547.8
+    },
+    {
+     "x": 11.6,
+     "y": 351.14
+    },
+    {
+     "x": 4.16,
+     "y": 335.96
+    }
+   ],
+   "props": {
+    "osm": "way/298979818",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "id": "r_307562043",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "paving",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 510.22,
+     "y": 84.61
+    },
+    {
+     "x": 585.2,
+     "y": 85.44
+    }
+   ],
+   "props": {
+    "osm": "way/307562043",
+    "highway": "footway"
+   }
+  },
+  {
+   "id": "r_307562044",
+   "name": "",
+   "preset": "street",
+   "width": 8,
+   "lanes": 2,
+   "sidewalk": 3,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 12,
+   "points": [
+    {
+     "x": 701.81,
+     "y": 46.29
+    },
+    {
+     "x": 679.33,
+     "y": 38.4
+    },
+    {
+     "x": 595.66,
+     "y": 10.31
+    },
+    {
+     "x": 571.27,
+     "y": 0.0
+    }
+   ],
+   "props": {
+    "osm": "way/307562044",
+    "highway": "residential"
+   }
+  },
+  {
+   "id": "r_409816231",
+   "name": "улица Космонавтов",
+   "preset": "street",
+   "width": 8,
+   "lanes": 2,
+   "sidewalk": 3,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 12,
+   "points": [
+    {
+     "x": 1023.21,
+     "y": 536.58
+    },
+    {
+     "x": 1024.19,
+     "y": 530.58
+    },
+    {
+     "x": 1022.92,
+     "y": 524.4
+    },
+    {
+     "x": 1021.22,
+     "y": 520.68
+    },
+    {
+     "x": 1018.25,
+     "y": 517.55
+    },
+    {
+     "x": 983.39,
+     "y": 504.75
+    },
+    {
+     "x": 954.66,
+     "y": 496.56
+    },
+    {
+     "x": 824.14,
+     "y": 446.45
+    },
+    {
+     "x": 752.46,
+     "y": 420.73
+    }
+   ],
+   "props": {
+    "osm": "way/409816231",
+    "highway": "residential"
+   }
+  },
+  {
+   "id": "r_722920409",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 956.54,
+     "y": 210.36
+    },
+    {
+     "x": 946.07,
+     "y": 186.26
+    },
+    {
+     "x": 931.8,
+     "y": 162.05
+    }
+   ],
+   "props": {
+    "osm": "way/722920409",
+    "highway": "footway"
+   }
+  },
+  {
+   "id": "r_825752612",
+   "name": "",
+   "preset": "lane",
+   "width": 5,
+   "lanes": 1,
+   "sidewalk": 1.5,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 51.29,
+     "y": 620.75
+    },
+    {
+     "x": 59.56,
+     "y": 622.47
+    },
+    {
+     "x": 69.47,
+     "y": 622.3
+    },
+    {
+     "x": 76.24,
+     "y": 621.45
+    },
+    {
+     "x": 84.3,
+     "y": 619.35
+    },
+    {
+     "x": 118.78,
+     "y": 606.15
+    }
+   ],
+   "props": {
+    "osm": "way/825752612",
+    "highway": "service"
+   }
+  },
+  {
+   "id": "r_825752640",
+   "name": "",
+   "preset": "lane",
+   "width": 5,
+   "lanes": 1,
+   "sidewalk": 1.5,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 0.0,
+     "y": 354.57
+    },
+    {
+     "x": 7.42,
+     "y": 350.36
+    },
+    {
+     "x": 11.6,
+     "y": 351.14
+    }
+   ],
+   "props": {
+    "osm": "way/825752640",
+    "highway": "service"
+   }
+  },
+  {
+   "id": "r_960019190",
+   "name": "",
+   "preset": "street",
+   "width": 8,
+   "lanes": 2,
+   "sidewalk": 3,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 12,
+   "points": [
+    {
+     "x": 829.32,
+     "y": 0.0
+    },
+    {
+     "x": 815.77,
+     "y": 15.93
+    },
+    {
+     "x": 805.55,
+     "y": 27.42
+    }
+   ],
+   "props": {
+    "osm": "way/960019190",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "id": "r_989901441",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 759.14,
+     "y": 0.0
+    },
+    {
+     "x": 791.77,
+     "y": 26.78
+    },
+    {
+     "x": 794.76,
+     "y": 31.91
+    },
+    {
+     "x": 791.88,
+     "y": 38.84
+    }
+   ],
+   "props": {
+    "osm": "way/989901441",
+    "highway": "footway",
+    "footway": "sidewalk"
+   }
+  },
+  {
+   "id": "r_989901443",
+   "name": "",
+   "preset": "lane",
+   "width": 5,
+   "lanes": 1,
+   "sidewalk": 1.5,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 805.55,
+     "y": 27.42
+    },
+    {
+     "x": 794.95,
+     "y": 41.17
+    },
+    {
+     "x": 775.77,
+     "y": 65.61
+    }
+   ],
+   "props": {
+    "osm": "way/989901443",
+    "highway": "service"
+   }
+  },
+  {
+   "id": "r_989901444",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 813.54,
+     "y": 44.91
+    },
+    {
+     "x": 853.01,
+     "y": 80.64
+    },
+    {
+     "x": 875.71,
+     "y": 104.92
+    },
+    {
+     "x": 898.04,
+     "y": 137.61
+    },
+    {
+     "x": 926.04,
+     "y": 192.7
+    }
+   ],
+   "props": {
+    "osm": "way/989901444",
+    "highway": "footway"
+   }
+  },
+  {
+   "id": "r_1002489686",
+   "name": "",
+   "preset": "lane",
+   "width": 5,
+   "lanes": 1,
+   "sidewalk": 1.5,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 993.09,
+     "y": 627.82
+    },
+    {
+     "x": 1003.11,
+     "y": 631.99
+    },
+    {
+     "x": 1121.11,
+     "y": 673.05
+    }
+   ],
+   "props": {
+    "osm": "way/1002489686",
+    "highway": "service"
+   }
+  },
+  {
+   "id": "r_1002489772",
+   "name": "",
+   "preset": "lane",
+   "width": 5,
+   "lanes": 1,
+   "sidewalk": 1.5,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 201.36,
+     "y": 696.78
+    },
+    {
+     "x": 230.47,
+     "y": 683.01
+    },
+    {
+     "x": 359.53,
+     "y": 674.34
+    }
+   ],
+   "props": {
+    "osm": "way/1002489772",
+    "highway": "service"
+   }
+  },
+  {
+   "id": "r_1024603874",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 991.19,
+     "y": 316.49
+    },
+    {
+     "x": 994.62,
+     "y": 315.94
+    },
+    {
+     "x": 998.09,
+     "y": 317.12
+    },
+    {
+     "x": 1032.59,
+     "y": 364.54
+    },
+    {
+     "x": 1043.8,
+     "y": 380.87
+    },
+    {
+     "x": 1077.05,
+     "y": 419.07
+    },
+    {
+     "x": 1095.77,
+     "y": 439.53
+    },
+    {
+     "x": 1127.59,
+     "y": 472.43
+    },
+    {
+     "x": 1140.25,
+     "y": 484.75
+    },
+    {
+     "x": 1147.11,
+     "y": 493.04
+    },
+    {
+     "x": 1149.74,
+     "y": 496.91
+    }
+   ],
+   "props": {
+    "osm": "way/1024603874",
+    "highway": "footway",
+    "footway": "sidewalk"
+   }
+  },
+  {
+   "id": "r_1026269672",
+   "name": "",
+   "preset": "lane",
+   "width": 5,
+   "lanes": 1,
+   "sidewalk": 1.5,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 285.73,
+     "y": 0.0
+    },
+    {
+     "x": 287.66,
+     "y": 18.69
+    },
+    {
+     "x": 287.92,
+     "y": 39.96
+    },
+    {
+     "x": 285.48,
+     "y": 48.54
+    },
+    {
+     "x": 281.89,
+     "y": 54.7
+    },
+    {
+     "x": 275.6,
+     "y": 61.48
+    }
+   ],
+   "props": {
+    "osm": "way/1026269672",
+    "highway": "service"
+   }
+  },
+  {
+   "id": "r_1027240688",
+   "name": "",
+   "preset": "lane",
+   "width": 5,
+   "lanes": 1,
+   "sidewalk": 1.5,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 387.95,
+     "y": 994.46
+    },
+    {
+     "x": 399.17,
+     "y": 997.54
+    }
+   ],
+   "props": {
+    "osm": "way/1027240688",
+    "highway": "service"
+   }
+  },
+  {
+   "id": "r_1027240689",
+   "name": "",
+   "preset": "lane",
+   "width": 5,
+   "lanes": 1,
+   "sidewalk": 1.5,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 521.76,
+     "y": 997.54
+    },
+    {
+     "x": 531.23,
+     "y": 984.8
+    },
+    {
+     "x": 562.61,
+     "y": 965.85
+    },
+    {
+     "x": 577.65,
+     "y": 944.98
+    },
+    {
+     "x": 587.48,
+     "y": 931.37
+    },
+    {
+     "x": 596.33,
+     "y": 922.43
+    },
+    {
+     "x": 608.36,
+     "y": 925.68
+    },
+    {
+     "x": 625.98,
+     "y": 919.42
+    }
+   ],
+   "props": {
+    "osm": "way/1027240689",
+    "highway": "service"
+   }
+  },
+  {
+   "id": "r_1027240692",
+   "name": "",
+   "preset": "lane",
+   "width": 5,
+   "lanes": 1,
+   "sidewalk": 1.5,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 569.8,
+     "y": 997.54
+    },
+    {
+     "x": 568.56,
+     "y": 994.21
+    },
+    {
+     "x": 608.34,
+     "y": 975.12
+    },
+    {
+     "x": 614.05,
+     "y": 965.78
+    },
+    {
+     "x": 612.66,
+     "y": 952.04
+    },
+    {
+     "x": 646.78,
+     "y": 938.94
+    },
+    {
+     "x": 658.96,
+     "y": 955.55
+    }
+   ],
+   "props": {
+    "osm": "way/1027240692",
+    "highway": "service"
+   }
+  },
+  {
+   "id": "r_1027240694",
+   "name": "",
+   "preset": "lane",
+   "width": 5,
+   "lanes": 1,
+   "sidewalk": 1.5,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 723.51,
+     "y": 997.54
+    },
+    {
+     "x": 723.69,
+     "y": 991.87
+    }
+   ],
+   "props": {
+    "osm": "way/1027240694",
+    "highway": "service"
+   }
+  },
+  {
+   "id": "r_1027240695",
+   "name": "",
+   "preset": "lane",
+   "width": 5,
+   "lanes": 1,
+   "sidewalk": 1.5,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 825.83,
+     "y": 894.57
+    },
+    {
+     "x": 842.99,
+     "y": 919.59
+    },
+    {
+     "x": 787.01,
+     "y": 973.01
+    }
+   ],
+   "props": {
+    "osm": "way/1027240695",
+    "highway": "service"
+   }
+  },
+  {
+   "id": "r_1027240696",
+   "name": "",
+   "preset": "lane",
+   "width": 5,
+   "lanes": 1,
+   "sidewalk": 1.5,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 902.06,
+     "y": 791.72
+    },
+    {
+     "x": 930.46,
+     "y": 801.59
+    },
+    {
+     "x": 936.4,
+     "y": 807.16
+    },
+    {
+     "x": 935.35,
+     "y": 814.5
+    },
+    {
+     "x": 919.61,
+     "y": 855.0
+    },
+    {
+     "x": 909.81,
+     "y": 856.74
+    },
+    {
+     "x": 881.59,
+     "y": 843.6
+    }
+   ],
+   "props": {
+    "osm": "way/1027240696",
+    "highway": "service"
+   }
+  },
+  {
+   "id": "r_1094482003",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "paving",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 27.37,
+     "y": 144.97
+    },
+    {
+     "x": 37.74,
+     "y": 142.01
+    },
+    {
+     "x": 126.65,
+     "y": 116.65
+    },
+    {
+     "x": 190.51,
+     "y": 114.74
+    }
+   ],
+   "props": {
+    "osm": "way/1094482003",
+    "highway": "path"
+   }
+  },
+  {
+   "id": "r_1094482004",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "paving",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 37.74,
+     "y": 142.01
+    },
+    {
+     "x": 0.0,
+     "y": 71.14
+    }
+   ],
+   "props": {
+    "osm": "way/1094482004",
+    "highway": "path"
+   }
+  },
+  {
+   "id": "r_1094482005",
+   "name": "",
+   "preset": "alley",
+   "width": 4,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "dirt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 48.23,
+     "y": 0.0
+    },
+    {
+     "x": 98.28,
+     "y": 89.63
+    },
+    {
+     "x": 120.2,
+     "y": 105.72
+    },
+    {
+     "x": 126.65,
+     "y": 116.65
+    }
+   ],
+   "props": {
+    "osm": "way/1094482005",
+    "highway": "track"
+   }
+  },
+  {
+   "id": "r_1159507849",
+   "name": "улица Авиаторов",
+   "preset": "street",
+   "width": 8,
+   "lanes": 2,
+   "sidewalk": 3,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 12,
+   "points": [
+    {
+     "x": 846.07,
+     "y": 581.16
+    },
+    {
+     "x": 968.75,
+     "y": 628.07
+    },
+    {
+     "x": 992.99,
+     "y": 636.75
+    }
+   ],
+   "props": {
+    "osm": "way/1159507849",
+    "highway": "residential"
+   }
+  },
+  {
+   "id": "r_1159529513",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 956.54,
+     "y": 210.36
+    },
+    {
+     "x": 948.0,
+     "y": 214.19
+    },
+    {
+     "x": 939.62,
+     "y": 218.19
+    }
+   ],
+   "props": {
+    "osm": "way/1159529513",
+    "highway": "footway",
+    "footway": "crossing"
+   }
+  },
+  {
+   "id": "r_1181152424",
+   "name": "проектируемый проезд № 661",
+   "preset": "avenue",
+   "width": 16,
+   "lanes": 4,
+   "sidewalk": 4,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 40,
+   "points": [
+    {
+     "x": 1001.21,
+     "y": 305.43
+    },
+    {
+     "x": 991.19,
+     "y": 290.38
+    },
+    {
+     "x": 985.43,
+     "y": 281.16
+    },
+    {
+     "x": 970.44,
+     "y": 255.71
+    },
+    {
+     "x": 957.03,
+     "y": 232.35
+    },
+    {
+     "x": 948.0,
+     "y": 214.19
+    },
+    {
+     "x": 936.02,
+     "y": 190.26
+    },
+    {
+     "x": 911.59,
+     "y": 142.5
+    },
+    {
+     "x": 899.48,
+     "y": 122.02
+    },
+    {
+     "x": 884.65,
+     "y": 101.6
+    },
+    {
+     "x": 872.71,
+     "y": 87.53
+    },
+    {
+     "x": 858.47,
+     "y": 73.58
+    },
+    {
+     "x": 818.86,
+     "y": 38.82
+    },
+    {
+     "x": 805.55,
+     "y": 27.42
+    },
+    {
+     "x": 772.18,
+     "y": 0.0
+    }
+   ],
+   "props": {
+    "osm": "way/1181152424",
+    "highway": "secondary",
+    "maxspeed": "RU:urban"
+   }
+  },
+  {
+   "id": "r_1233421224",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 986.06,
+     "y": 310.74
+    },
+    {
+     "x": 988.62,
+     "y": 313.61
+    },
+    {
+     "x": 991.19,
+     "y": 316.49
+    }
+   ],
+   "props": {
+    "osm": "way/1233421224",
+    "highway": "footway",
+    "footway": "crossing"
+   }
+  },
+  {
+   "id": "r_1233421225",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 926.04,
+     "y": 192.7
+    },
+    {
+     "x": 939.62,
+     "y": 218.19
+    },
+    {
+     "x": 946.58,
+     "y": 234.19
+    },
+    {
+     "x": 952.27,
+     "y": 251.22
+    },
+    {
+     "x": 967.57,
+     "y": 273.13
+    },
+    {
+     "x": 977.67,
+     "y": 285.17
+    },
+    {
+     "x": 984.87,
+     "y": 295.51
+    },
+    {
+     "x": 988.94,
+     "y": 302.25
+    },
+    {
+     "x": 990.29,
+     "y": 306.98
+    },
+    {
+     "x": 986.06,
+     "y": 310.74
+    }
+   ],
+   "props": {
+    "osm": "way/1233421225",
+    "highway": "footway",
+    "footway": "sidewalk"
+   }
+  },
+  {
+   "id": "r_1233421233",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 798.4,
+     "y": 44.42
+    },
+    {
+     "x": 803.15,
+     "y": 41.88
+    },
+    {
+     "x": 807.39,
+     "y": 41.29
+    },
+    {
+     "x": 813.54,
+     "y": 44.91
+    }
+   ],
+   "props": {
+    "osm": "way/1233421233",
+    "highway": "footway",
+    "footway": "sidewalk"
+   }
+  },
+  {
+   "id": "r_1233421234",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 791.88,
+     "y": 38.84
+    },
+    {
+     "x": 794.95,
+     "y": 41.17
+    },
+    {
+     "x": 798.4,
+     "y": 44.42
+    }
+   ],
+   "props": {
+    "osm": "way/1233421234",
+    "highway": "footway",
+    "footway": "crossing"
+   }
+  },
+  {
+   "id": "r_1233421235",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 931.8,
+     "y": 162.05
+    },
+    {
+     "x": 919.13,
+     "y": 137.02
+    },
+    {
+     "x": 906.34,
+     "y": 115.34
+    },
+    {
+     "x": 890.59,
+     "y": 93.96
+    },
+    {
+     "x": 863.38,
+     "y": 64.01
+    },
+    {
+     "x": 824.21,
+     "y": 32.23
+    },
+    {
+     "x": 821.11,
+     "y": 28.1
+    },
+    {
+     "x": 819.58,
+     "y": 24.21
+    },
+    {
+     "x": 821.96,
+     "y": 18.64
+    },
+    {
+     "x": 834.41,
+     "y": 3.25
+    },
+    {
+     "x": 836.86,
+     "y": 0.0
+    }
+   ],
+   "props": {
+    "osm": "way/1233421235",
+    "highway": "footway",
+    "footway": "sidewalk"
+   }
+  },
+  {
+   "id": "r_1233421236",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 813.54,
+     "y": 44.91
+    },
+    {
+     "x": 818.86,
+     "y": 38.82
+    },
+    {
+     "x": 824.21,
+     "y": 32.23
+    }
+   ],
+   "props": {
+    "osm": "way/1233421236",
+    "highway": "footway",
+    "footway": "crossing"
+   }
+  },
+  {
+   "id": "r_1289656063",
+   "name": "",
+   "preset": "lane",
+   "width": 5,
+   "lanes": 1,
+   "sidewalk": 1.5,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 376.53,
+     "y": 155.14
+    },
+    {
+     "x": 388.08,
+     "y": 150.79
+    },
+    {
+     "x": 392.87,
+     "y": 149.58
+    },
+    {
+     "x": 397.43,
+     "y": 147.69
+    },
+    {
+     "x": 401.67,
+     "y": 145.18
+    },
+    {
+     "x": 405.52,
+     "y": 142.09
+    },
+    {
+     "x": 408.88,
+     "y": 138.49
+    },
+    {
+     "x": 411.43,
+     "y": 134.87
+    },
+    {
+     "x": 413.5,
+     "y": 130.96
+    },
+    {
+     "x": 415.05,
+     "y": 126.83
+    },
+    {
+     "x": 415.56,
+     "y": 104.15
+    },
+    {
+     "x": 415.16,
+     "y": 101.75
+    },
+    {
+     "x": 414.15,
+     "y": 99.53
+    },
+    {
+     "x": 412.72,
+     "y": 97.77
+    },
+    {
+     "x": 410.9,
+     "y": 96.41
+    },
+    {
+     "x": 408.81,
+     "y": 95.53
+    },
+    {
+     "x": 406.57,
+     "y": 95.18
+    },
+    {
+     "x": 382.94,
+     "y": 93.76
+    }
+   ],
+   "props": {
+    "osm": "way/1289656063",
+    "highway": "service"
+   }
+  },
+  {
+   "id": "r_1347419060",
+   "name": "",
+   "preset": "lane",
+   "width": 5,
+   "lanes": 1,
+   "sidewalk": 1.5,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 969.76,
+     "y": 875.72
+    },
+    {
+     "x": 976.91,
+     "y": 873.4
+    },
+    {
+     "x": 986.74,
+     "y": 865.78
+    },
+    {
+     "x": 988.77,
+     "y": 847.19
+    },
+    {
+     "x": 983.35,
+     "y": 841.52
+    },
+    {
+     "x": 974.2,
+     "y": 840.72
+    }
+   ],
+   "props": {
+    "osm": "way/1347419060",
+    "highway": "service"
+   }
+  },
+  {
+   "id": "r_1350644461",
+   "name": "",
+   "preset": "lane",
+   "width": 5,
+   "lanes": 1,
+   "sidewalk": 1.5,
+   "direction": "two-way",
+   "surface": "asphalt",
+   "corner": "sharp",
+   "radius": 6,
+   "points": [
+    {
+     "x": 910.93,
+     "y": 202.67
+    },
+    {
+     "x": 905.45,
+     "y": 201.85
+    },
+    {
+     "x": 895.09,
+     "y": 201.17
+    },
+    {
+     "x": 881.99,
+     "y": 201.46
+    },
+    {
+     "x": 873.5,
+     "y": 200.58
+    },
+    {
+     "x": 858.2,
+     "y": 193.81
+    },
+    {
+     "x": 843.79,
+     "y": 187.41
+    },
+    {
+     "x": 831.61,
+     "y": 183.19
+    },
+    {
+     "x": 825.47,
+     "y": 180.3
+    },
+    {
+     "x": 819.89,
+     "y": 178.87
+    },
+    {
+     "x": 814.2,
+     "y": 179.36
+    },
+    {
+     "x": 809.69,
+     "y": 181.35
+    },
+    {
+     "x": 805.41,
+     "y": 185.29
+    },
+    {
+     "x": 801.62,
+     "y": 191.6
+    },
+    {
+     "x": 800.66,
+     "y": 198.62
+    },
+    {
+     "x": 796.82,
+     "y": 209.71
+    },
+    {
+     "x": 790.19,
+     "y": 226.41
+    },
+    {
+     "x": 786.68,
+     "y": 238.0
+    },
+    {
+     "x": 777.86,
+     "y": 262.51
+    }
+   ],
+   "props": {
+    "osm": "way/1350644461",
+    "highway": "service"
+   }
+  },
+  {
+   "id": "r_1350644462",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "paving",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 809.69,
+     "y": 181.35
+    },
+    {
+     "x": 801.95,
+     "y": 178.63
+    },
+    {
+     "x": 792.6,
+     "y": 176.81
+    },
+    {
+     "x": 784.62,
+     "y": 174.0
+    },
+    {
+     "x": 784.62,
+     "y": 169.09
+    },
+    {
+     "x": 786.46,
+     "y": 160.21
+    },
+    {
+     "x": 784.16,
+     "y": 153.77
+    },
+    {
+     "x": 779.19,
+     "y": 147.92
+    },
+    {
+     "x": 771.19,
+     "y": 144.02
+    },
+    {
+     "x": 760.87,
+     "y": 140.89
+    },
+    {
+     "x": 749.96,
+     "y": 138.14
+    },
+    {
+     "x": 741.72,
+     "y": 139.56
+    },
+    {
+     "x": 735.75,
+     "y": 142.85
+    },
+    {
+     "x": 728.31,
+     "y": 154.91
+    },
+    {
+     "x": 718.94,
+     "y": 173.46
+    },
+    {
+     "x": 708.87,
+     "y": 210.68
+    }
+   ],
+   "props": {
+    "osm": "way/1350644462",
+    "highway": "footway"
+   }
+  },
+  {
+   "id": "r_1350644463",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "paving",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 575.2,
+     "y": 364.04
+    },
+    {
+     "x": 590.22,
+     "y": 362.37
+    },
+    {
+     "x": 600.68,
+     "y": 357.96
+    },
+    {
+     "x": 611.08,
+     "y": 349.03
+    },
+    {
+     "x": 615.17,
+     "y": 335.3
+    },
+    {
+     "x": 618.79,
+     "y": 319.84
+    },
+    {
+     "x": 626.97,
+     "y": 304.8
+    },
+    {
+     "x": 632.25,
+     "y": 295.08
+    },
+    {
+     "x": 633.91,
+     "y": 285.64
+    },
+    {
+     "x": 633.35,
+     "y": 274.71
+    },
+    {
+     "x": 630.32,
+     "y": 266.84
+    },
+    {
+     "x": 626.73,
+     "y": 256.89
+    },
+    {
+     "x": 624.63,
+     "y": 247.82
+    },
+    {
+     "x": 620.29,
+     "y": 241.64
+    },
+    {
+     "x": 613.7,
+     "y": 235.68
+    },
+    {
+     "x": 605.53,
+     "y": 230.64
+    },
+    {
+     "x": 601.87,
+     "y": 224.38
+    },
+    {
+     "x": 600.75,
+     "y": 219.15
+    },
+    {
+     "x": 602.79,
+     "y": 209.77
+    },
+    {
+     "x": 605.79,
+     "y": 197.2
+    },
+    {
+     "x": 609.06,
+     "y": 182.34
+    }
+   ],
+   "props": {
+    "osm": "way/1350644463",
+    "highway": "footway"
+   }
+  },
+  {
+   "id": "r_1350644464",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "paving",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 618.79,
+     "y": 319.84
+    },
+    {
+     "x": 625.44,
+     "y": 334.59
+    },
+    {
+     "x": 631.62,
+     "y": 341.74
+    },
+    {
+     "x": 639.38,
+     "y": 348.33
+    },
+    {
+     "x": 651.5,
+     "y": 352.96
+    },
+    {
+     "x": 657.07,
+     "y": 353.77
+    },
+    {
+     "x": 666.64,
+     "y": 357.51
+    },
+    {
+     "x": 680.01,
+     "y": 367.99
+    },
+    {
+     "x": 696.55,
+     "y": 372.68
+    },
+    {
+     "x": 707.93,
+     "y": 361.62
+    },
+    {
+     "x": 724.66,
+     "y": 349.39
+    }
+   ],
+   "props": {
+    "osm": "way/1350644464",
+    "highway": "footway"
+   }
+  },
+  {
+   "id": "r_1350644465",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "paving",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 939.62,
+     "y": 218.19
+    },
+    {
+     "x": 895.86,
+     "y": 240.06
+    }
+   ],
+   "props": {
+    "osm": "way/1350644465",
+    "highway": "footway"
+   }
+  },
+  {
+   "id": "r_1350644466",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "paving",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 697.99,
+     "y": 410.82
+    },
+    {
+     "x": 684.85,
+     "y": 410.83
+    },
+    {
+     "x": 664.8,
+     "y": 403.74
+    },
+    {
+     "x": 635.75,
+     "y": 391.91
+    },
+    {
+     "x": 597.0,
+     "y": 376.47
+    },
+    {
+     "x": 575.2,
+     "y": 364.04
+    },
+    {
+     "x": 545.92,
+     "y": 359.12
+    },
+    {
+     "x": 526.34,
+     "y": 354.17
+    },
+    {
+     "x": 507.53,
+     "y": 351.66
+    }
+   ],
+   "props": {
+    "osm": "way/1350644466",
+    "highway": "footway"
+   }
+  },
+  {
+   "id": "r_1350644467",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "paving",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 699.33,
+     "y": 395.24
+    },
+    {
+     "x": 696.55,
+     "y": 372.68
+    },
+    {
+     "x": 688.78,
+     "y": 352.27
+    },
+    {
+     "x": 681.14,
+     "y": 334.82
+    },
+    {
+     "x": 675.1,
+     "y": 322.44
+    },
+    {
+     "x": 657.46,
+     "y": 304.02
+    },
+    {
+     "x": 633.91,
+     "y": 285.64
+    }
+   ],
+   "props": {
+    "osm": "way/1350644467",
+    "highway": "footway"
+   }
+  },
+  {
+   "id": "r_1350644468",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "paving",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 730.57,
+     "y": 319.09
+    },
+    {
+     "x": 713.06,
+     "y": 320.12
+    },
+    {
+     "x": 689.41,
+     "y": 321.83
+    },
+    {
+     "x": 675.1,
+     "y": 322.44
+    },
+    {
+     "x": 658.0,
+     "y": 325.18
+    },
+    {
+     "x": 646.05,
+     "y": 332.14
+    },
+    {
+     "x": 631.62,
+     "y": 341.74
+    },
+    {
+     "x": 622.25,
+     "y": 346.84
+    },
+    {
+     "x": 611.08,
+     "y": 349.03
+    }
+   ],
+   "props": {
+    "osm": "way/1350644468",
+    "highway": "footway"
+   }
+  },
+  {
+   "id": "r_1350644469",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "paving",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 737.5,
+     "y": 302.74
+    },
+    {
+     "x": 730.21,
+     "y": 299.0
+    },
+    {
+     "x": 721.16,
+     "y": 296.94
+    },
+    {
+     "x": 709.89,
+     "y": 296.8
+    },
+    {
+     "x": 701.4,
+     "y": 297.76
+    },
+    {
+     "x": 695.79,
+     "y": 296.51
+    },
+    {
+     "x": 690.8,
+     "y": 293.04
+    },
+    {
+     "x": 682.27,
+     "y": 282.07
+    },
+    {
+     "x": 677.59,
+     "y": 271.05
+    },
+    {
+     "x": 676.38,
+     "y": 255.14
+    },
+    {
+     "x": 676.44,
+     "y": 221.85
+    }
+   ],
+   "props": {
+    "osm": "way/1350644469",
+    "highway": "footway"
+   }
+  },
+  {
+   "id": "r_1350644470",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "paving",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 708.87,
+     "y": 210.68
+    },
+    {
+     "x": 699.72,
+     "y": 216.35
+    },
+    {
+     "x": 676.44,
+     "y": 221.85
+    },
+    {
+     "x": 656.63,
+     "y": 228.0
+    },
+    {
+     "x": 641.48,
+     "y": 229.84
+    },
+    {
+     "x": 632.51,
+     "y": 236.56
+    },
+    {
+     "x": 624.63,
+     "y": 247.82
+    }
+   ],
+   "props": {
+    "osm": "way/1350644470",
+    "highway": "footway"
+   }
+  },
+  {
+   "id": "r_1350644471",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "paving",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 728.31,
+     "y": 154.91
+    },
+    {
+     "x": 728.95,
+     "y": 142.36
+    },
+    {
+     "x": 728.02,
+     "y": 134.56
+    },
+    {
+     "x": 724.22,
+     "y": 127.63
+    },
+    {
+     "x": 719.3,
+     "y": 124.15
+    },
+    {
+     "x": 706.46,
+     "y": 120.56
+    },
+    {
+     "x": 693.0,
+     "y": 117.56
+    },
+    {
+     "x": 679.75,
+     "y": 114.33
+    },
+    {
+     "x": 668.52,
+     "y": 108.98
+    },
+    {
+     "x": 652.48,
+     "y": 104.78
+    },
+    {
+     "x": 632.25,
+     "y": 98.73
+    },
+    {
+     "x": 614.25,
+     "y": 94.15
+    },
+    {
+     "x": 585.2,
+     "y": 85.44
+    }
+   ],
+   "props": {
+    "osm": "way/1350644471",
+    "highway": "footway"
+   }
+  },
+  {
+   "id": "r_1350644472",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "paving",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 812.06,
+     "y": 470.31
+    },
+    {
+     "x": 801.33,
+     "y": 463.03
+    },
+    {
+     "x": 796.99,
+     "y": 452.52
+    },
+    {
+     "x": 774.32,
+     "y": 443.84
+    },
+    {
+     "x": 744.36,
+     "y": 434.18
+    },
+    {
+     "x": 715.82,
+     "y": 422.82
+    },
+    {
+     "x": 698.66,
+     "y": 414.75
+    },
+    {
+     "x": 697.99,
+     "y": 410.82
+    },
+    {
+     "x": 697.99,
+     "y": 399.65
+    },
+    {
+     "x": 699.33,
+     "y": 395.24
+    },
+    {
+     "x": 709.79,
+     "y": 376.14
+    },
+    {
+     "x": 724.66,
+     "y": 349.39
+    },
+    {
+     "x": 730.57,
+     "y": 319.09
+    },
+    {
+     "x": 737.5,
+     "y": 302.74
+    },
+    {
+     "x": 752.34,
+     "y": 269.17
+    },
+    {
+     "x": 759.64,
+     "y": 245.6
+    },
+    {
+     "x": 761.56,
+     "y": 224.53
+    },
+    {
+     "x": 769.75,
+     "y": 199.33
+    },
+    {
+     "x": 776.15,
+     "y": 180.66
+    },
+    {
+     "x": 784.62,
+     "y": 174.0
+    }
+   ],
+   "props": {
+    "osm": "way/1350644472",
+    "highway": "footway"
+   }
+  },
+  {
+   "id": "r_1350644473",
+   "name": "",
+   "preset": "path",
+   "width": 3,
+   "lanes": 0,
+   "sidewalk": 0,
+   "direction": "two-way",
+   "surface": "paving",
+   "corner": "sharp",
+   "radius": 4,
+   "points": [
+    {
+     "x": 697.99,
+     "y": 399.65
+    },
+    {
+     "x": 667.14,
+     "y": 387.12
+    },
+    {
+     "x": 640.15,
+     "y": 376.22
+    },
+    {
+     "x": 622.13,
+     "y": 363.16
+    },
+    {
+     "x": 611.08,
+     "y": 349.03
+    }
+   ],
+   "props": {
+    "osm": "way/1350644473",
+    "highway": "footway"
+   }
+  }
+ ],
+ "terrain": [
+  {
+   "id": "t_971645418",
+   "kind": "plaza",
+   "name": "",
+   "smooth": false,
+   "elevation": 0,
+   "points": [
+    {
+     "x": 845.87,
+     "y": 997.54
+    },
+    {
+     "x": 856.47,
+     "y": 948.59
+    },
+    {
+     "x": 858.36,
+     "y": 942.4
+    },
+    {
+     "x": 861.24,
+     "y": 936.61
+    },
+    {
+     "x": 865.04,
+     "y": 931.38
+    },
+    {
+     "x": 869.64,
+     "y": 926.82
+    },
+    {
+     "x": 874.94,
+     "y": 923.11
+    },
+    {
+     "x": 880.78,
+     "y": 920.3
+    },
+    {
+     "x": 887.0,
+     "y": 918.5
+    },
+    {
+     "x": 893.43,
+     "y": 917.73
+    },
+    {
+     "x": 899.9,
+     "y": 918.04
+    },
+    {
+     "x": 906.24,
+     "y": 919.4
+    },
+    {
+     "x": 912.26,
+     "y": 921.79
+    },
+    {
+     "x": 917.8,
+     "y": 925.13
+    },
+    {
+     "x": 922.72,
+     "y": 929.34
+    },
+    {
+     "x": 926.88,
+     "y": 934.31
+    },
+    {
+     "x": 930.16,
+     "y": 939.87
+    },
+    {
+     "x": 932.48,
+     "y": 945.91
+    },
+    {
+     "x": 933.77,
+     "y": 952.25
+    },
+    {
+     "x": 934.0,
+     "y": 958.71
+    },
+    {
+     "x": 933.16,
+     "y": 965.12
+    },
+    {
+     "x": 926.14,
+     "y": 997.54
+    }
+   ],
+   "props": {
+    "osm": "way/971645418",
+    "leisure": "track",
+    "sport": "athletics"
+   }
+  },
+  {
+   "id": "t_50052902",
+   "kind": "plaza",
+   "name": "",
+   "smooth": false,
+   "elevation": 0,
+   "points": [
+    {
+     "x": 0.0,
+     "y": 501.74
+    },
+    {
+     "x": 5.15,
+     "y": 511.49
+    },
+    {
+     "x": 15.69,
+     "y": 512.5
+    },
+    {
+     "x": 40.8,
+     "y": 499.68
+    },
+    {
+     "x": 45.94,
+     "y": 509.3
+    },
+    {
+     "x": 21.62,
+     "y": 522.66
+    },
+    {
+     "x": 16.89,
+     "y": 530.12
+    },
+    {
+     "x": 33.01,
+     "y": 558.43
+    },
+    {
+     "x": 40.1,
+     "y": 559.98
+    },
+    {
+     "x": 67.08,
+     "y": 546.03
+    },
+    {
+     "x": 72.68,
+     "y": 556.35
+    },
+    {
+     "x": 46.17,
+     "y": 572.61
+    },
+    {
+     "x": 41.14,
+     "y": 580.01
+    },
+    {
+     "x": 45.35,
+     "y": 590.08
+    },
+    {
+     "x": 50.32,
+     "y": 604.26
+    },
+    {
+     "x": 40.23,
+     "y": 609.37
+    },
+    {
+     "x": 28.03,
+     "y": 611.41
+    },
+    {
+     "x": 20.24,
+     "y": 616.14
+    },
+    {
+     "x": 16.85,
+     "y": 635.08
+    },
+    {
+     "x": 0.25,
+     "y": 646.23
+    },
+    {
+     "x": 0.0,
+     "y": 645.77
+    },
+    {
+     "x": 0.0,
+     "y": 611.63
+    },
+    {
+     "x": 4.31,
+     "y": 610.39
+    },
+    {
+     "x": 23.97,
+     "y": 600.59
+    },
+    {
+     "x": 31.25,
+     "y": 590.52
+    },
+    {
+     "x": 24.63,
+     "y": 577.75
+    },
+    {
+     "x": 22.48,
+     "y": 578.64
+    },
+    {
+     "x": 19.65,
+     "y": 573.79
+    },
+    {
+     "x": 0.0,
+     "y": 582.64
+    },
+    {
+     "x": 0.0,
+     "y": 546.46
+    },
+    {
+     "x": 3.01,
+     "y": 542.77
+    },
+    {
+     "x": 2.53,
+     "y": 537.35
+    },
+    {
+     "x": 0.0,
+     "y": 532.5
+    }
+   ],
+   "props": {
+    "osm": "way/50052902",
+    "aeroway": "apron"
+   }
+  },
+  {
+   "id": "t_1141782955",
+   "kind": "park",
+   "name": "",
+   "smooth": false,
+   "elevation": 0,
+   "points": [
+    {
+     "x": 0.0,
+     "y": 997.54
+    },
+    {
+     "x": 0.0,
+     "y": 871.97
+    },
+    {
+     "x": 49.15,
+     "y": 683.61
+    },
+    {
+     "x": 54.92,
+     "y": 659.26
+    },
+    {
+     "x": 56.95,
+     "y": 634.24
+    },
+    {
+     "x": 56.95,
+     "y": 624.43
+    },
+    {
+     "x": 76.94,
+     "y": 626.13
+    },
+    {
+     "x": 87.45,
+     "y": 658.24
+    },
+    {
+     "x": 89.14,
+     "y": 685.98
+    },
+    {
+     "x": 106.77,
+     "y": 726.56
+    },
+    {
+     "x": 113.55,
+     "y": 753.61
+    },
+    {
+     "x": 95.59,
+     "y": 776.95
+    },
+    {
+     "x": 78.64,
+     "y": 791.15
+    },
+    {
+     "x": 63.39,
+     "y": 823.27
+    },
+    {
+     "x": 91.86,
+     "y": 860.82
+    },
+    {
+     "x": 237.24,
+     "y": 779.15
+    },
+    {
+     "x": 250.45,
+     "y": 802.57
+    },
+    {
+     "x": 222.66,
+     "y": 841.88
+    },
+    {
+     "x": 214.87,
+     "y": 862.84
+    },
+    {
+     "x": 180.31,
+     "y": 881.78
+    },
+    {
+     "x": 165.06,
+     "y": 882.79
+    },
+    {
+     "x": 153.53,
+     "y": 875.69
+    },
+    {
+     "x": 123.71,
+     "y": 881.45
+    },
+    {
+     "x": 123.38,
+     "y": 897.0
+    },
+    {
+     "x": 136.59,
+     "y": 925.74
+    },
+    {
+     "x": 164.04,
+     "y": 967.68
+    },
+    {
+     "x": 197.25,
+     "y": 935.89
+    },
+    {
+     "x": 218.73,
+     "y": 930.05
+    },
+    {
+     "x": 247.41,
+     "y": 968.47
+    },
+    {
+     "x": 278.42,
+     "y": 997.54
+    }
+   ],
+   "props": {
+    "osm": "way/1141782955",
+    "natural": "grassland"
+   }
+  },
+  {
+   "id": "t_1141782965",
+   "kind": "park",
+   "name": "",
+   "smooth": false,
+   "elevation": 0,
+   "points": [
+    {
+     "x": 0.0,
+     "y": 501.74
+    },
+    {
+     "x": 5.15,
+     "y": 511.49
+    },
+    {
+     "x": 15.69,
+     "y": 512.5
+    },
+    {
+     "x": 40.8,
+     "y": 499.68
+    },
+    {
+     "x": 45.94,
+     "y": 509.3
+    },
+    {
+     "x": 21.62,
+     "y": 522.66
+    },
+    {
+     "x": 16.89,
+     "y": 530.12
+    },
+    {
+     "x": 33.01,
+     "y": 558.43
+    },
+    {
+     "x": 40.1,
+     "y": 559.98
+    },
+    {
+     "x": 67.08,
+     "y": 546.03
+    },
+    {
+     "x": 72.68,
+     "y": 556.35
+    },
+    {
+     "x": 46.17,
+     "y": 572.61
+    },
+    {
+     "x": 41.14,
+     "y": 580.01
+    },
+    {
+     "x": 45.35,
+     "y": 590.08
+    },
+    {
+     "x": 50.32,
+     "y": 604.26
+    },
+    {
+     "x": 54.92,
+     "y": 619.45
+    },
+    {
+     "x": 94.57,
+     "y": 611.84
+    },
+    {
+     "x": 91.69,
+     "y": 603.89
+    },
+    {
+     "x": 118.29,
+     "y": 595.26
+    },
+    {
+     "x": 132.35,
+     "y": 614.03
+    },
+    {
+     "x": 142.38,
+     "y": 608.56
+    },
+    {
+     "x": 9.23,
+     "y": 353.21
+    },
+    {
+     "x": 5.67,
+     "y": 347.55
+    },
+    {
+     "x": 0.08,
+     "y": 338.08
+    },
+    {
+     "x": 0.0,
+     "y": 337.94
+    }
+   ],
+   "props": {
+    "osm": "way/1141782965",
+    "natural": "grassland"
+   }
+  },
+  {
+   "id": "t_1141764800",
+   "kind": "park",
+   "name": "",
+   "smooth": false,
+   "elevation": 0,
+   "points": [
+    {
+     "x": 0.0,
+     "y": 820.53
+    },
+    {
+     "x": 43.53,
+     "y": 654.83
+    },
+    {
+     "x": 44.4,
+     "y": 642.45
+    },
+    {
+     "x": 43.75,
+     "y": 630.58
+    },
+    {
+     "x": 42.58,
+     "y": 619.89
+    },
+    {
+     "x": 40.23,
+     "y": 609.37
+    },
+    {
+     "x": 28.03,
+     "y": 611.41
+    },
+    {
+     "x": 20.24,
+     "y": 616.14
+    },
+    {
+     "x": 16.85,
+     "y": 635.08
+    },
+    {
+     "x": 0.25,
+     "y": 646.23
+    },
+    {
+     "x": 0.0,
+     "y": 645.77
+    },
+    {
+     "x": 0.0,
+     "y": 611.63
+    },
+    {
+     "x": 4.31,
+     "y": 610.39
+    },
+    {
+     "x": 23.97,
+     "y": 600.59
+    },
+    {
+     "x": 31.25,
+     "y": 590.52
+    },
+    {
+     "x": 24.63,
+     "y": 577.75
+    },
+    {
+     "x": 22.48,
+     "y": 578.64
+    },
+    {
+     "x": 19.65,
+     "y": 573.79
+    },
+    {
+     "x": 0.0,
+     "y": 582.64
+    },
+    {
+     "x": 0.0,
+     "y": 546.46
+    },
+    {
+     "x": 3.01,
+     "y": 542.77
+    },
+    {
+     "x": 2.53,
+     "y": 537.35
+    },
+    {
+     "x": 0.0,
+     "y": 532.5
+    }
+   ],
+   "props": {
+    "osm": "way/1141764800",
+    "natural": "grassland"
+   }
+  },
+  {
+   "id": "t_971645419",
+   "kind": "park",
+   "name": "",
+   "smooth": false,
+   "elevation": 0,
+   "points": [
+    {
+     "x": 851.39,
+     "y": 997.54
+    },
+    {
+     "x": 863.22,
+     "y": 942.89
+    },
+    {
+     "x": 928.54,
+     "y": 956.97
+    },
+    {
+     "x": 919.76,
+     "y": 997.54
+    }
+   ],
+   "props": {
+    "osm": "way/971645419",
+    "leisure": "pitch",
+    "sport": "soccer"
+   }
+  },
+  {
+   "id": "t_409816417",
+   "kind": "park",
+   "name": "",
+   "smooth": false,
+   "elevation": 0,
+   "points": [
+    {
+     "x": 743.96,
+     "y": 141.53
+    },
+    {
+     "x": 723.85,
+     "y": 195.21
+    },
+    {
+     "x": 752.25,
+     "y": 205.81
+    },
+    {
+     "x": 772.37,
+     "y": 152.13
+    }
+   ],
+   "props": {
+    "osm": "way/409816417",
+    "leisure": "pitch"
+   }
+  },
+  {
+   "id": "t_146214506",
+   "kind": "park",
+   "name": "",
+   "smooth": false,
+   "elevation": 0,
+   "points": [
+    {
+     "x": 667.45,
+     "y": 810.36
+    },
+    {
+     "x": 660.21,
+     "y": 845.4
+    },
+    {
+     "x": 676.23,
+     "y": 848.69
+    },
+    {
+     "x": 683.47,
+     "y": 813.65
+    }
+   ],
+   "props": {
+    "osm": "way/146214506",
+    "leisure": "pitch"
+   }
+  },
+  {
+   "id": "t_971645415",
+   "kind": "park",
+   "name": "",
+   "smooth": false,
+   "elevation": 0,
+   "points": [
+    {
+     "x": 931.33,
+     "y": 894.53
+    },
+    {
+     "x": 949.95,
+     "y": 898.55
+    },
+    {
+     "x": 943.53,
+     "y": 928.18
+    },
+    {
+     "x": 924.92,
+     "y": 924.16
+    }
+   ],
+   "props": {
+    "osm": "way/971645415",
+    "leisure": "pitch"
+   }
+  },
+  {
+   "id": "t_1141782958",
+   "kind": "forest",
+   "name": "",
+   "smooth": false,
+   "elevation": 0,
+   "points": [
+    {
+     "x": 237.24,
+     "y": 779.15
+    },
+    {
+     "x": 91.86,
+     "y": 860.82
+    },
+    {
+     "x": 63.39,
+     "y": 823.27
+    },
+    {
+     "x": 78.64,
+     "y": 791.15
+    },
+    {
+     "x": 95.59,
+     "y": 776.95
+    },
+    {
+     "x": 113.55,
+     "y": 753.61
+    },
+    {
+     "x": 106.77,
+     "y": 726.56
+    },
+    {
+     "x": 89.14,
+     "y": 685.98
+    },
+    {
+     "x": 87.45,
+     "y": 658.24
+    },
+    {
+     "x": 76.94,
+     "y": 626.13
+    },
+    {
+     "x": 102.02,
+     "y": 617.66
+    },
+    {
+     "x": 113.55,
+     "y": 637.63
+    },
+    {
+     "x": 150.23,
+     "y": 623.38
+    },
+    {
+     "x": 169.2,
+     "y": 661.76
+    },
+    {
+     "x": 191.34,
+     "y": 697.26
+    }
+   ],
+   "props": {
+    "osm": "way/1141782958",
+    "natural": "wood"
+   }
+  },
+  {
+   "id": "t_1141782959",
+   "kind": "forest",
+   "name": "",
+   "smooth": false,
+   "elevation": 0,
+   "points": [
+    {
+     "x": 250.45,
+     "y": 802.57
+    },
+    {
+     "x": 222.66,
+     "y": 841.88
+    },
+    {
+     "x": 214.87,
+     "y": 862.84
+    },
+    {
+     "x": 180.31,
+     "y": 881.78
+    },
+    {
+     "x": 165.06,
+     "y": 882.79
+    },
+    {
+     "x": 153.53,
+     "y": 875.69
+    },
+    {
+     "x": 123.71,
+     "y": 881.45
+    },
+    {
+     "x": 123.38,
+     "y": 897.0
+    },
+    {
+     "x": 136.59,
+     "y": 925.74
+    },
+    {
+     "x": 164.04,
+     "y": 967.68
+    },
+    {
+     "x": 197.25,
+     "y": 935.89
+    },
+    {
+     "x": 218.73,
+     "y": 930.05
+    },
+    {
+     "x": 247.41,
+     "y": 968.47
+    },
+    {
+     "x": 278.42,
+     "y": 997.54
+    },
+    {
+     "x": 356.76,
+     "y": 997.54
+    },
+    {
+     "x": 310.67,
+     "y": 915.32
+    }
+   ],
+   "props": {
+    "osm": "way/1141782959",
+    "natural": "wood"
+   }
+  },
+  {
+   "id": "t_9986069",
+   "kind": "forest",
+   "name": "",
+   "smooth": false,
+   "elevation": 0,
+   "points": [
+    {
+     "x": 352.23,
+     "y": 161.04
+    },
+    {
+     "x": 364.38,
+     "y": 150.59
+    },
+    {
+     "x": 337.27,
+     "y": 96.83
+    },
+    {
+     "x": 339.98,
+     "y": 5.2
+    },
+    {
+     "x": 388.11,
+     "y": 1.81
+    },
+    {
+     "x": 389.8,
+     "y": 52.19
+    },
+    {
+     "x": 440.63,
+     "y": 53.21
+    },
+    {
+     "x": 438.93,
+     "y": 125.23
+    },
+    {
+     "x": 455.2,
+     "y": 135.71
+    },
+    {
+     "x": 506.71,
+     "y": 69.1
+    },
+    {
+     "x": 525.69,
+     "y": 31.91
+    },
+    {
+     "x": 528.42,
+     "y": 0.0
+    },
+    {
+     "x": 585.16,
+     "y": 0.0
+    },
+    {
+     "x": 700.21,
+     "y": 40.7
+    },
+    {
+     "x": 702.25,
+     "y": 36.64
+    },
+    {
+     "x": 661.93,
+     "y": 0.0
+    },
+    {
+     "x": 300.76,
+     "y": 0.0
+    },
+    {
+     "x": 303.43,
+     "y": 42.03
+    },
+    {
+     "x": 306.14,
+     "y": 73.81
+    }
+   ],
+   "props": {
+    "osm": "relation/9986069",
+    "natural": "wood"
+   }
+  },
+  {
+   "id": "t_369399520",
+   "kind": "forest",
+   "name": "",
+   "smooth": false,
+   "elevation": 0,
+   "points": [
+    {
+     "x": 910.49,
+     "y": 0.0
+    },
+    {
+     "x": 916.12,
+     "y": 49.06
+    },
+    {
+     "x": 926.11,
+     "y": 95.9
+    },
+    {
+     "x": 937.02,
+     "y": 114.54
+    },
+    {
+     "x": 938.18,
+     "y": 67.37
+    },
+    {
+     "x": 946.83,
+     "y": 63.16
+    },
+    {
+     "x": 940.28,
+     "y": 50.57
+    },
+    {
+     "x": 955.48,
+     "y": 18.38
+    },
+    {
+     "x": 958.18,
+     "y": 0.0
+    }
+   ],
+   "props": {
+    "osm": "way/369399520",
+    "natural": "wood"
+   }
+  },
+  {
+   "id": "t_971645421",
+   "kind": "forest",
+   "name": "",
+   "smooth": false,
+   "elevation": 0,
+   "points": [
+    {
+     "x": 1149.74,
+     "y": 616.31
+    },
+    {
+     "x": 1144.49,
+     "y": 615.2
+    },
+    {
+     "x": 1135.68,
+     "y": 610.13
+    },
+    {
+     "x": 1127.54,
+     "y": 616.55
+    },
+    {
+     "x": 1120.09,
+     "y": 609.45
+    },
+    {
+     "x": 1109.92,
+     "y": 605.73
+    },
+    {
+     "x": 1099.08,
+     "y": 606.74
+    },
+    {
+     "x": 1098.74,
+     "y": 618.24
+    },
+    {
+     "x": 1100.77,
+     "y": 638.53
+    },
+    {
+     "x": 1108.57,
+     "y": 644.62
+    },
+    {
+     "x": 1117.38,
+     "y": 649.02
+    },
+    {
+     "x": 1125.17,
+     "y": 655.11
+    },
+    {
+     "x": 1129.58,
+     "y": 664.23
+    },
+    {
+     "x": 1139.07,
+     "y": 667.61
+    },
+    {
+     "x": 1148.21,
+     "y": 673.02
+    },
+    {
+     "x": 1149.74,
+     "y": 675.49
+    }
+   ],
+   "props": {
+    "osm": "way/971645421",
+    "natural": "wood"
+   }
+  },
+  {
+   "id": "t_971645420",
+   "kind": "forest",
+   "name": "",
+   "smooth": false,
+   "elevation": 0,
+   "points": [
+    {
+     "x": 1064.68,
+     "y": 757.23
+    },
+    {
+     "x": 1109.75,
+     "y": 776.34
+    },
+    {
+     "x": 1123.65,
+     "y": 734.91
+    },
+    {
+     "x": 1130.08,
+     "y": 735.75
+    },
+    {
+     "x": 1139.07,
+     "y": 742.35
+    },
+    {
+     "x": 1142.96,
+     "y": 738.79
+    },
+    {
+     "x": 1149.74,
+     "y": 739.14
+    },
+    {
+     "x": 1149.74,
+     "y": 772.98
+    },
+    {
+     "x": 1139.74,
+     "y": 773.96
+    },
+    {
+     "x": 1122.12,
+     "y": 778.53
+    },
+    {
+     "x": 1107.38,
+     "y": 780.39
+    },
+    {
+     "x": 1101.62,
+     "y": 783.09
+    },
+    {
+     "x": 1088.07,
+     "y": 781.58
+    },
+    {
+     "x": 1074.34,
+     "y": 773.63
+    },
+    {
+     "x": 1066.21,
+     "y": 772.27
+    },
+    {
+     "x": 1060.95,
+     "y": 765.35
+    },
+    {
+     "x": 1060.95,
+     "y": 762.3
+    }
+   ],
+   "props": {
+    "osm": "way/971645420",
+    "natural": "wood"
+   }
+  },
+  {
+   "id": "t_146214490",
+   "kind": "lake",
+   "name": "",
+   "smooth": false,
+   "elevation": -3,
+   "points": [
+    {
+     "x": 331.38,
+     "y": 244.42
+    },
+    {
+     "x": 330.27,
+     "y": 251.88
+    },
+    {
+     "x": 328.47,
+     "y": 257.4
+    },
+    {
+     "x": 329.63,
+     "y": 261.4
+    },
+    {
+     "x": 333.77,
+     "y": 263.8
+    },
+    {
+     "x": 339.02,
+     "y": 266.38
+    },
+    {
+     "x": 344.95,
+     "y": 265.9
+    },
+    {
+     "x": 349.34,
+     "y": 262.33
+    },
+    {
+     "x": 349.34,
+     "y": 254.56
+    },
+    {
+     "x": 349.55,
+     "y": 244.72
+    },
+    {
+     "x": 342.56,
+     "y": 237.82
+    },
+    {
+     "x": 339.89,
+     "y": 236.22
+    },
+    {
+     "x": 336.28,
+     "y": 236.98
+    },
+    {
+     "x": 334.43,
+     "y": 241.37
+    }
+   ],
+   "props": {
+    "osm": "way/146214490",
+    "natural": "water"
+   }
+  },
+  {
+   "id": "t_146214456",
+   "kind": "lake",
+   "name": "",
+   "smooth": false,
+   "elevation": -3,
+   "points": [
+    {
+     "x": 425.75,
+     "y": 39.68
+    },
+    {
+     "x": 407.79,
+     "y": 36.97
+    },
+    {
+     "x": 403.05,
+     "y": 45.42
+    },
+    {
+     "x": 408.81,
+     "y": 52.19
+    },
+    {
+     "x": 422.55,
+     "y": 53.22
+    }
+   ],
+   "props": {
+    "osm": "way/146214456",
+    "natural": "water"
+   }
+  },
+  {
+   "id": "t_109861637",
+   "kind": "lake",
+   "name": "",
+   "smooth": false,
+   "elevation": -3,
+   "points": [
+    {
+     "x": 346.73,
+     "y": 452.25
+    },
+    {
+     "x": 348.72,
+     "y": 449.8
+    },
+    {
+     "x": 351.44,
+     "y": 448.17
+    },
+    {
+     "x": 354.55,
+     "y": 447.56
+    },
+    {
+     "x": 357.68,
+     "y": 448.06
+    },
+    {
+     "x": 360.44,
+     "y": 449.58
+    },
+    {
+     "x": 362.22,
+     "y": 451.52
+    },
+    {
+     "x": 363.53,
+     "y": 454.39
+    },
+    {
+     "x": 363.78,
+     "y": 457.54
+    },
+    {
+     "x": 362.92,
+     "y": 460.58
+    },
+    {
+     "x": 361.98,
+     "y": 462.13
+    },
+    {
+     "x": 359.66,
+     "y": 464.28
+    },
+    {
+     "x": 356.75,
+     "y": 465.52
+    },
+    {
+     "x": 353.59,
+     "y": 465.68
+    },
+    {
+     "x": 349.77,
+     "y": 464.3
+    },
+    {
+     "x": 347.45,
+     "y": 462.15
+    },
+    {
+     "x": 346.0,
+     "y": 459.35
+    },
+    {
+     "x": 345.6,
+     "y": 456.21
+    }
+   ],
+   "props": {
+    "osm": "way/109861637",
+    "natural": "water",
+    "water": "reservoir"
+   }
+  }
+ ],
+ "buildings": [
+  {
+   "id": "b_40141758",
+   "typeId": "bt_apartments",
+   "x": 866.48,
+   "y": 640.97,
+   "rot": 100.68,
+   "overrides": {
+    "width": 67.22,
+    "depth": 16.62,
+    "floors": 4
+   },
+   "props": {
+    "osm": "way/40141758",
+    "addr_street": "улица Авиаторов",
+    "addr_housenumber": "18",
+    "osm_building": "apartments",
+    "footprint_fill": 0.97,
+    "series": "1-447",
+    "series_group": "1-447",
+    "series_confidence": "low",
+    "series_source": "размер и соседство с Авиаторов 16",
+    "series_note": "не проверено на панораме"
+   }
+  },
+  {
+   "id": "b_40141760",
+   "typeId": "bt_apartments",
+   "x": 809.99,
+   "y": 620.79,
+   "rot": 101.66,
+   "overrides": {
+    "width": 70.43,
+    "depth": 14.44,
+    "floors": 4
+   },
+   "props": {
+    "osm": "way/40141760",
+    "addr_street": "улица Авиаторов",
+    "addr_housenumber": "16",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series": "1-447",
+    "series_group": "1-447",
+    "series_confidence": "medium",
+    "series_source": "панорама Яндекса",
+    "series_note": "кирпичный 4-этажный вариант"
+   }
+  },
+  {
+   "id": "b_40274561",
+   "typeId": "bt_apartments",
+   "x": 881.68,
+   "y": 369.38,
+   "rot": 111.29,
+   "overrides": {
+    "width": 80.75,
+    "depth": 13.66
+   },
+   "props": {
+    "osm": "way/40274561",
+    "addr_street": "улица Космонавтов",
+    "addr_housenumber": "6",
+    "osm_building": "apartments",
+    "footprint_fill": 0.99,
+    "series": "1-464",
+    "series_group": "1-464",
+    "series_confidence": "medium",
+    "series_source": "панорама Яндекса; Википедия: 1-464",
+    "series_note": "вероятно переработанная 1-464А; плитка (у дома 6 закрашена)"
+   }
+  },
+  {
+   "id": "b_40274562",
+   "typeId": "bt_apartments",
+   "x": 921.41,
+   "y": 385.88,
+   "rot": 111.34,
+   "overrides": {
+    "width": 80.22,
+    "depth": 12.09
+   },
+   "props": {
+    "osm": "way/40274562",
+    "addr_street": "улица Космонавтов",
+    "addr_housenumber": "8",
+    "osm_building": "apartments",
+    "footprint_fill": 0.99,
+    "series": "1-464",
+    "series_group": "1-464",
+    "series_confidence": "medium",
+    "series_source": "панорама Яндекса; Википедия: 1-464",
+    "series_note": "вероятно переработанная 1-464А; плитка (у дома 6 закрашена)"
+   }
+  },
+  {
+   "id": "b_40274563",
+   "typeId": "bt_apartments",
+   "x": 915.17,
+   "y": 452.09,
+   "rot": 20.77,
+   "overrides": {
+    "width": 135.11,
+    "depth": 12.14,
+    "floors": 9
+   },
+   "props": {
+    "osm": "way/40274563",
+    "addr_street": "улица Космонавтов",
+    "addr_housenumber": "12",
+    "osm_building": "apartments",
+    "footprint_fill": 0.99,
+    "series": "1-464Д",
+    "series_group": "1-464D",
+    "series_confidence": "medium",
+    "series_source": "панорама Яндекса; Википедия: 1-464",
+    "series_note": "Космонавтов 7 — 1989 г."
+   }
+  },
+  {
+   "id": "b_40274564",
+   "typeId": "bt_apartments",
+   "x": 918.87,
+   "y": 307.45,
+   "rot": 21.01,
+   "overrides": {
+    "width": 96.97,
+    "depth": 12.09,
+    "floors": 9
+   },
+   "props": {
+    "osm": "way/40274564",
+    "addr_street": "улица Космонавтов",
+    "addr_housenumber": "5",
+    "osm_building": "apartments",
+    "footprint_fill": 0.98,
+    "series": "1-464Д",
+    "series_group": "1-464D",
+    "series_confidence": "medium",
+    "series_source": "панорама Яндекса; Википедия: 1-464",
+    "series_note": "Космонавтов 7 — 1989 г."
+   }
+  },
+  {
+   "id": "b_40274565",
+   "typeId": "bt_apartments",
+   "x": 822.11,
+   "y": 309.09,
+   "rot": 21.55,
+   "overrides": {
+    "width": 94.53,
+    "depth": 13.18,
+    "floors": 9
+   },
+   "props": {
+    "osm": "way/40274565",
+    "addr_street": "улица Космонавтов",
+    "addr_housenumber": "7",
+    "osm_building": "apartments",
+    "footprint_fill": 0.96,
+    "series": "1-464Д",
+    "series_group": "1-464D",
+    "series_confidence": "medium",
+    "series_source": "панорама Яндекса; Википедия: 1-464",
+    "series_note": "Космонавтов 7 — 1989 г."
+   }
+  },
+  {
+   "id": "b_40274567",
+   "typeId": "bt_apartments",
+   "x": 862.47,
+   "y": 250.17,
+   "rot": 110.56,
+   "overrides": {
+    "width": 79.75,
+    "depth": 10.34
+   },
+   "props": {
+    "osm": "way/40274567",
+    "addr_street": "улица Космонавтов",
+    "addr_housenumber": "3",
+    "osm_building": "apartments",
+    "footprint_fill": 0.99,
+    "series": "1-464",
+    "series_group": "1-464",
+    "series_confidence": "medium",
+    "series_source": "панорама Яндекса; Википедия: 1-464",
+    "series_note": "вероятно переработанная 1-464А; плитка (у дома 6 закрашена)"
+   }
+  },
+  {
+   "id": "b_40291448",
+   "typeId": "bt_apartments",
+   "x": 813.83,
+   "y": 232.45,
+   "rot": 111.1,
+   "overrides": {
+    "width": 80.37,
+    "depth": 11.51
+   },
+   "props": {
+    "osm": "way/40291448",
+    "addr_street": "улица Космонавтов",
+    "addr_housenumber": "1",
+    "osm_building": "apartments",
+    "footprint_fill": 0.96,
+    "series": "1-464",
+    "series_group": "1-464",
+    "series_confidence": "medium",
+    "series_source": "панорама Яндекса; Википедия: 1-464",
+    "series_note": "вероятно переработанная 1-464А; плитка (у дома 6 закрашена)"
+   }
+  },
+  {
+   "id": "b_40291450",
+   "typeId": "bt_apartments",
+   "x": 761.04,
+   "y": 353.96,
+   "rot": 111.42,
+   "overrides": {
+    "width": 77.78,
+    "depth": 13.46
+   },
+   "props": {
+    "osm": "way/40291450",
+    "addr_street": "улица Космонавтов",
+    "addr_housenumber": "2",
+    "osm_building": "apartments",
+    "footprint_fill": 0.98,
+    "series_group": "unique",
+    "series_confidence": "unknown",
+    "series_source": "панорама Яндекса",
+    "series_note": "поздняя серия с полукруглыми эркерами"
+   }
+  },
+  {
+   "id": "b_40309249",
+   "typeId": "bt_generic",
+   "x": 913.71,
+   "y": 190.56,
+   "rot": 101.67,
+   "overrides": {
+    "width": 9.69,
+    "depth": 6.56
+   },
+   "props": {
+    "osm": "way/40309249",
+    "footprint_fill": 0.98
+   }
+  },
+  {
+   "id": "b_45063647",
+   "typeId": "bt_kiosk",
+   "x": 811.4,
+   "y": 456.85,
+   "rot": 112.39,
+   "overrides": {
+    "width": 11.03,
+    "depth": 7.25
+   },
+   "props": {
+    "osm": "way/45063647",
+    "addr_street": "улица Космонавтов",
+    "addr_housenumber": "12Б",
+    "osm_building": "kiosk",
+    "footprint_fill": 0.99
+   }
+  },
+  {
+   "id": "b_109860786",
+   "typeId": "bt_apartments",
+   "x": 498.6,
+   "y": 550.24,
+   "rot": 99.96,
+   "overrides": {
+    "width": 66.76,
+    "depth": 16.49
+   },
+   "props": {
+    "osm": "way/109860786",
+    "addr_street": "улица Авиаторов",
+    "addr_housenumber": "2",
+    "osm_building": "apartments",
+    "footprint_fill": 0.98,
+    "series": "1-447",
+    "series_group": "1-447",
+    "series_confidence": "medium",
+    "series_source": "панорама Яндекса",
+    "series_note": "кирпичная; возможна 1-511; Авиаторов 7 — 1972 г., 6 подъездов"
+   }
+  },
+  {
+   "id": "b_109860787",
+   "typeId": "bt_apartments",
+   "x": 518.63,
+   "y": 441.55,
+   "rot": 101.42,
+   "overrides": {
+    "width": 96.54,
+    "depth": 14.99
+   },
+   "props": {
+    "osm": "way/109860787",
+    "addr_street": "улица Авиаторов",
+    "addr_housenumber": "7",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series": "1-447",
+    "series_group": "1-447",
+    "series_confidence": "medium",
+    "series_source": "панорама Яндекса",
+    "series_note": "кирпичная; возможна 1-511; Авиаторов 7 — 1972 г., 6 подъездов"
+   }
+  },
+  {
+   "id": "b_109860788",
+   "typeId": "bt_school",
+   "x": 669.55,
+   "y": 474.18,
+   "rot": 9.16,
+   "overrides": {
+    "width": 118.34,
+    "depth": 63.04
+   },
+   "props": {
+    "osm": "way/109860788",
+    "name": "Школа №5",
+    "addr_street": "улица Авиаторов",
+    "addr_housenumber": "9",
+    "osm_building": "school",
+    "footprint_fill": 0.44
+   }
+  },
+  {
+   "id": "b_109861640",
+   "typeId": "bt_apartments",
+   "x": 446.26,
+   "y": 459.73,
+   "rot": 101.03,
+   "overrides": {
+    "width": 66.85,
+    "depth": 13.26
+   },
+   "props": {
+    "osm": "way/109861640",
+    "addr_street": "улица Авиаторов",
+    "addr_housenumber": "5",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series": "1-464",
+    "series_group": "1-464",
+    "series_confidence": "low_medium",
+    "series_source": "панорама Яндекса",
+    "series_note": "ранняя 1-464, окрашена, без плитки"
+   }
+  },
+  {
+   "id": "b_109861642",
+   "typeId": "bt_generic",
+   "x": 365.91,
+   "y": 486.24,
+   "rot": 178.45,
+   "overrides": {
+    "width": 63.71,
+    "depth": 23.92
+   },
+   "props": {
+    "osm": "way/109861642",
+    "addr_street": "улица Авиаторов",
+    "addr_housenumber": "3",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_109861644",
+   "typeId": "bt_apartments",
+   "x": 262.1,
+   "y": 487.23,
+   "rot": 175.33,
+   "overrides": {
+    "width": 97.74,
+    "depth": 17.05,
+    "floors": 9
+   },
+   "props": {
+    "osm": "way/109861644",
+    "addr_street": "улица Авиаторов",
+    "addr_housenumber": "1",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series_group": "unique",
+    "series_confidence": "unknown",
+    "series_source": "панорама Яндекса",
+    "series_note": "кирпичная девятиэтажка, не 1-464Д"
+   }
+  },
+  {
+   "id": "b_109861645",
+   "typeId": "bt_apartments",
+   "x": 618.62,
+   "y": 547.31,
+   "rot": 12.25,
+   "overrides": {
+    "width": 94.24,
+    "depth": 16.76
+   },
+   "props": {
+    "osm": "way/109861645",
+    "addr_street": "улица Авиаторов",
+    "addr_housenumber": "6",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series": "1-447",
+    "series_group": "1-447",
+    "series_confidence": "medium",
+    "series_source": "панорама Яндекса",
+    "series_note": "кирпичная; возможна 1-511; Авиаторов 7 — 1972 г., 6 подъездов"
+   }
+  },
+  {
+   "id": "b_146214434",
+   "typeId": "bt_apartments",
+   "x": 828.01,
+   "y": 761.29,
+   "rot": 10.14,
+   "overrides": {
+    "width": 130.12,
+    "depth": 15.79
+   },
+   "props": {
+    "osm": "way/146214434",
+    "addr_street": "Остафьевская улица",
+    "addr_housenumber": "12",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series": "1-447",
+    "series_group": "1-447",
+    "series_confidence": "medium",
+    "series_source": "панорама Яндекса",
+    "series_note": "кирпичная; возможна 1-511"
+   }
+  },
+  {
+   "id": "b_146214436",
+   "typeId": "bt_apartments",
+   "x": 597.23,
+   "y": 667.35,
+   "rot": 9.51,
+   "overrides": {
+    "width": 40.46,
+    "depth": 16.82,
+    "floors": 2
+   },
+   "props": {
+    "osm": "way/146214436",
+    "addr_street": "Остафьевская улица",
+    "addr_housenumber": "5",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series": "1-206",
+    "series_group": "1-206",
+    "series_confidence": "known",
+    "series_source": "автор (знает точно)"
+   }
+  },
+  {
+   "id": "b_146214438",
+   "typeId": "bt_apartments",
+   "x": 718.2,
+   "y": 797.69,
+   "rot": 101.93,
+   "overrides": {
+    "width": 43.72,
+    "depth": 16.49,
+    "floors": 2
+   },
+   "props": {
+    "osm": "way/146214438",
+    "addr_street": "Берёзовая улица",
+    "addr_housenumber": "13",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series": "1-206",
+    "series_group": "1-206",
+    "series_confidence": "medium_high",
+    "series_source": "размер как у Остафьевской 3"
+   }
+  },
+  {
+   "id": "b_146214441",
+   "typeId": "bt_apartments",
+   "x": 912.79,
+   "y": 831.81,
+   "rot": 111.48,
+   "overrides": {
+    "width": 33.25,
+    "depth": 11.64
+   },
+   "props": {
+    "osm": "way/146214441",
+    "addr_street": "Остафьевская улица",
+    "addr_housenumber": "14",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series_group": "unique",
+    "series_confidence": "unknown",
+    "series_source": "панорама Яндекса",
+    "series_note": "односекционный панельный, высокий цоколь, балконы над входом"
+   }
+  },
+  {
+   "id": "b_146214444",
+   "typeId": "bt_generic",
+   "x": 311.99,
+   "y": 697.39,
+   "rot": 177.65,
+   "overrides": {
+    "width": 79.29,
+    "depth": 19.68
+   },
+   "props": {
+    "osm": "way/146214444",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_146214447",
+   "typeId": "bt_generic",
+   "x": 992.72,
+   "y": 830.63,
+   "rot": 4.09,
+   "overrides": {
+    "width": 17.17,
+    "depth": 11.34
+   },
+   "props": {
+    "osm": "way/146214447",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_146214450",
+   "typeId": "bt_apartments",
+   "x": 547.05,
+   "y": 647.77,
+   "rot": 98.64,
+   "overrides": {
+    "width": 41.57,
+    "depth": 16.33,
+    "floors": 2
+   },
+   "props": {
+    "osm": "way/146214450",
+    "addr_street": "Остафьевская улица",
+    "addr_housenumber": "3",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series": "1-206",
+    "series_group": "1-206",
+    "series_confidence": "known",
+    "series_source": "автор (знает точно)"
+   }
+  },
+  {
+   "id": "b_146214452",
+   "typeId": "bt_generic",
+   "x": 403.65,
+   "y": 586.9,
+   "rot": 85.83,
+   "overrides": {
+    "width": 84.23,
+    "depth": 48.27
+   },
+   "props": {
+    "osm": "way/146214452",
+    "footprint_fill": 0.45
+   }
+  },
+  {
+   "id": "b_146214454",
+   "typeId": "bt_apartments",
+   "x": 561.33,
+   "y": 582.87,
+   "rot": 100.18,
+   "overrides": {
+    "width": 42.91,
+    "depth": 16.55,
+    "floors": 2
+   },
+   "props": {
+    "osm": "way/146214454",
+    "addr_street": "улица Авиаторов",
+    "addr_housenumber": "4",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series": "1-206",
+    "series_group": "1-206",
+    "series_confidence": "medium_high",
+    "series_source": "размер как у Остафьевской 3"
+   }
+  },
+  {
+   "id": "b_146214460",
+   "typeId": "bt_apartments",
+   "x": 516.94,
+   "y": 814.72,
+   "rot": 101.29,
+   "overrides": {
+    "width": 23.31,
+    "depth": 17.35,
+    "floors": 2
+   },
+   "props": {
+    "osm": "way/146214460",
+    "addr_street": "Берёзовая улица",
+    "addr_housenumber": "1",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series": "1-206",
+    "series_group": "1-206",
+    "series_confidence": "medium_high",
+    "series_source": "размер как у Берёзовой 3",
+    "series_note": "односекционный вариант"
+   }
+  },
+  {
+   "id": "b_146214461",
+   "typeId": "bt_apartments",
+   "x": 563.99,
+   "y": 826.73,
+   "rot": 7.22,
+   "overrides": {
+    "width": 23.58,
+    "depth": 16.08,
+    "floors": 2
+   },
+   "props": {
+    "osm": "way/146214461",
+    "addr_street": "Берёзовая улица",
+    "addr_housenumber": "5",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series": "1-206",
+    "series_group": "1-206",
+    "series_confidence": "medium_high",
+    "series_source": "размер как у Берёзовой 3",
+    "series_note": "односекционный вариант"
+   }
+  },
+  {
+   "id": "b_146214462",
+   "typeId": "bt_apartments",
+   "x": 527.16,
+   "y": 762.79,
+   "rot": 98.7,
+   "overrides": {
+    "width": 25.23,
+    "depth": 16.18,
+    "floors": 2
+   },
+   "props": {
+    "osm": "way/146214462",
+    "addr_street": "Берёзовая улица",
+    "addr_housenumber": "3",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series": "1-206",
+    "series_group": "1-206",
+    "series_confidence": "medium_high",
+    "series_source": "панорама Яндекса",
+    "series_note": "односекционный вариант: руст, крыша, штукатурка как у Остафьевской 3"
+   }
+  },
+  {
+   "id": "b_146214466",
+   "typeId": "bt_generic",
+   "x": 1034.31,
+   "y": 683.8,
+   "rot": 106.4,
+   "overrides": {
+    "width": 54.46,
+    "depth": 18.43
+   },
+   "props": {
+    "osm": "way/146214466",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_146214468",
+   "typeId": "bt_generic",
+   "x": 296.86,
+   "y": 541.18,
+   "rot": 177.07,
+   "overrides": {
+    "width": 64.46,
+    "depth": 14.9
+   },
+   "props": {
+    "osm": "way/146214468",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_146214469",
+   "typeId": "bt_apartments",
+   "x": 846.26,
+   "y": 716.98,
+   "rot": 10.31,
+   "overrides": {
+    "width": 53.32,
+    "depth": 16.1,
+    "floors": 3
+   },
+   "props": {
+    "osm": "way/146214469",
+    "addr_street": "Остафьевская улица",
+    "addr_housenumber": "13",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series_group": "postwar_pitched",
+    "series_confidence": "low",
+    "series_source": "размер как у Остафьевской 9",
+    "series_note": "не проверено на панораме"
+   }
+  },
+  {
+   "id": "b_146214470",
+   "typeId": "bt_generic",
+   "x": 233.28,
+   "y": 608.62,
+   "rot": 178.52,
+   "overrides": {
+    "width": 72.55,
+    "depth": 19.27
+   },
+   "props": {
+    "osm": "way/146214470",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_146214472",
+   "typeId": "bt_generic",
+   "x": 968.04,
+   "y": 567.76,
+   "rot": 23.29,
+   "overrides": {
+    "width": 57.72,
+    "depth": 16.92
+   },
+   "props": {
+    "osm": "way/146214472",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_146214474",
+   "typeId": "bt_generic",
+   "x": 1068.65,
+   "y": 784.22,
+   "rot": 24.61,
+   "overrides": {
+    "width": 31.82,
+    "depth": 8.8
+   },
+   "props": {
+    "osm": "way/146214474",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_146214475",
+   "typeId": "bt_generic",
+   "x": 761.88,
+   "y": 492.8,
+   "rot": 22.14,
+   "overrides": {
+    "width": 47.48,
+    "depth": 19.04
+   },
+   "props": {
+    "osm": "way/146214475",
+    "footprint_fill": 0.66
+   }
+  },
+  {
+   "id": "b_146214476",
+   "typeId": "bt_apartments",
+   "x": 699.63,
+   "y": 665.99,
+   "rot": 100.75,
+   "overrides": {
+    "width": 60.92,
+    "depth": 17.22,
+    "floors": 3
+   },
+   "props": {
+    "osm": "way/146214476",
+    "addr_street": "Остафьевская улица",
+    "addr_housenumber": "9",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series_group": "postwar_pitched",
+    "series_confidence": "unknown",
+    "series_source": "панорама Яндекса",
+    "series_note": "послевоенный 3-этажный, скатная крыша; сравнить с 1-206"
+   }
+  },
+  {
+   "id": "b_146214479",
+   "typeId": "bt_apartments",
+   "x": 624.88,
+   "y": 778.44,
+   "rot": 98.57,
+   "overrides": {
+    "width": 24.72,
+    "depth": 17.18,
+    "floors": 2
+   },
+   "props": {
+    "osm": "way/146214479",
+    "addr_street": "Берёзовая улица",
+    "addr_housenumber": "9",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series": "1-206",
+    "series_group": "1-206",
+    "series_confidence": "medium_high",
+    "series_source": "размер как у Берёзовой 3",
+    "series_note": "односекционный вариант"
+   }
+  },
+  {
+   "id": "b_146214480",
+   "typeId": "bt_apartments",
+   "x": 762.15,
+   "y": 700.86,
+   "rot": 11.36,
+   "overrides": {
+    "width": 58.33,
+    "depth": 18.01,
+    "floors": 3
+   },
+   "props": {
+    "osm": "way/146214480",
+    "addr_street": "Остафьевская улица",
+    "addr_housenumber": "11",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series_group": "postwar_pitched",
+    "series_confidence": "low",
+    "series_source": "размер как у Остафьевской 9",
+    "series_note": "не проверено на панораме"
+   }
+  },
+  {
+   "id": "b_146214481",
+   "typeId": "bt_apartments",
+   "x": 509.95,
+   "y": 624.2,
+   "rot": 99.55,
+   "overrides": {
+    "width": 70.97,
+    "depth": 15.81
+   },
+   "props": {
+    "osm": "way/146214481",
+    "addr_street": "Остафьевская улица",
+    "addr_housenumber": "1",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series": "1-447",
+    "series_group": "1-447",
+    "series_confidence": "medium",
+    "series_source": "панорама Яндекса",
+    "series_note": "кирпичная; возможна 1-511"
+   }
+  },
+  {
+   "id": "b_146214482",
+   "typeId": "bt_generic",
+   "x": 392.98,
+   "y": 689.97,
+   "rot": 175.74,
+   "overrides": {
+    "width": 42.37,
+    "depth": 16.91
+   },
+   "props": {
+    "osm": "way/146214482",
+    "addr_street": "Дорожная улица",
+    "addr_housenumber": "5",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_146214483",
+   "typeId": "bt_apartments",
+   "x": 774.92,
+   "y": 577.86,
+   "rot": 21.28,
+   "overrides": {
+    "width": 36.82,
+    "depth": 16.0,
+    "floors": 4
+   },
+   "props": {
+    "osm": "way/146214483",
+    "addr_street": "улица Авиаторов",
+    "addr_housenumber": "14",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series": "1-447",
+    "series_group": "1-447",
+    "series_confidence": "low",
+    "series_source": "размер и соседство с Авиаторов 16",
+    "series_note": "не проверено на панораме"
+   }
+  },
+  {
+   "id": "b_146214485",
+   "typeId": "bt_generic",
+   "x": 782.61,
+   "y": 935.67,
+   "rot": 99.48,
+   "overrides": {
+    "width": 63.82,
+    "depth": 62.09
+   },
+   "props": {
+    "osm": "way/146214485",
+    "name": "Дом культуры",
+    "footprint_fill": 0.51
+   }
+  },
+  {
+   "id": "b_146214487",
+   "typeId": "bt_apartments",
+   "x": 657.21,
+   "y": 601.21,
+   "rot": 100.33,
+   "overrides": {
+    "width": 42.87,
+    "depth": 17.66,
+    "floors": 2
+   },
+   "props": {
+    "osm": "way/146214487",
+    "addr_street": "улица Авиаторов",
+    "addr_housenumber": "10",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series": "1-206",
+    "series_group": "1-206",
+    "series_confidence": "medium_high",
+    "series_source": "размер как у Остафьевской 3"
+   }
+  },
+  {
+   "id": "b_146214488",
+   "typeId": "bt_apartments",
+   "x": 716.39,
+   "y": 583.17,
+   "rot": 101.53,
+   "overrides": {
+    "width": 56.69,
+    "depth": 12.45,
+    "floors": 3
+   },
+   "props": {
+    "osm": "way/146214488",
+    "addr_street": "улица Авиаторов",
+    "addr_housenumber": "12",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series": "1-447",
+    "series_group": "1-447",
+    "series_confidence": "low_medium",
+    "series_source": "панорама Яндекса",
+    "series_note": "кирпичный 3-этажный вариант"
+   }
+  },
+  {
+   "id": "b_146214489",
+   "typeId": "bt_generic",
+   "x": 1062.22,
+   "y": 701.92,
+   "rot": 106.94,
+   "overrides": {
+    "width": 47.86,
+    "depth": 16.18
+   },
+   "props": {
+    "osm": "way/146214489",
+    "addr_street": "улица Космонавтов",
+    "addr_housenumber": "16 с2",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_146214491",
+   "typeId": "bt_generic",
+   "x": 309.14,
+   "y": 604.26,
+   "rot": 176.9,
+   "overrides": {
+    "width": 48.52,
+    "depth": 20.31
+   },
+   "props": {
+    "osm": "way/146214491",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_146214492",
+   "typeId": "bt_apartments",
+   "x": 614.08,
+   "y": 833.77,
+   "rot": 99.91,
+   "overrides": {
+    "width": 23.62,
+    "depth": 15.27,
+    "floors": 2
+   },
+   "props": {
+    "osm": "way/146214492",
+    "addr_street": "Берёзовая улица",
+    "addr_housenumber": "7",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series": "1-206",
+    "series_group": "1-206",
+    "series_confidence": "medium_high",
+    "series_source": "размер как у Берёзовой 3",
+    "series_note": "односекционный вариант"
+   }
+  },
+  {
+   "id": "b_146214493",
+   "typeId": "bt_generic",
+   "x": 865.0,
+   "y": 530.55,
+   "rot": 18.45,
+   "overrides": {
+    "width": 55.43,
+    "depth": 16.91
+   },
+   "props": {
+    "osm": "way/146214493",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_146214498",
+   "typeId": "bt_shop",
+   "x": 589.12,
+   "y": 741.2,
+   "rot": 98.73,
+   "overrides": {
+    "width": 30.32,
+    "depth": 24.92
+   },
+   "props": {
+    "osm": "way/146214498",
+    "addr_street": "Остафьевская улица",
+    "addr_housenumber": "4",
+    "osm_building": "retail",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_146214499",
+   "typeId": "bt_dormitory",
+   "x": 613.66,
+   "y": 579.3,
+   "rot": 10.42,
+   "overrides": {
+    "width": 37.94,
+    "depth": 16.74,
+    "floors": 2
+   },
+   "props": {
+    "osm": "way/146214499",
+    "addr_street": "улица Авиаторов",
+    "addr_housenumber": "8",
+    "osm_building": "dormitory",
+    "footprint_fill": 1.0,
+    "series_group": "unique",
+    "series_confidence": "unknown",
+    "series_source": "панорама Яндекса",
+    "series_note": "«гостиница»: отдельный послевоенный проект"
+   }
+  },
+  {
+   "id": "b_146214503",
+   "typeId": "bt_generic",
+   "x": 685.81,
+   "y": 741.99,
+   "rot": 99.38,
+   "overrides": {
+    "width": 40.9,
+    "depth": 17.78
+   },
+   "props": {
+    "osm": "way/146214503",
+    "addr_street": "Остафьевская улица",
+    "addr_housenumber": "10",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_146214504",
+   "typeId": "bt_kindergarten",
+   "x": 483.9,
+   "y": 703.89,
+   "rot": 9.64,
+   "overrides": {
+    "width": 41.62,
+    "depth": 13.43
+   },
+   "props": {
+    "osm": "way/146214504",
+    "name": "Детский сад 8 \"Аист\"",
+    "addr_street": "Остафьевская улица",
+    "addr_housenumber": "2",
+    "osm_building": "kindergarten",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_146214505",
+   "typeId": "bt_apartments",
+   "x": 646.59,
+   "y": 667.21,
+   "rot": 95.99,
+   "overrides": {
+    "width": 39.87,
+    "depth": 17.7,
+    "floors": 2
+   },
+   "props": {
+    "osm": "way/146214505",
+    "addr_street": "Остафьевская улица",
+    "addr_housenumber": "7",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series": "1-206",
+    "series_group": "1-206",
+    "series_confidence": "known",
+    "series_source": "автор (знает точно)"
+   }
+  },
+  {
+   "id": "b_197841696",
+   "typeId": "bt_kindergarten",
+   "x": 475.02,
+   "y": 853.86,
+   "rot": 9.89,
+   "overrides": {
+    "width": 48.93,
+    "depth": 19.17
+   },
+   "props": {
+    "osm": "way/197841696",
+    "name": "Детский сад 5 \"Ягодка\"",
+    "addr_street": "Берёзовая улица",
+    "addr_housenumber": "2",
+    "osm_building": "kindergarten",
+    "footprint_fill": 0.76
+   }
+  },
+  {
+   "id": "b_199275983",
+   "typeId": "bt_generic",
+   "x": 565.93,
+   "y": 220.19,
+   "rot": 105.0,
+   "overrides": {
+    "width": 46.27,
+    "depth": 16.7
+   },
+   "props": {
+    "osm": "way/199275983",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_199275984",
+   "typeId": "bt_generic",
+   "x": 553.33,
+   "y": 62.75,
+   "rot": 17.26,
+   "overrides": {
+    "width": 47.19,
+    "depth": 21.39
+   },
+   "props": {
+    "osm": "way/199275984",
+    "name": "Офицерская столовая",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_199275985",
+   "typeId": "bt_generic",
+   "x": 108.35,
+   "y": 396.18,
+   "rot": 162.2,
+   "overrides": {
+    "width": 25.56,
+    "depth": 13.34
+   },
+   "props": {
+    "osm": "way/199275985",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_199275986",
+   "typeId": "bt_generic",
+   "x": 494.45,
+   "y": 289.14,
+   "rot": 106.21,
+   "overrides": {
+    "width": 47.46,
+    "depth": 21.51
+   },
+   "props": {
+    "osm": "way/199275986",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_199275987",
+   "typeId": "bt_generic",
+   "x": 668.94,
+   "y": 179.66,
+   "rot": 16.75,
+   "overrides": {
+    "width": 52.07,
+    "depth": 18.04
+   },
+   "props": {
+    "osm": "way/199275987",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_199275988",
+   "typeId": "bt_generic",
+   "x": 151.09,
+   "y": 375.3,
+   "rot": 168.4,
+   "overrides": {
+    "width": 41.66,
+    "depth": 16.31
+   },
+   "props": {
+    "osm": "way/199275988",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_199275989",
+   "typeId": "bt_generic",
+   "x": 540.84,
+   "y": 305.88,
+   "rot": 107.39,
+   "overrides": {
+    "width": 43.57,
+    "depth": 18.2
+   },
+   "props": {
+    "osm": "way/199275989",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_199275990",
+   "typeId": "bt_generic",
+   "x": 376.06,
+   "y": 277.94,
+   "rot": 22.55,
+   "overrides": {
+    "width": 52.17,
+    "depth": 13.63
+   },
+   "props": {
+    "osm": "way/199275990",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_199275991",
+   "typeId": "bt_generic",
+   "x": 105.54,
+   "y": 433.01,
+   "rot": 67.8,
+   "overrides": {
+    "width": 34.05,
+    "depth": 12.13
+   },
+   "props": {
+    "osm": "way/199275991",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_199275992",
+   "typeId": "bt_generic",
+   "x": 650.97,
+   "y": 78.37,
+   "rot": 106.52,
+   "overrides": {
+    "width": 41.2,
+    "depth": 18.56
+   },
+   "props": {
+    "osm": "way/199275992",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_199275993",
+   "typeId": "bt_generic",
+   "x": 692.58,
+   "y": 90.44,
+   "rot": 105.62,
+   "overrides": {
+    "width": 46.4,
+    "depth": 19.15
+   },
+   "props": {
+    "osm": "way/199275993",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_216050641",
+   "typeId": "bt_house",
+   "x": 177.84,
+   "y": 214.2,
+   "rot": 170.87,
+   "overrides": {
+    "width": 6.95,
+    "depth": 6.92
+   },
+   "props": {
+    "osm": "way/216050641",
+    "addr_housenumber": "9",
+    "osm_building": "house",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_236539319",
+   "typeId": "bt_generic",
+   "x": 7.74,
+   "y": 138.62,
+   "rot": 162.45,
+   "overrides": {
+    "width": 16.63,
+    "depth": 9.21
+   },
+   "props": {
+    "osm": "way/236539319",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_236539329",
+   "typeId": "bt_generic",
+   "x": 2.7,
+   "y": 164.23,
+   "rot": 161.78,
+   "overrides": {
+    "width": 43.0,
+    "depth": 14.47
+   },
+   "props": {
+    "osm": "way/236539329",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_260819431",
+   "typeId": "bt_generic",
+   "x": 195.88,
+   "y": 295.82,
+   "rot": 79.86,
+   "overrides": {
+    "width": 56.92,
+    "depth": 20.68
+   },
+   "props": {
+    "osm": "way/260819431",
+    "footprint_fill": 0.82
+   }
+  },
+  {
+   "id": "b_260819485",
+   "typeId": "bt_generic",
+   "x": 184.13,
+   "y": 401.1,
+   "rot": 77.04,
+   "overrides": {
+    "width": 22.38,
+    "depth": 13.16
+   },
+   "props": {
+    "osm": "way/260819485",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_409744015",
+   "typeId": "bt_generic",
+   "x": 1000.83,
+   "y": 523.95,
+   "rot": 106.5,
+   "overrides": {
+    "width": 13.71,
+    "depth": 11.36
+   },
+   "props": {
+    "osm": "way/409744015",
+    "addr_street": "улица Космонавтов",
+    "addr_housenumber": "9",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_424033259",
+   "typeId": "bt_industrial",
+   "x": 1003.43,
+   "y": 349.98,
+   "rot": 44.94,
+   "overrides": {
+    "width": 26.84,
+    "depth": 17.71
+   },
+   "props": {
+    "osm": "way/424033259",
+    "name": "Лаборатория автосцепки Экспериментального Кольца",
+    "osm_building": "industrial",
+    "footprint_fill": 0.98
+   }
+  },
+  {
+   "id": "b_734164587",
+   "typeId": "bt_apartments",
+   "x": 633.79,
+   "y": 724.42,
+   "rot": 98.57,
+   "overrides": {
+    "width": 24.72,
+    "depth": 17.18,
+    "floors": 2
+   },
+   "props": {
+    "osm": "way/734164587",
+    "addr_street": "Остафьевская улица",
+    "addr_housenumber": "8",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0,
+    "series": "1-206",
+    "series_group": "1-206",
+    "series_confidence": "medium_high",
+    "series_source": "размер как у Берёзовой 3",
+    "series_note": "односекционный вариант"
+   }
+  },
+  {
+   "id": "b_960019187",
+   "typeId": "bt_generic",
+   "x": 1044.27,
+   "y": 449.36,
+   "rot": 23.01,
+   "overrides": {
+    "width": 59.3,
+    "depth": 20.48
+   },
+   "props": {
+    "osm": "way/960019187",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_960019188",
+   "typeId": "bt_generic",
+   "x": 1099.64,
+   "y": 557.42,
+   "rot": 19.77,
+   "overrides": {
+    "width": 67.54,
+    "depth": 23.81
+   },
+   "props": {
+    "osm": "way/960019188",
+    "footprint_fill": 0.95
+   }
+  },
+  {
+   "id": "b_971645422",
+   "typeId": "bt_generic",
+   "x": 1094.74,
+   "y": 651.4,
+   "rot": 19.05,
+   "overrides": {
+    "width": 51.82,
+    "depth": 11.49
+   },
+   "props": {
+    "osm": "way/971645422",
+    "addr_street": "улица Космонавтов",
+    "addr_housenumber": "16 с1",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_1251044938",
+   "typeId": "bt_generic",
+   "x": 998.06,
+   "y": 478.08,
+   "rot": 108.35,
+   "overrides": {
+    "width": 41.64,
+    "depth": 12.9
+   },
+   "props": {
+    "osm": "way/1251044938",
+    "footprint_fill": 0.95
+   }
+  },
+  {
+   "id": "b_1251127079",
+   "typeId": "bt_generic",
+   "x": 869.04,
+   "y": 163.25,
+   "rot": 21.4,
+   "overrides": {
+    "width": 53.13,
+    "depth": 27.18
+   },
+   "props": {
+    "osm": "way/1251127079",
+    "addr_street": "улица Космонавтов",
+    "addr_housenumber": "1с33",
+    "footprint_fill": 0.61
+   }
+  },
+  {
+   "id": "b_1252418141",
+   "typeId": "bt_generic",
+   "x": 1061.8,
+   "y": 506.25,
+   "rot": 108.93,
+   "overrides": {
+    "width": 27.15,
+    "depth": 13.34
+   },
+   "props": {
+    "osm": "way/1252418141",
+    "addr_street": "улица Космонавтов",
+    "addr_housenumber": "14с2",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_1265102234",
+   "typeId": "bt_generic",
+   "x": 428.01,
+   "y": 673.05,
+   "rot": 98.55,
+   "overrides": {
+    "width": 30.52,
+    "depth": 12.1
+   },
+   "props": {
+    "osm": "way/1265102234",
+    "footprint_fill": 0.81
+   }
+  },
+  {
+   "id": "b_1266104004",
+   "typeId": "bt_generic",
+   "x": 742.3,
+   "y": 60.6,
+   "rot": 120.08,
+   "overrides": {
+    "width": 13.49,
+    "depth": 7.08
+   },
+   "props": {
+    "osm": "way/1266104004",
+    "footprint_fill": 0.99
+   }
+  },
+  {
+   "id": "b_1433605510",
+   "typeId": "bt_generic",
+   "x": 713.16,
+   "y": 41.68,
+   "rot": 130.51,
+   "overrides": {
+    "width": 17.14,
+    "depth": 11.45
+   },
+   "props": {
+    "osm": "way/1433605510",
+    "footprint_fill": 0.76
+   }
+  },
+  {
+   "id": "b_1434948105",
+   "typeId": "bt_generic",
+   "x": 415.1,
+   "y": 972.02,
+   "rot": 100.92,
+   "overrides": {
+    "width": 17.95,
+    "depth": 11.03
+   },
+   "props": {
+    "osm": "way/1434948105",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_1447741852",
+   "typeId": "bt_generic",
+   "x": 1079.42,
+   "y": 472.06,
+   "rot": 120.27,
+   "overrides": {
+    "width": 16.32,
+    "depth": 12.52
+   },
+   "props": {
+    "osm": "way/1447741852",
+    "addr_street": "улица Космонавтов",
+    "addr_housenumber": "14",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_1449295383",
+   "typeId": "bt_generic",
+   "x": 1015.16,
+   "y": 423.18,
+   "rot": 107.27,
+   "overrides": {
+    "width": 16.75,
+    "depth": 12.22
+   },
+   "props": {
+    "osm": "way/1449295383",
+    "addr_street": "улица Космонавтов",
+    "addr_housenumber": "14",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_1464178299",
+   "typeId": "bt_generic",
+   "x": 539.8,
+   "y": 704.27,
+   "rot": 3.97,
+   "overrides": {
+    "width": 11.08,
+    "depth": 9.34
+   },
+   "props": {
+    "osm": "way/1464178299",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_1495490461",
+   "typeId": "bt_generic",
+   "x": 375.97,
+   "y": 615.78,
+   "rot": 85.49,
+   "overrides": {
+    "width": 30.31,
+    "depth": 12.76
+   },
+   "props": {
+    "osm": "way/1495490461",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_1495703179",
+   "typeId": "bt_generic",
+   "x": 724.49,
+   "y": 44.63,
+   "rot": 128.45,
+   "overrides": {
+    "width": 6.93,
+    "depth": 5.11
+   },
+   "props": {
+    "osm": "way/1495703179",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_1549122856",
+   "typeId": "bt_generic",
+   "x": 1020.0,
+   "y": 663.17,
+   "rot": 18.59,
+   "overrides": {
+    "width": 12.28,
+    "depth": 11.77
+   },
+   "props": {
+    "osm": "way/1549122856",
+    "footprint_fill": 1.0
+   }
+  }
+ ],
+ "districts": [
+  {
+   "id": "d_331692449",
+   "name": "Жилая застройка",
+   "color": "#e0603a",
+   "smooth": false,
+   "points": [
+    {
+     "x": 959.53,
+     "y": 997.54
+    },
+    {
+     "x": 959.81,
+     "y": 996.51
+    },
+    {
+     "x": 964.19,
+     "y": 997.54
+    }
+   ],
+   "props": {
+    "osm": "way/331692449",
+    "landuse": "residential"
+   }
+  },
+  {
+   "id": "d_72858214",
+   "name": "Гаражи",
+   "color": "#3a7be0",
+   "smooth": false,
+   "points": [
+    {
+     "x": 882.83,
+     "y": 145.66
+    },
+    {
+     "x": 888.26,
+     "y": 136.19
+    },
+    {
+     "x": 803.19,
+     "y": 85.98
+    },
+    {
+     "x": 741.95,
+     "y": 50.48
+    },
+    {
+     "x": 717.62,
+     "y": 30.27
+    },
+    {
+     "x": 687.12,
+     "y": 0.0
+    },
+    {
+     "x": 668.12,
+     "y": 0.0
+    },
+    {
+     "x": 672.81,
+     "y": 4.83
+    },
+    {
+     "x": 706.73,
+     "y": 39.09
+    },
+    {
+     "x": 732.09,
+     "y": 63.04
+    },
+    {
+     "x": 797.77,
+     "y": 98.83
+    }
+   ],
+   "props": {
+    "osm": "way/72858214",
+    "landuse": "garages"
+   }
+  },
+  {
+   "id": "d_971645423",
+   "name": "Огороды",
+   "color": "#8a4fd8",
+   "smooth": false,
+   "points": [
+    {
+     "x": 1106.97,
+     "y": 856.43
+    },
+    {
+     "x": 1142.79,
+     "y": 815.06
+    },
+    {
+     "x": 1149.74,
+     "y": 795.1
+    },
+    {
+     "x": 1149.74,
+     "y": 775.7
+    },
+    {
+     "x": 1148.32,
+     "y": 775.79
+    },
+    {
+     "x": 1105.65,
+     "y": 784.61
+    },
+    {
+     "x": 1097.69,
+     "y": 803.26
+    },
+    {
+     "x": 1086.42,
+     "y": 805.79
+    },
+    {
+     "x": 1046.73,
+     "y": 847.38
+    },
+    {
+     "x": 1050.38,
+     "y": 852.68
+    },
+    {
+     "x": 1074.59,
+     "y": 843.63
+    }
+   ],
+   "props": {
+    "osm": "way/971645423",
+    "landuse": "allotments"
+   }
+  },
+  {
+   "id": "d_72858215",
+   "name": "Гаражи",
+   "color": "#1f9e6e",
+   "smooth": false,
+   "points": [
+    {
+     "x": 696.04,
+     "y": 997.54
+    },
+    {
+     "x": 678.91,
+     "y": 952.33
+    },
+    {
+     "x": 692.47,
+     "y": 920.55
+    },
+    {
+     "x": 664.68,
+     "y": 899.57
+    },
+    {
+     "x": 658.58,
+     "y": 884.02
+    },
+    {
+     "x": 618.59,
+     "y": 873.87
+    },
+    {
+     "x": 609.1,
+     "y": 894.16
+    },
+    {
+     "x": 565.04,
+     "y": 926.62
+    },
+    {
+     "x": 521.67,
+     "y": 971.27
+    },
+    {
+     "x": 498.83,
+     "y": 997.54
+    },
+    {
+     "x": 410.54,
+     "y": 997.54
+    },
+    {
+     "x": 396.28,
+     "y": 993.59
+    },
+    {
+     "x": 396.13,
+     "y": 997.54
+    }
+   ],
+   "props": {
+    "osm": "way/72858215",
+    "landuse": "garages"
+   }
+  },
+  {
+   "id": "d_9986070",
+   "name": "Гаражи",
+   "color": "#d4a017",
+   "smooth": false,
+   "points": [
+    {
+     "x": 352.23,
+     "y": 161.04
+    },
+    {
+     "x": 336.24,
+     "y": 168.4
+    },
+    {
+     "x": 322.36,
+     "y": 174.93
+    },
+    {
+     "x": 269.71,
+     "y": 148.74
+    },
+    {
+     "x": 255.31,
+     "y": 120.47
+    },
+    {
+     "x": 192.95,
+     "y": 62.31
+    },
+    {
+     "x": 181.89,
+     "y": 24.97
+    },
+    {
+     "x": 150.17,
+     "y": 0.0
+    },
+    {
+     "x": 300.76,
+     "y": 0.0
+    },
+    {
+     "x": 303.43,
+     "y": 42.03
+    },
+    {
+     "x": 306.14,
+     "y": 73.81
+    }
+   ],
+   "props": {
+    "osm": "relation/9986070",
+    "landuse": "garages"
+   }
+  },
+  {
+   "id": "d_109861643",
+   "name": "Завод авиационного оборудования",
+   "color": "#d63a84",
+   "smooth": false,
+   "points": [
+    {
+     "x": 134.97,
+     "y": 559.37
+    },
+    {
+     "x": 280.69,
+     "y": 530.97
+    },
+    {
+     "x": 458.61,
+     "y": 517.91
+    },
+    {
+     "x": 425.35,
+     "y": 711.92
+    },
+    {
+     "x": 386.42,
+     "y": 714.25
+    },
+    {
+     "x": 385.75,
+     "y": 729.13
+    },
+    {
+     "x": 343.04,
+     "y": 734.54
+    },
+    {
+     "x": 345.08,
+     "y": 769.03
+    },
+    {
+     "x": 262.39,
+     "y": 787.97
+    }
+   ],
+   "props": {
+    "osm": "way/109861643",
+    "landuse": "industrial"
+   }
+  },
+  {
+   "id": "d_199275996",
+   "name": "Жилая застройка",
+   "color": "#2aa3b8",
+   "smooth": false,
+   "points": [
+    {
+     "x": 427.57,
+     "y": 809.7
+    },
+    {
+     "x": 452.57,
+     "y": 669.4
+    },
+    {
+     "x": 728.81,
+     "y": 724.81
+    },
+    {
+     "x": 909.22,
+     "y": 764.4
+    },
+    {
+     "x": 857.26,
+     "y": 894.96
+    }
+   ],
+   "props": {
+    "osm": "way/199275996",
+    "landuse": "residential"
+   }
+  },
+  {
+   "id": "d_199275997",
+   "name": "Жилая застройка",
+   "color": "#e0603a",
+   "smooth": false,
+   "points": [
+    {
+     "x": 445.98,
+     "y": 658.53
+    },
+    {
+     "x": 469.99,
+     "y": 515.09
+    },
+    {
+     "x": 649.34,
+     "y": 525.86
+    },
+    {
+     "x": 727.83,
+     "y": 539.85
+    },
+    {
+     "x": 964.36,
+     "y": 630.28
+    },
+    {
+     "x": 913.11,
+     "y": 756.23
+    },
+    {
+     "x": 730.25,
+     "y": 715.59
+    }
+   ],
+   "props": {
+    "osm": "way/199275997",
+    "landuse": "residential"
+   }
+  },
+  {
+   "id": "d_199275994",
+   "name": "Жилая застройка",
+   "color": "#3a7be0",
+   "smooth": false,
+   "points": [
+    {
+     "x": 87.07,
+     "y": 470.03
+    },
+    {
+     "x": 210.77,
+     "y": 417.97
+    },
+    {
+     "x": 198.12,
+     "y": 354.87
+    },
+    {
+     "x": 259.97,
+     "y": 342.89
+    },
+    {
+     "x": 262.8,
+     "y": 233.96
+    },
+    {
+     "x": 357.81,
+     "y": 188.79
+    },
+    {
+     "x": 531.06,
+     "y": 244.55
+    },
+    {
+     "x": 470.15,
+     "y": 446.98
+    },
+    {
+     "x": 461.76,
+     "y": 502.75
+    },
+    {
+     "x": 238.21,
+     "y": 520.04
+    },
+    {
+     "x": 124.56,
+     "y": 533.86
+    }
+   ],
+   "props": {
+    "osm": "way/199275994",
+    "landuse": "residential"
+   }
+  },
+  {
+   "id": "d_199275995",
+   "name": "Жилая застройка",
+   "color": "#8a4fd8",
+   "smooth": false,
+   "points": [
+    {
+     "x": 471.93,
+     "y": 504.13
+    },
+    {
+     "x": 480.71,
+     "y": 448.95
+    },
+    {
+     "x": 545.93,
+     "y": 243.43
+    },
+    {
+     "x": 588.27,
+     "y": 94.24
+    },
+    {
+     "x": 608.87,
+     "y": 21.18
+    },
+    {
+     "x": 733.19,
+     "y": 70.22
+    },
+    {
+     "x": 714.99,
+     "y": 125.36
+    },
+    {
+     "x": 784.16,
+     "y": 153.77
+    },
+    {
+     "x": 927.25,
+     "y": 212.56
+    },
+    {
+     "x": 979.92,
+     "y": 299.6
+    },
+    {
+     "x": 968.49,
+     "y": 333.78
+    },
+    {
+     "x": 994.41,
+     "y": 446.96
+    },
+    {
+     "x": 974.45,
+     "y": 502.39
+    },
+    {
+     "x": 1005.89,
+     "y": 515.73
+    },
+    {
+     "x": 1015.88,
+     "y": 530.66
+    },
+    {
+     "x": 980.66,
+     "y": 628.78
+    },
+    {
+     "x": 728.7,
+     "y": 529.67
+    },
+    {
+     "x": 650.13,
+     "y": 515.58
+    }
+   ],
+   "props": {
+    "osm": "way/199275995",
+    "landuse": "residential"
+   }
+  }
+ ]
+}
