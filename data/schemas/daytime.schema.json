@@ -23,7 +23,7 @@
     "lights_on_below": { "type": "number", "minimum": 0, "maximum": 1, "description": "Фары и прочие огни зажигаются, когда яркость освещения (0 — темнота, 1 — день) ниже этого порога, и разгораются плавно к ночи" },
     "lights": {
       "type": "object", "description": "Источники света",
-      "required": ["headlight", "taillight", "siren", "fire", "player"],
+      "required": ["headlight", "taillight", "siren", "fire", "player", "neon"],
       "properties": {
         "headlight": {
           "type": "object", "description": "Фары: световой конус впереди машины с водителем",
@@ -51,6 +51,12 @@
           "type": "object", "description": "Свет от очагов огня и горящих машин",
           "required": ["radius_m", "color"],
           "properties": { "radius_m": { "$ref": "#/$defs/radius" }, "color": { "$ref": "#/$defs/color" } },
+          "additionalProperties": false
+        },
+        "neon": {
+          "type": "object", "description": "Неоновая подсветка машин (vehicles.json › neon; цвет — у машины)",
+          "required": ["radius_m"],
+          "properties": { "radius_m": { "$ref": "#/$defs/radius" } },
           "additionalProperties": false
         },
         "player": {

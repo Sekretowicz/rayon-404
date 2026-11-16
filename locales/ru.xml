@@ -78,6 +78,7 @@
     <s id="coupe">Купе</s>
     <s id="wagon">Универсал</s>
     <s id="heli">Ударный вертолёт</s>
+    <s id="taxi_lux">Такси Люкс</s>
   </cars>
 
   <car_roles>
@@ -102,6 +103,7 @@
     <s id="coupe">Гражданский · крытое или кабриолет</s>
     <s id="wagon">Гражданский · вместительный</s>
     <s id="heli">Армия · военная часть · F — посадка · ЛКМ — пушка</s>
+    <s id="taxi_lux">Награда · 50 пассажиров · смена на Tab</s>
   </car_roles>
 
   <weapons>
@@ -177,6 +179,7 @@
     <s id="cam_far">Камера: далеко (V — дальше)</s>
     <s id="heli_rockets_empty">Ракеты кончились — подвески заряжаются</s>
     <s id="heli_controls_mouse">Вертолёт! Винт раскручивается… Нос — за курсором, W/S — вперёд/назад, A/D — крен, ЛКМ — пушка, ПКМ — ракеты, Tab — патруль, F — посадка</s>
+    <s id="tires_held">Шины выдержали!</s>
   </toast>
 
   <taxi>
@@ -223,6 +226,9 @@
     <s id="drop_pin">Высадка</s>
     <s id="client_marker">КЛИЕНТ</s>
     <s id="client_pin">Клиент</s>
+    <s id="progress">пассажиров {n}/{m}</s>
+    <s id="unlocked">Награда за {n} пассажиров — {car}! Ждёт у больницы</s>
+    <s id="reward_marker">НАГРАДА</s>
   </taxi>
 
   <patrol>

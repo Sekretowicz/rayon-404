@@ -19,6 +19,7 @@
     "taillight": { "radius_m": 2.2, "color": "#ff2a1a" },
     "siren": { "radius_m": 9 },
     "fire": { "radius_m": 9, "color": "#ff8a2a" },
+    "neon": { "radius_m": 6 },
     "player": { "radius_m": 5, "color": "#c8d4ff" }
   }
 }

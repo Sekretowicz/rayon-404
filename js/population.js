@@ -19,7 +19,8 @@ function stationCars(force){
 }
 function population(){
   const far=(o,d)=>Math.hypot(o.x-player.x,o.y-player.y)>d;
-  cars=cars.filter(c=>c===player.car||(c.crew>0&&c.bandit)||c.rb||(c.goal&&!far(c,FIRE.maxD+1900))||(!c.gone&&!far(c,c.dead?1300:1900)));   // пожарная на вызове не исчезает по дороге
+  cars=cars.filter(c=>c===player.car||c===rewardCar||(c.crew>0&&c.bandit)||c.rb||(c.goal&&!far(c,FIRE.maxD+1900))||(!c.gone&&!far(c,c.dead?1300:1900)));   // пожарная на вызове не исчезает по дороге
+  rewardParking(far);
   peds=peds.filter(p=>p.fare||(p.rb&&!p.dead)||(p.bandit&&!p.dead)||(!far(p,1500)&&!(p.dead&&p.dt>40)));
   cash=cash.filter(m=>!far(m,1600));
   items=items.filter(it=>it.home||!far(it,1800));

@@ -140,7 +140,7 @@ function update(){
   {const own=Object.keys(player.weapons).length>0,hc=!!heliCar(),d=own&&!player.car||hc?'block':'none',ids=ownedGuns(),lg=hc?t('buttons.rockets'):WEAPONS[ids[(ids.indexOf(player.gun)+1)%ids.length]].label.toLocaleUpperCase();   // на кнопке — какое оружие возьмём; в вертолёте — ракеты
     if(bGun.style.display!==d)bGun.style.display=d;if(bGun.textContent!==lg)bGun.textContent=lg;}
   {const cur=state==='play'&&((player.gun!=='fist'||mouseMode())&&!player.car||hoseCar()||tankCar())?'crosshair':'';if(cv.style.cursor!==cur)cv.style.cursor=cur;}
-  {const show=!!(taxi||(player.car&&player.car.type==='taxi'&&!player.car.dead)),lt=taxi?t('buttons.stop')+String.fromCharCode(10)+t('buttons.shift'):t('buttons.taxi'),d=show?'block':'none';
+  {const show=!!(taxi||(isTaxiCar(player.car)&&!player.car.dead)),lt=taxi?t('buttons.stop')+String.fromCharCode(10)+t('buttons.shift'):t('buttons.taxi'),d=show?'block':'none';
     if(bTaxi.style.display!==d)bTaxi.style.display=d;if(bTaxi.textContent!==lt){bTaxi.textContent=lt;bTaxi.style.whiteSpace='pre-line';}}
   {const show=!!(vig||isPatrolCar(player.car)),lt=vig?t('buttons.stop')+String.fromCharCode(10)+t('buttons.patrol'):t('buttons.patrol'),d=show?'block':'none';
     if(bVig.style.display!==d)bVig.style.display=d;if(bVig.textContent!==lt){bVig.textContent=lt;bVig.style.whiteSpace='pre-line';}}

@@ -71,6 +71,7 @@
     <s id="coupe">Coupe</s>
     <s id="wagon">Station wagon</s>
     <s id="heli">Attack helicopter</s>
+    <s id="taxi_lux">Luxury Taxi</s>
   </cars>
 
   <car_roles>
@@ -95,6 +96,7 @@
     <s id="coupe">Civilian · hardtop or convertible</s>
     <s id="wagon">Civilian · roomy</s>
     <s id="heli">Army · military base · F — land · LMB — gun</s>
+    <s id="taxi_lux">Reward · 50 fares · shift with Tab</s>
   </car_roles>
 
   <weapons>
@@ -169,6 +171,7 @@
     <s id="cam_far">Camera: far (V — next)</s>
     <s id="heli_rockets_empty">Out of rockets — pods reloading</s>
     <s id="heli_controls_mouse">Helicopter! Rotor spinning up… Nose follows the cursor, W/S — forward/back, A/D — roll, LMB — gun, RMB — rockets, Tab — patrol, F — land</s>
+    <s id="tires_held">Tires held!</s>
   </toast>
 
   <taxi>
@@ -215,6 +218,9 @@
     <s id="drop_pin">Drop-off</s>
     <s id="client_marker">CLIENT</s>
     <s id="client_pin">Client</s>
+    <s id="progress">fares {n}/{m}</s>
+    <s id="unlocked">Reward for {n} fares — {car}! Waiting at the hospital</s>
+    <s id="reward_marker">REWARD</s>
   </taxi>
 
   <patrol>

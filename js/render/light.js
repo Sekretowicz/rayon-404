@@ -42,6 +42,7 @@ const SIREN_RED=[255,40,40],SIREN_BLUE=[60,100,255],SIREN_WHITE=[255,245,240],SI
 function carNightLights(c){
   if(NIGHT<=0||ctx.canvas!==cv)return;              // витрина машин (dev.js) рисует на свой холст — без света
   const w=c.spec.w,h=c.spec.h,ca=Math.cos(c.a),sa=Math.sin(c.a),at=(x,y)=>[c.x+ca*x-sa*y,c.y+sa*x+ca*y];
+  if(c.spec.neon)addLight(c.x,c.y,DAYTIME.neon.r*(.92+Math.sin(time*3.2)*.08),c.spec.neonRGB,.8);   // неон под днищем — горит и у пустой машины
   if(c.driver&&!c.spec.heli){   // у вертолёта нет автомобильных фар
    const H=DAYTIME.head,T=DAYTIME.tail,yl=Math.max(2,h/2-3);
     for(const s of[-1,1]){const[fx,fy]=at(w/2-1,s*yl),[bx,by]=at(-w/2,s*yl);

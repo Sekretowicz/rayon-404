@@ -7,6 +7,7 @@
     cars.push(makeCar(type,p[0]-p[3]*o,p[1]+p[2]*o,Math.atan2(p[3],p[2])+(sd<0?PI:0),null));};
   mk('sport',HOSP.s+30);mk('taxi',HOSP.s-30);
   if(SPECS.tank)mk('tank',HOSP.s+100);}                // танк у больницы — сразу попробовать пушку
+for(const id of TAXI_REWARDS)if(carUnlocked(id))parkReward(id);   // открытые награды за такси (missions/taxi.js) ждут у больницы
 for(let i=0;i<20;i++)spawnCar(150,1300,false);
 for(let i=0;i<38;i++)spawnPed(60,1100);
 newMission();

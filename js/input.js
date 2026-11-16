@@ -28,7 +28,7 @@ function toggleMission(){
   if(taxi)return toggleTaxi();
   if(vig)return toggleVig();
   const c=player.car;
-  if(c&&c.type==='taxi')return toggleTaxi();
+  if(isTaxiCar(c))return toggleTaxi();
   if(isPatrolCar(c))return toggleVig();
   toast(t('toast.no_mission'),'#ccc',1.6);
 }

@@ -5,6 +5,36 @@
 // сел в такси — началась смена: у дороги голосует клиент, подъезжаешь, стоишь, он садится, везёшь по адресу на время.
 // плата — за расстояние, чаевые — за скорость и аккуратность, серия поездок подряд даёт надбавку.
 let taxi=null,taxiStreak=0;
+// всего довезённых пассажиров за все игры (localStorage r404taxiRides) и машины-награды за них (vehicles.json › unlock):
+// когда счёт доходит до unlock.taxi_rides, награда встаёт у больницы — и потом появляется там в каждой новой игре (main.js)
+let taxiRides=0;try{taxiRides=Math.max(0,parseInt(localStorage.getItem('r404taxiRides'))||0);}catch(_){}
+let rewardCar=null;                                  // только что открытая награда: маркер и стрелка, пока игрок в неё не сел
+const TAXI_REWARDS=Object.keys(SPECS).filter(id=>SPECS[id].unlock).sort((a,b)=>SPECS[a].unlock.rides-SPECS[b].unlock.rides);
+const carUnlocked=id=>!SPECS[id].unlock||taxiRides>=SPECS[id].unlock.rides;
+// открытые награды стоят у больницы: угнал далеко, разбил или машину убрали — новая встаёт на место, пока игрок её не видит (population.js)
+// место — свободное у тротуара: сначала вдоль улицы больницы, потом на соседних улицах
+function parkReward(id){
+  const sp=SPECS[id],spots=[HOSP,...[0,1,2,3,4,5,6,7].map(k=>sidewalkNear(HOSP.x+Math.cos(k*PI/4)*UM(40),HOSP.y+Math.sin(k*PI/4)*UM(40)))];
+  for(const spot of spots)for(const ds of[-90,-150,150,-210,210,0]){
+    const e=EDGES[spot.e],sd=spot.side,o=sd*(e.hw-Math.max(11,sp.h/2+1)),lo=e.ta+sp.w/2,hi=e.len-e.tb-sp.w/2;
+    if(hi<lo||spot.s+ds<lo||spot.s+ds>hi)continue;                // не влезает — не прижимаем к краю, а ищем дальше
+    const p=pointAt(e,spot.s+ds),x=p[0]-p[3]*o,y=p[1]+p[2]*o;
+    if(solidCircle(x,y,sp.h/2)||cars.some(c=>Math.hypot(c.x-x,c.y-y)<(c.spec.w+sp.w)/2+4))continue;
+    const c=makeCar(id,x,y,Math.atan2(p[3],p[2])+(sd<0?PI:0),null);cars.push(c);return c;}
+  return null;
+}
+function rewardParking(far){
+  if(far(HOSP,1900)||!far(HOSP,900))return;
+  for(const id of TAXI_REWARDS)if(carUnlocked(id)&&!cars.some(c=>c.type===id&&!c.dead))parkReward(id);
+}
+const isTaxiCar=c=>!!(c&&c.spec.taxiJob);
+function taxiNextReward(){return TAXI_REWARDS.find(id=>!carUnlocked(id))||null;}
+function taxiCountRide(){
+  taxiRides++;try{localStorage.setItem('r404taxiRides',taxiRides);}catch(_){}
+  for(const id of TAXI_REWARDS)if(SPECS[id].unlock.rides===taxiRides){
+    rewardCar=parkReward(id);
+    toast(t('taxi.unlocked',{n:taxiRides,car:SPECS[id].name}),'#ffd23a',5);shake=Math.max(shake,4);}
+}
 const TAXI_V=CM?150:130;                             // px/с по прямой: из этого считаем лимит времени
 const TAXI_TALK=t.list('taxi.talk');
 function taxiSpawnClient(){
@@ -55,7 +85,7 @@ function taxiPay(c){
   money+=sum;taxiStreak++;
   addFloat(c.x,c.y,'+$'+sum,'#ffe27a');
   toast(t('taxi.fare',{n:fare})+(tip?' '+t('taxi.tip',{n:tip}):'')+(bonus?' '+t('taxi.streak_bonus',{n:bonus}):''),'#ffe27a',3);
-  taxiDropPed(c,false);taxiNext(1.5);
+  taxiDropPed(c,false);taxiNext(1.5);taxiCountRide();
 }
 let taxiHinted=null;
 function toggleTaxi(){                               // Tab / кнопка ТАКСИ: начать или закончить смену
@@ -65,13 +95,14 @@ function toggleTaxi(){                               // Tab / кнопка ТА�
     if(taxi.stage==='ride'){toast(t('taxi.deliver_first'),'#ffb27a',1.6);return;}
     taxiEnd(t('taxi.shift_over')+(taxiStreak?' · '+t('taxi.rides_in_row',{n:taxiStreak}):''),'#ccc');taxiStreak=0;return;
   }
-  if(!c||c.type!=='taxi'){toast(t('taxi.only_in_taxi'),'#ccc',1.4);return;}
+  if(!isTaxiCar(c)){toast(t('taxi.only_in_taxi'),'#ccc',1.4);return;}
   if(c.dead||c.burnT>0){toast(t('taxi.car_broken'),'#ccc',1.4);return;}
   taxi={car:c};taxiNext(.6);toast(t('taxi.shift_started'),'#ffe27a',2.4);
 }
 function updTaxi(){
   const c=player.car;
-  if(!taxi){if(c&&c.type==='taxi'&&!c.dead&&taxiHinted!==c){taxiHinted=c;toast(t(isCoarse()?'taxi.hint_touch':'taxi.hint_keys'),'#ffe27a',3);}
+  if(rewardCar&&(player.car===rewardCar||rewardCar.dead||!cars.includes(rewardCar)))rewardCar=null;
+  if(!taxi){if(isTaxiCar(c)&&!c.dead&&taxiHinted!==c){taxiHinted=c;toast(t(isCoarse()?'taxi.hint_touch':'taxi.hint_keys'),'#ffe27a',3);}
     if(!c)taxiHinted=null;return;}
   if(c!==taxi.car||c.dead||c.burnT>0){                // вышел, сгорел или сдал машину
     if(taxi.stage==='ride'){taxiDropPed(taxi.car,true);taxiEnd(t('taxi.left_unpaid'),'#ff6b6b');}
