@@ -11,7 +11,7 @@ function update(){
   if(state==='play')pc=controlPlayer(k);
   player.up=!player.car&&onFootBridge(player.x,player.y);
   actPress=false;player.punch=Math.max(0,player.punch-dt);
-  updWeapons();updWater();updTanks();updFire();
+  updWeapons();updWater();updTanks();updHelis();updFire();
 
   for(const c of cars){
     let thr=0,st=0,hb=false;
@@ -19,7 +19,7 @@ function update(){
     else if(c===player.car&&pc)[thr,st,hb]=pc;
     else if(c.driver==='ai')[thr,st,hb]=updAI(c);
     else hb=true;
-    carPhysics(c,thr,st,hb,k);
+    if(c.spec.heli)heliPhysics(c,thr,st,k);else carPhysics(c,thr,st,hb,k);   // вертолёт — своя физика (heli.js)
     if(!c.dead){
       if(c.burnT>0){c.burnT-=dt;if(R()<.6)puff(c.x,c.y,R()<.5?'#ff7a1a':'#ffcf3a',1,1.5,.5,8);if(c.burnT<=0)explode(c);}
       else if(c.hp<c.spec.hp*.35&&R()<.25)puff(c.x+Math.cos(c.a)*c.spec.w/3,c.y+Math.sin(c.a)*c.spec.w/3,'#777',1,1,.9,7);
@@ -30,7 +30,7 @@ function update(){
   // кандидаты — пары, чьи описанные круги (с запасом на расталкивание) пересекаются
   const cpairs=[];
   for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){
-    const a=cars[i],b=cars[j],r=carRad(a)+carRad(b)+8;
+    const a=cars[i],b=cars[j],r=carRad(a)+carRad(b)+8;if(heliAir(a)||heliAir(b))continue;   // вертолёт в воздухе ни с чем не сталкивается
     if(Math.abs(b.x-a.x)<r&&Math.abs(b.y-a.y)<r&&Math.hypot(b.x-a.x,b.y-a.y)<r)cpairs.push([a,b]);
   }
   for(const[a,b]of cpairs){
@@ -45,7 +45,7 @@ function update(){
   // люди
   for(const p of peds)updPed(p,k);
   peds=peds.filter(p=>!p.boarded);                   // копы, севшие обратно в машину
-  for(const c of cars){
+  for(const c of cars){if(heliAir(c))continue;
     const sp=Math.hypot(c.vx,c.vy),ca=Math.cos(c.a),sa=Math.sin(c.a),hw=c.spec.w/2+4,hh=c.spec.h/2+4;
     const hit=(o)=>{const dx=o.x-c.x,dy=o.y-c.y,lx=dx*ca+dy*sa,ly=-dx*sa+dy*ca;if(Math.abs(lx)>=hw||Math.abs(ly)>=hh)return null;return[lx,ly];};
     const push=(o,lx,ly,r)=>{const px=hw-Math.abs(lx),py=hh-Math.abs(ly);let ox=0,oy=0;if(px<py)ox=Math.sign(lx||1)*px;else oy=Math.sign(ly||1)*py;moveCircle(o,ca*ox-sa*oy,sa*ox+ca*oy,r);};
@@ -77,7 +77,7 @@ function update(){
       // задержание только двумя способами: 1) игрок пешком, без оружия, 1–2 звезды, коп рядом (пеший или в машине);
       // 2) игрок в машине почти стоит, а у машины — пеший коп. Иначе полоски нет
       const dP=o=>Math.hypot(o.x-player.x,o.y-player.y);
-      if(player.car)near=pspd<1.2&&foot.some(p=>dP(p)<player.car.spec.w/2+22);
+      if(player.car)near=!heliAir(player.car)&&pspd<1.2&&foot.some(p=>dP(p)<player.car.spec.w/2+22);
       else near=stars()<=2&&player.gun==='fist'&&(foot.some(p=>dP(p)<26)||cops.some(c=>dP(c)<62&&Math.abs(fwdOf(c))<2.6));
       if(near)bustT+=dt;else bustT=0;
       if(bustT>(player.car?2.6:1.4)){state='busted';stateT=3;bustT=0;if(player.car){player.car.driver=null;}}
@@ -112,10 +112,10 @@ function update(){
   const look=player.car?18:0;
   const tx=player.x+(player.car?player.car.vx*look:0),ty=player.y+(player.car?player.car.vy*look:0);
   cam.x+=(tx-cam.x)*Math.min(1,.12*k);cam.y+=(ty-cam.y)*Math.min(1,.12*k);
-  const base=clamp(Math.min(VW,VH)/520,.62,1.25),tz=base*zoomMul*(1-Math.min(.3,sp/22));
+  const base=clamp(Math.min(VW,VH)/520,.62,1.25),tz=base*zoomMul*(1-Math.min(.3,sp/22))*heliZoom();
   cam.z+=(tz-cam.z)*Math.min(1,.08*k);
   // кнопки
-  const lc=t(player.car?'buttons.exit':'buttons.enter'),la=t(tankCar()?'buttons.fire':player.car?'buttons.handbrake':player.gun==='fist'?'buttons.punch':'buttons.fire');
+  const lc=t(player.car?'buttons.exit':'buttons.enter'),la=t(tankCar()||heliCar()?'buttons.fire':player.car?'buttons.handbrake':player.gun==='fist'?'buttons.punch':'buttons.fire');
   if(bCar.textContent!==lc)bCar.textContent=lc;if(bAct.textContent!==la)bAct.textContent=la;
   {const own=Object.keys(player.weapons).length>0,d=own&&!player.car?'block':'none',ids=ownedGuns(),lg=WEAPONS[ids[(ids.indexOf(player.gun)+1)%ids.length]].label.toLocaleUpperCase();   // на кнопке — какое оружие возьмём
     if(bGun.style.display!==d)bGun.style.display=d;if(bGun.textContent!==lg)bGun.textContent=lg;}

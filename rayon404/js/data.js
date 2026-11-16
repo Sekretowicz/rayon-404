@@ -41,7 +41,12 @@ for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{}
   const cn=v.cannon;   // пушка танка (стреляет только игрок): метры → px, м/с → px/кадр
   if(cn){s.cannon={range:cn.range_m*DATA_PXM,min:cn.min_range_m*DATA_PXM,reload:cn.reload_s,speed:cn.shell_speed_mps*DATA_PXM/60,radius:cn.blast_radius_m*DATA_PXM,
       carDmg:cn.car_damage,plDmg:cn.player_damage,push:cn.push,turn:cn.turret_speed};
-    nums(s.cannon,Object.keys(s.cannon),w+' › cannon');}}
+    nums(s.cannon,Object.keys(s.cannon),w+' › cannon');}
+  const hl=v.heli;   // вертолёт (js/heli.js): метры → px, м/с → px/кадр, градусы → рад
+  if(hl){const g=hl.gun||{};s.heli={spoolUp:hl.spool_up_s,spoolDown:hl.spool_down_s,climb:hl.climb_s,descend:hl.descend_s,liftOff:hl.lift_off,shadow:hl.shadow_m*DATA_PXM,grow:hl.grow,search:hl.land_search_m*DATA_PXM};
+    nums(s.heli,Object.keys(s.heli),w+' › heli');
+    s.heli.gun={rate:g.interval_s,range:g.range_m*DATA_PXM,speed:g.bullet_speed_mps*DATA_PXM/60,spread:g.spread_deg*PI/180,carDmg:g.car_damage,push:g.push};
+    nums(s.heli.gun,Object.keys(s.heli.gun),w+' › heli › gun');}}
 // огонь: метры → px, проверка обязательных чисел
 const FIRE=(()=>{const F=DATA.fire,w='fire.json',pair=(v,k)=>{dcheck(Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)&&v[0]<=v[1],w+' › '+k+': нужно [от, до]');return Array.isArray(v)?v:[1,1];};
   const f=F.fires,b=F.burning,d=F.dispatch,o={n:pair(f.per_explosion,'fires › per_explosion'),r:pair(f.radius_m,'fires › radius_m').map(x=>x*DATA_PXM),scatter:f.scatter_m*DATA_PXM,
