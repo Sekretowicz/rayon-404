@@ -68,6 +68,9 @@ function updVig(){
   if(left<vig.left&&left>0)toast(t('patrol.bandit_down',{n:left}),'#9fe39f',1.8);
   vig.left=left;
   if(left===0){const rew=vigReward(vig.L);money+=rew;addFloat(player.x,player.y-20,'+$'+rew,'#6dff8a');
-    toast(t('patrol.level_done',{level:vig.L,n:rew}),'#6dff8a',3.2);vig.L++;vig.cars=[];vig.retry=4;vig.back=VIG.back;return;}
+    toast(t('patrol.level_done',{level:vig.L,n:rew}),'#6dff8a',3.2);vig.retry=4;
+    if(vig.L===VIG.perkL&&player.maxArmor<VIG.perkArmor){player.maxArmor=VIG.perkArmor;player.armor=player.maxArmor;vig.retry=8;   // награда — отдельной надписью после итогов уровня
+      setTimeout(()=>{if(state==='play')toast(t('patrol.perk',{n:VIG.perkArmor}),'#6dff8a',4);},3200);}
+    vig.L++;vig.cars=[];vig.back=VIG.back;return;}
   if(vig.t>vig.T)vigEnd(t('patrol.timeout')+vigDone(),'#ff6b6b');
 }

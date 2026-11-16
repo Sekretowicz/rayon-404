@@ -24,8 +24,8 @@ const HOSP=HOSPITALS[0];
 function nearestHospital(x,y){let best=HOSP,bd=1e18;for(const h of HOSPITALS){const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;best=h;}}return best;}
 const COPS=CM?sidewalkNear(clamp(HUB.x-9000*WS,0,MW),clamp(HUB.y+6000*WS,0,MH)):sidewalkNear(MW*.15,MH*.82);
 const GARAGE=CM?sidewalkNear(clamp(HUB.x+8000*WS,0,MW),clamp(HUB.y-6000*WS,0,MH)):sidewalkNear(MW*.82,MH*.28);
-const player={x:HOSP.x,y:HOSP.y,a:0,hp:100,maxHp:100,fireproof:false,armor:0,car:null,punch:0,step:0,
-  gun:'fist',weapons:{},cd:0,rl:0,flash:0};          // maxHp — растёт наградой парамедика, fireproof — пожарного; weapons: id -> {clip, ammo}; cd — пауза до выстрела, rl — перезарядка
+const player={x:HOSP.x,y:HOSP.y,a:0,hp:100,maxHp:100,fireproof:false,armor:0,maxArmor:100,car:null,punch:0,step:0,
+  gun:'fist',weapons:{},cd:0,rl:0,flash:0};          // maxHp — растёт наградой парамедика, maxArmor — патруля, fireproof — пожарного; weapons: id -> {clip, ammo}; cd — пауза до выстрела, rl — перезарядка
 // стартовый пистолет лежит на тротуаре у больницы (появляется снова, если ствола у игрока нет)
 const GUNSPOT=(()=>{const e=EDGES[HOSP.e],s=clamp(HOSP.s+UM(50),e.ta+10,e.len-e.tb-10),p=pointAt(e,s),o=HOSP.side*(e.hw+SW*.5);return{x:p[0]-p[3]*o,y:p[1]+p[2]*o};})();
 const cam={x:player.x,y:player.y,z:1};

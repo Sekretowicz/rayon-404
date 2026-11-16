@@ -240,6 +240,7 @@
     <s id="hud">🚓 PATROL · lvl {n}</s>
     <s id="waiting">waiting for a call…</s>
     <s id="return">back to the car: {n} s</s>
+    <s id="perk">Vigilante pro: max armor {n}!</s>
   </patrol>
 
   <hints>

@@ -170,6 +170,7 @@ const BAN=DATA.factions.bandits;
 const VIG=Object.assign(shooter(BAN.shooter||{},'factions.json › bandits'),{crew:BAN.crew_per_car??3,maxCars:BAN.max_cars??4,back:BAN.return_to_car_time??30,vehicles:BAN.vehicles||['sedan']});
 for(const t of VIG.vehicles)dcheck(SPECS[t],'factions.json › bandits › vehicles: нет машины «'+t+'»');
 VIG.heavy=BAN.heavy_weapons||[];
+VIG.perkL=BAN.perk_level??12;VIG.perkArmor=BAN.perk_max_armor??150;   // награда за патруль: максимум брони
 for(const h of VIG.heavy)dcheck(isGun(h.weapon),'factions.json › bandits › heavy_weapons: нет огнестрельного оружия «'+h.weapon+'»');
 // ствол бандита патруля на уровне L: чаще всего пистолет, на поздних уровнях иногда мощнее
 function banditGun(L){for(const h of VIG.heavy)if(L>=h.min_level&&R()<h.chance)return h.weapon;return 'pistol';}
