@@ -19,6 +19,7 @@ function update(){
     else if(c===player.car&&pc)[thr,st,hb]=pc;
     else if(c.driver==='ai')[thr,st,hb]=updAI(c);
     else hb=true;
+    c.thr=thr;   // для звука мотора (engine.js)
     carPhysics(c,thr,st,hb,k);
     if(!c.dead){
       if(c.burnT>0){c.burnT-=dt;if(R()<.6)puff(c.x,c.y,R()<.5?'#ff7a1a':'#ffcf3a',1,1.5,.5,8);if(c.burnT<=0)explode(c);}

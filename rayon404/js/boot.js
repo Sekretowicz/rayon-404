@@ -90,6 +90,7 @@ const GAME_FILES=[
   'vehicles.js',
   'peds.js',
   'weapons.js',
+  'engine.js',
   'water.js',
   'tank.js',
   'fire.js',

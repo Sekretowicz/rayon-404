@@ -35,6 +35,9 @@ for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{}
     for(const[k,o]of Object.entries(v.variants)){dcheck(o&&Number.isFinite(o.weight)&&o.weight>0,w+' › variants › '+k+': нужен weight > 0');
       s.variants[k]={open:!!(o&&o.open_top)};s.weights[k]=o&&o.weight>0?o.weight:1;}
     dcheck(Object.keys(s.variants).length>0,w+' › variants: пусто');}
+  const en=v.engine;   // звук мотора (js/engine.js); без записи — как у седана
+  s.engine=en?{idle:en.idle_rpm,max:en.max_rpm,cyl:en.cylinders,gears:en.gears,tone:en.tone,rough:en.rough,vol:en.volume}:{idle:750,max:6000,cyl:4,gears:5,tone:.8,rough:.15,vol:.8};
+  nums(s.engine,Object.keys(s.engine),w+' › engine');dcheck(s.engine.max>s.engine.idle,w+' › engine: max_rpm должно быть больше idle_rpm');
   const wc=v.water_cannon;   // лафетный ствол пожарной машины: метры → px, градусы → рад
   if(wc){s.water={range:wc.range_m*DATA_PXM,min:wc.min_range_m*DATA_PXM,arc:wc.arc_deg*PI/180,turn:wc.turn_speed,carPush:wc.car_push,pedPush:wc.ped_push,ext:wc.extinguish_s};
     nums(s.water,Object.keys(s.water),w+' › water_cannon');}
@@ -51,6 +54,8 @@ const FIRE=(()=>{const F=DATA.fire,w='fire.json',pair=(v,k)=>{dcheck(Array.isArr
   dcheck(SPECS.fire&&SPECS.fire.water,w+' › dispatch: нужна машина «fire» с water_cannon в vehicles.json');return o;})();
 const REPAINT=paintsOf(DATA.vehicles.repaint_palette||'repaint','vehicles.json › repaint_palette');
 const OVERKILL=DATA.vehicles.instant_explode_overkill??.5;   // ниже −OVERKILL×макс. прочности машина взрывается сразу, без горения
+const ENGSND=(()=>{const e=DATA.vehicles.engine_sound||{},o={voices:e.voices??4,range:(e.range_m??70)*DATA_PXM,vol:e.volume??.35,traffic:e.traffic_volume??.45};   // звук моторов
+  nums(o,Object.keys(o),'vehicles.json › engine_sound');return o;})();
 const DELIVERY=DATA.vehicles.delivery_reward||{base:120,per_condition:150};
 // силовые структуры: кто едет в машине, сколько выходит, как одет, чем стреляет (gun; меткость и урон — общие, COP)
 const LAW=DATA.law,MAXSTARS=LAW.max_stars,MINOR_MAX=LAW.minor_max_stars;
