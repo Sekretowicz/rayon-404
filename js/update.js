@@ -2,6 +2,23 @@
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 'use strict';
 // ---------- ОБНОВЛЕНИЕ ----------
+// автоприближение в режиме мыши (data/camera.json): стоим — ближе, идём — дальше, в машине — чем быстрее, тем дальше
+const AZ={z:1,still:0,px:0,py:0};
+function autoZoomMul(sp){
+  const C=CAMERA;let tgt;
+  if(player.car)tgt=heliCar()?1:C.carSlow+(C.carFast-C.carSlow)*Math.min(1,sp/C.carFastV);   // у вертолёта свой масштаб (heliZoom)
+  else{const mv=Math.hypot(player.x-AZ.px,player.y-AZ.py)>.3*dt*60;AZ.still=mv?0:AZ.still+dt;
+    tgt=AZ.still>C.standDelay?C.stand:C.walk;}
+  AZ.px=player.x;AZ.py=player.y;
+  AZ.z+=(tgt-AZ.z)*(1-Math.exp(-dt/C.ease));
+  return AZ.z;
+}
+// по игроку недавно попали издалека — масштаб, при котором стрелок виден на экране
+function attackerZoom(tz){
+  const h=player.hitBy,C=CAMERA;if(!h||time-player.hitT>C.hitHold)return tz;
+  const dx=Math.abs(h.x-cam.x),dy=Math.abs(h.y-cam.y),fit=Math.min(VW/2*C.hitMargin/(dx||1),VH/2*C.hitMargin/(dy||1));
+  return Math.min(tz,Math.max(C.hitMinZ,fit));
+}
 function update(){
   chTick++;devTick();
   const k=dt*60;time+=dt;tickClock(dt);
@@ -113,16 +130,18 @@ function update(){
   const look=player.car?18:0;
   const tx=player.x+(player.car?player.car.vx*look:0),ty=player.y+(player.car?player.car.vy*look:0);
   cam.x+=(tx-cam.x)*Math.min(1,.12*k);cam.y+=(ty-cam.y)*Math.min(1,.12*k);
-  const base=clamp(Math.min(VW,VH)/520,.62,1.25),tz=base*zoomMul*(1-Math.min(.3,sp/22))*heliZoom();
-  cam.z+=(tz-cam.z)*Math.min(1,.08*k);
+  const base=clamp(Math.min(VW,VH)/520,.62,1.25),mm=mouseMode();
+  let tz=base*zoomMul*heliZoom()*(mm?autoZoomMul(sp):camPreset()*(1-Math.min(.3,sp/22)));
+  if(mm)tz=attackerZoom(tz);
+  cam.z+=(tz-cam.z)*Math.min(1,(mm&&tz>cam.z?.03:.08)*k);   // в режиме мыши приближается мягче, чем отдаляется
   // кнопки
   const lc=t(player.car?'buttons.exit':'buttons.enter'),la=t(tankCar()||heliCar()?'buttons.fire':player.car?'buttons.handbrake':player.gun==='fist'?'buttons.punch':'buttons.fire');
   if(bCar.textContent!==lc)bCar.textContent=lc;if(bAct.textContent!==la)bAct.textContent=la;
-  {const own=Object.keys(player.weapons).length>0,d=own&&!player.car?'block':'none',ids=ownedGuns(),lg=WEAPONS[ids[(ids.indexOf(player.gun)+1)%ids.length]].label.toLocaleUpperCase();   // на кнопке — какое оружие возьмём
+  {const own=Object.keys(player.weapons).length>0,hc=!!heliCar(),d=own&&!player.car||hc?'block':'none',ids=ownedGuns(),lg=hc?t('buttons.rockets'):WEAPONS[ids[(ids.indexOf(player.gun)+1)%ids.length]].label.toLocaleUpperCase();   // на кнопке — какое оружие возьмём; в вертолёте — ракеты
     if(bGun.style.display!==d)bGun.style.display=d;if(bGun.textContent!==lg)bGun.textContent=lg;}
-  {const cur=state==='play'&&(player.gun!=='fist'&&!player.car||hoseCar()||tankCar())?'crosshair':'';if(cv.style.cursor!==cur)cv.style.cursor=cur;}
+  {const cur=state==='play'&&((player.gun!=='fist'||mouseMode())&&!player.car||hoseCar()||tankCar())?'crosshair':'';if(cv.style.cursor!==cur)cv.style.cursor=cur;}
   {const show=!!(taxi||(player.car&&player.car.type==='taxi'&&!player.car.dead)),lt=taxi?t('buttons.stop')+String.fromCharCode(10)+t('buttons.shift'):t('buttons.taxi'),d=show?'block':'none';
     if(bTaxi.style.display!==d)bTaxi.style.display=d;if(bTaxi.textContent!==lt){bTaxi.textContent=lt;bTaxi.style.whiteSpace='pre-line';}}
-  {const show=!!(vig||isPolice(player.car)),lt=vig?t('buttons.stop')+String.fromCharCode(10)+t('buttons.patrol'):t('buttons.patrol'),d=show?'block':'none';
+  {const show=!!(vig||isPatrolCar(player.car)),lt=vig?t('buttons.stop')+String.fromCharCode(10)+t('buttons.patrol'):t('buttons.patrol'),d=show?'block':'none';
     if(bVig.style.display!==d)bVig.style.display=d;if(bVig.textContent!==lt){bVig.textContent=lt;bVig.style.whiteSpace='pre-line';}}
 }

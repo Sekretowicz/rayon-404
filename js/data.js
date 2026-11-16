@@ -49,7 +49,13 @@ for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{}
   if(hl){const g=hl.gun||{};s.heli={spoolUp:hl.spool_up_s,spoolDown:hl.spool_down_s,climb:hl.climb_s,descend:hl.descend_s,liftOff:hl.lift_off,shadow:hl.shadow_m*DATA_PXM,grow:hl.grow,search:hl.land_search_m*DATA_PXM};
     nums(s.heli,Object.keys(s.heli),w+' › heli');
     s.heli.gun={rate:g.interval_s,range:g.range_m*DATA_PXM,speed:g.bullet_speed_mps*DATA_PXM/60,spread:g.spread_deg*PI/180,carDmg:g.car_damage,push:g.push};
-    nums(s.heli.gun,Object.keys(s.heli.gun),w+' › heli › gun');}}
+    nums(s.heli.gun,Object.keys(s.heli.gun),w+' › heli › gun');
+    const ro=hl.roll||{},rk=hl.rockets||{};
+    s.heli.roll={accel:ro.accel,max:ro.max_speed,bank:ro.bank_deg*PI/180};
+    nums(s.heli.roll,Object.keys(s.heli.roll),w+' › heli › roll');
+    s.heli.rockets={ammo:rk.ammo,rate:rk.interval_s,reload:rk.reload_s,speed:rk.speed_mps*DATA_PXM/60,range:rk.range_m*DATA_PXM,
+      radius:rk.blast_radius_m*DATA_PXM,carDmg:rk.car_damage,plDmg:rk.player_damage,push:rk.push};
+    nums(s.heli.rockets,Object.keys(s.heli.rockets),w+' › heli › rockets');}}
 // огонь: метры → px, проверка обязательных чисел
 const FIRE=(()=>{const F=DATA.fire,w='fire.json',pair=(v,k)=>{dcheck(Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)&&v[0]<=v[1],w+' › '+k+': нужно [от, до]');return Array.isArray(v)?v:[1,1];};
   const f=F.fires,b=F.burning,d=F.dispatch,o={n:pair(f.per_explosion,'fires › per_explosion'),r:pair(f.radius_m,'fires › radius_m').map(x=>x*DATA_PXM),scatter:f.scatter_m*DATA_PXM,
@@ -72,8 +78,8 @@ const OVERKILL=DATA.vehicles.instant_explode_overkill??.5;   // ниже −OVER
 const ENGSND=(()=>{const e=DATA.vehicles.engine_sound||{},o={voices:e.voices??4,range:(e.range_m??70)*DATA_PXM,vol:e.volume??.35,traffic:e.traffic_volume??.45};   // звук моторов
   nums(o,Object.keys(o),'vehicles.json › engine_sound');return o;})();
 const DELIVERY=DATA.vehicles.delivery_reward||{base:120,per_condition:150};
-// машина в воде (js/sink.js): км/ч → px за кадр; доли и секунды — как есть
-const CARWATER=(()=>{const w=DATA.vehicles.water||{},o={max:w.max_speed_kmh/3.6*DATA_PXM/60,drag:w.drag,frac:w.sink_fraction,time:w.sink_time_s};
+// машина в воде (js/sink.js): км/ч → px за кадр, метры → px; доли и секунды — как есть
+const CARWATER=(()=>{const w=DATA.vehicles.water||{},o={max:w.max_speed_kmh/3.6*DATA_PXM/60,drag:w.drag,frac:w.sink_fraction,time:w.sink_time_s,shore:w.sink_shore_m*DATA_PXM};
   nums(o,Object.keys(o),'vehicles.json › water');return o;})();
 // силовые структуры: кто едет в машине, сколько выходит, как одет, чем стреляет (gun; меткость и урон — общие, COP)
 const LAW=DATA.law,MAXSTARS=LAW.max_stars,MINOR_MAX=LAW.minor_max_stars;
@@ -144,7 +150,7 @@ for(const[id,g]of Object.entries(DATA.factions.gangs)){const w='factions.json �
   FAC[id].st.band=g.bandana||'#8e3fd6';}
 dcheck(FAC.skull,'factions.json › gangs: нужна skull (на неё пока ссылается код)');
 const GANG=FAC.skull?FAC.skull.st:{};
-// бандиты из патруля (V): сколько на машину, сколько машин максимум, сколько секунд можно быть вне полицейской машины
+// бандиты из патруля (Tab): сколько на машину, сколько машин максимум, сколько секунд можно быть вне полицейской машины
 const BAN=DATA.factions.bandits;
 const VIG=Object.assign(shooter(BAN.shooter||{},'factions.json › bandits'),{crew:BAN.crew_per_car??3,maxCars:BAN.max_cars??4,back:BAN.return_to_car_time??30,vehicles:BAN.vehicles||['sedan']});
 for(const t of VIG.vehicles)dcheck(SPECS[t],'factions.json › bandits › vehicles: нет машины «'+t+'»');
@@ -154,6 +160,14 @@ for(const h of VIG.heavy)dcheck(isGun(h.weapon),'factions.json › bandits › h
 function banditGun(L){for(const h of VIG.heavy)if(L>=h.min_level&&R()<h.chance)return h.weapon;return 'pistol';}
 // ---------- ПЕШЕХОДЫ, ТРАФИК, ПРЕДМЕТЫ ----------
 const PEDS=DATA.peds,SHIRT=colorsOf(PEDS.shirts,'peds.json › shirts'),SKIN=colorsOf(PEDS.skins,'peds.json › skins');
+dcheck(Number.isFinite(PEDS.speed_scale)&&PEDS.speed_scale>0,'peds.json › speed_scale: нужно число больше 0');
+const FOOT=PEDS.speed_scale||1;                    // множитель скорости всех людей пешком (игрок, прохожие, копы, бандиты)
+// ---------- КАМЕРА И РЕЖИМ МЫШИ (data/camera.json) ----------
+const CAMERA=(()=>{const C=DATA.camera,w='camera.json',A=C.auto_zoom||{},M=C.mouse_move||{};
+  nums(A,['stand','walk','stand_delay_s','ease_s','car_slow','car_fast','car_fast_kmh','attacker_hold_s','attacker_margin','attacker_min_zoom'],w+' › auto_zoom');
+  nums(M,['dead_zone_px'],w+' › mouse_move');const P=C.presets||{};nums(P,['near','mid','far'],w+' › presets');
+  return{presets:{near:P.near,mid:P.mid,far:P.far},dead:M.dead_zone_px,stand:A.stand,walk:A.walk,standDelay:A.stand_delay_s,ease:A.ease_s,carSlow:A.car_slow,carFast:A.car_fast,
+    carFastV:A.car_fast_kmh/3.6*DATA_PXM/60,hitHold:A.attacker_hold_s,hitMargin:A.attacker_margin,hitMinZ:A.attacker_min_zoom};})();
 const TRAFFIC=DATA.traffic;
 for(const t in TRAFFIC.civilian_cars)dcheck(SPECS[t],'traffic.json › civilian_cars: нет машины «'+t+'»');
 for(const f in TRAFFIC.street_gangs.factions)dcheck(FAC[f],'traffic.json › street_gangs: нет банды «'+f+'»');

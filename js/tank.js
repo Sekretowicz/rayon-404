@@ -27,13 +27,13 @@ function fireCannon(c,dist){
   if(stars()===0)addWanted(.3);                                                     // выстрел из пушки слышит весь район
   panic(c.x,c.y,600);
 }
-// взрыв снаряда: люди в радиусе гибнут, машинам — урон (к краю 40%) и отброс, игроку пешком — урон
-function blast(x,y,C,byPl){
+// взрыв снаряда (и ракеты вертолёта): люди в радиусе гибнут, машинам — урон (к краю 40%) и отброс (вертолёт в воздухе не задевает), игроку пешком — урон
+function blast(x,y,C,byPl,sfx=sfxBoom){   // sfx — звук разрыва (у ракет вертолёта свой, sfxRocketBoom)
   const r=C.radius;shake=Math.max(shake,12*clamp(1-Math.hypot(x-player.x,y-player.y)/900,.2,1));
   puff(x,y,'#ffb02e',20,8,.6,12);puff(x,y,'#ff4a1c',14,6,.5,9);puff(x,y,'#555',12,3.5,1.4,13);
   decals.push({k:2,x,y,r:r*.8});
-  sfxBoom(clamp(1-Math.hypot(x-player.x,y-player.y)/1600,.12,1));
-  for(const c of cars){if(c.dead)continue;const dd=Math.hypot(c.x-x,c.y-y)||1,d=Math.max(0,dd-carRad(c)*.5);if(d>=r)continue;
+  sfx(clamp(1-Math.hypot(x-player.x,y-player.y)/1600,.12,1));
+  for(const c of cars){if(c.dead||heliAir(c))continue;const dd=Math.hypot(c.x-x,c.y-y)||1,d=Math.max(0,dd-carRad(c)*.5);if(d>=r)continue;
     const f=1-d/r*.6;damageCar(c,C.carDmg*f,byPl);c.vx+=(c.x-x)/dd*C.push*f/c.spec.mass;c.vy+=(c.y-y)/dd*C.push*f/c.spec.mass;
     if(byPl&&c!==player.car){if(c.police&&(c.driver==='ai'||c.copsOut)){addWanted(.4);wantedAtLeast(2);}if(c.gang)gangAlert(c.x,c.y,c.fac);}}
   for(const p of peds)if(!p.dead&&Math.hypot(p.x-x,p.y-y)<r*1.15)killPed(p,byPl,(p.x-x)*.15,(p.y-y)*.15);

@@ -31,7 +31,7 @@
       }
     },
     "bandits": {
-      "type": "object", "description": "Бандиты из полицейского патруля (V)",
+      "type": "object", "description": "Бандиты из полицейского патруля (Tab)",
       "required": ["crew_per_car", "max_cars", "return_to_car_time", "vehicles", "shooter"],
       "properties": {
         "crew_per_car": { "type": "integer", "minimum": 1 },

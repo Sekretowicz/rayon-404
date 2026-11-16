@@ -58,7 +58,7 @@ function taxiPay(c){
   taxiDropPed(c,false);taxiNext(1.5);
 }
 let taxiHinted=null;
-function toggleTaxi(){                               // T / кнопка ТАКСИ: начать или закончить смену
+function toggleTaxi(){                               // Tab / кнопка ТАКСИ: начать или закончить смену
   if(state!=='play')return;
   const c=player.car;
   if(taxi){
@@ -87,7 +87,7 @@ function updTaxi(){
     if(d<120&&sp<.9&&stars()<2){                     // остановился рядом — клиент идёт к двери
       const sd=(-dx*sa+dy*ca)>=0?1:-1,tx=c.x-sa*(c.spec.h/2+7)*sd,ty=c.y+ca*(c.spec.h/2+7)*sd,ex=tx-p.x,ey=ty-p.y,e=Math.hypot(ex,ey);
       if(e<9){taxiBoard(c);return;}
-      const k=dt*60,st=Math.min(1.5*k,e);moveCircle(p,ex/e*st,ey/e*st,4.5);p.a=Math.atan2(ey,ex);p.step+=dt*10;taxi.walk=true;
+      const k=dt*60,st=Math.min(1.5*FOOT*k,e);moveCircle(p,ex/e*st,ey/e*st,4.5);p.a=Math.atan2(ey,ex);p.step+=dt*10*FOOT;taxi.walk=true;
     }else{taxi.walk=false;if(d<120&&stars()>=2&&toastT<=0)toast(t('taxi.wont_board'),'#ffb27a',1.5);}
     return;
   }

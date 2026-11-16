@@ -3,10 +3,11 @@
   "$id": "https://gorodok.local/data/schemas/peds.schema.json",
   "title": "Пешеходы (data/peds.json)",
   "type": "object",
-  "required": ["health", "shirts", "skins"],
+  "required": ["health", "speed_scale", "shirts", "skins"],
   "properties": {
     "$schema": { "type": "string" },
     "health": { "type": "number", "exclusiveMinimum": 0 },
+    "speed_scale": { "type": "number", "exclusiveMinimum": 0, "description": "общий множитель скорости всех людей пешком: игрока, прохожих, копов, бандитов, солдат (1 — как было до уменьшения)" },
     "shirts": { "$ref": "common.schema.json#/$defs/colors" },
     "skins": { "$ref": "common.schema.json#/$defs/colors" }
   },

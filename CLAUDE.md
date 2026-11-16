@@ -7,7 +7,7 @@ Top-down игра в духе GTA. Без сборки и зависимосте
 Рядом: `citymaps/` — исходники карт CityMap, `editor/` — редактор карт CityMap Editor (формат — `editor/spec/FORMAT.md`),
 `tools/` — утилиты, `previews/` — отдельные витрины машин.
 
-Запуск: `python -m http.server` из корня (или конфигурации `rayon404*` в `.claude/launch.json`),
+Запуск: `play.bat` / `python tools/play.py` (сервер + браузер), `python -m http.server` из корня или конфигурации `rayon404*` в `.claude/launch.json`;
 игра — `/`, `?dev=1` включает режим разработчика; редактор — `/editor/`.
 
 ## Не читать целиком

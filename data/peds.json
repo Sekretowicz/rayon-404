@@ -1,6 +1,7 @@
 {
   "$schema": "schemas/peds.schema.json",
   "health": 50,
+  "speed_scale": 0.7,
   "shirts": ["#e74c3c", "#3498db", "#2ecc71", "#f1c40f", "#9b59b6", "#ecf0f1", "#34495e", "#e67e22", "#1abc9c", "#ff7eb6"],
   "skins": ["#f1c27d", "#e0ac69", "#c68642", "#8d5524", "#ffdbac"]
 }

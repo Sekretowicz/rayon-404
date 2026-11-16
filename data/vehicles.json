@@ -15,7 +15,7 @@
   "instant_explode_overkill": 0.5,
   "engine_sound": { "voices": 4, "range_m": 70, "volume": 0.18, "traffic_volume": 0.45 },
   "delivery_reward": { "base": 120, "per_condition": 150 },
-  "water": { "max_speed_kmh": 7, "drag": 0.07, "sink_fraction": 0.85, "sink_time_s": 4 },
+  "water": { "max_speed_kmh": 7, "drag": 0.07, "sink_fraction": 0.85, "sink_shore_m": 8, "sink_time_s": 4 },
   "vehicles": {
     "sedan": {
       "length_m": 4.6, "width_m": 2.0, "mass_kg": 1200, "health": 100, "max_speed_kmh": 95, "seats": 5,
@@ -149,7 +149,10 @@
       "heli": { "spool_up_s": 3.5, "spool_down_s": 4, "climb_s": 3, "descend_s": 3.2, "lift_off": 0.3,
         "shadow_m": 7, "grow": 0.14, "land_search_m": 150,
         "gun": { "interval_s": 0.08, "range_m": 55, "bullet_speed_mps": 420, "spread_deg": 1.5,
-          "car_damage": 16, "push": 0.5 } }
+          "car_damage": 16, "push": 0.5 },
+        "roll": { "accel": 0.8, "max_speed": 0.55, "bank_deg": 22 },
+        "rockets": { "ammo": 8, "interval_s": 0.4, "reload_s": 7, "speed_mps": 150, "range_m": 85,
+          "blast_radius_m": 4.5, "car_damage": 200, "player_damage": 80, "push": 5 } }
     }
   }
 }

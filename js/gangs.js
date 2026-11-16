@@ -43,18 +43,18 @@ function vigEnd(msg,col){
   vig=null;if(msg)toast(msg,col||'#ccc',2.6);
 }
 const vigDone=()=>vig&&vig.L>1?' · '+t('patrol.levels_done',{n:vig.L-1}):'';
-function toggleVig(){                                // V / кнопка ПАТРУЛЬ
+function toggleVig(){                                // Tab / кнопка ПАТРУЛЬ
   if(state!=='play')return;
   if(vig){vigEnd(t('patrol.over')+vigDone(),'#ccc');return;}
-  if(!isPolice(player.car)){toast(t('patrol.only_police'),'#ccc',1.4);return;}
-  vigHinted=player.car;                              // подсказку «Жми V» этой машине больше не показываем
+  if(!isPatrolCar(player.car)){toast(t('patrol.only_police'),'#ccc',1.4);return;}
+  vigHinted=player.car;                              // подсказку «Жми Tab» этой машине больше не показываем
   vig={L:1,retry:.8,cars:[],left:0,back:VIG.back};toast(t('patrol.started'),'#7fb4ff',2.2);
 }
 function updVig(){
-  const c=player.car,inCop=isPolice(c);
-  if(!vig){if(inCop&&vigHinted!==c){vigHinted=c;toast(t(isCoarse()?'patrol.hint_touch':'patrol.hint_keys'),'#7fb4ff',3);}
+  const c=player.car,inCop=isPatrolCar(c);
+  if(!vig){if(inCop&&vigHinted!==c){vigHinted=c;if(!c.spec.heli)toast(t(isCoarse()?'patrol.hint_touch':'patrol.hint_keys'),'#7fb4ff',3);}
     if(!c)vigHinted=null;return;}
-  if(vig.retry>0){                                   // между уровнями нужно сидеть в полицейской машине
+  if(vig.retry>0){                                   // между уровнями нужно сидеть в полицейской машине (или вертолёте)
     if(!inCop){vig.back-=dt;if(vig.back<=0)vigEnd(t('patrol.abandoned')+vigDone(),'#ff6b6b');return;}
     vig.back=VIG.back;vig.retry-=dt;if(vig.retry<=0)vigLevel(vig.L);return;}
   vig.t+=dt;

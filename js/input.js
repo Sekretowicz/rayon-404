@@ -13,18 +13,43 @@ addEventListener('keydown',e=>{keys[e.code]=true;
     if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();return;}
   if(e.code==='Equal'||e.code==='NumpadAdd')setZoom(zoomMul*1.15);
   if(e.code==='Minus'||e.code==='NumpadSubtract')setZoom(zoomMul/1.15);
-  if(e.code==='KeyE'||e.code==='KeyF'||e.code==='Enter'){if(!e.repeat)toggleCar();e.preventDefault();}
-  if(e.code==='KeyT'&&!e.repeat)toggleTaxi();
-  if(e.code==='KeyV'&&!e.repeat)toggleVig();
+  if(e.code==='KeyV'&&!e.repeat&&state==='play')setCamMode((camMode+1)%CAM_MODES.length);
+  const inHeli=!!heliCar();                       // в вертолёте Q / E — крен (heli.js), а не оружие и не выход
+  if(e.code==='KeyE'&&!inHeli||e.code==='KeyF'||e.code==='Enter'){if(!e.repeat)toggleCar();e.preventDefault();}
+  if(e.code==='Tab'){if(!e.repeat)toggleMission();e.preventDefault();}
   if(e.code==='Space'){if(!e.repeat)actPress=true;e.preventDefault();}
-  if(!e.repeat){if(e.code==='KeyQ')switchWeapon();else if(/^Digit[1-9]$/.test(e.code)){const id=GUN_ORDER[+e.code[5]-1];if(id)switchWeapon(id);}else if(e.code==='KeyR')startReload();   // цифры — оружие по порядку weapons.json
+  if(!e.repeat){if(e.code==='KeyQ'){if(!inHeli)switchWeapon();}else if(/^Digit[1-9]$/.test(e.code)){const id=GUN_ORDER[+e.code[5]-1];if(id)switchWeapon(id);}else if(e.code==='KeyR')startReload();   // цифры — оружие по порядку weapons.json
     else if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&state==='play')setWheelGun(!wheelGun);}
   if(e.code.startsWith('Arrow'))e.preventDefault();});
 addEventListener('keyup',e=>{keys[e.code]=false;});
+// Tab — задание машины, в которой сидишь: такси — смена, полиция — патруль. Идущее задание Tab заканчивает
+function toggleMission(){
+  if(state!=='play')return;
+  if(taxi)return toggleTaxi();
+  if(vig)return toggleVig();
+  const c=player.car;
+  if(c&&c.type==='taxi')return toggleTaxi();
+  if(isPatrolCar(c))return toggleVig();
+  toast(t('toast.no_mission'),'#ccc',1.6);
+}
 // масштаб: колесо, +/−, щипок двумя пальцами (запоминается). Shift переключает колесо пешком: масштаб ↔ смена оружия;
 // в машине колесо — всегда масштаб. Ctrl+колесо (и щипок на тачпаде) — масштаб в любом режиме
 let zoomMul=1;try{zoomMul=clamp(+localStorage.getItem('r404zoom')||1,.45,2.5);}catch(_){}
 function setZoom(m){zoomMul=clamp(m,.45,2.5);try{localStorage.setItem('r404zoom',zoomMul);}catch(_){}}
+// режимы камеры (V, по кругу, запоминается): близко / средне / далеко — множитель масштаба из data/camera.json › presets;
+// экспериментальный — режим мыши: пешком W — к курсору, S — от него, A/D — вбок, взгляд всегда на курсор,
+// камера сама приближается и отдаляется (update.js). На тач-экране экспериментальный не действует — там как «средне»
+const CAM_MODES=['near','mid','far','mouse'];
+let camMode=1;try{const v=localStorage.getItem('r404cam');camMode=v!=null?clamp(+v|0,0,CAM_MODES.length-1):localStorage.getItem('r404ctl')==='mouse'?3:1;}catch(_){}
+function setCamMode(m){camMode=m;setZoom(1);   // ручная поправка колесом сбрасывается — режим даёт ровно свой масштаб
+  try{localStorage.setItem('r404cam',m);}catch(_){}toast(t(['toast.cam_near','toast.cam_mid','toast.cam_far','toast.cam_mouse'][m]),'#e6e6e6',2.6);}
+const mouseMode=()=>CAM_MODES[camMode]==='mouse'&&!isCoarse();
+const camPreset=()=>CAMERA.presets[CAM_MODES[camMode]]??CAMERA.presets.mid;
+// угол от игрока к курсору (взгляд и прицел); курсор почти на игроке — прежний угол.
+// fromCam — от центра экрана: для направления ходьбы. Камера догоняет игрока с запаздыванием, и угол от самого игрока
+// на неподвижный курсор поворачивался бы на ходу — шаг вбок уходил бы в дугу
+function mouseFacing(fromCam){const dx=mouse.x-(fromCam?VW/2:VW/2+(player.x-cam.x)*cam.z),dy=mouse.y-(fromCam?VH/2:VH/2+(player.y-cam.y)*cam.z);
+  return Math.hypot(dx,dy)<CAMERA.dead?player.a:Math.atan2(dy,dx);}
 let wheelAcc=0,wheelT=0,wheelGun=false;try{wheelGun=localStorage.getItem('r404wheel')==='gun';}catch(_){}
 function setWheelGun(on){wheelGun=on;try{localStorage.setItem('r404wheel',on?'gun':'zoom');}catch(_){}toast(t(on?'toast.wheel_weapons':'toast.wheel_zoom'),'#e6e6e6',1.6);}
 cv.addEventListener('wheel',e=>{e.preventDefault();if(GR.open){GR.scroll+=e.deltaY;grClamp();return;}if(BM.open){bmZoomAt(e.clientX,e.clientY,BM.z*Math.pow(1.0015,-e.deltaY));return;}
@@ -39,7 +64,7 @@ cv.addEventListener('pointerdown',e=>{if(state==='menu')return;
   if(BM.open){try{cv.setPointerCapture(e.pointerId);}catch(_){}bmPointerDown(e);e.preventDefault();return;}
   if(e.clientX>=VW-MM-12&&e.clientX<=VW-12&&e.clientY>=12&&e.clientY<=12+MM){openBigMap();e.preventDefault();return;} // тап по миникарте
   if(e.pointerType!=='mouse'&&gunHudHit(e.clientX,e.clientY)){switchWeapon();e.preventDefault();return;}               // тап по оружию под миникартой — следующее
-  if(e.pointerType==='mouse'&&(hoseCar()||tankCar())){if(e.button===0){mouse.x=e.clientX;mouse.y=e.clientY;mouse.t=performance.now();mouse.down=true;}e.preventDefault();return;}   // в пожарной машине ЛКМ — струя
+  if(e.pointerType==='mouse'&&(hoseCar()||tankCar()||heliCar())){if(e.button===0||e.button===2){mouse.x=e.clientX;mouse.y=e.clientY;mouse.t=performance.now();if(e.button===0)mouse.down=true;else mouse.alt=true;}e.preventDefault();return;}   // в пожарной машине ЛКМ — струя, в вертолёте ЛКМ — пушка, ПКМ — ракеты
   if(e.pointerType==='mouse'&&player.gun!=='fist'&&!player.car){if(e.button===0){mouse.x=e.clientX;mouse.y=e.clientY;mouse.t=performance.now();actPress=true;mouse.down=true;}e.preventDefault();return;} // со стволом ЛКМ — выстрел по курсору
   ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId);}catch(_){}
   if(ptrs.size===2){joy=null;pinch={d:pinchDist(),z:zoomMul};}
@@ -51,7 +76,7 @@ cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mouse.x=e.clie
   if(pinch&&ptrs.size>=2)setZoom(pinch.z*pinchDist()/pinch.d);
   else if(joy&&e.pointerId===joy.id){joy.x=e.clientX;joy.y=e.clientY;}});
 const endJ=e=>{if(GR.open){const d=GR.drag;if(d&&e.pointerId===d.id){GR.drag=null;if(!d.moved&&e.type==='pointerup')grTap(e.clientX,e.clientY);}return;}if(BM.open){bmPointerUp(e);return;}ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(joy&&e.pointerId===joy.id)joy=null;};
-addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button===0)mouse.down=false;});addEventListener('blur',()=>{mouse.down=false;});   // ЛКМ отпущена — автомат замолкает
+addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button===0)mouse.down=false;if(e.pointerType==='mouse'&&e.button===2)mouse.alt=false;});addEventListener('blur',()=>{mouse.down=mouse.alt=false;});   // ЛКМ отпущена — автомат замолкает
 cv.addEventListener('pointerup',endJ);cv.addEventListener('pointercancel',endJ);
 function joyVec(){if(!joy)return[0,0,0];let dx=joy.x-joy.ox,dy=joy.y-joy.oy;const m=Math.hypot(dx,dy),R0=60;
   if(m>R0){joy.ox=joy.x-dx/m*R0;joy.oy=joy.y-dy/m*R0;dx=dx/m*R0;dy=dy/m*R0;}return[dx/R0,dy/R0,Math.min(1,m/R0)];}
@@ -63,7 +88,9 @@ const bVig=document.getElementById('bVig');
 bVig.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleVig();});
 bAct.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();btnAct=true;actPress=true;bAct.classList.add('on');});
 const bGun=document.getElementById('bGun');
-bGun.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();switchWeapon();});
+let btnAlt=false;                                  // кнопка ОРУЖИЕ в вертолёте — РАКЕТЫ (держишь — пускает)
+bGun.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(heliCar())btnAlt=true;else switchWeapon();});
+for(const ev of['pointerup','pointercancel','pointerleave'])bGun.addEventListener(ev,()=>{btnAlt=false;});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 const upAct=e=>{btnAct=false;bAct.classList.remove('on');};
 bAct.addEventListener('pointerup',upAct);bAct.addEventListener('pointercancel',upAct);bAct.addEventListener('pointerleave',upAct);
@@ -82,13 +109,15 @@ function controlPlayer(k){
     player.x=c.x;player.y=c.y;
     return[thr,st,hold&&!c.spec.cannon];   // в танке Пробел — выстрел, а не ручник
   }
-  let mx=0,my=0;
-  if(kb){mx=(rt?1:0)-(lf?1:0);my=(dn?1:0)-(up?1:0);const m=Math.hypot(mx,my)||1;mx/=m;my/=m;}
+  let mx=0,my=0;const mm=mouseMode();
+  if(kb&&mm){const fa=mouseFacing(true),f=(up?1:0)-(dn?1:0),s=(rt?1:0)-(lf?1:0);   // вперёд — к курсору, вбок — поперёк
+    mx=Math.cos(fa)*f-Math.sin(fa)*s;my=Math.sin(fa)*f+Math.cos(fa)*s;const m=Math.hypot(mx,my)||1;mx/=m;my/=m;}
+  else if(kb){mx=(rt?1:0)-(lf?1:0);my=(dn?1:0)-(up?1:0);const m=Math.hypot(mx,my)||1;mx/=m;my/=m;}
   else if(jm>.15){mx=jx;my=jy;}
-  const aim=player.gun!=='fist'&&mouseAim();       // со стволом и мышью смотрим на курсор, а идём куда угодно
-  if(aim){const[wx,wy]=mouseWorld();player.a=Math.atan2(wy-player.y,wx-player.x);}
-  const sp=2.4*(player.swim?FIRE.swim:1);                 // в воде — медленнее (data/fire.json › swimming)
-  if(mx||my){if(!aim)player.a=Math.atan2(my,mx);player.step+=dt*(player.swim?6:12);moveCircle(player,mx*sp*k,my*sp*k,5,true);}
+  const aim=mm||player.gun!=='fist'&&mouseAim();   // со стволом и мышью (и всегда в режиме мыши) смотрим на курсор, а идём куда угодно
+  if(mm)player.a=mouseFacing();else if(aim){const[wx,wy]=mouseWorld();player.a=Math.atan2(wy-player.y,wx-player.x);}
+  const sp=2.4*FOOT*(player.swim?FIRE.swim:1);                // в воде — медленнее (data/fire.json › swimming)
+  if(mx||my){if(!aim)player.a=Math.atan2(my,mx);player.step+=dt*(player.swim?6:12)*FOOT;moveCircle(player,mx*sp*k,my*sp*k,5,true);}
   if(actPress){if(player.gun==='fist')punch();else fire();}
   else if((hold||mouse.down)&&WEAPONS[player.gun].auto)fire(true);   // автомат: стреляет, пока держишь кнопку
   return null;

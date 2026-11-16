@@ -33,11 +33,12 @@
     },
     "water": {
       "type": "object", "description": "Машина в воде (реки, пруды; не мосты и не край карты): чем больше корпуса над водой, тем сильнее торможение и ниже потолок скорости; почти целиком над водой — тонет",
-      "required": ["max_speed_kmh", "drag", "sink_fraction", "sink_time_s"],
+      "required": ["max_speed_kmh", "drag", "sink_fraction", "sink_shore_m", "sink_time_s"],
       "properties": {
         "max_speed_kmh": { "type": "number", "exclusiveMinimum": 0, "description": "Потолок скорости, когда корпус целиком в воде (км/ч); частично — между ним и обычным" },
         "drag": { "type": "number", "minimum": 0, "maximum": 1, "description": "Какую долю скорости машина теряет за кадр (1/60 с), когда корпус целиком в воде" },
         "sink_fraction": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Доля корпуса над водой (по 9 точкам: углы, середины сторон, центр), с которой машина начинает тонуть: игрока выкидывает, сесть нельзя" },
+        "sink_shore_m": { "type": "number", "minimum": 0, "description": "Мелководье: ближе этого к берегу (м, от центра машины) машина вязнет, но не тонет — речку уже 2× этого можно переехать вброд" },
         "sink_time_s": { "type": "number", "exclusiveMinimum": 0, "description": "За сколько секунд машина уходит под воду и исчезает" }
       },
       "additionalProperties": false
@@ -117,7 +118,7 @@
         },
         "heli": {
           "type": "object", "description": "Вертолёт (js/heli.js): летает над всем без столкновений, F — посадка. handling: accel — разгон, brake — торможение назад, turn — рысканье, рад/кадр, grip — гашение бокового скольжения, coast — сопротивление воздуха",
-          "required": ["spool_up_s", "spool_down_s", "climb_s", "descend_s", "lift_off", "shadow_m", "grow", "land_search_m", "gun"],
+          "required": ["spool_up_s", "spool_down_s", "climb_s", "descend_s", "lift_off", "shadow_m", "grow", "land_search_m", "gun", "roll", "rockets"],
           "properties": {
             "spool_up_s": { "type": "number", "exclusiveMinimum": 0, "description": "Раскрутка винта до полных оборотов после посадки игрока, с" },
             "spool_down_s": { "type": "number", "exclusiveMinimum": 0, "description": "Выбег винта после посадки, с" },
@@ -137,6 +138,32 @@
                 "spread_deg": { "type": "number", "minimum": 0, "description": "Разброс, градусы в каждую сторону" },
                 "car_damage": { "type": "number", "minimum": 0, "description": "Урон машине за попадание" },
                 "push": { "type": "number", "minimum": 0, "description": "Толчок машины при попадании (делится на массу), px/кадр" }
+              },
+              "additionalProperties": false
+            },
+            "roll": {
+              "type": "object", "description": "Крен (Q / E): полёт боком, не меняя курса",
+              "required": ["accel", "max_speed", "bank_deg"],
+              "properties": {
+                "accel": { "type": "number", "exclusiveMinimum": 0, "description": "Разгон вбок, доля от handling.accel" },
+                "max_speed": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Наибольшая скорость вбок, доля от max_speed_kmh" },
+                "bank_deg": { "type": "number", "minimum": 0, "maximum": 60, "description": "Наклон корпуса при полном крене (только вид), градусы" }
+              },
+              "additionalProperties": false
+            },
+            "rockets": {
+              "type": "object", "description": "Ракеты с крыльевых подвесок — альтернативный огонь (ПКМ / X / кнопка РАКЕТЫ): летят по курсу, рвутся о цель или в конце пути",
+              "required": ["ammo", "interval_s", "reload_s", "speed_mps", "range_m", "blast_radius_m", "car_damage", "player_damage", "push"],
+              "properties": {
+                "ammo": { "type": "integer", "minimum": 1, "description": "Ракет на подвесках (поровну на два крыла)" },
+                "interval_s": { "type": "number", "exclusiveMinimum": 0, "description": "Пауза между пусками, с" },
+                "reload_s": { "type": "number", "exclusiveMinimum": 0, "description": "За сколько подвески заполняются с нуля (по ракете, пока не стреляешь), с" },
+                "speed_mps": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость ракеты, м/с" },
+                "range_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальность, м: там ракета рвётся" },
+                "blast_radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Радиус взрыва, м" },
+                "car_damage": { "type": "number", "minimum": 0, "description": "Урон машине в центре взрыва (к краю — 40%)" },
+                "player_damage": { "type": "number", "minimum": 0, "description": "Урон игроку пешком в центре взрыва" },
+                "push": { "type": "number", "minimum": 0, "description": "Отброс машин взрывом (делится на массу), px/кадр" }
               },
               "additionalProperties": false
             }

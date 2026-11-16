@@ -7,14 +7,14 @@
     <s id="subtitle">Grand theft budget edition. Budget: $0.</s>
     <s id="help">
       <b>Phone:</b> drag your finger across the screen to walk or steer — the car goes where you drag. Buttons on the right: <b>ENTER/EXIT</b> and <b>PUNCH/HANDBRAKE</b>.<br/>
-      <b>Keyboard:</b> WASD or arrows, <b>E</b> — enter/exit, <b>Space</b> — punch/handbrake.<br/>
+      <b>Keyboard:</b> WASD or arrows, <b>E</b> — enter/exit, <b>Space</b> — punch/handbrake. <b>V</b> — camera: near / medium / far / experimental mouse mode: <b>W</b> — toward the cursor, <b>S</b> — away, <b>A</b>/<b>D</b> — strafe, the camera zooms by itself.<br/>
       <b>Zoom:</b> mouse wheel or <b>+</b>/<b>−</b>, on a phone — pinch with two fingers. <b>Shift</b> — on foot, the wheel switches weapons / zooms again.<br/>
       <b>G</b> — car guide (on a phone — the «CARS» button on the big map).<br/>
       <b>Map:</b> <b>M</b> or tap the minimap. Click the map to set a waypoint.<br/>
       <b>Developer mode</b> (turn it on below): <b>`</b> or the <b>DEV</b> button at the top — god mode, wanted level, weapons, cars, teleport.<br/><br/>
       🟩 Bring cars to the green marker for cash.<br/>
-      🚕 Get into a yellow <b>taxi</b> and press <b>T</b> (on a phone — the <b>TAXI</b> button) to start a shift: pick up people waving at you and drive them to the address. Fast and without crashes — bigger tips.<br/>
-      🚓 Steal a <b>police</b> car and press <b>V</b> (the <b>PATROL</b> button): bandits flee in a car — ram it until they jump out, then finish them. Each level adds one more bandit, and the reward grows: $50, $150, $300, $500…<br/>
+      🚕 Get into a yellow <b>taxi</b> and press <b>Tab</b> (on a phone — the <b>TAXI</b> button) to start a shift: pick up people waving at you and drive them to the address. Fast and without crashes — bigger tips.<br/>
+      🚓 Steal a <b>police</b> car and press <b>Tab</b> (the <b>PATROL</b> button): bandits flee in a car — ram it until they jump out, then finish them. Each level adds one more bandit, and the reward grows: $50, $150, $300, $500…<br/>
       🔫 There is a <b>pistol</b> near the hospital. Shooting: <b>LMB</b> — towards the cursor, <b>Space</b> or the <b>FIRE</b> button — with auto-aim. <b>1</b>–<b>4</b>, <b>Q</b> or the wheel (after <b>Shift</b>) — switch weapon (on a phone — the grey button above <b>FIRE</b> or tap the weapon under the minimap), <b>R</b> — reload. The <b>assault rifle</b> (carried by SWAT, FBI, army and mafia) keeps firing while you hold the button. Gunshots scare people and call the cops. The <b>shotgun</b> fires a fan of six pellets: deadly up close, almost harmless far away. Every police car has one, and a SWAT van has body armor; both are parked at the police station.<br/>
       ⭐ Make trouble and the cops come. If you are on foot and close, they get out and run to arrest you; from ⭐⭐ they <b>shoot to kill</b> — unless you put your weapon away and they are close: then they arrest you again. Shake them off or drive into the 🟦 <b>paint shop</b> ($100).<br/>
       🪖 At ⭐⭐⭐⭐⭐⭐ a <b>tank</b> sometimes shows up: only fire can hurt it, it rams and crushes, but never fires. Steal it — the turret follows the cursor, <b>LMB</b> fires the cannon (<b>Space</b> or <b>FIRE</b> — with auto-aim).<br/>
@@ -46,6 +46,7 @@
     <s id="patrol">PATROL</s>
     <s id="stop">STOP</s>
     <s id="shift">SHIFT</s>
+    <s id="rockets">ROCKETS</s>
   </buttons>
 
   <cars>
@@ -77,10 +78,10 @@
     <s id="sport">Civilian · quick</s>
     <s id="gang">The Skulls gang</s>
     <s id="van">Civilian · heavy</s>
-    <s id="police">Police · 1–3★ · patrol with V</s>
+    <s id="police">Police · 1–3★ · patrol with Tab</s>
     <s id="lux">Civilian · expensive</s>
     <s id="mafia">Mafia</s>
-    <s id="taxi">Taxi · shift with T</s>
+    <s id="taxi">Taxi · shift with Tab</s>
     <s id="swat">SWAT · from 4★</s>
     <s id="fbi">FBI · from 5★</s>
     <s id="army">Army · 6★</s>
@@ -157,10 +158,17 @@
     <s id="repainted">Fresh paint — the cops won't recognize you</s>
     <s id="waypoint_reached">Waypoint reached</s>
     <s id="car_sinking">The car is sinking — swim for it!</s>
-    <s id="heli_controls">Helicopter! Rotor spinning up… W/S — forward/back, A/D — turn, LMB / Space — gun, F — land</s>
+    <s id="heli_controls">Helicopter! Rotor spinning up… W/S — forward/back, A/D — turn, Q/E — roll, LMB / Space — gun, RMB / X — rockets, Tab — patrol, F — land</s>
     <s id="heli_landing">Landing…</s>
     <s id="heli_moving">Can't land here — moving to a clear spot</s>
     <s id="heli_no_place">Nowhere to land — fly to an open area</s>
+    <s id="cam_mouse">Camera: experimental — W toward cursor, A/D strafe, auto zoom (V — next)</s>
+    <s id="no_mission">Missions are in a taxi or a police car (Tab)</s>
+    <s id="cam_near">Camera: near (V — next)</s>
+    <s id="cam_mid">Camera: medium (V — next)</s>
+    <s id="cam_far">Camera: far (V — next)</s>
+    <s id="heli_rockets_empty">Out of rockets — pods reloading</s>
+    <s id="heli_controls_mouse">Helicopter! Rotor spinning up… Nose follows the cursor, W/S — forward/back, A/D — roll, LMB — gun, RMB — rockets, Tab — patrol, F — land</s>
   </toast>
 
   <taxi>
@@ -191,7 +199,7 @@
     <s id="car_broken">This car is done working</s>
     <s id="shift_started">Shift started!</s>
     <s id="hint_touch">Press TAXI to start a shift</s>
-    <s id="hint_keys">Press T to start a shift</s>
+    <s id="hint_keys">Press Tab to start a shift</s>
     <s id="left_unpaid">The passenger left without paying</s>
     <s id="client_gone">The client is gone…</s>
     <s id="wont_board">The client won't get in while the cops are after you</s>
@@ -218,10 +226,10 @@
     <s id="levels_done">levels cleared: {n}</s>
     <s id="over">Patrol over</s>
     <s id="abandoned">Patrol over: you abandoned the car</s>
-    <s id="only_police">Patrol works only in a police car</s>
+    <s id="only_police">Patrol works only in a police car or a helicopter</s>
     <s id="started">Patrol started! Waiting for a call…</s>
     <s id="hint_touch">PATROL button — catch bandits</s>
-    <s id="hint_keys">Press V to catch bandits</s>
+    <s id="hint_keys">Press Tab to catch bandits</s>
     <s id="bandit_down">Bandit down! Left: {n}</s>
     <s id="level_done">Level {level} cleared: +${n}</s>
     <s id="timeout">Time's up — the bandits got away</s>
@@ -232,16 +240,17 @@
 
   <hints>
     <s id="patrol_wait">New call coming soon…</s>
-    <s id="patrol_return">Get back into the police car</s>
+    <s id="patrol_return">Get back into the police car or the helicopter</s>
     <s id="patrol_ram">Ram the bandits — they'll jump out, finish them</s>
     <s id="patrol_touch">PATROL button — catch bandits</s>
-    <s id="patrol_keys">V — patrol: catch bandits</s>
+    <s id="patrol_keys">Tab — patrol: catch bandits</s>
     <s id="taxi_touch">TAXI button — start a shift</s>
-    <s id="taxi_keys">T — start a taxi shift</s>
+    <s id="taxi_keys">Tab — start a taxi shift</s>
     <s id="taxi_ride">Drive the passenger to the yellow arrow</s>
     <s id="taxi_pickup">Drive up to the client and stop</s>
     <s id="find_car">Find a car and steal it (yellow ones are taxis)</s>
     <s id="deliver">Drive the car to the green arrow</s>
+    <s id="patrol_heli">Shoot up the bandits' cars — they'll bail, finish them</s>
   </hints>
 
   <hud>

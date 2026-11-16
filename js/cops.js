@@ -27,7 +27,7 @@ function copFire(p,tx,ty,S=COP,by=true,m=1){
   const rays=pelletRays(wp,x0,y0,a,wp.falloff?wp.range:S.range+60,by);   // дробовик — веер дробин, у остальных одна пуля
   volleyFx(p,x0,y0,rays,ca,sa);
   for(const{x,y,hit,a:ra,k}of rays){const q=m*k;
-    if(hit==='player'){hurtPlayer(S.dmg*q);puff(x,y,'#9e1414',5,2.5,.35,3);shake=Math.max(shake,4);}
+    if(hit==='player'){hurtPlayer(S.dmg*q,p);puff(x,y,'#9e1414',5,2.5,.35,3);shake=Math.max(shake,4);}
     else if(hit==='wall')puff(x,y,'#cfc6b0',4,2.5,.3,2.5);
     else if(hit&&hit.spec){damageCar(hit,S.carDmg*q);puff(x,y,'#ffe08a',5,3,.2,2);if(hit===player.car)shake=Math.max(shake,3);}
     else if(hit){hit.hp-=S.dmg*2*q;puff(x,y,'#9e1414',6,2.5,.35,3.5);if(hit.hp<=0)killPed(hit,false,Math.cos(ra)*2,Math.sin(ra)*2);}}
@@ -44,10 +44,10 @@ function npcShoot(p,tx,ty,S,by,jit){
   if(p.clip<=0){p.clip=wp.clip;p.burst=0;p.cd=wp.reload*(1+R()*.3);}
   else p.cd=p.burst>0?wp.rate:S.rate*N.pause*(.8+R()*jit);
 }
-// шаг пешего копа к точке; упёрся в стену — обходит боком
-function copStep(p,tx,ty,sp,k){
+// шаг пешего копа к точке; упёрся в стену — обходит боком. sp — скорость до общего множителя людей FOOT
+function copStep(p,tx,ty,sp,k){sp*=FOOT;
   let a=Math.atan2(ty-p.y,tx-p.x);if(p.det>0){p.det-=dt;a+=p.da;}
-  const ox=p.x,oy=p.y;moveCircle(p,Math.cos(a)*sp*k,Math.sin(a)*sp*k,4.5);p.step+=dt*12;
+  const ox=p.x,oy=p.y;moveCircle(p,Math.cos(a)*sp*k,Math.sin(a)*sp*k,4.5);p.step+=dt*12*FOOT;
   if(Math.abs(p.x-ox)+Math.abs(p.y-oy)<.1*k){p.stk+=dt;if(p.stk>.5){p.stk=0;p.det=.8;p.da=(R()<.5?1:-1)*PI/2;}}else p.stk=0;
   if(!p.aim)p.a=a;
 }
