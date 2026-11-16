@@ -219,7 +219,7 @@ function drawMetroBig(ox,oy,z){if(!MLINE)return;const L=MLINE,stp=Math.max(1,Mat
   {const y=VH-(CM?62:54);ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(18,y);ctx.lineTo(44,y);ctx.stroke();   // легенда над масштабной линейкой
     ctx.strokeStyle=L.color;ctx.lineWidth=3.5;ctx.stroke();ctx.lineCap='butt';ctx.fillStyle='#d9232e';ctx.beginPath();ctx.arc(58,y,7,0,7);ctx.fill();
     ctx.fillStyle='#fff';ctx.font='900 9px system-ui';ctx.textAlign='center';ctx.fillText('M',58,y+3.2);
-    ctx.font='bold 12px system-ui';ctx.textAlign='left';outlined(t('metro.line_'+L.name),70,y+4,'#fff',3);}}
+    ctx.font='bold 12px system-ui';ctx.textAlign='left';outlined(t('metro.'+'line_'+L.name),70,y+4,'#fff',3);}}
 // миникарта: линия цветом линии (зовётся из renderRadar, g уже в мировых координатах, s — масштаб)
 function drawMetroRadar(g,s){if(!MLINE)return;g.strokeStyle=MLINE.color;g.lineWidth=Math.max(METRO.deckW,2.2/s);g.lineJoin='round';
   for(const c of METRO_GEO.chunks)g.stroke(c.mid);g.fillStyle='#fff';for(const S of METRO_GEO.stations){g.beginPath();g.arc(S.x,S.y,3/s,0,7);g.fill();}}
