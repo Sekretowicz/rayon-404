@@ -58,6 +58,12 @@
           "required": ["radius_m", "color"],
           "properties": { "radius_m": { "type": "number", "minimum": 0, "description": "Радиус, м (0 — выключить)" }, "color": { "$ref": "#/$defs/color" } },
           "additionalProperties": false
+        },
+        "garage": {
+          "type": "object", "description": "Лампы автомастерской: над воротами и внутри (внутри видно, когда крыша прозрачна). Нет поля — без света",
+          "required": ["radius_m", "color"],
+          "properties": { "radius_m": { "$ref": "#/$defs/radius" }, "color": { "$ref": "#/$defs/color" } },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false

@@ -154,8 +154,8 @@
     <s id="released_armed">Released. 30% fine, gun confiscated</s>
     <s id="delivered">Car delivered: +${n}</s>
     <s id="repaint_not_needed">Paint shop: nobody is looking for you anyway</s>
-    <s id="repaint_cost">A respray costs $100</s>
-    <s id="repainted">Fresh paint — the cops won't recognize you</s>
+    <s id="repaint_cost">Paint &amp; repair costs ${n}</s>
+    <s id="repainted">Fresh paint, engine fixed — the cops won't recognize you</s>
     <s id="waypoint_reached">Waypoint reached</s>
     <s id="car_sinking">The car is sinking — swim for it!</s>
     <s id="heli_controls">Helicopter! Rotor spinning up… W/S — forward/back, A/D — turn, Q/E — roll, LMB / Space — gun, RMB / X — rockets, Tab — patrol, F — land</s>
@@ -169,6 +169,9 @@
     <s id="cam_far">Camera: far (V — next)</s>
     <s id="heli_rockets_empty">Out of rockets — pods reloading</s>
     <s id="heli_controls_mouse">Helicopter! Rotor spinning up… Nose follows the cursor, W/S — forward/back, A/D — roll, LMB — gun, RMB — rockets, Tab — patrol, F — land</s>
+    <s id="repaint_working">Spraying… stay in the car</s>
+    <s id="repaint_cancelled">Respray cancelled — money refunded</s>
+    <s id="repaint_drive_in">Paint shop: drive inside and stop</s>
   </toast>
 
   <taxi>
@@ -262,6 +265,7 @@
     <s id="marker_repaint">PAINT SHOP</s>
     <s id="meters">{n} m</s>
     <s id="km">{n} km</s>
+    <s id="shop_sign">PAINT · REPAIR</s>
   </hud>
 
   <!-- developer mode (js/dev.js) -->

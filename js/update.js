@@ -103,20 +103,15 @@ function update(){
   }
   if(state==='play'){updTaxi();updVig();}
   updGangCars();
-  // миссия и перекраска
+  updShop();                                        // автомастерская: перекраска, ремонт, прозрачная крыша (repaint.js)
+  // доставка угнанной машины
   if(state==='play'&&player.car&&!player.car.dead){
     const c=player.car,sp=Math.hypot(c.vx,c.vy);
     if(mission&&!(taxi&&taxi.stage==='ride')&&!vig&&Math.hypot(c.x-mission.x,c.y-mission.y)<60&&sp<4){
       const rew=DELIVERY.base+Math.round(Math.max(0,c.hp)/c.spec.hp*DELIVERY.per_condition)+c.spec.bonus;
       money+=rew;addFloat(c.x,c.y,'+$'+rew,'#6dff8a');toast(t('toast.delivered',{n:rew}),'#6dff8a');
       player.car=null;cars.splice(cars.indexOf(c),1);newMission();
-    }else if(Math.hypot(c.x-GARAGE.x,c.y-GARAGE.y)<70&&sp<4&&!c.sprayed){
-      c.sprayed=true;
-      if(wanted<1&&c.hp>=c.spec.hp)toast(t('toast.repaint_not_needed'),'#7fb4ff',1.6);
-      else if(money<100)toast(t('toast.repaint_cost'),'#ff6b6b',1.6);
-      else{money-=100;wanted=0;c.hp=c.spec.hp;c.burnT=-1;c.flat=false;Object.assign(c,paint(pickOne(REPAINT)));toast(t('toast.repainted'),'#7fb4ff');puff(c.x,c.y,'#9ecbff',20,5,.8,8);}
     }
-    if(Math.hypot(c.x-GARAGE.x,c.y-GARAGE.y)>120)c.sprayed=false;
   }
   // частицы
   for(const p of parts){p.x+=p.vx*k;p.y+=p.vy*k;p.vx*=Math.pow(.93,k);p.vy*=Math.pow(.93,k);p.life-=dt;}

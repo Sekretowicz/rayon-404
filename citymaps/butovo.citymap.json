@@ -246633,7 +246633,8 @@
     "name": "Мойка, ш/м",
     "addr_street": "Венёвская улица",
     "addr_housenumber": "32 с8",
-    "footprint_fill": 1.0
+    "footprint_fill": 1.0,
+    "service": "repaint"
    }
   },
   {

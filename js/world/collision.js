@@ -19,6 +19,8 @@ for(const r of RIVERS)bucketLine(r.pts,r.w/2,'river');
 for(const s of SEG){const m=s.hw+SW;bucket(Math.min(s.x1,s.x2)-m,Math.min(s.y1,s.y2)-m,Math.max(s.x1,s.x2)+m,Math.max(s.y1,s.y2)+m,'cut',Object.assign({},s,{m}));}
 for(const b of buildings){b.ca=Math.cos(b.a);b.sa=Math.sin(b.a);bucket(b.cx-b.rad-4,b.cy-b.rad-4,b.cx+b.rad+4,b.cy+b.rad+4,'bld',b);}
 for(const r of DROADS)bucketLine(r.pts,r.hw,'pave');
+// подъезд к воротам мастерской: асфальт от ворот до дороги (там не растут деревья)
+if(SHOP&&Math.hypot(SHOP.apron[0]-SHOP.road[0],SHOP.apron[1]-SHOP.road[1])<UM(400))bucketLine([SHOP.toW(SHOP.nx*(SHOP.dep+SHOP.half+2),SHOP.ny*(SHOP.dep+SHOP.half+2)),SHOP.road],SHOP.half,'pave');
 // въезд на автомобильный мост — воронкой: вода у концов моста срезается шире дороги
 for(const r of DROADS)if(r.br)for(const p of[r.pts[0],r.pts[r.pts.length-1]]){const m=(r.hw+SW)*1.6;bucket(p[0]-m,p[1]-m,p[0]+m,p[1]+m,'cut',{x1:p[0],y1:p[1],x2:p[0],y2:p[1],m});}
 // дорожки шире, чем рисуются, — чтобы человек (r≈6) проходил; арки под домами прорезают дом, мосты — воду
@@ -58,6 +60,9 @@ function buildChunk(i,j){
   for(const s of it.river||[])line(s,s.m,k=>{M8[k]=2;});
   for(const s of it.cut||[])line(s,s.m,k=>{if(M8[k]===2)M8[k]=0;});                 // мосты: дорога поверх воды
   for(const b of it.bld||[]){
+    if(b.shop){const S=b.shop,x0=Math.max(cx0,Math.floor((b.cx-b.rad)/RES)),x1=Math.min(cx0+CSC-1,Math.ceil((b.cx+b.rad)/RES)),y0=Math.max(cy0,Math.floor((b.cy-b.rad)/RES)),y1=Math.min(cy0+CSC-1,Math.ceil((b.cy+b.rad)/RES));
+      for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const[lx,ly]=shopLocal(S,cx*RES+2,cy*RES+2);if(Math.abs(lx)<b.hw&&Math.abs(ly)<b.hh)M8[(cy-cy0)*CSC+cx-cx0]=shopWallL(S,lx,ly)?1:4;}   // мастерская полая: стены и пол
+      continue;}
     if(b.poly){poly(b.pts,k=>{M8[k]=1;});for(let a=0;a<b.pts.length;a++){const p=b.pts[a],q=b.pts[(a+1)%b.pts.length];line({x1:p[0],y1:p[1],x2:q[0],y2:q[1]},3,k=>{if(M8[k]===0)M8[k]=3;});}continue;}
     const x0=Math.max(cx0,Math.floor((b.cx-b.rad)/RES)),x1=Math.min(cx0+CSC-1,Math.ceil((b.cx+b.rad)/RES)),y0=Math.max(cy0,Math.floor((b.cy-b.rad)/RES)),y1=Math.min(cy0+CSC-1,Math.ceil((b.cy+b.rad)/RES));
     for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const dx=cx*RES+2-b.cx,dy=cy*RES+2-b.cy,lx=Math.abs(dx*b.ca+dy*b.sa),ly=Math.abs(-dx*b.sa+dy*b.ca),k=(cy-cy0)*CSC+cx-cx0;
@@ -100,7 +105,7 @@ function solidPt(x,y,swim){
   if(m===0||m===4)return false;if(m===2)return !swim;
   if(!CM&&Math.hypot(x-C.x,y-C.y)<UM(42))return true;
   const a=BH.get(hkey(Math.floor(x/BHC),Math.floor(y/BHC)));
-  if(a)for(const b of a){const dx=x-b.cx,dy=y-b.cy;if(Math.abs(dx*b.ca+dy*b.sa)<b.hw&&Math.abs(-dx*b.sa+dy*b.ca)<b.hh&&(!b.poly||inPoly(b.pts,x,y)))return true;}
+  if(a)for(const b of a){if(b.shop){const[lx,ly]=shopLocal(b.shop,x,y);if(shopWallL(b.shop,lx,ly))return true;continue;}const dx=x-b.cx,dy=y-b.cy;if(Math.abs(dx*b.ca+dy*b.sa)<b.hw&&Math.abs(-dx*b.sa+dy*b.ca)<b.hh&&(!b.poly||inPoly(b.pts,x,y)))return true;}
   return false;
 }
 // деревья реальной карты — тоже по кускам, из своего зерна: после выгрузки куска вырастают те же самые

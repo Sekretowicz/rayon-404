@@ -25,6 +25,20 @@
       },
       "additionalProperties": false
     },
+    "repaint_shop": {
+      "type": "object", "description": "Автомастерская (js/repaint.js): дом с props.service=repaint на карте (иначе ближайший подходящий дом у прежней точки перекраски). Стены с воротами со стороны дороги, внутри видно мастерскую; заехал и встал — перекраска, ремонт, розыск снят",
+      "required": ["cost", "work_s", "door_m", "wall_m", "min_size_m", "roof_alpha", "roof_fade_s"],
+      "properties": {
+        "cost": { "type": "number", "minimum": 0, "description": "Цена, $" },
+        "work_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд идёт покраска (машина стоит, ворота закрыты)" },
+        "door_m": { "type": "number", "exclusiveMinimum": 0, "description": "Ширина ворот, м машины (1 м = 10 px, седан — 2 м шириной)" },
+        "wall_m": { "type": "number", "exclusiveMinimum": 0, "description": "Толщина стен, м машины" },
+        "min_size_m": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "minItems": 2, "maxItems": 2, "description": "Дом без метки подходит, если он не меньше [короткая, длинная] сторона, м машины" },
+        "roof_alpha": { "type": "number", "minimum": 0, "maximum": 1, "description": "Непрозрачность крыши, когда игрок внутри (0 — крыши не видно)" },
+        "roof_fade_s": { "type": "number", "exclusiveMinimum": 0, "description": "За сколько секунд крыша тает и возвращается" }
+      },
+      "additionalProperties": false
+    },
     "delivery_reward": {
       "type": "object", "description": "Награда за пригнанную машину: base + per_condition × (прочность / макс.) + steal_bonus",
       "required": ["base", "per_condition"],

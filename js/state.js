@@ -10,7 +10,8 @@ const MW=CM?CM.meta.width*PXM:W,MH=CM?CM.meta.height*PXM:W;
 // реальная карта большая: участок и перекраска — в паре километров от больницы, а не по углам карты
 const HOSP=CM?sidewalkNear(MW*.5,MH*.5):sidewalkNear(C.x+RING[1]+UM(10),C.y+UM(60));
 const COPS=CM?sidewalkNear(clamp(HOSP.x-9000*WS,0,MW),clamp(HOSP.y+6000*WS,0,MH)):sidewalkNear(MW*.15,MH*.82);
-const GARAGE=CM?sidewalkNear(clamp(HOSP.x+8000*WS,0,MW),clamp(HOSP.y-6000*WS,0,MH)):sidewalkNear(MW*.82,MH*.28);
+// перекраска — у ворот автомастерской (SHOP, buildings.js); x, y — перед воротами, e, s, side — ближайший тротуар (для parkAt)
+const GARAGE=SHOP?{...sidewalkNear(SHOP.apron[0],SHOP.apron[1]),x:SHOP.apron[0],y:SHOP.apron[1]}:CM?sidewalkNear(clamp(HOSP.x+8000*WS,0,MW),clamp(HOSP.y-6000*WS,0,MH)):sidewalkNear(MW*.82,MH*.28);
 const player={x:HOSP.x,y:HOSP.y,a:0,hp:100,armor:0,car:null,punch:0,step:0,
   gun:'fist',weapons:{},cd:0,rl:0,flash:0};          // weapons: id -> {clip, ammo}; cd — пауза до выстрела, rl — перезарядка
 // стартовый пистолет лежит на тротуаре у больницы (появляется снова, если ствола у игрока нет)

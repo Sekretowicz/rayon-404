@@ -70,7 +70,7 @@ const DAYTIME=(()=>{const D=DATA.daytime,w='daytime.json',L=D.lights||{},rgb=(h,
   dcheck(amb.length>=2&&amb.every((p,i)=>Number.isFinite(p[0])&&p[0]>=0&&p[0]<24&&(!i||p[0]>amb[i-1][0])),w+' › ambient: часы от 0 до 24 по возрастанию, не меньше двух точек');
   const lt=(k,r='radius_m')=>({r:(L[k]||{})[r]*DATA_PXM,col:L[k]&&L[k].color?rgb(L[k].color,'lights › '+k+' › color'):null});
   const o={dayMin:D.day_minutes,start:D.start_hour,amb,on:D.lights_on_below,
-    head:{...lt('headlight','range_m'),spread:(L.headlight||{}).spread_deg*PI/180},tail:lt('taillight'),siren:lt('siren'),fire:lt('fire'),player:lt('player')};
+    head:{...lt('headlight','range_m'),spread:(L.headlight||{}).spread_deg*PI/180},tail:lt('taillight'),siren:lt('siren'),fire:lt('fire'),player:lt('player'),garage:L.garage?lt('garage'):null};   // garage — лампы автомастерской (необязательно)
   nums(o,['dayMin','start','on'],w);for(const k of['head','tail','siren','fire','player'])dcheck(Number.isFinite(o[k].r),w+' › lights › '+k+': нет радиуса');
   return o;})();
 const REPAINT=paintsOf(DATA.vehicles.repaint_palette||'repaint','vehicles.json › repaint_palette');

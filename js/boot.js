@@ -110,6 +110,7 @@ const GAME_FILES=[
   'render/vehicles.js',
   'render/world.js',
   'render/light.js',
+  'repaint.js',
   'render/hud.js',
   'ui/bigmap.js',
   'ui/garage.js',
