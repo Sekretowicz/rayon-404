@@ -69,6 +69,7 @@
     <s id="cash">Cash transport</s>
     <s id="coupe">Coupe</s>
     <s id="wagon">Station wagon</s>
+    <s id="heli">Attack helicopter</s>
   </cars>
 
   <car_roles>
@@ -92,6 +93,7 @@
     <s id="cash">Service · armored</s>
     <s id="coupe">Civilian · hardtop or convertible</s>
     <s id="wagon">Civilian · roomy</s>
+    <s id="heli">Army · military base · F — land · LMB — gun</s>
   </car_roles>
 
   <weapons>
@@ -155,6 +157,10 @@
     <s id="repainted">Fresh paint — the cops won't recognize you</s>
     <s id="waypoint_reached">Waypoint reached</s>
     <s id="car_sinking">The car is sinking — swim for it!</s>
+    <s id="heli_controls">Helicopter! Rotor spinning up… W/S — forward/back, A/D — turn, LMB / Space — gun, F — land</s>
+    <s id="heli_landing">Landing…</s>
+    <s id="heli_moving">Can't land here — moving to a clear spot</s>
+    <s id="heli_no_place">Nowhere to land — fly to an open area</s>
   </toast>
 
   <taxi>
@@ -287,6 +293,7 @@
     <s id="sc_reloaded">Car code reloaded</s>
     <s id="sc_reload_err">Car code error</s>
     <s id="sc_hint">Click a car to zoom in, click again for all. Esc closes.</s>
+    <s id="heli">Helicopter</s>
   </dev>
 
   <map>

@@ -141,6 +141,15 @@
       "handling": { "accel": 0.05, "brake": 0.2, "turn": 0.032, "grip": 0.6, "coast": 0.95, "steer": 0.4, "tracks": true },
       "cannon": { "range_m": 75, "min_range_m": 7, "reload_s": 1.6, "shell_speed_mps": 120, "blast_radius_m": 7,
         "car_damage": 240, "player_damage": 90, "push": 6, "turret_speed": 2.2 }
+    },
+    "heli": {
+      "length_m": 16.2, "width_m": 6, "mass_kg": 8500, "health": 500, "max_speed_kmh": 190, "seats": 2,
+      "colors": [["#4a5230", "#353b22"], ["#56606a", "#424a52"]], "steal_bonus": 600,
+      "handling": { "accel": 0.07, "brake": 0.12, "turn": 0.045, "grip": 0.96, "coast": 0.985, "steer": 0.25 },
+      "heli": { "spool_up_s": 3.5, "spool_down_s": 4, "climb_s": 3, "descend_s": 3.2, "lift_off": 0.3,
+        "shadow_m": 7, "grow": 0.14, "land_search_m": 150,
+        "gun": { "interval_s": 0.08, "range_m": 55, "bullet_speed_mps": 420, "spread_deg": 1.5,
+          "car_damage": 16, "push": 0.5 } }
     }
   }
 }

@@ -160,7 +160,7 @@ function devBuild(){
   const sel=devEl('select',{onchange:()=>{devCarType=sel.value;try{localStorage.setItem('r404devcar',sel.value);}catch(_){}}});
   for(const id of Object.keys(SPECS))sel.appendChild(devEl('option',{value:id,textContent:SPECS[id].name,selected:id===devCarType}));
   sel.addEventListener('keydown',e=>e.stopPropagation());
-  devPanel.appendChild(devRow([sel,devB(t('dev.spawn_btn'),()=>devSpawn(devCarType))]));
+  devPanel.appendChild(devRow([sel,devB(t('dev.spawn_btn'),()=>devSpawn(devCarType)),devB(t('dev.heli'),devHeli)]));
   devPanel.appendChild(devRow([devB(t('dev.showcase'),()=>carShowcase()),devB(t('dev.sc_reload'),()=>devReload())]));
   devPanel.appendChild(devH(t('dev.teleport')));
   const tp=PLACES.map(p=>devB(p.name(),()=>devTeleport(p.get(),p.name())));

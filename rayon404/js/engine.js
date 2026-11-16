@@ -59,7 +59,7 @@ function updEngines(on){
   if(!on)return;
   // кто звучит: своя машина и ближайшие машины с водителем (припаркованные молчат)
   const R2=ENGSND.range*ENGSND.range,cand=[];
-  for(const c of cars){if(c.dead||(!c.driver&&c!==player.car))continue;
+  for(const c of cars){if(c.dead||c.spec.heli||(!c.driver&&c!==player.car))continue;   // у вертолёта свой звук винта (heli.js)
     const d2=(c.x-player.x)**2+(c.y-player.y)**2;if(c===player.car||d2<R2)cand.push([c===player.car?-1:d2,c]);}
   cand.sort((a,b)=>a[0]-b[0]);
   const want=new Set(cand.slice(0,ENGSND.voices).map(x=>x[1]));

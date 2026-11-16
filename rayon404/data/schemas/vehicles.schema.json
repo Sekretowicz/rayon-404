@@ -115,6 +115,34 @@
           },
           "additionalProperties": false
         },
+        "heli": {
+          "type": "object", "description": "Вертолёт (js/heli.js): летает над всем без столкновений, F — посадка. handling: accel — разгон, brake — торможение назад, turn — рысканье, рад/кадр, grip — гашение бокового скольжения, coast — сопротивление воздуха",
+          "required": ["spool_up_s", "spool_down_s", "climb_s", "descend_s", "lift_off", "shadow_m", "grow", "land_search_m", "gun"],
+          "properties": {
+            "spool_up_s": { "type": "number", "exclusiveMinimum": 0, "description": "Раскрутка винта до полных оборотов после посадки игрока, с" },
+            "spool_down_s": { "type": "number", "exclusiveMinimum": 0, "description": "Выбег винта после посадки, с" },
+            "climb_s": { "type": "number", "exclusiveMinimum": 0, "description": "Набор полной высоты (после раскрутки), с" },
+            "descend_s": { "type": "number", "exclusiveMinimum": 0, "description": "Снижение с полной высоты до земли, с" },
+            "lift_off": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Доля высоты, выше которой вертолёт в воздухе: можно лететь, нет столкновений" },
+            "shadow_m": { "type": "number", "minimum": 0, "description": "Смещение тени на полной высоте (в сторону теней мостов и деревьев), м" },
+            "grow": { "type": "number", "minimum": 0, "description": "На сколько вертолёт крупнее на полной высоте (0.14 — на 14%)" },
+            "land_search_m": { "type": "number", "exclusiveMinimum": 0, "description": "Как далеко искать место для посадки, если под вертолётом нельзя сесть, м" },
+            "gun": {
+              "type": "object", "description": "Пушка под носом: не поворачивается, стреляет по курсу (ЛКМ / Пробел)",
+              "required": ["interval_s", "range_m", "bullet_speed_mps", "spread_deg", "car_damage", "push"],
+              "properties": {
+                "interval_s": { "type": "number", "exclusiveMinimum": 0, "description": "Пауза между выстрелами, с" },
+                "range_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальность, м: дальше снаряд падает в землю" },
+                "bullet_speed_mps": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость снаряда, м/с" },
+                "spread_deg": { "type": "number", "minimum": 0, "description": "Разброс, градусы в каждую сторону" },
+                "car_damage": { "type": "number", "minimum": 0, "description": "Урон машине за попадание" },
+                "push": { "type": "number", "minimum": 0, "description": "Толчок машины при попадании (делится на массу), px/кадр" }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
         "water_cannon": {
           "type": "object", "description": "Лафетный ствол (пожарная машина): за рулём ЛКМ — струя в сторону курсора, дальность — до курсора",
           "required": ["range_m", "min_range_m", "arc_deg", "turn_speed", "car_push", "ped_push", "extinguish_s"],

@@ -5,6 +5,7 @@
 function toggleCar(){
   if(state!=='play')return;
   if(player.car){
+    if(player.car.spec.heli&&heliKey(player.car))return;   // вертолёт в воздухе: F — посадка, выход — после касания
     const c=player.car,ca=Math.cos(c.a),sa=Math.sin(c.a);
     for(const s of[-1,1]){const ex=c.x+sa*(c.spec.h/2+12)*s,ey=c.y-ca*(c.spec.h/2+12)*s;
       if(!solidCircle(ex,ey,7)){player.x=ex;player.y=ey;player.a=c.a;c.driver=null;player.car=null;return;}}
