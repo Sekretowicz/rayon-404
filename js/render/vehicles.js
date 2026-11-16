@@ -12,6 +12,7 @@ function drawCar(c){
   if(c.dead)return;
   carNightLights(c);                                // ночью: фары, габариты, свет мигалок (render/light.js)
   if(c.type==='fire'&&c.siren){const f=(time*9|0)%2===0;ctx.fillStyle=f?'rgba(255,40,40,.14)':'rgba(255,240,240,.07)';ctx.beginPath();ctx.arc(c.x,c.y,58,0,7);ctx.fill();}
+  if(c.type==='ambulance'&&c.siren){const f=(time*8|0)%2===0;ctx.fillStyle=f?'rgba(60,110,255,.14)':'rgba(240,245,255,.07)';ctx.beginPath();ctx.arc(c.x,c.y,52,0,7);ctx.fill();}
   if(c.type==='utility'&&c.driver){ctx.fillStyle=(time*6|0)%2?'rgba(255,160,30,.05)':'rgba(255,160,30,.12)';ctx.beginPath();ctx.arc(c.x,c.y,50,0,7);ctx.fill();}
   if(c.police&&(SIREN_HALO.has(c.type)||!CAR_DRAW[c.type])&&(c.driver==='ai'||c.rb)&&stars()>0){const f=(time*8|0)%2===0;ctx.fillStyle=f?'rgba(255,40,40,.13)':'rgba(60,90,255,.13)';ctx.beginPath();ctx.arc(c.x,c.y,52,0,7);ctx.fill();}
 }
@@ -162,6 +163,29 @@ function drawVanCar(c,w,h,o={}){
   ctx.fillStyle=shade(col,-.32);ctx.fillRect(-w/2,-.3,1.6,.6);ctx.fillRect(-w/2+.4,-3,.6,1.6);ctx.fillRect(-w/2+.4,1.4,.6,1.6);   // шов и ручки задних дверей
   sideMirrors(wsE+.4,h,'#18191c',1.8);
   rectLights(w,h,3.6);
+}
+// скорая помощь: фургон; вторичный цвет — широкая полоса по бортам и красный крест на крыше, «03» у задних дверей,
+// балка синих маячков (мигает, когда c.siren — едет на вызов), белый строб на корме
+function drawAmbulanceCar(c,w,h){
+  if(c.dead){deadShell(w,h,4);return;}
+  drawVanCar({...c,col2:c.col},w,h);                 // кузов фургона без его тонкой полосы
+  const fx=w/2,hoodE=fx-6,wsE=hoodE-3.5,cabE=wsE-7,rx=-w/2+2,red=c.col2,on=!!c.siren,f=(time*8|0)%2===0;
+  ctx.fillStyle=red;ctx.fillRect(rx,-h/2+.9,cabE-rx,1.6);ctx.fillRect(rx,h/2-2.5,cabE-rx,1.6);   // полоса по бортам
+  ctx.fillRect(hoodE+.5,-h/2+.9,fx-hoodE-2,1);ctx.fillRect(hoodE+.5,h/2-1.9,fx-hoodE-2,1);
+  // крест на крыше в белом круге
+  const kx=(rx+cabE)/2-1;
+  ctx.fillStyle='#fbfbf8';ctx.beginPath();ctx.arc(kx,0,6.4,0,7);ctx.fill();
+  ctx.fillStyle=red;ctx.fillRect(kx-4.6,-1.5,9.2,3);ctx.fillRect(kx-1.5,-4.6,3,9.2);
+  // «03» на крыше у задних дверей, верхом к борту
+  ctx.fillStyle=red;ctx.font='bold 4.4px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.save();ctx.translate(rx+3.4,0);ctx.rotate(PI/2);ctx.fillText('03',0,0);ctx.restore();
+  // балка маячков над лобовым: две синие половинки по очереди
+  const y0=-h/2+3.2,L=h-6.4;
+  ctx.fillStyle='#1b1d22';rr(wsE-3.4,y0-.6,3.4,L+1.2,1);ctx.fill();
+  ctx.fillStyle=on&&f?'#4f86ff':'#1d2c5a';ctx.fillRect(wsE-2.8,y0,2.2,L/2-.4);
+  ctx.fillStyle=on&&!f?'#4f86ff':'#1d2c5a';ctx.fillRect(wsE-2.8,.4,2.2,L/2-.4);
+  if(on){ctx.fillStyle='rgba(255,255,255,.4)';ctx.fillRect(wsE-2.5,f?y0+.6:1,1.6,.6);}
+  ctx.fillStyle=on&&(time*6|0)%2?'#f4f8ff':'#6d7684';ctx.fillRect(-w/2+.2,-1.2,1.2,2.4);         // строб на корме
 }
 // броневик: рубленый корпус с заклёпками, капот бронелистами, таранный бампер, бронестёкла-щели, бойницы по бортам, люк на крыше;
 // вторичный цвет — полоса по бортам. o.cash — инкассаторский: без мигалок, жёлтый маячок, на крыше — знак доллара
@@ -583,4 +607,4 @@ function openRiders(c,fs,rs){
   if(pax[0])drawRider(fs,sy,pax[0],false);
   if(d)drawRider(fs,-sy,d,true);
 }
-const CAR_DRAW={sedan:drawSedanCar,wagon:(c,w,h)=>drawSedanCar(c,w,h,{wagon:true}),coupe:drawCoupeCar,police:drawPoliceCar,taxi:drawTaxiCar,sport:drawSportCar,van:drawVanCar,swat:drawSwatCar,utility:drawUtilityCar,post:(c,w,h)=>drawVanCar(c,w,h,{post:true}),cash:(c,w,h)=>drawSwatCar(c,w,h,{cash:true}),fbi:drawFbiCar,army:drawArmyCar,jeep:drawJeepCar,offroad:(c,w,h)=>drawJeepCar(c,w,h,true),gang:drawGangCar,lux:drawLuxCar,mafia:drawMafiaCar,fire:drawFireCar,tank:drawTankCar,heli:drawHeliCar};
+const CAR_DRAW={sedan:drawSedanCar,ambulance:drawAmbulanceCar,wagon:(c,w,h)=>drawSedanCar(c,w,h,{wagon:true}),coupe:drawCoupeCar,police:drawPoliceCar,taxi:drawTaxiCar,sport:drawSportCar,van:drawVanCar,swat:drawSwatCar,utility:drawUtilityCar,post:(c,w,h)=>drawVanCar(c,w,h,{post:true}),cash:(c,w,h)=>drawSwatCar(c,w,h,{cash:true}),fbi:drawFbiCar,army:drawArmyCar,jeep:drawJeepCar,offroad:(c,w,h)=>drawJeepCar(c,w,h,true),gang:drawGangCar,lux:drawLuxCar,mafia:drawMafiaCar,fire:drawFireCar,tank:drawTankCar,heli:drawHeliCar};

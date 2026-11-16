@@ -103,12 +103,14 @@ function drawBigMap(){
   ctx.textBaseline='alphabetic';ctx.restore();
   ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;ctx.strokeRect(ox,oy,BMX*z,BMY*z);
   // значки
-  bmPin(HOSP.x,HOSP.y,'#ff5a5a',t('map.hospital'));
+  for(const h of HOSPITALS)bmPin(h.x,h.y,'#ff5a5a',t('map.hospital'));
   bmPin(COPS.x,COPS.y,'#7fb4ff',t('map.police'));
   bmPin(GARAGE.x,GARAGE.y,'#3d8bff',t('map.repaint'));
   if(mission)bmPin(mission.x,mission.y,'#2ee66b',t('map.deliver'));
   {const t=taxiTarget();if(t)bmPin(t.x,t.y,'#ffd23a',t.pin);}
   for(const v of vigTargets())if(v.car)bmPin(v.x,v.y,'#ff3a3a',t('map.bandits'));
+  for(const g of paraTargets())if(!g.hosp)bmPin(g.x,g.y,g.col,g.pin);
+  {const f=ffTargets().find(g=>g.car);if(f)bmPin(f.x,f.y,f.col,f.pin);}
   if(waypoint)bmPin(waypoint.x,waypoint.y,'#c45cff',t('map.waypoint'));
   for(const rb of roadblocks)if(!rb.done){ctx.fillStyle=(time*4|0)%2?'#ff3a3a':'#ffd23a';ctx.fillRect(ox+rb.x*z-5,oy+rb.y*z-5,10,10);}
   for(const c of cars)if(c.police&&!c.dead&&c.driver==='ai'){ctx.fillStyle=(time*6|0)%2?'#ff3a3a':'#5a7aff';ctx.beginPath();ctx.arc(ox+c.x*z,oy+c.y*z,3.5,0,7);ctx.fill();}

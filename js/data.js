@@ -63,6 +63,21 @@ const FIRE=(()=>{const F=DATA.fire,w='fire.json',pair=(v,k)=>{dcheck(Array.isArr
     swim:F.swimming.speed,delay:d.delay_s,maxD:d.max_distance_m*DATA_PXM,spawn:pair(d.spawn_distance_m,'dispatch › spawn_distance_m').map(x=>x*DATA_PXM),merge:d.merge_distance_m*DATA_PXM};
   nums(o,['scatter','water','carDps','burn','pedDps','playerDps','swim','delay','maxD','merge'],w);
   dcheck(SPECS.fire&&SPECS.fire.water,w+' › dispatch: нужна машина «fire» с water_cannon в vehicles.json');return o;})();
+// подработки (data/jobs.json): парамедик (missions/paramedic.js) и пожарный (missions/firefighter.js).
+// Расстояния по карте (где появляются, разброс, секунды за метр) — в метрах карты (PXM), у машины (подъехать, встать у входа) — как размеры машин (DATA_PXM)
+const PARA=(()=>{const P=DATA.jobs.paramedic,w='jobs.json › paramedic',m=DATA_PXM;
+  const o={vehicle:P.vehicle,cap:P.capacity,spawn:(P.spawn_distance_m||[0,0]).map(x=>x*PXM),start:P.start_time_s,perM:P.time_per_meter_s/PXM,bonus:P.pickup_bonus_s,
+    board:P.board_distance_m*m,hosp:P.hospital_radius_m*m,crash:P.crash_penalty_s,pay:P.pay_per_patient,payL:P.pay_per_level,levelBonus:P.level_bonus,back:P.return_time_s,
+    perkL:P.perk_level,perkHp:P.perk_max_health};
+  nums(o,['cap','start','perM','bonus','board','hosp','crash','pay','payL','levelBonus','back','perkL','perkHp'],w);
+  if(dcheck(SPECS[o.vehicle],w+' › vehicle: нет машины «'+o.vehicle+'»'))o.cap=Math.min(o.cap,SPECS[o.vehicle].seats-1);return o;})();
+const FFJ=(()=>{const F=DATA.jobs.firefighter,w='jobs.json › firefighter',m=DATA_PXM;
+  const o={vehicle:F.vehicle,spawn:(F.spawn_distance_m||[0,0]).map(x=>x*PXM),spread:F.spread_m*PXM,start:F.start_time_s,perM:F.time_per_meter_s/PXM,perT:F.time_per_target_s,
+    cars:F.cars||[1],victimsL:F.victims_from_level,victims:F.victims_per_car||[1,1],movingL:F.moving_from_level,moving:F.moving_chance,types:F.burning_cars||[],
+    pay:F.pay_per_level,back:F.return_time_s,perkL:F.perk_level};
+  nums(o,['spread','start','perM','perT','victimsL','movingL','moving','pay','back','perkL'],w);
+  dcheck(SPECS[o.vehicle]&&SPECS[o.vehicle].water,w+' › vehicle: нужна машина с water_cannon');
+  for(const id of o.types)dcheck(SPECS[id],w+' › burning_cars: нет машины «'+id+'»');return o;})();
 // день и ночь (data/daytime.json): метры → px, градусы → радианы, цвета → [r,g,b]; ambient — по возрастанию часа
 const DAYTIME=(()=>{const D=DATA.daytime,w='daytime.json',L=D.lights||{},rgb=(h,k)=>{dcheck(typeof h==='string'&&HEX.test(h),w+' › '+k+': нужен цвет #rrggbb');
     const n=parseInt(String(h).slice(1),16)||0;return[n>>16&255,n>>8&255,n&255];};

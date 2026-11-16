@@ -30,7 +30,7 @@ function devClearCops(){
   peds=peds.filter(p=>!p.cop||p.soldier);resetRoadblocks();tracers=[];
   toast(t('dev.cops_cleared'),'#9fe39f',1.4);
 }
-function devHeal(){player.hp=100;player.armor=100;player.burn=0;toast(t('dev.healed'),'#6dff8a',1.2);}
+function devHeal(){player.hp=player.maxHp;player.armor=100;player.burn=0;toast(t('dev.healed'),'#6dff8a',1.2);}
 function devWeapons(){
   for(const id of GUN_ORDER)if(id!=='fist'){giveWeapon(id,WEAPONS[id].clip*10);}
   toast(t('dev.armed'),'#ffd23a',1.4);

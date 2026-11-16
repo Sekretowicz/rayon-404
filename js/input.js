@@ -22,14 +22,16 @@ addEventListener('keydown',e=>{keys[e.code]=true;
     else if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&state==='play')setWheelGun(!wheelGun);}
   if(e.code.startsWith('Arrow'))e.preventDefault();});
 addEventListener('keyup',e=>{keys[e.code]=false;});
-// Tab — задание машины, в которой сидишь: такси — смена, полиция — патруль. Идущее задание Tab заканчивает
+// Tab — задание машины, в которой сидишь: такси — смена, полиция — патруль, скорая — парамедик, пожарная — пожарный. Идущее задание Tab заканчивает
 function toggleMission(){
   if(state!=='play')return;
   if(taxi)return toggleTaxi();
   if(vig)return toggleVig();
+  if(jobActive())return toggleJob();
   const c=player.car;
   if(c&&c.type==='taxi')return toggleTaxi();
   if(isPatrolCar(c))return toggleVig();
+  if(isAmbulance(c)||isFireTruck(c))return toggleJob();
   toast(t('toast.no_mission'),'#ccc',1.6);
 }
 // масштаб: колесо, +/−, щипок двумя пальцами (запоминается). Shift переключает колесо пешком: масштаб ↔ смена оружия;
@@ -84,6 +86,8 @@ const bCar=document.getElementById('bCar'),bAct=document.getElementById('bAct');
 bCar.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleCar();});
 const bTaxi=document.getElementById('bTaxi');
 bTaxi.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleTaxi();});
+const bJob=document.getElementById('bJob');
+bJob.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleJob();});
 const bVig=document.getElementById('bVig');
 bVig.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleVig();});
 bAct.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();btnAct=true;actPress=true;bAct.classList.add('on');});

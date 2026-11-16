@@ -7,12 +7,25 @@ let carName='',carNameT=0;
 let state='menu',stateT=0,toastMsg='',toastT=0,toastCol='#fff',streetName='';
 function sidewalkNear(x,y){const q=nearest(x,y),e=EDGES[q.e],s=clamp(q.s,e.ta+10,e.len-e.tb-10),side=((x-q.x)*-q.ty+(y-q.y)*q.tx)>=0?1:-1,p=pointAt(e,s),o=side*(e.hw+SW*.5);return{x:p[0]-p[3]*o,y:p[1]+p[2]*o,e:e.id,s,side};}
 const MW=CM?CM.meta.width*PXM:W,MH=CM?CM.meta.height*PXM:W;
-// реальная карта большая: участок и перекраска — в паре километров от больницы, а не по углам карты
-const HOSP=CM?sidewalkNear(MW*.5,MH*.5):sidewalkNear(C.x+RING[1]+UM(10),C.y+UM(60));
-const COPS=CM?sidewalkNear(clamp(HOSP.x-9000*WS,0,MW),clamp(HOSP.y+6000*WS,0,MH)):sidewalkNear(MW*.15,MH*.82);
-const GARAGE=CM?sidewalkNear(clamp(HOSP.x+8000*WS,0,MW),clamp(HOSP.y-6000*WS,0,MH)):sidewalkNear(MW*.82,MH*.28);
-const player={x:HOSP.x,y:HOSP.y,a:0,hp:100,armor:0,car:null,punch:0,step:0,
-  gun:'fist',weapons:{},cd:0,rl:0,flash:0};          // weapons: id -> {clip, ammo}; cd — пауза до выстрела, rl — перезарядка
+// реальная карта большая: участок и перекраска — в паре километров от центра (главной больницы), а не по углам карты
+const HUB=CM?sidewalkNear(MW*.5,MH*.5):sidewalkNear(C.x+RING[1]+UM(10),C.y+UM(60));
+// больницы: на реальной карте — здания с building=hospital (b.hosp, world/buildings.js), вход — тротуар у здания;
+// на процедурной — главная у центра и ещё две в дальних районах. Нет ни одной — одна в центре (HUB).
+// HOSP — главная (ближе всех к центру): старт игры. Умер — очнёшься в ближайшей (nearestHospital)
+const HOSPITALS=(()=>{const out=[],hb=(x,y,r)=>{let best=null,bd=r;for(const b of buildings){const d=Math.hypot(b.cx-x,b.cy-y)-b.rad;if(d<bd){bd=d;best=b;}}return best;};
+  if(CM){for(const b of buildings)if(b.hosp!==undefined&&inBound(b.cx,b.cy))out.push(Object.assign(sidewalkNear(b.cx,b.cy),{b,name:b.hosp}));}
+  else{const add=p=>{const b=hb(p.x,p.y,UM(40));if(b)b.hosp='';out.push(Object.assign(p,{b,name:''}));};add(HUB);
+    const cand=buildings.filter(b=>b.addr&&b.hw>UM(20));   // ещё две — самые далёкие от уже выбранных (без случайности: карта та же — и больницы те же)
+    for(let k=0;k<2&&cand.length;k++){let best=null,bd=0;for(const b of cand){const d=Math.min(...out.map(h=>Math.hypot(h.x-b.cx,h.y-b.cy)));if(d>bd){bd=d;best=b;}}
+      if(!best)break;best.hosp='';out.push(Object.assign(sidewalkNear(best.cx,best.cy),{b:best,name:''}));}}
+  if(!out.length)out.push(Object.assign(HUB,{b:null,name:''}));
+  out.sort((a,b)=>Math.hypot(a.x-HUB.x,a.y-HUB.y)-Math.hypot(b.x-HUB.x,b.y-HUB.y));return out;})();
+const HOSP=HOSPITALS[0];
+function nearestHospital(x,y){let best=HOSP,bd=1e18;for(const h of HOSPITALS){const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;best=h;}}return best;}
+const COPS=CM?sidewalkNear(clamp(HUB.x-9000*WS,0,MW),clamp(HUB.y+6000*WS,0,MH)):sidewalkNear(MW*.15,MH*.82);
+const GARAGE=CM?sidewalkNear(clamp(HUB.x+8000*WS,0,MW),clamp(HUB.y-6000*WS,0,MH)):sidewalkNear(MW*.82,MH*.28);
+const player={x:HOSP.x,y:HOSP.y,a:0,hp:100,maxHp:100,fireproof:false,armor:0,car:null,punch:0,step:0,
+  gun:'fist',weapons:{},cd:0,rl:0,flash:0};          // maxHp — растёт наградой парамедика, fireproof — пожарного; weapons: id -> {clip, ammo}; cd — пауза до выстрела, rl — перезарядка
 // стартовый пистолет лежит на тротуаре у больницы (появляется снова, если ствола у игрока нет)
 const GUNSPOT=(()=>{const e=EDGES[HOSP.e],s=clamp(HOSP.s+UM(50),e.ta+10,e.len-e.tb-10),p=pointAt(e,s),o=HOSP.side*(e.hw+SW*.5);return{x:p[0]-p[3]*o,y:p[1]+p[2]*o};})();
 const cam={x:player.x,y:player.y,z:1};

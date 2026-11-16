@@ -147,6 +147,10 @@ function draw(){
   if(waypoint)drawMarker(waypoint.x,waypoint.y,'#c45cff',t('hud.marker_waypoint'));
   drawMarker(GARAGE.x,GARAGE.y,'#3d8bff',t('hud.marker_repaint'));
   {const t=taxiTarget();if(t)drawMarker(t.x,t.y,'#ffd23a',t.label);}
+  for(const h of HOSPITALS)if(h.x>L&&h.x<Rr&&h.y>Tp&&h.y<B){   // у входа каждой больницы — табличка с крестом на тротуаре
+    ctx.fillStyle='#1d5fa8';rr(h.x-9,h.y-9,18,18,3);ctx.fill();ctx.fillStyle='#fff';rr(h.x-7,h.y-7,14,14,2);ctx.fill();
+    ctx.fillStyle='#d8262f';ctx.fillRect(h.x-5,h.y-1.7,10,3.4);ctx.fillRect(h.x-1.7,h.y-5,3.4,10);}
+  for(const g of paraTargets())if(g.hosp)drawMarker(g.x,g.y,g.col,g.label);   // везём пострадавших — круг у входа ближайшей больницы
   for(const m of cash){ctx.save();ctx.translate(m.x,m.y);ctx.rotate(Math.sin(m.t*3)*.3);ctx.fillStyle='#2f9e4a';ctx.fillRect(-7,-4,14,8);ctx.fillStyle='#bff5c9';ctx.font='bold 8px system-ui';ctx.textAlign='center';ctx.fillText('$',0,3);ctx.restore();}
   for(const it of items){if(it.x<L||it.x>Rr||it.y<Tp||it.y>B)continue;
     ctx.save();ctx.translate(it.x,it.y);
@@ -162,7 +166,7 @@ function draw(){
   drawHeliPad(L,Rr,Tp,B);
   for(const c of cars)if(c.x>L-40&&c.x<Rr+40&&c.y>Tp-40&&c.y<B+40&&!heliAloft(c))(c.sink?drawSinkingCar(c):drawCar(c));   // взлетевший вертолёт — позже, поверх домов
   drawFootBridges(L,Rr,Tp,B);                       // пешеходные мосты — над машинами, под людьми
-  for(const p of peds)if(!p.dead&&p.x>L&&p.x<Rr&&p.y>Tp&&p.y<B){drawPed(p,p.shirt,p.skin);
+  for(const p of peds)if(!p.dead&&p.x>L&&p.x<Rr&&p.y>Tp&&p.y<B){if(p.patient&&!p.walk){drawPatient(p);continue;}drawPed(p,p.shirt,p.skin);
     if(p.fare&&!(taxi&&taxi.walk)){const a=p.a-PI/2,w=Math.sin(time*9)*3;ctx.fillStyle=p.skin;ctx.beginPath();ctx.arc(p.x+Math.cos(p.a)*4+Math.cos(a)*(9+w),p.y+Math.sin(p.a)*4+Math.sin(a)*(9+w),3,0,7);ctx.fill();}}  // клиент машет рукой
   if(!player.car&&state!=='menu'&&!(state==='dead'))drawPed(player,'#f4f4f4','#c68642',true);
   if(state==='dead'&&!player.car)drawPed({x:player.x,y:player.y,a:player.a,dead:true},'#f4f4f4','#c68642');
@@ -185,12 +189,12 @@ function draw(){
     ctx.fill('nonzero');
     if(b.poly){                                       // крыша по настоящему контуру: заливка + кант внутрь
       ctx.save();ctx.translate(b.cx+ox,b.cy+oy);ctx.fillStyle=b.roof;ctx.fill(b.path);ctx.clip(b.path);
-      ctx.strokeStyle=b.edge;ctx.lineWidth=10;ctx.lineJoin='round';ctx.stroke(b.path);ctx.restore();continue;}
+      ctx.strokeStyle=b.edge;ctx.lineWidth=10;ctx.lineJoin='round';ctx.stroke(b.path);ctx.restore();if(b.hosp!==undefined)hospRoof(b,ox,oy);continue;}
     ctx.save();ctx.translate(b.cx+ox,b.cy+oy);ctx.rotate(b.a);
     ctx.fillStyle=b.edge;ctx.fillRect(-b.hw,-b.hh,b.hw*2,b.hh*2);
     ctx.fillStyle=b.roof;ctx.fillRect(-b.hw+5,-b.hh+5,b.hw*2-10,b.hh*2-10);
     if(b.hw>22&&b.hh>18){const ax=-b.hw+8+b.ac*(b.hw*2-38);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(ax,-b.hh+9,22,16);ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(ax+2,-b.hh+11,18,4);}
-    ctx.restore();
+    ctx.restore();if(b.hosp!==undefined)hospRoof(b,ox,oy);
   }
   if(taxi&&taxi.stage==='ride'&&taxi.bld){const b=taxi.bld,kk=.075*b.hgt,ox=(b.cx-cam.x)*kk,oy=(b.cy-cam.y)*kk;   // дом назначения — жёлтый контур крыши
     ctx.strokeStyle=`rgba(255,210,58,${.6+Math.sin(time*5)*.3})`;ctx.lineWidth=5;ctx.lineJoin='round';ctx.beginPath();
@@ -199,6 +203,7 @@ function draw(){
   ctx.globalAlpha=1;
   drawFires();drawWater();drawShells();drawHelisAloft(L,Rr,Tp,B);
   drawLighting();                                   // время суток: всё выше (и вертолёт в воздухе) затемняется одним слоем, ниже (указатели, трассеры, цифры, HUD) — нет
+  drawParaPointers();drawFFPointers();
   for(const t of vigTargets()){const y=t.y-(t.car?30:22)+Math.sin(time*6)*3;   // красный указатель над бандитами
     ctx.fillStyle='#ff3a3a';ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(t.x,y+9);ctx.lineTo(t.x-7,y-3);ctx.lineTo(t.x+7,y-3);ctx.closePath();ctx.fill();ctx.stroke();}
   ctx.lineCap='round';for(const t of tracers){ctx.strokeStyle=`rgba(255,236,170,${clamp(t.life/.09,0,1)*.85})`;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(t.x1,t.y1);ctx.lineTo(t.x2,t.y2);ctx.stroke();}ctx.lineCap='butt';
@@ -206,6 +211,15 @@ function draw(){
   for(const f of floats){ctx.globalAlpha=clamp(f.life,0,1);ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.strokeText(f.txt,f.x,f.y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,f.y);}
   ctx.globalAlpha=1;
   drawHUD();
+}
+// больница (state.js › HOSPITALS): на крыше — белый круг с красным крестом, как вертолётная площадка
+function hospRoof(b,ox,oy){
+  const r=clamp(Math.min(b.hw,b.hh)*.55,10,46);
+  ctx.save();ctx.translate(b.cx+ox,b.cy+oy);ctx.rotate(b.a);
+  ctx.fillStyle='#f4f4ef';ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
+  ctx.strokeStyle='#d8262f';ctx.lineWidth=r*.1;ctx.beginPath();ctx.arc(0,0,r*.86,0,7);ctx.stroke();
+  ctx.fillStyle='#d8262f';const a=r*.6,w=r*.22;ctx.fillRect(-a,-w,a*2,w*2);ctx.fillRect(-w,-a,w*2,a*2);
+  ctx.restore();
 }
 function taxiTarget(){
   if(!taxi||taxi.retry>0)return null;
