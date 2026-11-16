@@ -5,6 +5,10 @@
 // Пока игрок внутри, крыша тает (roof_alpha) — видно мастерскую.
 'use strict';
 if(SHOP)nums(SHOP.cfg,['cost','work_s','door_m','wall_m','roof_alpha','roof_fade_s'],'vehicles.json › repaint_shop');
+// служебные машины не обслуживают: силовики (отряды law.json) всегда, остальные — vehicles.json › repaint_shop › refuse_vehicles
+const SHOP_REFUSE=new Set(SHOP?SHOP.cfg.refuse_vehicles||[]:[]);
+for(const id of SHOP_REFUSE)dcheck(SPECS[id],'vehicles.json › repaint_shop › refuse_vehicles: нет машины «'+id+'»');
+const shopRefuses=type=>isLaw(type)||!!UNITS[type]||SHOP_REFUSE.has(type);
 const hexRGB=h=>{const n=parseInt(String(h).slice(1),16)||0;return[n>>16&255,n>>8&255,n&255];};
 function mixHex(a,b,k){const p=hexRGB(a),q=hexRGB(b);return'#'+p.map((v,i)=>Math.round(v+(q[i]-v)*k).toString(16).padStart(2,'0')).join('');}
 // оси «от ворот»: u — наружу через ворота, v — вдоль стены с воротами; U, V — полуразмеры по ним
@@ -34,6 +38,7 @@ function updShop(){
   if(!inBay){if(!c.shopHint&&!c.sprayed&&Math.hypot(c.x-S.apron[0],c.y-S.apron[1])<60){c.shopHint=true;toast(t('toast.repaint_drive_in'),'#7fb4ff',1.8);}return;}
   if(Math.hypot(c.vx,c.vy)>.5||c.sprayed)return;
   c.sprayed=true;
+  if(shopRefuses(c.type)){toast(t('toast.repaint_refused'),'#ff6b6b',2);return;}
   if(wanted<1&&c.hp>=c.spec.hp&&!c.flat){toast(t('toast.repaint_not_needed'),'#7fb4ff',1.6);return;}
   if(money<cfg.cost){toast(t('toast.repaint_cost',{n:cfg.cost}),'#ff6b6b',1.8);return;}
   money-=cfg.cost;addFloat(c.x,c.y-20,'-$'+cfg.cost,'#ff6b6b');

@@ -180,6 +180,7 @@
     <s id="repaint_working">Покраска… не выходи из машины</s>
     <s id="repaint_cancelled">Покраска прервана — деньги вернули</s>
     <s id="repaint_drive_in">Мастерская: заезжай внутрь и остановись</s>
+    <s id="repaint_refused">Мастерская: служебные машины не обслуживаем</s>
   </toast>
 
   <taxi>

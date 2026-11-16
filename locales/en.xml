@@ -172,6 +172,7 @@
     <s id="repaint_working">Spraying… stay in the car</s>
     <s id="repaint_cancelled">Respray cancelled — money refunded</s>
     <s id="repaint_drive_in">Paint shop: drive inside and stop</s>
+    <s id="repaint_refused">Paint shop: no service vehicles here</s>
   </toast>
 
   <taxi>

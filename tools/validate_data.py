@@ -51,6 +51,9 @@ def cross_refs(d):
     rp = d["vehicles"].get("repaint_palette")
     if rp is not None and rp not in pal:
         err.append(f"vehicles.json › repaint_palette: нет палитры «{rp}»")
+    for vid in (d["vehicles"].get("repaint_shop") or {}).get("refuse_vehicles", []):
+        if vid not in veh:
+            err.append(f"vehicles.json › repaint_shop › refuse_vehicles: нет машины «{vid}»")
 
     mm = law.get("minor_max_stars")
     if not isinstance(mm, int) or not 0 <= mm <= stars:
