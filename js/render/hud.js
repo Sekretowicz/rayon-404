@@ -31,6 +31,7 @@ function drawHUD(){
     else if(taxi.stage==='pickup')s+=' · '+(taxi.walk?t('taxi.boarding'):t('taxi.client_at',{n:Math.round(Math.hypot(taxi.ped.x-player.x,taxi.ped.y-player.y)/PXM)}));
     else{const l=Math.max(0,taxi.T-taxi.t);s+=' · '+(l/60|0)+':'+String(l%60|0).padStart(2,'0')+' · ☺ '+Math.max(0,Math.round(taxi.comfort))+'%';if(l<10&&(time*4|0)%2)col='#ff6b6b';}
     if(taxiStreak)s+=' · '+t('taxi.streak',{n:taxiStreak});
+    {const nu=taxiNextUnlock();if(nu)s+=' · '+t('taxi.progress',{n:taxiRides,m:SPECS[nu].unlock.rides});}   // сколько до следующей машины в трафике
     outlined(s,14,150,col,3);
     if(taxi.stage==='ride'&&taxi.street){ctx.font='bold 13px system-ui';outlined('→ '+taxi.street,14,170,'#ffe9a8',3);}
     if(taxi.stage==='ride'&&taxi.street&&taxi.t<3.5){ctx.textAlign='center';ctx.font='900 17px system-ui';outlined(t('taxi.address',{street:taxi.street}),VW/2,VH*.28+26,'#ffe9a8',4);ctx.textAlign='left';}}

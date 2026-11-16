@@ -226,6 +226,8 @@
     <s id="drop_pin">Высадка</s>
     <s id="client_marker">КЛИЕНТ</s>
     <s id="client_pin">Клиент</s>
+    <s id="progress">пассажиров {n}/{m}</s>
+    <s id="unlocked">{n} пассажиров! Теперь по городу ездят «{car}»</s>
   </taxi>
 
   <patrol>

@@ -218,6 +218,8 @@
     <s id="drop_pin">Drop-off</s>
     <s id="client_marker">CLIENT</s>
     <s id="client_pin">Client</s>
+    <s id="progress">fares {n}/{m}</s>
+    <s id="unlocked">{n} fares! The {car} now drives around the city</s>
   </taxi>
 
   <patrol>

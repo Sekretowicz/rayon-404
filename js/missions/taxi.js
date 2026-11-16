@@ -6,6 +6,22 @@
 // плата — за расстояние, чаевые — за скорость и аккуратность, серия поездок подряд даёт надбавку.
 let taxi=null,taxiStreak=0;
 const isTaxiCar=c=>!!(c&&c.spec.taxiJob);
+// всего довезённых пассажиров за все игры (localStorage r404taxiRides). Машины с vehicles.json › unlock появляются
+// в трафике только когда счёт дошёл до unlock.taxi_rides (так открывается «Такси Люкс»)
+let taxiRides=0;try{taxiRides=Math.max(0,parseInt(localStorage.getItem('r404taxiRides'))||0);}catch(_){}
+const TAXI_UNLOCKS=Object.keys(SPECS).filter(id=>SPECS[id].unlock).sort((a,b)=>SPECS[a].unlock.rides-SPECS[b].unlock.rides);
+const carUnlocked=id=>!SPECS[id].unlock||taxiRides>=SPECS[id].unlock.rides;
+function taxiNextUnlock(){return TAXI_UNLOCKS.find(id=>!carUnlocked(id))||null;}
+let civWeights=null;                                 // веса трафика без закрытых машин (spawn.js); сбрасываются, когда что-то открылось
+function trafficWeights(){
+  if(!civWeights){civWeights={};for(const[id,w]of Object.entries(TRAFFIC.civilian_cars))if(carUnlocked(id))civWeights[id]=w;}
+  return civWeights;
+}
+function taxiCountRide(){
+  taxiRides++;try{localStorage.setItem('r404taxiRides',taxiRides);}catch(_){}
+  for(const id of TAXI_UNLOCKS)if(SPECS[id].unlock.rides===taxiRides){civWeights=null;
+    toast(t('taxi.unlocked',{n:taxiRides,car:SPECS[id].name}),'#ffd23a',5);shake=Math.max(shake,4);}
+}
 const TAXI_V=CM?150:130;                             // px/с по прямой: из этого считаем лимит времени
 const TAXI_TALK=t.list('taxi.talk');
 function taxiSpawnClient(){
@@ -56,7 +72,7 @@ function taxiPay(c){
   money+=sum;taxiStreak++;
   addFloat(c.x,c.y,'+$'+sum,'#ffe27a');
   toast(t('taxi.fare',{n:fare})+(tip?' '+t('taxi.tip',{n:tip}):'')+(bonus?' '+t('taxi.streak_bonus',{n:bonus}):''),'#ffe27a',3);
-  taxiDropPed(c,false);taxiNext(1.5);
+  taxiDropPed(c,false);taxiNext(1.5);taxiCountRide();
 }
 let taxiHinted=null;
 function toggleTaxi(){                               // Tab / кнопка ТАКСИ: начать или закончить смену

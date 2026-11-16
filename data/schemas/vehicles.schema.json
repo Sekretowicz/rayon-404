@@ -102,6 +102,12 @@
         "taxi_job": { "type": "boolean", "description": "На этой машине можно работать таксистом (Tab — смена, js/missions/taxi.js)" },
         "bulletproof_tires": { "type": "boolean", "description": "Непробиваемые шины: шипы блокпостов (js/roadblocks.js) не действуют" },
         "neon": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Цвет неоновой подсветки под днищем: пульсирующий ореол, ночью светит (радиус — daytime.json › lights › neon)" },
+        "unlock": {
+          "type": "object", "description": "Машина появляется в трафике (traffic.json › civilian_cars) только после того, как условие выполнено; прогресс хранится в браузере",
+          "required": ["taxi_rides"],
+          "properties": { "taxi_rides": { "type": "integer", "minimum": 1, "description": "Сколько пассажиров нужно довезти в такси (всего, за все игры)" } },
+          "additionalProperties": false
+        },
         "fire_only_damage": { "type": "boolean", "description": "Урон только от огня (очаги пожара); пули, взрывы и удары не берут (танк)" },
         "cannon": {
           "type": "object", "description": "Пушка танка: стреляет только игрок. Башня поворачивается к курсору, ЛКМ — выстрел туда (Пробел — с автонаведением); снаряд взрывается у курсора или о первое препятствие",

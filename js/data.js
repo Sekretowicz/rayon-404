@@ -30,8 +30,9 @@ for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{}
   const s=SPECS[id]={name:t('cars.'+id),role:t('car_roles.'+id),w:Math.round(v.length_m*DATA_PXM),h:Math.round(v.width_m*DATA_PXM),acc:h.accel,brake:h.brake,
     max:v.max_speed_kmh/3.6*DATA_PXM/60,turn:h.turn,hp:v.health,seats:v.seats,mass:v.mass_kg/DATA_KG,grip:h.grip,coast:h.coast,steer:h.steer??1,tracks:!!h.tracks,fireOnly:!!v.fire_only_damage,colors:paintsOf(v.colors,w+' › colors'),bonus:v.steal_bonus||0};
   nums(s,['w','h','acc','brake','max','turn','hp','seats','mass','grip','coast','steer'],w);
-  // такси (смена на Tab), непробиваемые шины, неон под днищем ([r,g,b] — для света ночью)
+  // такси (смена на Tab), непробиваемые шины, неон под днищем ([r,g,b] — для света ночью), в трафике только после N пассажиров (unlock)
   s.taxiJob=!!v.taxi_job;s.bpTires=!!v.bulletproof_tires;
+  if(v.unlock){s.unlock={rides:v.unlock.taxi_rides};dcheck(Number.isInteger(s.unlock.rides)&&s.unlock.rides>=1,w+' › unlock › taxi_rides: нужно целое ≥ 1');}
   if(v.neon!=null){dcheck(typeof v.neon==='string'&&HEX.test(v.neon),w+' › neon: нужен цвет #rrggbb');s.neon=v.neon;s.neonRGB=[1,3,5].map(i=>parseInt(String(v.neon).slice(i,i+2),16)||0);}
   dcheck(Number.isInteger(s.seats)&&s.seats>=1,w+' › seats: нужно целое число мест ≥ 1 (вместе с водителем)');
   if(v.variants){s.variants={};s.weights={};   // вариации кроме цвета: id → { weight, open_top }; какая — выбирается случайно по весам (makeCar)
@@ -173,6 +174,7 @@ const CAMERA=(()=>{const C=DATA.camera,w='camera.json',A=C.auto_zoom||{},M=C.mou
     carFastV:A.car_fast_kmh/3.6*DATA_PXM/60,hitHold:A.attacker_hold_s,hitMargin:A.attacker_margin,hitMinZ:A.attacker_min_zoom};})();
 const TRAFFIC=DATA.traffic;
 for(const t in TRAFFIC.civilian_cars)dcheck(SPECS[t],'traffic.json › civilian_cars: нет машины «'+t+'»');
+for(const id in SPECS)if(SPECS[id].unlock)dcheck(TRAFFIC.civilian_cars[id]>0,'vehicles.json › '+id+' › unlock: машины нет в traffic.json › civilian_cars — открывать нечего');
 for(const f in TRAFFIC.street_gangs.factions)dcheck(FAC[f],'traffic.json › street_gangs: нет банды «'+f+'»');
 const PICK=DATA.pickups;
 dcheck(WEAPONS[PICK.ammo_box.weapon],'pickups.json › ammo_box: нет оружия «'+PICK.ammo_box.weapon+'»');
