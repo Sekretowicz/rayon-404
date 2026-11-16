@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gorodok.local/rayon404/data/schemas/daytime.schema.json",
+  "title": "Смена дня и ночи, освещение (data/daytime.json)",
+  "type": "object",
+  "required": ["day_minutes", "start_hour", "ambient", "lights_on_below", "lights"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "day_minutes": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько реальных минут длятся игровые сутки (24 — минута на час)" },
+    "start_hour": { "type": "number", "minimum": 0, "exclusiveMaximum": 24, "description": "Время при запуске игры, часы (10.5 — 10:30)" },
+    "ambient": {
+      "type": "array", "minItems": 2,
+      "description": "Цвет освещения мира по часам: [час, \"#rrggbb\"], по возрастанию часа. Между точками — плавный переход, после последней — к первой следующих суток. Белый — день без фильтра, тёмный — ночь, тёплый — закат/рассвет. Мир умножается на этот цвет",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          { "type": "number", "minimum": 0, "exclusiveMaximum": 24, "description": "Час" },
+          { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Цвет освещения" }
+        ],
+        "minItems": 2, "maxItems": 2
+      }
+    },
+    "lights_on_below": { "type": "number", "minimum": 0, "maximum": 1, "description": "Фары и прочие огни зажигаются, когда яркость освещения (0 — темнота, 1 — день) ниже этого порога, и разгораются плавно к ночи" },
+    "lights": {
+      "type": "object", "description": "Источники света",
+      "required": ["headlight", "taillight", "siren", "fire", "player"],
+      "properties": {
+        "headlight": {
+          "type": "object", "description": "Фары: световой конус впереди машины с водителем",
+          "required": ["range_m", "spread_deg", "color"],
+          "properties": {
+            "range_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальность света, м" },
+            "spread_deg": { "type": "number", "exclusiveMinimum": 0, "maximum": 90, "description": "Половина угла конуса, градусы" },
+            "color": { "$ref": "#/$defs/color" }
+          },
+          "additionalProperties": false
+        },
+        "taillight": {
+          "type": "object", "description": "Задние габариты",
+          "required": ["radius_m", "color"],
+          "properties": { "radius_m": { "$ref": "#/$defs/radius" }, "color": { "$ref": "#/$defs/color" } },
+          "additionalProperties": false
+        },
+        "siren": {
+          "type": "object", "description": "Мигалки полиции, пожарных, аварийки (цвета — по виду машины, в коде)",
+          "required": ["radius_m"],
+          "properties": { "radius_m": { "$ref": "#/$defs/radius" } },
+          "additionalProperties": false
+        },
+        "fire": {
+          "type": "object", "description": "Свет от очагов огня и горящих машин",
+          "required": ["radius_m", "color"],
+          "properties": { "radius_m": { "$ref": "#/$defs/radius" }, "color": { "$ref": "#/$defs/color" } },
+          "additionalProperties": false
+        },
+        "player": {
+          "type": "object", "description": "Слабый свет вокруг игрока пешком, чтобы ночью было видно себя",
+          "required": ["radius_m", "color"],
+          "properties": { "radius_m": { "type": "number", "minimum": 0, "description": "Радиус, м (0 — выключить)" }, "color": { "$ref": "#/$defs/color" } },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Цвет света #rrggbb" },
+    "radius": { "type": "number", "exclusiveMinimum": 0, "description": "Радиус света, м" }
+  }
+}

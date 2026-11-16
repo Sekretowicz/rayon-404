@@ -156,6 +156,9 @@ function devBuild(){
   devPanel.appendChild(devH(t('dev.player')));
   devPanel.appendChild(devRow([devB(t('dev.heal'),devHeal),devB(t('dev.weapons'),devWeapons),
     devB('+$1000',()=>{money+=1000;addFloat(player.x,player.y,'+$1000','#6dff8a');}),devB(t('dev.repair'),devRepair)]));
+  devPanel.appendChild(devH(t('dev.time')+' · '+clockText()));
+  devPanel.appendChild(devRow([0,5.5,8,12,19,20.5,22].map(h=>devB(String(h|0).padStart(2,'0')+':'+(h%1?'30':'00'),()=>{setClock(h);devBuild();}))));
+  devPanel.appendChild(devRow([0,1,10,60,300].map(v=>devB(v?'×'+v:'⏸',()=>{CLOCK.speed=v;devBuild();},CLOCK.speed===v))));
   devPanel.appendChild(devH(t('dev.spawn')));
   const sel=devEl('select',{onchange:()=>{devCarType=sel.value;try{localStorage.setItem('r404devcar',sel.value);}catch(_){}}});
   for(const id of Object.keys(SPECS))sel.appendChild(devEl('option',{value:id,textContent:SPECS[id].name,selected:id===devCarType}));

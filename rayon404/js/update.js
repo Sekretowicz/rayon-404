@@ -4,7 +4,7 @@
 // ---------- ОБНОВЛЕНИЕ ----------
 function update(){
   chTick++;devTick();
-  const k=dt*60;time+=dt;
+  const k=dt*60;time+=dt;tickClock(dt);
   if(state==='dead'||state==='busted'){stateT-=dt;if(stateT<=0){if(state==='dead'){money=Math.max(0,money-100);respawn(HOSP);toast(t('toast.hospital'),'#ff6b6b');}else{const armed=Object.keys(player.weapons).length>0;player.weapons={};player.gun='fist';player.rl=0;   // при задержании ствол изымают
     money=Math.floor(money*.7);respawn(COPS);toast(t(armed?'toast.released_armed':'toast.released'),'#7fb4ff');}}}
   let pc=null;

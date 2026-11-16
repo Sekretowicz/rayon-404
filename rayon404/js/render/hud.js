@@ -39,6 +39,7 @@ function drawHUD(){
     else{const l=Math.max(0,vig.T-vig.t);s+=' · '+nBand(vig.left)+' · '+(l/60|0)+':'+String(l%60|0).padStart(2,'0');if(l<15&&(time*4|0)%2)col='#ff6b6b';}
     if(vig.retry>0&&!isPolice(player.car)&&(time*4|0)%2)col='#ff6b6b';
     outlined(s,14,taxi?172:150,col,3);}
+  drawClock();                                      // часы (render/light.js)
   // миникарта
   // радар: перерисовать, если игрок отъехал от центра готовой картинки
   if(CM&&(Math.abs(player.x-mmOrg.x-RCW/2)>RCW/2-VIEWW||Math.abs(player.y-mmOrg.y-RCW/2)>RCW/2-VIEWW))renderRadar(player.x-RCW/2,player.y-RCW/2);

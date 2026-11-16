@@ -286,6 +286,7 @@
     <s id="sc_reloaded">Car code reloaded</s>
     <s id="sc_reload_err">Car code error</s>
     <s id="sc_hint">Click a car to zoom in, click again for all. Esc closes.</s>
+    <s id="time">Time of day</s>
   </dev>
 
   <map>
