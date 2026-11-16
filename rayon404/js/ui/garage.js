@@ -6,7 +6,7 @@
 // все машины в одном масштабе (видно, кто крупнее); клик/тап по карточке — другой цвет; колесо/тяни — прокрутка
 const GR={open:false,cars:null,scroll:0,t:0,drag:null};
 const GR_STATS=[[t('garage.speed'),s=>s.max,s=>t('garage.speed_value',{n:Math.round(s.max*60/(PXM/WS)*3.6)})],[t('garage.accel'),s=>s.acc,s=>''],[t('garage.turn'),s=>s.turn*s.steer**.25,s=>s.steer<.75?t('garage.heavy_steering'):''],
-  [t('garage.health'),s=>s.hp,s=>s.hp+''],[t('garage.mass'),s=>s.mass,s=>'×'+s.mass.toFixed(1)]];
+  [t('garage.health'),s=>s.hp,s=>s.hp+''],[t('garage.mass'),s=>s.mass,s=>'×'+s.mass.toFixed(1)],[t('garage.seats'),s=>s.seats,s=>s.seats+'']];
 const grMax=GR_STATS.map(([,f])=>Math.max(...Object.values(SPECS).map(f)));
 function grLayout(){
   const pad=12,cols=clamp(Math.floor((VW-pad)/(250+pad)),1,4),cw=(VW-pad*(cols+1))/cols;

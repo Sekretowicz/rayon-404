@@ -61,8 +61,14 @@
     <s id="fbi">FBI SUV</s>
     <s id="army">Army truck</s>
     <s id="jeep">Army jeep</s>
+    <s id="offroad">Jeep</s>
     <s id="fire">Fire engine</s>
     <s id="tank">Tank</s>
+    <s id="utility">Utility truck</s>
+    <s id="post">Mail van</s>
+    <s id="cash">Cash transport</s>
+    <s id="coupe">Coupe</s>
+    <s id="wagon">Station wagon</s>
   </cars>
 
   <car_roles>
@@ -78,8 +84,14 @@
     <s id="fbi">FBI · from 5★</s>
     <s id="army">Army · 6★</s>
     <s id="jeep">Army · drives out of the military base</s>
+    <s id="offroad">Civilian · off-road</s>
     <s id="fire">Firefighters · LMB — spray at cursor</s>
     <s id="tank">Army · sometimes at 6★ · LMB — cannon</s>
+    <s id="utility">Service · slow</s>
+    <s id="post">Service · roomy</s>
+    <s id="cash">Service · armored</s>
+    <s id="coupe">Civilian · hardtop or convertible</s>
+    <s id="wagon">Civilian · roomy</s>
   </car_roles>
 
   <weapons>
@@ -265,6 +277,15 @@
     <s id="teleport">Teleport</s>
     <s id="no_waypoint">No waypoint — set one on the big map (M)</s>
     <s id="not_now">Not right now</s>
+    <s id="showcase">Car showcase</s>
+    <s id="sc_reverse">Reversing</s>
+    <s id="sc_driver">Driver</s>
+    <s id="sc_dead">Wrecked</s>
+    <s id="sc_view">View</s>
+    <s id="sc_reload">↻ Car code</s>
+    <s id="sc_reloaded">Car code reloaded</s>
+    <s id="sc_reload_err">Car code error</s>
+    <s id="sc_hint">Click a car to zoom in, click again for all. Esc closes.</s>
   </dev>
 
   <map>
@@ -294,6 +315,7 @@
     <s id="heavy_steering">heavy steering</s>
     <s id="health">Durability</s>
     <s id="mass">Mass</s>
+    <s id="seats">Seats</s>
   </garage>
 
   <streets>

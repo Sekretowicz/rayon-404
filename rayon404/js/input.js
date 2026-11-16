@@ -88,7 +88,7 @@ function controlPlayer(k){
   const aim=player.gun!=='fist'&&mouseAim();       // со стволом и мышью смотрим на курсор, а идём куда угодно
   if(aim){const[wx,wy]=mouseWorld();player.a=Math.atan2(wy-player.y,wx-player.x);}
   const sp=2.4*(player.swim?FIRE.swim:1);                 // в воде — медленнее (data/fire.json › swimming)
-  if(mx||my){if(!aim)player.a=Math.atan2(my,mx);player.step+=dt*(player.swim?6:12);moveCircle(player,mx*sp*k,my*sp*k,7,true);}
+  if(mx||my){if(!aim)player.a=Math.atan2(my,mx);player.step+=dt*(player.swim?6:12);moveCircle(player,mx*sp*k,my*sp*k,5,true);}
   if(actPress){if(player.gun==='fist')punch();else fire();}
   else if((hold||mouse.down)&&WEAPONS[player.gun].auto)fire(true);   // автомат: стреляет, пока держишь кнопку
   return null;

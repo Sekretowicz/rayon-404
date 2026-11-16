@@ -77,7 +77,7 @@ function carPhysics(c,thr,steer,hb,k){
   const bn=s.mass>2?-.12:-.3;                      // тяжёлые от стены почти не отскакивают
   const nx=c.x+c.vx*k;if(!carHits(c,nx,c.y,c.a))c.x=nx;else{imp+=Math.abs(c.vx);c.vx*=bn;}
   const ny=c.y+c.vy*k;if(!carHits(c,c.x,ny,c.a))c.y=ny;else{imp+=Math.abs(c.vy);c.vy*=bn;}
-  if(imp>1.6){damageCar(c,(imp-1.6)*12);if(c===player.car)shake=Math.min(12,imp*1.6*Math.sqrt(s.mass));puff(c.x+Math.cos(c.a)*c.spec.w/2,c.y+Math.sin(c.a)*c.spec.w/2,'#ccc',3,2,.4,4);}
+  if(imp>1.6){damageCar(c,(imp-1.6)*12);carCrashSfx(c,c.x,c.y,imp);if(c===player.car)shake=Math.min(12,imp*1.6*Math.sqrt(s.mass));puff(c.x+Math.cos(c.a)*c.spec.w/2,c.y+Math.sin(c.a)*c.spec.w/2,'#ccc',3,2,.4,4);}
   if(c===player.car&&Math.abs(lt)>2.3){const hw=s.w/2-6,hh=s.h/2-3;for(const sgn of[-1,1]){decals.push({k:1,x:c.x-ca*hw-sa*hh*sgn,y:c.y-sa*hw+ca*hh*sgn});}if(decals.length>700)decals.splice(0,decals.length-700);}
 }
 // выбор следующей улицы на перекрёстке
@@ -174,6 +174,7 @@ function updAI(c){
 }
 function explode(c){
   c.dead=true;c.burnT=-1;shake=16;
+  if(sfxChannel('boom',c,sfxVol(c.x,c.y,1800),.12))sfxExplosion(sfxVol(c.x,c.y,1800));   // цепочка взрывов — не все разом
   puff(c.x,c.y,'#ffb02e',26,9,.7,14);puff(c.x,c.y,'#ff4a1c',18,7,.6,11);puff(c.x,c.y,'#555',16,4,1.6,16);
   decals.push({k:2,x:c.x,y:c.y,r:38});
   const byPl=!!c.byPlayer&&c!==player.car;        // подбил игрок (выстрелом, тараном или взрывом рядом)

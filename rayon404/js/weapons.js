@@ -51,9 +51,10 @@ function sfxShot(vol=1){                            // звук выстрела
     s.connect(f);f.connect(g);g.connect(AC.destination);s.start();}catch(_){}
 }
 // кусок белого шума через фильтр (частота f0 → f1 за dur) с огибающей «мгновенная атака — экспоненциальный спад»
-function noiseHit(t0,dur,type,f0,f1,q,peak,dest){
+// loop — зациклить шум: буфер длиной 1 с, без этого звук длиннее ~0.6 с обрывается
+function noiseHit(t0,dur,type,f0,f1,q,peak,dest,loop=false){
   if(!NOISE){const n=AC.sampleRate|0;NOISE=AC.createBuffer(1,n,AC.sampleRate);const d=NOISE.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;}
-  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NOISE;
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NOISE;s.loop=loop;
   f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t0);if(f1!==f0)f.frequency.exponentialRampToValueAtTime(f1,t0+dur);
   g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(peak,t0+.002);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
   s.connect(f);f.connect(g);g.connect(dest);s.start(t0,R()*.4);s.stop(t0+dur+.02);
@@ -93,6 +94,49 @@ function sfxPump(vol=1,delay=.3){
     click(t+.17+R()*.03,2300+R()*150,.05);                       // вперёд
   }catch(_){}
 }
+// ---------- ограничитель звуков ----------
+// канал звучит у одного «владельца»: пока его очередь не стихла (hold с последнего звука), чужие звуки канала молчат.
+// Перебить может только заметно более громкий (ближний) источник. Так очереди нескольких автоматчиков не накладываются.
+const SFX_CH={};
+function sfxChannel(key,owner,vol,hold){
+  const now=performance.now()/1000,ch=SFX_CH[key];
+  if(ch&&now<ch.until&&ch.owner!==owner&&vol<ch.vol*1.6)return false;
+  SFX_CH[key]={owner,vol,until:now+hold};return true;
+}
+// громкость по расстоянию до игрока: 1 рядом, к range — до minV
+const sfxVol=(x,y,range,minV=.12)=>clamp(1-Math.hypot(x-player.x,y-player.y)/range,minV,1);
+// удар машины: глухой «бум» кузова, хруст железа, на сильном ударе — звон стекла. k — сила 0…1
+function sfxCrash(vol=1,k=.5){
+  try{audio();const t0=AC.currentTime+.005,out=crunchOut(vol*(.45+k*.55));
+    toneHit(t0,.18+k*.15,'sine',110+R()*30,40,1.1,out);                   // удар в кузов
+    noiseHit(t0,.12+k*.2,'lowpass',2600,300,.8,1,out);                     // хруст
+    noiseHit(t0,.06+k*.1,'bandpass',900+R()*500,600,3,.7,out);             // мнётся жесть
+    toneHit(t0+.01,.09,'square',260+R()*80,140,.06,out);                   // металлический стук
+    if(k>.55)for(let i=0;i<4+k*6;i++)                                       // стекло сыплется
+      noiseHit(t0+.03+R()*.25,.05+R()*.06,'bandpass',4500+R()*3500,4000,9,.12+R()*.15,out);
+  }catch(_){}
+}
+// удар машины c в точке (x,y) с силой imp (порог урона 1.6): машина, трущаяся о стену, не трещит каждый кадр
+function carCrashSfx(c,x,y,imp){
+  const now=performance.now()/1000;if(now<(c.crashT||0))return;c.crashT=now+.35;
+  const k=clamp((imp-1.6)/4,0,1),vol=sfxVol(x,y,1100,.05)*(c===player.car?1:.8);
+  if(sfxChannel('crash',c,vol,.1))sfxCrash(vol,k);
+}
+// взрыв машины: хлопок, огненный раскат, удар в грудь, разлёт обломков и долгий рокот
+function sfxExplosion(vol=1){
+  try{audio();const t0=AC.currentTime+.005,out=crunchOut(vol);
+    noiseHit(t0,.12,'bandpass',500,300,.8,1.2,out);                        // хлопок (глухой)
+    noiseHit(t0,2.6,'lowpass',1600,55,.7,1.9,out,true);                    // раскат пламени
+    toneHit(t0,1.6,'sine',48,13,1.9,out);                                  // удар в грудь
+    toneHit(t0,.5,'triangle',110,32,.5,out);
+    noiseHit(t0+.35,2.2,'lowpass',700,45,.6,.9,out,true);                  // второй вал: догорает и вспыхивает топливо
+    toneHit(t0+.35,1.2,'sine',38,12,.8,out);
+    for(let i=0;i<10;i++){const t=t0+.12+R()*1.8;                           // обломки падают на асфальт
+      noiseHit(t,.06+R()*.08,'bandpass',350+R()*900,250,4,.12+R()*.18,out);
+      if(R()<.5)toneHit(t,.07,'square',160+R()*200,80,.04,out);}
+    noiseHit(t0+.2,5,'lowpass',320,30,.5,.55,out,true);                    // рокот, долгое эхо между домами
+  }catch(_){}
+}
 // полёт пули: первое, во что она упёрлась — 'wall', человек, машина или 'player' (только для выстрелов копов)
 function bulletRay(x0,y0,dx,dy,range,byCop){
   const R2=(range+60)**2,np=peds.filter(p=>!p.dead&&!p.up&&!(byCop&&(byCop==='bandit'?p.bandit:byCop==='gang'?p.gang:p.cop))&&(p.x-x0)**2+(p.y-y0)**2<R2),nc=cars.filter(c=>(c.x-x0)**2+(c.y-y0)**2<R2);
@@ -111,6 +155,9 @@ function shotFx(o,x0,y0,x,y,ca,sa){
   puff(x0,y0,'#ffd27a',2,1.5,.12,3);
   const sg=!!(WEAPONS[o.gun]&&WEAPONS[o.gun].pellets>1),vol=clamp(1-Math.hypot(o.x-player.x,o.y-player.y)/1000,.12,1);
   parts.push({x:o.x,y:o.y,vx:-sa*1.6+(R()-.5),vy:ca*1.6+(R()-.5),life:.45,ml:.45,col:sg?'#b8322a':'#d9b44a',r:sg?2.2:1.6});   // у дробовика — красная гильза
+  // свои выстрелы игрок слышит всегда; чужие — по одной очереди за раз (отдельные каналы для автоматов/пистолетов и дробовиков)
+  const wp=WEAPONS[o.gun],own=o===player;
+  if(!own&&!sfxChannel(sg?'npcShotgun':'npcShot',o,vol,sg?.7:((wp&&wp.rate)||.3)+.12))return;
   if(sg){sfxShotgun(vol);sfxPump(vol*.9,.32);}else sfxShot(vol);
 }
 // веер дробин: n лучей через step рад вокруг a; для каждого — {x,y,hit,a,k}, k — доля урона (с falloff падает до нуля к range)

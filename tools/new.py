@@ -229,7 +229,7 @@ def cmd_add(kind, vid, opt):
             text = read(RENDER)
             m = re.search(r"^const CAR_DRAW=\{.*\};[^\n]*\n", text, re.M)
             write(RENDER, text[:m.end()] + look_line(vid, look) + ("\r\n" if text[m.end() - 2] == "\r" else "\n") + text[m.end():])
-        elif src in special:
+        elif src in special and vid not in special:
             hints.append(f"«{src}» рисуется особым кодом, а «{vid}» будет рисоваться как седан. Чтобы как {src}: --look {src} (или new.py rm и заново)")
         hints.append(f"в справочнике (G) — сразу; в трафике — только с --traffic N")
     if kind == "unit":

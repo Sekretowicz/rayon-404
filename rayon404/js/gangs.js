@@ -28,7 +28,7 @@ function updGangCars(){                              // побили тачку 
 }
 function spawnGangCar(fac='skull'){
   const c=spawnCar(800,1400,false,FAC[fac].car);if(!c)return;
-  c.gang=true;c.fac=fac;c.crew=FAC[fac].crew.min+(R()<FAC[fac].crew.extra_chance);   // сколько в машине — factions.json › crew (мафия — по одному-двое)
+  c.gang=true;c.fac=fac;c.crew=Math.min(c.spec.seats,FAC[fac].crew.min+(R()<FAC[fac].crew.extra_chance));   // сколько в машине — factions.json › crew (мафия — по одному-двое)
 }
 function vigTargets(){
   if(!vig||vig.retry>0)return[];

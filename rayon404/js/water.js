@@ -30,7 +30,7 @@ function wetCar(c,d,W,src){
 }
 // капля попала в человека: сносит; копы и бандиты сбиваются с прицела, прохожие убегают
 function wetPed(p,d,W,src){
-  const v=Math.hypot(d.vx,d.vy)||1;moveCircle(p,d.vx/v*W.pedPush,d.vy/v*W.pedPush,6);douse(p);
+  const v=Math.hypot(d.vx,d.vy)||1;moveCircle(p,d.vx/v*W.pedPush,d.vy/v*W.pedPush,4.5);douse(p);
   const fresh=!(p.wetT>time);p.wetT=time+1.5;
   if(p.cop||p.bandit||(p.gang&&p.angry)){p.cd=Math.max(p.cd||0,.6);p.aim=false;}
   if(fresh){if(p.cop&&src===player.car)addWanted(.4);
@@ -60,7 +60,7 @@ function updWater(){
     if(bulletWall(d.x,d.y)){splash(d.x-d.vx*k,d.y-d.vy*k);d.t=d.life;continue;}
     const hc=carAt(d.x,d.y,d.src);if(hc){wetCar(hc,d,W,d.src);if(R()<.3)splash(d.x,d.y,1);d.t=d.life;continue;}
     const land=d.t>=d.life,r2=land?196:81;          // в полёте задевает рядом с каплей, при падении — брызги шире
-    if(!player.car&&!player.up&&state==='play'&&(player.x-d.x)**2+(player.y-d.y)**2<r2){douse(player);const v=Math.hypot(d.vx,d.vy)||1;moveCircle(player,d.vx/v*W.pedPush*.5,d.vy/v*W.pedPush*.5,7,true);d.t=d.life;continue;}
+    if(!player.car&&!player.up&&state==='play'&&(player.x-d.x)**2+(player.y-d.y)**2<r2){douse(player);const v=Math.hypot(d.vx,d.vy)||1;moveCircle(player,d.vx/v*W.pedPush*.5,d.vy/v*W.pedPush*.5,5,true);d.t=d.life;continue;}
     let hit=false;for(const p of peds)if(!p.dead&&!p.up&&(p.x-d.x)**2+(p.y-d.y)**2<r2){wetPed(p,d,W,d.src);hit=true;break;}
     if(hit){if(R()<.3)splash(d.x,d.y,1);d.t=d.life;continue;}
     if(land){if(waterOnFlame(d.x,d.y))splash(d.x,d.y,1);else if(R()<.15)splash(d.x,d.y,1);}}

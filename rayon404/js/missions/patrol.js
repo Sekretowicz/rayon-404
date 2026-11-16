@@ -12,9 +12,9 @@ const nBand=n=>t('patrol.bandits',{n});
 function vigLevel(L){
   const nCars=Math.min(VIG.maxCars,Math.ceil(L/VIG.crew)),list=[];
   for(let i=0;i<nCars;i++){
-    const crew=Math.floor(L/nCars)+(i<L%nCars?1:0),type=pickOne(VIG.vehicles);
+    const want=Math.floor(L/nCars)+(i<L%nCars?1:0),fits=VIG.vehicles.filter(v=>SPECS[v].seats>=want),type=pickOne(fits.length?fits:VIG.vehicles);   // машина, куда все влезут
     const c=spawnCar(500,900,false,type)||spawnCar(350,1500,false,type);if(!c)continue;
-    Object.assign(c,{bandit:true,crew,routeOk:false});c.vx*=1.8;c.vy*=1.8;list.push(c);
+    Object.assign(c,{bandit:true,crew:Math.min(want,c.spec.seats),routeOk:false});c.vx*=1.8;c.vy*=1.8;list.push(c);
   }
   if(!list.length){vig.retry=1;return;}
   const total=list.reduce((s,c)=>s+c.crew,0);

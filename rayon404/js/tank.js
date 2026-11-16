@@ -78,13 +78,13 @@ function drawShells(){
 function sfxCannon(vol=1){   // выстрел: хлёсткий хлопок, глухой раскат, удар в грудь, долгое эхо между домами
   try{audio();const t0=AC.currentTime+.005,out=crunchOut(vol);
     noiseHit(t0,.08,'highpass',1500,1500,.7,1,out);
-    noiseHit(t0,.9,'lowpass',3200,110,.8,1.6,out);
+    noiseHit(t0,.9,'lowpass',3200,110,.8,1.6,out,true);
     toneHit(t0,.55,'sine',95,26,1.6,out);
-    noiseHit(t0+.05,1.8,'lowpass',700,80,.5,.35,out);}catch(_){}
+    noiseHit(t0+.05,1.8,'lowpass',700,80,.5,.35,out,true);}catch(_){}   // loop: иначе хвост обрывается на ~0.6 с
 }
 function sfxBoom(vol=1){     // разрыв снаряда: низкий раскат с рокотом
   try{audio();const t0=AC.currentTime+.005,out=crunchOut(vol);
-    noiseHit(t0,1.3,'lowpass',2400,70,.7,1.5,out);
+    noiseHit(t0,1.3,'lowpass',2400,70,.7,1.5,out,true);
     toneHit(t0,.8,'sine',70,20,1.5,out);
-    noiseHit(t0+.08,2,'lowpass',500,60,.5,.3,out);}catch(_){}
+    noiseHit(t0+.08,2,'lowpass',500,60,.5,.3,out,true);}catch(_){}
 }

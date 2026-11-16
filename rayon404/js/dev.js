@@ -59,6 +59,79 @@ function devTeleport(spot,label){
   teleportTo(spot.x,spot.y);toast('→ '+label,'#c9a6ff',1.4);
 }
 
+// ---------- ВИТРИНА МАШИН (для правки их вида) ----------
+// Все машины из SPECS крупно, на своём холсте поверх игры (игра на паузе). Мигалки живые; переключатели: задний ход,
+// водитель (мигалки, маячки, люди в кабриолете), разбитые, ракурс (вверх / вправо / наискось / вращение), масштаб.
+// Клик по машине — она одна во весь экран, ещё клик — снова все. Esc — закрыть.
+// «↻ Код машин» — перечитать js/render/vehicles.js без перезагрузки страницы (см. devReload): правишь файл → жмёшь → видишь.
+// Из консоли: carShowcase() или carShowcase('post'). Рисует обычной drawCar, на время подменяя глобальный ctx (core.js) своим.
+const SC={open:false,el:null,bar:null,wrap:null,cv:null,g:null,cars:[],solo:null,rev:false,drv:true,dead:false,view:0,scale:3,t:0,prev:0,raf:0};
+const SC_VIEWS=[-PI/2,0,-PI/4,null],SC_VIEW_ICONS=['↑','→','↗','⟳'];   // перед машины: вверх, вправо, наискось, вращение
+function carShowcase(solo){
+  if(!SC.el)scBuild();
+  SC.open=true;SC.solo=SPECS[solo]?solo:null;SC.el.style.display='flex';SC.prev=performance.now();
+  scMake();scBar();cancelAnimationFrame(SC.raf);SC.raf=requestAnimationFrame(scFrame);
+}
+function scClose(){if(!SC.open)return;SC.open=false;SC.el.style.display='none';cancelAnimationFrame(SC.raf);last=performance.now();}
+// машины создаются с водителем-ИИ, чтобы в открытых были люди; дальше водитель включается переключателем.
+// У машины с вариациями (vehicles.json › variants) — по клетке на каждую
+function scMake(){SC.cars=Object.keys(SPECS).flatMap(id=>Object.keys(SPECS[id].variants||{'':0}).map(v=>{const c=makeCar(id,0,0,0,'ai',v);c.siren=true;c.troops=c.troops||0;return c;}));}
+function scBuild(){
+  SC.el=devEl('div',{id:'devsc'});SC.bar=devEl('div',{className:'bar'});SC.wrap=devEl('div',{className:'wrap'});
+  SC.cv=devEl('canvas');SC.g=SC.cv.getContext('2d');SC.wrap.appendChild(SC.cv);SC.el.append(SC.bar,SC.wrap);document.body.appendChild(SC.el);
+  SC.cv.addEventListener('click',e=>{
+    if(SC.solo){SC.solo=null;scBar();return;}
+    const r=SC.cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    const c=SC.cars.find(c=>c._cell&&x>=c._cell[0]&&x<c._cell[0]+c._cell[2]&&y>=c._cell[1]&&y<c._cell[1]+c._cell[3]);
+    if(c){SC.solo=c.type;scBar();}});
+  addEventListener('keydown',e=>{if(SC.open&&e.code==='Escape'){scClose();e.preventDefault();}});
+}
+function scBar(){
+  const tg=(k,label)=>devB(label,()=>{SC[k]=!SC[k];scBar();},SC[k]);
+  SC.bar.textContent='';
+  SC.bar.append(devEl('b',{textContent:t('dev.showcase')}),tg('rev',t('dev.sc_reverse')),tg('drv',t('dev.sc_driver')),tg('dead',t('dev.sc_dead')),
+    devB(t('dev.sc_view')+' '+SC_VIEW_ICONS[SC.view],()=>{SC.view=(SC.view+1)%SC_VIEWS.length;scBar();}),
+    devB('−',()=>{SC.scale=Math.max(1,SC.scale-.5);scBar();}),devEl('span',{className:'sc',textContent:'×'+SC.scale}),devB('+',()=>{SC.scale=Math.min(10,SC.scale+.5);scBar();}),
+    devB(t('dev.sc_reload'),devReload),devB('✕',scClose),devEl('span',{className:'hint',textContent:SC.msg||t('dev.sc_hint'),style:'color:'+(SC.err?'#ff6b6b':SC.msg?'#9fe39f':'')}));
+}
+function scFrame(now){
+  if(!SC.open)return;SC.raf=requestAnimationFrame(scFrame);
+  SC.t+=Math.min(.05,(now-SC.prev)/1000);SC.prev=now;
+  const list=SC.solo?SC.cars.filter(c=>c.type===SC.solo):SC.cars,ang=SC_VIEWS[SC.view]??SC.t*.8;
+  let L=0,W=0;for(const c of list){L=Math.max(L,c.spec.w);W=Math.max(W,c.spec.h);}
+  // клетка в единицах машины: при виде «вверх» машина стоит, «вправо» — лежит, иначе — квадрат по длине
+  const cw0=SC.view===0?W+24:SC.view===1?L+16:L+12,ch0=SC.view===0?L+14:SC.view===1?W+24:L+12;
+  const vw=SC.wrap.clientWidth,vh=SC.wrap.clientHeight,lab=18;
+  const S=SC.solo?Math.max(1,Math.min((vw-20)/cw0,(vh-lab-20)/ch0)):SC.scale,cw=cw0*S,ch=ch0*S+lab;
+  const cols=Math.max(1,Math.floor(vw/cw)),rows=Math.ceil(list.length/cols),ox=(vw-cols*cw)/2;
+  const dpr=Math.min(2,devicePixelRatio||1),pw=vw,ph=Math.max(vh,rows*ch+8);
+  if(SC.cv.width!==Math.round(pw*dpr)||SC.cv.height!==Math.round(ph*dpr)){SC.cv.width=Math.round(pw*dpr);SC.cv.height=Math.round(ph*dpr);SC.cv.style.width=pw+'px';SC.cv.style.height=ph+'px';}
+  const g=SC.g;g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#4b4e53';g.fillRect(0,0,pw,ph);
+  const keep=ctx,t0=time;ctx=g;time=SC.t;   // drawCar рисует в глобальный ctx — подставляем свой холст; мигалки — по своим часам
+  try{
+    list.forEach((c,i)=>{
+      const x=ox+(i%cols+.5)*cw,y=Math.floor(i/cols)*ch+4+ch0*S/2;
+      c.a=ang;c.x=0;c.y=0;c.dead=SC.dead;c.driver=SC.drv?'ai':null;
+      const v=SC.rev?-1:0;c.vx=Math.cos(ang)*v;c.vy=Math.sin(ang)*v;
+      g.save();g.translate(x,y);g.scale(S,S);drawCar(c);g.restore();
+      g.fillStyle='#e6e0f5';g.font='12px system-ui';g.textAlign='center';g.textBaseline='top';g.fillText(c.spec.name+' · '+c.type+(c.variant?' · '+c.variant:''),x,y+ch0*S/2);
+      c._cell=[x-cw/2,y-ch0*S/2,cw,ch];});
+  }finally{ctx=keep;time=t0;}
+}
+// перечитать файл с рисованием без перезагрузки страницы: код выполняется заново, и все его функции верхнего уровня
+// заменяют глобальные (их ищут по строкам «function имя» в начале строки). Константы файла (CAR_DRAW и т.п.) живут в новой копии
+// и видны её функциям, а глобальные остаются старыми — поэтому годится для файлов, которые другим отдают только функции (render/vehicles.js).
+async function devReload(path='js/render/vehicles.js'){
+  try{
+    const src=await (await fetch(path+'?t='+Date.now(),{cache:'no-store'})).text();
+    const names=[...src.matchAll(/^function\s+(\w+)/gm)].map(m=>m[1]);
+    const mod=new Function(src+'\n;return{'+names.join(',')+'};')();
+    for(const k of names)window[k]=mod[k];
+    SC.msg=t('dev.sc_reloaded')+' ('+names.length+')';SC.err=false;if(SC.open){scMake();scBar();}
+    toast(t('dev.sc_reloaded')+' ('+names.length+')','#9fe39f',1.4);
+  }catch(e){console.error(e);SC.msg=t('dev.sc_reload_err')+': '+e.message;SC.err=true;if(SC.open)scBar();toast(t('dev.sc_reload_err')+': '+e.message,'#ff6b6b',5);}
+}
+
 // ---------- ПАНЕЛЬ ----------
 let devCarType=null;try{devCarType=localStorage.getItem('r404devcar');}catch(_){}
 if(!SPECS[devCarType])devCarType=Object.keys(SPECS)[0];
@@ -88,6 +161,7 @@ function devBuild(){
   for(const id of Object.keys(SPECS))sel.appendChild(devEl('option',{value:id,textContent:SPECS[id].name,selected:id===devCarType}));
   sel.addEventListener('keydown',e=>e.stopPropagation());
   devPanel.appendChild(devRow([sel,devB(t('dev.spawn_btn'),()=>devSpawn(devCarType))]));
+  devPanel.appendChild(devRow([devB(t('dev.showcase'),()=>carShowcase()),devB(t('dev.sc_reload'),()=>devReload())]));
   devPanel.appendChild(devH(t('dev.teleport')));
   const tp=PLACES.map(p=>devB(p.name(),()=>devTeleport(p.get(),p.name())));
   tp.push(devB(t('map.waypoint'),()=>waypoint?devTeleport(waypoint,t('map.waypoint')):toast(t('dev.no_waypoint'),'#ccc',2)));

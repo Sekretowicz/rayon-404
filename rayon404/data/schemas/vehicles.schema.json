@@ -38,7 +38,7 @@
     "paints": { "type": "array", "items": { "$ref": "#/$defs/paint" }, "minItems": 1, "description": "Список окрасок; повтор = больший вес" },
     "vehicle": {
       "type": "object",
-      "required": ["length_m", "width_m", "mass_kg", "health", "max_speed_kmh", "colors", "handling"],
+      "required": ["length_m", "width_m", "mass_kg", "health", "max_speed_kmh", "seats", "colors", "handling"],
       "properties": {
         "length_m": { "type": "number", "exclusiveMinimum": 0, "description": "Длина, м (1 м = 10 px)" },
         "width_m": { "type": "number", "exclusiveMinimum": 0, "description": "Ширина, м" },
@@ -49,7 +49,19 @@
           "description": "Имя палитры из palettes или свой список окрасок",
           "oneOf": [{ "$ref": "common.schema.json#/$defs/id" }, { "$ref": "#/$defs/paints" }]
         },
+        "seats": { "type": "integer", "minimum": 1, "description": "Мест вместе с водителем. Больше в машину не сядет: экипаж отряда (law.json › units), банды (factions.json › gangs › crew), бандиты патруля, пассажиры кабриолета" },
         "steal_bonus": { "type": "number", "description": "Доплата за угон этой машины" },
+        "variants": {
+          "type": "object", "minProperties": 1, "description": "Вариации кроме цвета (как в GTA): id → вес; у новой машины выбирается случайно по весам. Вид каждой рисует js/render/vehicles.js по c.variant",
+          "additionalProperties": {
+            "type": "object", "required": ["weight"],
+            "properties": {
+              "weight": { "type": "number", "exclusiveMinimum": 0, "description": "Относительная частота" },
+              "open_top": { "type": "boolean", "description": "Открытый верх: видно водителя и пассажиров (кабриолет)" }
+            },
+            "additionalProperties": false
+          }
+        },
         "fire_only_damage": { "type": "boolean", "description": "Урон только от огня (очаги пожара); пули, взрывы и удары не берут (танк)" },
         "cannon": {
           "type": "object", "description": "Пушка танка: стреляет только игрок. Башня поворачивается к курсору, ЛКМ — выстрел туда (Пробел — с автонаведением); снаряд взрывается у курсора или о первое препятствие",

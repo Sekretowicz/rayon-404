@@ -36,7 +36,7 @@ function update(){
   for(const[a,b]of cpairs){
     const s=carSep(a,b);if(!s)continue;
     const ma=a.spec.mass,mb=b.spec.mass,mt=ma+mb,hit=carImpulse(a,b,s);   // лёгкую машину толкают, тяжёлую — почти нет
-    if(hit>1.6){damageCar(a,(hit-1.6)*20*mb/mt,b===player.car);damageCar(b,(hit-1.6)*20*ma/mt,a===player.car);puff(s.cx,s.cy,'#ffd27a',4,4,.3,3);
+    if(hit>1.6){damageCar(a,(hit-1.6)*20*mb/mt,b===player.car);damageCar(b,(hit-1.6)*20*ma/mt,a===player.car);puff(s.cx,s.cy,'#ffd27a',4,4,.3,3);carCrashSfx(a,s.cx,s.cy,hit);
       if(a===player.car||b===player.car){shake=Math.min(12,hit*1.5);const o=a===player.car?b:a;if(o.police&&hit>2.8&&stars()<2)addWanted(.5);}}
   }
   // несколько проходов: растолкнутая машина может въехать в третью
@@ -46,14 +46,14 @@ function update(){
   for(const p of peds)updPed(p,k);
   peds=peds.filter(p=>!p.boarded);                   // копы, севшие обратно в машину
   for(const c of cars){
-    const sp=Math.hypot(c.vx,c.vy),ca=Math.cos(c.a),sa=Math.sin(c.a),hw=c.spec.w/2+6,hh=c.spec.h/2+6;
+    const sp=Math.hypot(c.vx,c.vy),ca=Math.cos(c.a),sa=Math.sin(c.a),hw=c.spec.w/2+4,hh=c.spec.h/2+4;
     const hit=(o)=>{const dx=o.x-c.x,dy=o.y-c.y,lx=dx*ca+dy*sa,ly=-dx*sa+dy*ca;if(Math.abs(lx)>=hw||Math.abs(ly)>=hh)return null;return[lx,ly];};
     const push=(o,lx,ly,r)=>{const px=hw-Math.abs(lx),py=hh-Math.abs(ly);let ox=0,oy=0;if(px<py)ox=Math.sign(lx||1)*px;else oy=Math.sign(ly||1)*py;moveCircle(o,ca*ox-sa*oy,sa*ox+ca*oy,r);};
     for(const p of peds){if(p.dead||p.up)continue;const h=hit(p);if(!h)continue;
       if(sp>(c.spec.tracks?1.2:c===player.car?2.2:5))killPed(p,c===player.car,c.vx*.7,c.vy*.7);  // трафик пешеходов не давит, только толкает; гусеницы давят и медленно
-      else{push(p,h[0],h[1],6);if(sp>1&&p.flee<=0){p.flee=1.5;p.fx=c.x;p.fy=c.y;}}}
+      else{push(p,h[0],h[1],4.5);if(sp>1&&p.flee<=0){p.flee=1.5;p.fx=c.x;p.fy=c.y;}}}
     if(!player.car&&!player.up&&state==='play'){const h=hit(player);if(h){
-      if(sp>(c.spec.tracks?1.2:3.2)&&c.driver){hurtPlayer(sp*(c.spec.tracks?20:5));moveCircle(player,c.vx*3,c.vy*3,7);c.vx*=.6;c.vy*=.6;}else push(player,h[0],h[1],7);}}
+      if(sp>(c.spec.tracks?1.2:3.2)&&c.driver){hurtPlayer(sp*(c.spec.tracks?20:5));moveCircle(player,c.vx*3,c.vy*3,5);c.vx*=.6;c.vy*=.6;}else push(player,h[0],h[1],5);}}
   }
   // деньги
   for(const m of cash){m.t+=dt;if(state==='play'&&Math.hypot(m.x-player.x,m.y-player.y)<(player.car?30:22)){money+=m.v;addFloat(m.x,m.y,'+$'+m.v,'#6dff8a');m.v=0;}}

@@ -32,7 +32,7 @@ function updPed(p,k){
   if(p.gang&&p.angry){updGang(p,k);return;}
   if(p.flee>0){
     p.flee-=dt;let ax=p.x-p.fx,ay=p.y-p.fy;const l=Math.hypot(ax,ay)||1;ax/=l;ay/=l;
-    p.a=Math.atan2(ay,ax);const ox=p.x,oy=p.y;moveCircle(p,ax*2.1*k,ay*2.1*k,6);
+    p.a=Math.atan2(ay,ax);const ox=p.x,oy=p.y;moveCircle(p,ax*2.1*k,ay*2.1*k,4.5);
     if(Math.abs(p.x-ox)+Math.abs(p.y-oy)<.5){p.fx=p.x+(R()-.5)*200;p.fy=p.y+(R()-.5)*200;}
     p.step+=dt*14;p.up=onFootBridge(p.x,p.y);if(p.flee<=0)p.e=-1;return;
   }
@@ -40,7 +40,7 @@ function updPed(p,k){
   const e=PEDGES[p.e],q=pointAt(e,p.s),o=p.side*pedOff(e),tx=q[0]-q[3]*o,ty=q[1]+q[2]*o;
   const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);
   if(d<8){p.s+=p.dir*10;if(p.dir>0?p.s>=e.len-e.tb:p.s<=e.ta)pedNext(p);}
-  if(d>.5){const sp=Math.min(.7*k,d),ox=p.x,oy=p.y;moveCircle(p,dx/d*sp,dy/d*sp,6);p.a=Math.atan2(dy,dx);
+  if(d>.5){const sp=Math.min(.7*k,d),ox=p.x,oy=p.y;moveCircle(p,dx/d*sp,dy/d*sp,4.5);p.a=Math.atan2(dy,dx);
     if(Math.abs(p.x-ox)+Math.abs(p.y-oy)<.05*k){p.stk+=dt;if(p.stk>1.5){p.stk=0;p.flee=.6;p.fx=p.x+(R()-.5)*50;p.fy=p.y+(R()-.5)*50;}}else p.stk=0;}
   p.step+=dt*7;p.up=onFootBridge(p.x,p.y);
 }
@@ -52,10 +52,10 @@ function hurtPlayer(d){
 }
 function punch(){
   player.punch=.22;
-  const fx=player.x+Math.cos(player.a)*16,fy=player.y+Math.sin(player.a)*16;
+  const fx=player.x+Math.cos(player.a)*12,fy=player.y+Math.sin(player.a)*12;
   for(const p of peds)if(!p.dead&&Math.hypot(p.x-fx,p.y-fy)<20){
     p.hp-=34;const vx=Math.cos(player.a)*3,vy=Math.sin(player.a)*3;
-    moveCircle(p,vx*4,vy*4,6);addWanted(.25);
+    moveCircle(p,vx*4,vy*4,4.5);addWanted(.25);
     if(p.hp<=0)killPed(p,true,vx,vy);else if(p.gang)gangAlert(p.x,p.y,p.fac);else if(p.soldier){wantedAtLeast(1);soldierAlarm(p);}else{p.flee=6;p.fx=player.x;p.fy=player.y;panic(p.x,p.y,140);}
     return;
   }

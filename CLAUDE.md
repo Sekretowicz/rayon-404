@@ -33,7 +33,7 @@
 
 | Что | Где |
 |---|---|
-| особый вид машины | новая `drawXxxCar` в `js/render/vehicles.js` + запись в `CAR_DRAW` (вид как у существующей — `new.py … --look fire`) |
+| особый вид машины | **сначала `js/render/CARS.md`** (оси, основы, помощники, витрина); новая `drawXxxCar` в `js/render/vehicles.js` + запись в `CAR_DRAW` (вид как у существующей — `new.py … --look fire`) |
 | поведение оружия, вид в руках, иконка | `js/weapons.js`, `js/render/world.js`, `drawGunIcon` в `js/cops.js` |
 | ИИ силовиков / выезд отряда | `js/cops.js`, `js/roadblocks.js`, `js/army.js`; `data/law.json › dispatch` |
 | банда | `js/gangs.js` |

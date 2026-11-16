@@ -2,7 +2,7 @@
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 'use strict';
 function drawPed(p,shirt,skin,isPlayer){
-  ctx.save();ctx.translate(p.x,p.y);
+  ctx.save();ctx.translate(p.x,p.y);ctx.scale(PED_S,PED_S);
   if(p.dead){ctx.rotate(p.a+1.2);ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,0,10,5.5,0,0,7);ctx.fill();ctx.fillStyle=skin;ctx.beginPath();ctx.arc(9,0,4,0,7);ctx.fill();ctx.restore();return;}
   ctx.rotate(p.a);
   const sw=Math.sin(p.step)*4,lk=p.unit&&UNITS[p.unit]?UNITS[p.unit].look:p.unit;   // lk — чья форма (у бойцов джипа — армейская)

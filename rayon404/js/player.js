@@ -16,6 +16,10 @@ function toggleCar(){
   if(best.crew>0){if(best.gang)gangAlert(best.x,best.y,best.fac);else vigBail(best);}   // бандиты не сдают тачку — выскакивают и стреляют
   else if(best.driver==='ai'){
     const ca=Math.cos(best.a),sa=Math.sin(best.a);const p=mkPed(best.x+sa*22,best.y-ca*22);
+    if(best.drv){p.shirt=best.drv.shirt;p.skin=best.drv.skin;}
+    if(best.pax)for(const[i,o]of best.pax.entries()){const s=i===1?-1:1,f=i===0?4:-10,q=mkPed(best.x+ca*f-sa*22*s,best.y+sa*f+ca*22*s);   // пассажиры — на свою сторону
+      q.shirt=o.shirt;q.skin=o.skin;q.flee=6;q.fx=player.x;q.fy=player.y;peds.push(q);}
+    if(best.pax)best.pax=[];
     if(best.police){const u=UNITS[best.type];p.shirt=u.shirt;p.unit=best.type==='police'?undefined:best.type;p.uni=best.type==='police';}
     if(best.type==='army'){best.cab=Math.max(0,best.cab-1);deployCops(best,best.troops+best.cab);}   // водитель бежит, напарник и кузов — в бой
     if(stars()<1)addWanted(best.police?1.6:.5);     // уже в розыске — за угон звёзд не добавляем

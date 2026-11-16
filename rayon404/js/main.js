@@ -11,5 +11,5 @@ for(let i=0;i<20;i++)spawnCar(150,1300,false);
 for(let i=0;i<38;i++)spawnPed(60,1100);
 newMission();
 let last=performance.now();
-function frame(now){dt=Math.min(.05,(now-last)/1000);last=now;if(!BM.open&&!GR.open)update();draw();if(BM.open)drawBigMap();if(GR.open)drawGarage();requestAnimationFrame(frame);}
+function frame(now){dt=Math.min(.05,(now-last)/1000);last=now;if(!BM.open&&!GR.open&&!SC.open)update();draw();if(BM.open)drawBigMap();if(GR.open)drawGarage();requestAnimationFrame(frame);}
 requestAnimationFrame(frame);

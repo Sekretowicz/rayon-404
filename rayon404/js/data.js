@@ -28,8 +28,13 @@ function shooter(s,where,gang){const o={hp:s.health,dmg:s.damage,carDmg:s.car_da
 const SPECS={};
 for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{},w='vehicles.json › '+id;
   const s=SPECS[id]={name:t('cars.'+id),role:t('car_roles.'+id),w:Math.round(v.length_m*DATA_PXM),h:Math.round(v.width_m*DATA_PXM),acc:h.accel,brake:h.brake,
-    max:v.max_speed_kmh/3.6*DATA_PXM/60,turn:h.turn,hp:v.health,mass:v.mass_kg/DATA_KG,grip:h.grip,coast:h.coast,steer:h.steer??1,tracks:!!h.tracks,fireOnly:!!v.fire_only_damage,colors:paintsOf(v.colors,w+' › colors'),bonus:v.steal_bonus||0};
-  nums(s,['w','h','acc','brake','max','turn','hp','mass','grip','coast','steer'],w);
+    max:v.max_speed_kmh/3.6*DATA_PXM/60,turn:h.turn,hp:v.health,seats:v.seats,mass:v.mass_kg/DATA_KG,grip:h.grip,coast:h.coast,steer:h.steer??1,tracks:!!h.tracks,fireOnly:!!v.fire_only_damage,colors:paintsOf(v.colors,w+' › colors'),bonus:v.steal_bonus||0};
+  nums(s,['w','h','acc','brake','max','turn','hp','seats','mass','grip','coast','steer'],w);
+  dcheck(Number.isInteger(s.seats)&&s.seats>=1,w+' › seats: нужно целое число мест ≥ 1 (вместе с водителем)');
+  if(v.variants){s.variants={};s.weights={};   // вариации кроме цвета: id → { weight, open_top }; какая — выбирается случайно по весам (makeCar)
+    for(const[k,o]of Object.entries(v.variants)){dcheck(o&&Number.isFinite(o.weight)&&o.weight>0,w+' › variants › '+k+': нужен weight > 0');
+      s.variants[k]={open:!!(o&&o.open_top)};s.weights[k]=o&&o.weight>0?o.weight:1;}
+    dcheck(Object.keys(s.variants).length>0,w+' › variants: пусто');}
   const wc=v.water_cannon;   // лафетный ствол пожарной машины: метры → px, градусы → рад
   if(wc){s.water={range:wc.range_m*DATA_PXM,min:wc.min_range_m*DATA_PXM,arc:wc.arc_deg*PI/180,turn:wc.turn_speed,carPush:wc.car_push,pedPush:wc.ped_push,ext:wc.extinguish_s};
     nums(s.water,Object.keys(s.water),w+' › water_cannon');}
@@ -92,6 +97,8 @@ for(const[id,u]of Object.entries(UNITS))dcheck(isGun(u.gun),'law.json › units 
 for(const[id,u]of Object.entries(UNITS)){const w='law.json › units › '+id;
   if(u.driverGun)dcheck(isGun(u.driverGun.gun),w+' › driver_weapon: нет огнестрельного оружия «'+u.driverGun.gun+'»');
   if(u.board&&u.board.weapon)dcheck(isGun(u.board.weapon),w+' › on_board: нет огнестрельного оружия «'+u.board.weapon+'»');}
+for(const[id,u]of Object.entries(UNITS))if(SPECS[id]){const m=Math.max(...[].concat(u.crew))+u.cab;   // экипаж отряда должен помещаться в его машину
+  dcheck(m<=SPECS[id].seats,'law.json › units › '+id+': экипаж '+m+' не помещается в машину ('+SPECS[id].seats+' мест, vehicles.json › '+id+' › seats)');}
 for(const[id,u]of Object.entries(UNITS))dcheck(UNITS[u.look],'law.json › units › '+id+' › look: нет отряда «'+u.look+'»');
 // военная часть (law.json › military_base): солдаты кучками на территории, иногда выезжает джип. Дистанции — px до K
 const MBASE=(()=>{const b=LAW.military_base;if(!b)return null;const w='law.json › military_base';
@@ -109,6 +116,7 @@ const FAC={};
 for(const[id,g]of Object.entries(DATA.factions.gangs)){const w='factions.json › gangs › '+id;dcheck(SPECS[g.vehicle],w+': нет машины «'+g.vehicle+'» в vehicles.json');
   FAC[id]={st:shooter(g.shooter||{},w,true),car:g.vehicle,name:t('gangs.'+id),col:g.color||'#ffffff',outfits:colorsOf(g.outfits,w+' › outfits'),
     crew:g.crew||{min:2,extra_chance:0},bailAt:g.bail_at_health??.8,spawnChance:g.car_spawn_chance??0,gun:g.weapon||'pistol'};
+  if(SPECS[g.vehicle])dcheck(FAC[id].crew.min+(FAC[id].crew.extra_chance>0)<=SPECS[g.vehicle].seats,w+' › crew: не помещается в «'+g.vehicle+'» ('+SPECS[g.vehicle].seats+' мест)');
   dcheck(isGun(FAC[id].gun),w+' › weapon: нет огнестрельного оружия «'+FAC[id].gun+'»');
   FAC[id].st.band=g.bandana||'#8e3fd6';}
 dcheck(FAC.skull,'factions.json › gangs: нужна skull (на неё пока ссылается код)');
