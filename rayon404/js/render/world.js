@@ -159,7 +159,7 @@ function draw(){
     else{ctx.fillStyle='#5b4a1f';ctx.fillRect(-7,-5,14,10);ctx.fillStyle='#d9b44a';for(let i=0;i<4;i++)ctx.fillRect(-5.5+i*3.2,-3,2,6);}
     ctx.restore();}
   for(const p of peds)if(p.dead)drawPed(p,p.shirt,p.skin);
-  for(const c of cars)if(c.x>L-40&&c.x<Rr+40&&c.y>Tp-40&&c.y<B+40)drawCar(c);
+  for(const c of cars)if(c.x>L-40&&c.x<Rr+40&&c.y>Tp-40&&c.y<B+40)(c.sink?drawSinkingCar(c):drawCar(c));
   drawFootBridges(L,Rr,Tp,B);                       // пешеходные мосты — над машинами, под людьми
   for(const p of peds)if(!p.dead&&p.x>L&&p.x<Rr&&p.y>Tp&&p.y<B){drawPed(p,p.shirt,p.skin);
     if(p.fare&&!(taxi&&taxi.walk)){const a=p.a-PI/2,w=Math.sin(time*9)*3;ctx.fillStyle=p.skin;ctx.beginPath();ctx.arc(p.x+Math.cos(p.a)*4+Math.cos(a)*(9+w),p.y+Math.sin(p.a)*4+Math.sin(a)*(9+w),3,0,7);ctx.fill();}}  // клиент машет рукой

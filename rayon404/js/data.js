@@ -52,6 +52,9 @@ const FIRE=(()=>{const F=DATA.fire,w='fire.json',pair=(v,k)=>{dcheck(Array.isArr
 const REPAINT=paintsOf(DATA.vehicles.repaint_palette||'repaint','vehicles.json › repaint_palette');
 const OVERKILL=DATA.vehicles.instant_explode_overkill??.5;   // ниже −OVERKILL×макс. прочности машина взрывается сразу, без горения
 const DELIVERY=DATA.vehicles.delivery_reward||{base:120,per_condition:150};
+// машина в воде (js/sink.js): км/ч → px за кадр; доли и секунды — как есть
+const CARWATER=(()=>{const w=DATA.vehicles.water||{},o={max:w.max_speed_kmh/3.6*DATA_PXM/60,drag:w.drag,frac:w.sink_fraction,time:w.sink_time_s};
+  nums(o,Object.keys(o),'vehicles.json › water');return o;})();
 // силовые структуры: кто едет в машине, сколько выходит, как одет, чем стреляет (gun; меткость и урон — общие, COP)
 const LAW=DATA.law,MAXSTARS=LAW.max_stars,MINOR_MAX=LAW.minor_max_stars;
 dcheck(Number.isInteger(MINOR_MAX)&&MINOR_MAX>=0&&MINOR_MAX<=MAXSTARS,'law.json › minor_max_stars: целое от 0 до max_stars');

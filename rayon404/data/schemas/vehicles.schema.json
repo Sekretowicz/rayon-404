@@ -20,6 +20,17 @@
       "properties": { "base": { "type": "number" }, "per_condition": { "type": "number" } },
       "additionalProperties": false
     },
+    "water": {
+      "type": "object", "description": "Машина в воде (реки, пруды; не мосты и не край карты): чем больше корпуса над водой, тем сильнее торможение и ниже потолок скорости; почти целиком над водой — тонет",
+      "required": ["max_speed_kmh", "drag", "sink_fraction", "sink_time_s"],
+      "properties": {
+        "max_speed_kmh": { "type": "number", "exclusiveMinimum": 0, "description": "Потолок скорости, когда корпус целиком в воде (км/ч); частично — между ним и обычным" },
+        "drag": { "type": "number", "minimum": 0, "maximum": 1, "description": "Какую долю скорости машина теряет за кадр (1/60 с), когда корпус целиком в воде" },
+        "sink_fraction": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Доля корпуса над водой (по 9 точкам: углы, середины сторон, центр), с которой машина начинает тонуть: игрока выкидывает, сесть нельзя" },
+        "sink_time_s": { "type": "number", "exclusiveMinimum": 0, "description": "За сколько секунд машина уходит под воду и исчезает" }
+      },
+      "additionalProperties": false
+    },
     "vehicles": {
       "type": "object", "minProperties": 1,
       "propertyNames": { "$ref": "common.schema.json#/$defs/id" },

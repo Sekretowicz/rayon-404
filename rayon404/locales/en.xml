@@ -154,6 +154,7 @@
     <s id="repaint_cost">A respray costs $100</s>
     <s id="repainted">Fresh paint — the cops won't recognize you</s>
     <s id="waypoint_reached">Waypoint reached</s>
+    <s id="car_sinking">The car is sinking — swim for it!</s>
   </toast>
 
   <taxi>
