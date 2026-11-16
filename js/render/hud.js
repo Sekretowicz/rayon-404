@@ -10,7 +10,7 @@ function drawHUD(){
   if(waypoint&&Math.hypot(waypoint.x-player.x,waypoint.y-player.y)<UM(60)){waypoint=null;toast(t('toast.waypoint_reached'),'#d9a3ff',1.6);}
   if(waypoint)edgeArrow(waypoint.x,waypoint.y,'#c45cff');
   if(mission)edgeArrow(mission.x,mission.y,'#2ee66b');
-  if(stars()>0)edgeArrow(GARAGE.x,GARAGE.y,'#3d8bff');
+  const gn=garageNear(player.x,player.y);if(stars()>0)edgeArrow(gn.x,gn.y,'#3d8bff');   // к ближайшей мастерской
   const tt=taxiTarget();if(tt)edgeArrow(tt.x,tt.y,'#ffd23a');
   const vt=vigTargets();for(const t of vt.slice(0,4))edgeArrow(t.x,t.y,'#ff3a3a');
   ctx.textAlign='left';ctx.font='900 26px system-ui';
@@ -50,7 +50,7 @@ function drawHUD(){
   if(mission)dot(mission.x,mission.y,'#2ee66b',4,true);
   if(tt)dot(tt.x,tt.y,'#ffd23a',4,true);
   if(waypoint)dot(waypoint.x,waypoint.y,'#c45cff',4,true);
-  dot(GARAGE.x,GARAGE.y,'#3d8bff',4,true);
+  for(const S of SHOPS)dot(S.apron[0],S.apron[1],'#3d8bff',4,false);dot(gn.x,gn.y,'#3d8bff',4,true);   // все мастерские; ближайшая — и за краем
   for(const rb of roadblocks)if(!rb.done)dot(rb.x,rb.y,(time*4|0)%2?'#ff3a3a':'#ffd23a',4,true);   // блокпост — мигает красно-жёлтым
   for(const c of cars)if(c.police&&!c.dead&&c.driver==='ai')dot(c.x,c.y,(time*6|0)%2?'#ff3a3a':'#5a7aff',2.5);
   for(const t of vt)dot(t.x,t.y,'#ff2020',t.car?4:3,true);

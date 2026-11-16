@@ -105,7 +105,7 @@ function drawBigMap(){
   // значки
   bmPin(HOSP.x,HOSP.y,'#ff5a5a',t('map.hospital'));
   bmPin(COPS.x,COPS.y,'#7fb4ff',t('map.police'));
-  bmPin(GARAGE.x,GARAGE.y,'#3d8bff',t('map.repaint'));
+  if(SHOPS.length)for(const S of SHOPS)bmPin(S.apron[0],S.apron[1],'#3d8bff',t('map.repaint'));else bmPin(GARAGE.x,GARAGE.y,'#3d8bff',t('map.repaint'));
   if(mission)bmPin(mission.x,mission.y,'#2ee66b',t('map.deliver'));
   {const t=taxiTarget();if(t)bmPin(t.x,t.y,'#ffd23a',t.pin);}
   for(const v of vigTargets())if(v.car)bmPin(v.x,v.y,'#ff3a3a',t('map.bandits'));

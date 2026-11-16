@@ -19,8 +19,8 @@ for(const r of RIVERS)bucketLine(r.pts,r.w/2,'river');
 for(const s of SEG){const m=s.hw+SW;bucket(Math.min(s.x1,s.x2)-m,Math.min(s.y1,s.y2)-m,Math.max(s.x1,s.x2)+m,Math.max(s.y1,s.y2)+m,'cut',Object.assign({},s,{m}));}
 for(const b of buildings){b.ca=Math.cos(b.a);b.sa=Math.sin(b.a);bucket(b.cx-b.rad-4,b.cy-b.rad-4,b.cx+b.rad+4,b.cy+b.rad+4,'bld',b);}
 for(const r of DROADS)bucketLine(r.pts,r.hw,'pave');
-// подъезд к воротам мастерской: асфальт от ворот до дороги (там не растут деревья)
-if(SHOP&&Math.hypot(SHOP.apron[0]-SHOP.road[0],SHOP.apron[1]-SHOP.road[1])<UM(400))bucketLine([SHOP.toW(SHOP.nx*(SHOP.dep+SHOP.half+2),SHOP.ny*(SHOP.dep+SHOP.half+2)),SHOP.road],SHOP.half,'pave');
+// подъезды к воротам мастерских: асфальт от ворот до дороги (там не растут деревья)
+for(const S of SHOPS)if(Math.hypot(S.apron[0]-S.road[0],S.apron[1]-S.road[1])<UM(400))bucketLine([S.w(S.U+S.half+2,0),S.road],S.half,'pave');
 // въезд на автомобильный мост — воронкой: вода у концов моста срезается шире дороги
 for(const r of DROADS)if(r.br)for(const p of[r.pts[0],r.pts[r.pts.length-1]]){const m=(r.hw+SW)*1.6;bucket(p[0]-m,p[1]-m,p[0]+m,p[1]+m,'cut',{x1:p[0],y1:p[1],x2:p[0],y2:p[1],m});}
 // дорожки шире, чем рисуются, — чтобы человек (r≈6) проходил; арки под домами прорезают дом, мосты — воду

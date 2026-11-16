@@ -146,7 +146,7 @@ function draw(){
   // маркеры
   if(mission)drawMarker(mission.x,mission.y,'#2ee66b',t('hud.marker_deliver'));
   if(waypoint)drawMarker(waypoint.x,waypoint.y,'#c45cff',t('hud.marker_waypoint'));
-  if(!SHOP)drawMarker(GARAGE.x,GARAGE.y,'#3d8bff',t('hud.marker_repaint'));   // у мастерской — свои стрелки и вывеска
+  if(!SHOPS.length)drawMarker(GARAGE.x,GARAGE.y,'#3d8bff',t('hud.marker_repaint'));   // у мастерской — свои стрелки и вывеска
   {const t=taxiTarget();if(t)drawMarker(t.x,t.y,'#ffd23a',t.label);}
   for(const m of cash){ctx.save();ctx.translate(m.x,m.y);ctx.rotate(Math.sin(m.t*3)*.3);ctx.fillStyle='#2f9e4a';ctx.fillRect(-7,-4,14,8);ctx.fillStyle='#bff5c9';ctx.font='bold 8px system-ui';ctx.textAlign='center';ctx.fillText('$',0,3);ctx.restore();}
   for(const it of items){if(it.x<L||it.x>Rr||it.y<Tp||it.y>B)continue;

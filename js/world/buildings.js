@@ -74,24 +74,30 @@ if(!CM)for(const e of EDGES)for(const sd of[-1,1]){
   }
 }
 
-// --- автомастерская (перекраска и ремонт, js/repaint.js) ---
-// Дом с props.service=repaint на реальной карте; без метки (и на процедурной карте) — ближайший к прежней точке перекраски
-// прямоугольный дом, куда влезает машина. Дом полый: стены толщиной wall_m, ворота door_m на стороне, обращённой к дороге.
-// Выбирается здесь, до data.js: маска столкновений (collision.js) строится по нему. Числа — vehicles.json › repaint_shop.
-const SHOP=(()=>{const cfg=DATA.vehicles.repaint_shop;if(!cfg)return null;
-  const mn=Math.min(...cfg.min_size_m)*10,mx=Math.max(...cfg.min_size_m)*10,fits=q=>!q.poly&&Math.min(q.hw,q.hh)*2>=mn&&Math.max(q.hw,q.hh)*2>=mx;
-  let b=buildings.find(q=>q.service==='repaint'&&fits(q));
-  if(!b){const MWx=CM?CM.meta.width*PXM:W,MHx=CM?CM.meta.height*PXM:W,tx=CM?clamp(MWx*.5+8000*WS,0,MWx):MWx*.82,ty=CM?clamp(MHx*.5-6000*WS,0,MHx):MHx*.28;
-    let bd=1e18;for(const q of buildings)if(fits(q)){const d=Math.hypot(q.cx-tx,q.cy-ty);if(d<bd){bd=d;b=q;}}}
-  if(!b)return null;
+// --- автомастерские (перекраска и ремонт, js/repaint.js) ---
+// Все одинаковые: мастерская — любой прямоугольный дом реальной карты с props.service=repaint, куда влезает машина
+// (новая: python tools/mapedit.py butovo set <id> props.service=repaint). Без меток (и на процедурной карте) — одна,
+// в ближайшем подходящем доме у прежней точки перекраски. Дом полый: стены толщиной wall_m, ворота door_m на стороне,
+// обращённой к ближайшей дороге. Выбираются здесь, до data.js: маска столкновений (collision.js) строится по ним.
+// Числа — vehicles.json › repaint_shop.
+function makeShop(b,cfg){
   const ca=Math.cos(b.a),sa=Math.sin(b.a),q=nearest(b.cx,b.cy),rx=q.x-b.cx,ry=q.y-b.cy;
   // ворота — на стороне, чья наружная нормаль смотрит на ближайшую дорогу: (nx, ny) — нормаль в осях дома
   let nx=1,ny=0,bestDot=-2;for(const[ux,uy]of[[1,0],[-1,0],[0,1],[0,-1]]){const wx=ca*ux-sa*uy,wy=sa*ux+ca*uy,dd=(wx*rx+wy*ry)/(Math.hypot(rx,ry)||1);if(dd>bestDot){bestDot=dd;nx=ux;ny=uy;}}
   const wt=cfg.wall_m*10,half=Math.min(cfg.door_m*10,(nx?b.hh:b.hw)*2-2*wt-8)/2,dep=nx?b.hw:b.hh;   // dep — от центра до стены с воротами
   const toW=(lx,ly)=>[b.cx+ca*lx-sa*ly,b.cy+sa*lx+ca*ly];
-  const S={b,cfg,ca,sa,nx,ny,wt,half,dep,toW,roofA:1,gate:0,job:null,
-    door:toW(nx*dep,ny*dep),apron:toW(nx*(dep+30),ny*(dep+30)),road:[q.x,q.y]};
-  b.shop=S;return S;})();
+  // оси «от ворот»: u — наружу через ворота, v — вдоль стены с воротами; U, V — полуразмеры по ним; w(u, v) — в мир
+  const S={b,cfg,ca,sa,nx,ny,wt,half,dep,toW,U:dep,V:nx?b.hh:b.hw,rot:b.a+Math.atan2(ny,nx),w:(u,v)=>toW(u*nx-v*ny,u*ny+v*nx),bayU:-dep*.12,
+    roofA:1,gate:0,job:null,door:toW(nx*dep,ny*dep),apron:toW(nx*(dep+30),ny*(dep+30)),road:[q.x,q.y]};
+  b.shop=S;return S;}
+const SHOPS=(()=>{const cfg=DATA.vehicles.repaint_shop;if(!cfg)return[];
+  const mn=Math.min(...cfg.min_size_m)*10,mx=Math.max(...cfg.min_size_m)*10,fits=q=>!q.poly&&Math.min(q.hw,q.hh)*2>=mn&&Math.max(q.hw,q.hh)*2>=mx;
+  const L=buildings.filter(q=>q.service==='repaint'&&fits(q));
+  if(CM)for(const q of buildings)if(q.service==='repaint'&&!fits(q))console.warn('Мастерская '+(q.addr||'без адреса')+': дом не годится (нужен прямоугольный, не меньше min_size_m)');
+  if(!L.length){const MWx=CM?CM.meta.width*PXM:W,MHx=CM?CM.meta.height*PXM:W,tx=CM?clamp(MWx*.5+8000*WS,0,MWx):MWx*.82,ty=CM?clamp(MHx*.5-6000*WS,0,MHx):MHx*.28;
+    let bd=1e18,b=null;for(const q of buildings)if(fits(q)){const d=Math.hypot(q.cx-tx,q.cy-ty);if(d<bd){bd=d;b=q;}}if(b)L.push(b);}
+  return L.map(b=>makeShop(b,cfg));})();
+const nearestShop=(x,y)=>{let best=null,bd=1e18;for(const S of SHOPS){const d=Math.hypot(S.apron[0]-x,S.apron[1]-y);if(d<bd){bd=d;best=S;}}return best;};
 // оси дома: lx вдоль ширины (hw), ly вдоль глубины (hh)
 function shopLocal(S,x,y){const dx=x-S.b.cx,dy=y-S.b.cy;return[dx*S.ca+dy*S.sa,-dx*S.sa+dy*S.ca];}
 // точка (в осях дома) — в стене? Проём ворот — не стена

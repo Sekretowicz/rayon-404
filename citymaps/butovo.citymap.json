@@ -251282,7 +251282,8 @@
     "addr_street": "2-я Мелитопольская улица",
     "addr_housenumber": "17А",
     "osm_building": "service",
-    "footprint_fill": 1.0
+    "footprint_fill": 1.0,
+    "service": "repaint"
    }
   },
   {
@@ -280734,7 +280735,8 @@
    "props": {
     "osm": "way/322029150",
     "osm_building": "garages",
-    "footprint_fill": 1.0
+    "footprint_fill": 1.0,
+    "service": "repaint"
    }
   },
   {
@@ -280806,7 +280808,8 @@
     "addr_street": "улица Адмирала Лазарева",
     "addr_housenumber": "63 к2 с1",
     "osm_building": "garages",
-    "footprint_fill": 1.0
+    "footprint_fill": 1.0,
+    "service": "repaint"
    }
   },
   {
@@ -299283,7 +299286,8 @@
    },
    "props": {
     "osm": "way/1266104004",
-    "footprint_fill": 0.99
+    "footprint_fill": 0.99,
+    "service": "repaint"
    }
   },
   {

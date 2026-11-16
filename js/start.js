@@ -18,7 +18,7 @@ function randomSpot(){
 const PLACES=[
   {id:'hospital',name:()=>t('map.hospital'),get:()=>HOSP},
   {id:'police',name:()=>t('map.police'),get:()=>COPS},
-  {id:'repaint',name:()=>t('map.repaint'),get:()=>GARAGE},
+  {id:'repaint',name:()=>t('map.repaint'),get:()=>GARAGE},   // первая мастерская (SHOPS[0])
   {id:'base',name:()=>t('map.base'),get:baseSpot},
   {id:'random',name:()=>t('map.random'),get:randomSpot},
 ].filter(p=>p.id!=='base'||BASES.length);           // военная часть есть только на реальной карте с landuse=military

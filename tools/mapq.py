@@ -6,6 +6,8 @@
     python tools/mapq.py КАРТА find landuse=military # объекты, у которых props.landuse == military
     python tools/mapq.py КАРТА find name~Бутов       # name или props.* содержит подстроку
     python tools/mapq.py КАРТА find landuse=military --in districts --full
+    python tools/mapq.py КАРТА find osm_building=garages --near 6000 4600 400 --limit 0
+                                                      # рядом с точкой (м, радиус до рамки), без предела 50
 
 КАРТА — путь или короткое имя: `butovo` → citymaps/butovo.citymap.json.
 По умолчанию у найденного печатаются id, раздел, name, props и рамка (bbox) точек; --full — объект целиком.
@@ -58,6 +60,16 @@ def brief(sec, o):
     return out
 
 
+def is_near(o, x, y, r):
+    """Рамка объекта ближе r метров к точке (x, y)."""
+    b = bbox(o)
+    if not b:
+        return False
+    dx = max(b[0] - x, 0, x - b[2])
+    dy = max(b[1] - y, 0, y - b[3])
+    return dx * dx + dy * dy <= r * r
+
+
 def match(o, cond):
     if "~" in cond:
         k, v = cond.split("~", 1)
@@ -77,7 +89,10 @@ def main(argv):
         sys.exit(__doc__)
     full = "--full" in argv
     only = argv[argv.index("--in") + 1] if "--in" in argv else None
-    args = [a for i, a in enumerate(argv) if a not in ("--full", "--in") and (i == 0 or argv[i - 1] != "--in")]
+    limit = int(argv[argv.index("--limit") + 1]) if "--limit" in argv else 50      # 0 — без предела
+    near = [float(v) for v in argv[argv.index("--near") + 1:argv.index("--near") + 4]] if "--near" in argv else None
+    skip = {i + k for opt, n in (("--in", 1), ("--limit", 1), ("--near", 3)) if opt in argv for k in range(n + 1) for i in [argv.index(opt)]}
+    args = [a for i, a in enumerate(argv) if a != "--full" and i not in skip]
     doc = load(args[1])
     show = (lambda s, o: o) if full else brief
 
@@ -90,10 +105,10 @@ def main(argv):
                 return
         sys.exit(f"нет объекта с id {args[3]}")
     elif args[2] == "find":
-        found = [(s, o) for s, o in items(doc, only) if all(match(o, c) for c in args[3:])]
-        for s, o in found[:50]:
+        found = [(s, o) for s, o in items(doc, only) if all(match(o, c) for c in args[3:]) and (not near or is_near(o, *near))]
+        for s, o in (found[:limit] if limit else found):
             print(json.dumps(show(s, o), ensure_ascii=False))
-        print(f"— найдено {len(found)}" + (" (показаны первые 50)" if len(found) > 50 else ""))
+        print(f"— найдено {len(found)}" + (f" (показаны первые {limit})" if limit and len(found) > limit else ""))
     else:
         sys.exit(__doc__)
 
