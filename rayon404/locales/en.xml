@@ -10,7 +10,8 @@
       <b>Keyboard:</b> WASD or arrows, <b>E</b> — enter/exit, <b>Space</b> — punch/handbrake.<br/>
       <b>Zoom:</b> mouse wheel or <b>+</b>/<b>−</b>, on a phone — pinch with two fingers. <b>Shift</b> — on foot, the wheel switches weapons / zooms again.<br/>
       <b>G</b> — car guide (on a phone — the «CARS» button on the big map).<br/>
-      <b>Map:</b> <b>M</b> or tap the minimap. Click the map to set a waypoint.<br/><br/>
+      <b>Map:</b> <b>M</b> or tap the minimap. Click the map to set a waypoint.<br/>
+      <b>Developer mode</b> (turn it on below): <b>`</b> or the <b>DEV</b> button at the top — god mode, wanted level, weapons, cars, teleport.<br/><br/>
       🟩 Bring cars to the green marker for cash.<br/>
       🚕 Get into a yellow <b>taxi</b> and press <b>T</b> (on a phone — the <b>TAXI</b> button) to start a shift: pick up people waving at you and drive them to the address. Fast and without crashes — bigger tips.<br/>
       🚓 Steal a <b>police</b> car and press <b>V</b> (the <b>PATROL</b> button): bandits flee in a car — ram it until they jump out, then finish them. Each level adds one more bandit, and the reward grows: $50, $150, $300, $500…<br/>
@@ -23,6 +24,8 @@
     <s id="map">Map</s>
     <s id="credit">Map: © OpenStreetMap contributors, ODbL</s>
     <s id="language">Language</s>
+    <s id="start">Start at</s>
+    <s id="dev">Developer mode</s>
   </menu>
 
   <maps>
@@ -233,6 +236,37 @@
     <s id="km">{n} km</s>
   </hud>
 
+  <!-- developer mode (js/dev.js) -->
+  <dev>
+    <s id="button">DEV</s>
+    <s id="title">Developer mode</s>
+    <s id="hint_keys">` — open / close the panel</s>
+    <s id="hint_touch">DEV button at the top — open / close</s>
+    <s id="on">On</s>
+    <s id="off">Off</s>
+    <s id="god">God mode</s>
+    <s id="noWanted">No wanted level</s>
+    <s id="hold">Stars don't fade</s>
+    <s id="drive">Drive it right away</s>
+    <s id="tpClick">Map click — teleport</s>
+    <s id="stars">Wanted level</s>
+    <s id="clear_cops">Remove cops</s>
+    <s id="cops_cleared">The cops vanished</s>
+    <s id="player">Player</s>
+    <s id="heal">Health + armor</s>
+    <s id="healed">Good as new</s>
+    <s id="weapons">All weapons</s>
+    <s id="armed">The whole arsenal in your pocket</s>
+    <s id="repair">Repair car</s>
+    <s id="repaired">Factory fresh</s>
+    <s id="spawn">Spawn a car</s>
+    <s id="spawn_btn">Spawn</s>
+    <s id="no_place">No room to put it</s>
+    <s id="teleport">Teleport</s>
+    <s id="no_waypoint">No waypoint — set one on the big map (M)</s>
+    <s id="not_now">Not right now</s>
+  </dev>
+
   <map>
     <s id="city">District 404</s>
     <s id="hospital">Hospital</s>
@@ -241,6 +275,8 @@
     <s id="deliver">Drop the car</s>
     <s id="bandits">Bandits</s>
     <s id="waypoint">Waypoint</s>
+    <s id="base">Military base</s>
+    <s id="random">Random</s>
     <s id="hint_touch">Drag — move · pinch — zoom · tap — waypoint</s>
     <s id="hint_keys">M / Esc — close · wheel — zoom · drag or WASD — move · click — waypoint</s>
     <s id="cars_touch">CARS</s>

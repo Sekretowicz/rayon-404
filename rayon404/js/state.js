@@ -17,6 +17,11 @@ const player={x:HOSP.x,y:HOSP.y,a:0,hp:100,armor:0,car:null,punch:0,step:0,
 const GUNSPOT=(()=>{const e=EDGES[HOSP.e],s=clamp(HOSP.s+UM(50),e.ta+10,e.len-e.tb-10),p=pointAt(e,s),o=HOSP.side*(e.hw+SW*.5);return{x:p[0]-p[3]*o,y:p[1]+p[2]*o};})();
 const cam={x:player.x,y:player.y,z:1};
 let mission=null;
+// режим разработчика (панель — dev.js): god — бессмертие, noWanted — розыск не растёт, hold — звёзды не гаснут,
+// drive — созданная машина сразу с игроком за рулём, tpClick — клик по большой карте телепортирует
+const DEV={on:false,open:false,god:false,noWanted:false,hold:false,drive:true,tpClick:false};
+try{DEV.on=localStorage.getItem('r404dev')==='1';}catch(_){}
+if(new URLSearchParams(location.search).get('dev')==='1')DEV.on=true;
 const stars=()=>Math.floor(wanted);
 
 const paint=p=>({col:p[0],col2:p[1]});              // окраска: основной и вторичный цвет
@@ -30,10 +35,10 @@ function puff(x,y,col,n,spd,life,r){for(let i=0;i<n;i++)parts.push({x,y,vx:(R()-
 let starCD=0;
 const STAR_GAP=LAW.star_cooldown;
 // розыск не ниже n звёзд (стрельба по копам — сразу две)
-function wantedAtLeast(n){if(stars()>=n)return;wanted=n+.05;calm=0;starCD=STAR_GAP[n];toast('★'.repeat(n)+'  '+(t.list('wanted.by_stars')[n]||''),'#ffd23a',2);}
+function wantedAtLeast(n){if(DEV.noWanted||stars()>=n)return;wanted=n+.05;calm=0;starCD=STAR_GAP[n];toast('★'.repeat(n)+'  '+(t.list('wanted.by_stars')[n]||''),'#ffd23a',2);}
 // serious — тяжкое: убийство силовика или уничтоженная спецтехника. Остальное (сбитые прохожие, угоны, стрельба)
 // поднимает розыск только до LAW.minor_max_stars звёзд, дальше лишь не даёт полиции успокоиться
-function addWanted(v,serious=false){const before=stars();calm=0;
+function addWanted(v,serious=false){if(DEV.noWanted)return;const before=stars();calm=0;
   if(!serious&&before>=MINOR_MAX)return;
   v/=1+before*.4;
   let cap=starCD>0?before+.95:before+1.5;        // за одно событие — максимум одна звезда

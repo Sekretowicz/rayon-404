@@ -45,7 +45,7 @@ function updPed(p,k){
   p.step+=dt*7;p.up=onFootBridge(p.x,p.y);
 }
 function hurtPlayer(d){
-  if(state!=='play')return;hurtFlash=.35;
+  if(state!=='play'||DEV.god)return;hurtFlash=.35;
   if(player.armor>0&&d<999){const a=Math.min(player.armor,d*.8);player.armor-=a;d-=a;}   // бронежилет принимает 80% урона, пока не порвётся (взрыв в машине — не спасает)
   player.hp-=d;
   if(player.hp<=0){player.hp=0;state='dead';stateT=3.2;shake=10;}

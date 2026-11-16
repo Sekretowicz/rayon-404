@@ -48,6 +48,7 @@ function bmTap(sx,sy){
   const r=bmCloseRect();if(sx>=r.x&&sx<=r.x+r.w&&sy>=r.y&&sy<=r.y+r.h){closeBigMap();return;}
   const g=bmCarsRect();if(sx>=g.x&&sx<=g.x+g.w&&sy>=g.y&&sy<=g.y+g.h){openGarage();return;}
   const[wx,wy]=bmToWorld(sx,sy);if(wx<0||wy<0||wx>BMX||wy>BMY)return;
+  if(DEV.on&&DEV.tpClick&&state==='play'){const q=nearest(wx,wy);closeBigMap();teleportTo(q.x,q.y);return;}   // режим разработчика: телепорт по клику
   if(waypoint&&Math.hypot((waypoint.x-wx)*BM.z,(waypoint.y-wy)*BM.z)<22){waypoint=null;return;}
   const q=nearest(wx,wy);waypoint={x:q.x,y:q.y};                 // метка прилипает к ближайшей дороге
 }

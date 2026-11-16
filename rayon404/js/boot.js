@@ -109,9 +109,11 @@ const GAME_FILES=[
   'render/hud.js',
   'ui/bigmap.js',
   'ui/garage.js',
+  'start.js',
+  'dev.js',
   'main.js'
 ];
-Object.assign(window,{DATA,I18N,t,dataFail});
+Object.assign(window,{DATA,I18N,t,dataFail,pickRow});   // pickRow — строки выбора в меню (start.js, dev.js)
 const ver=Date.now();                                 // чтобы после правки файла браузер не взял старую копию
 for(const f of GAME_FILES)
   await new Promise((ok,fail)=>{const s=document.createElement('script');s.src='js/'+f+'?v='+ver;s.onload=ok;
