@@ -103,7 +103,7 @@
     <s id="coupe">Гражданский · крытое или кабриолет</s>
     <s id="wagon">Гражданский · вместительный</s>
     <s id="heli">Армия · военная часть · F — посадка · ЛКМ — пушка</s>
-    <s id="taxi_lux">Награда · 50 пассажиров · смена на Tab</s>
+    <s id="taxi_lux">Такси · люкс · смена на Tab</s>
   </car_roles>
 
   <weapons>
@@ -226,9 +226,6 @@
     <s id="drop_pin">Высадка</s>
     <s id="client_marker">КЛИЕНТ</s>
     <s id="client_pin">Клиент</s>
-    <s id="progress">пассажиров {n}/{m}</s>
-    <s id="unlocked">Награда за {n} пассажиров — {car}! Ждёт у больницы</s>
-    <s id="reward_marker">НАГРАДА</s>
   </taxi>
 
   <patrol>

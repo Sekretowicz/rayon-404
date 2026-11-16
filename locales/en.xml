@@ -96,7 +96,7 @@
     <s id="coupe">Civilian · hardtop or convertible</s>
     <s id="wagon">Civilian · roomy</s>
     <s id="heli">Army · military base · F — land · LMB — gun</s>
-    <s id="taxi_lux">Reward · 50 fares · shift with Tab</s>
+    <s id="taxi_lux">Taxi · luxury · shift with Tab</s>
   </car_roles>
 
   <weapons>
@@ -218,9 +218,6 @@
     <s id="drop_pin">Drop-off</s>
     <s id="client_marker">CLIENT</s>
     <s id="client_pin">Client</s>
-    <s id="progress">fares {n}/{m}</s>
-    <s id="unlocked">Reward for {n} fares — {car}! Waiting at the hospital</s>
-    <s id="reward_marker">REWARD</s>
   </taxi>
 
   <patrol>
