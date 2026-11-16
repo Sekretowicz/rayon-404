@@ -114,6 +114,7 @@ function updWeapons(){
       it.n=0;}
     else if(it.kind==='med'){if(player.hp>=100)continue;const v=Math.min(100-player.hp,MEDHP);player.hp+=v;addFloat(it.x,it.y,'+'+Math.round(v)+' ❤','#ff5a6a');puff(it.x,it.y,'#ff8a96',10,3,.5,4);it.n=0;}
     else if(it.kind==='armor'){if(player.armor>=100)continue;const v=Math.min(100-player.armor,ARMORPT);player.armor+=v;addFloat(it.x,it.y,t('toast.armor_float',{n:Math.round(v)}),'#8fc4ff');puff(it.x,it.y,'#bcd8ff',10,3,.5,4);it.n=0;}
+    else if(it.kind==='star'){if(wanted<=0)continue;wanted=0;calm=0;starCD=0;bustT=0;toast(t('wanted.star_pickup'),'#9fe39f',2.5);puff(it.x,it.y,'#fff3a0',16,4,.6,4);it.n=0;}   // звезда снимает розыск
     else if(player.weapons[it.gun]){player.weapons[it.gun].ammo+=it.n;addFloat(it.x,it.y,t('toast.ammo_float',{n:it.n}),'#ffd23a');it.n=0;}}
   items=items.filter(it=>it.n>0);
 }
@@ -140,6 +141,13 @@ function drawVestIcon(g,s){g.save();g.scale(s,s);
   g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.moveTo(-10,-2);g.lineTo(-7,-9.5);g.lineTo(-6,-9.5);g.lineTo(-9,-1);g.closePath();g.fill();   // блик
   g.restore();}
 function rr0(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fill();}
+// пятиконечная звезда (снимает розыск); центр в начале координат, радиус ~11 при s=1
+function drawStarIcon(g,s){g.save();g.scale(s,s);g.beginPath();
+  for(let i=0;i<10;i++){const r=i%2?4.6:11,a=-Math.PI/2+i*Math.PI/5;g.lineTo(Math.cos(a)*r,Math.sin(a)*r);}g.closePath();
+  const gr=g.createLinearGradient(-8,-11,7,10);gr.addColorStop(0,'#fff6a8');gr.addColorStop(.5,'#ffd23a');gr.addColorStop(1,'#c98a00');
+  g.fillStyle=gr;g.fill();g.lineWidth=1.5;g.strokeStyle='#5a3c00';g.stroke();
+  g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.ellipse(-2.5,-4,2.2,1.2,-.6,0,7);g.fill();   // блик
+  g.restore();}
 // значок пистолета стволом вправо, в начале координат
 function drawPistolIcon(g,s,col){g.save();g.scale(s,s);g.fillStyle=col||'#26262b';g.fillRect(-7,-3,15,4.5);g.fillRect(-7,0,5,7);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(-6,-3,13,1.2);g.restore();}
 // значок автомата стволом вправо: приклад, коробка, рожок, рукоять, ствол; ~28×12 при s=1

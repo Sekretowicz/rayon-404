@@ -126,6 +126,7 @@
     </list>
     <s id="lost">Lost them!</s>
     <s id="losing">The cops are losing your trail…</s>
+    <s id="star_pickup">Wanted level cleared!</s>
   </wanted>
 
   <toast>

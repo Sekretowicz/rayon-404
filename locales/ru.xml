@@ -134,6 +134,7 @@
     </list>
     <s id="lost">Оторвался!</s>
     <s id="losing">Копы теряют след…</s>
+    <s id="star_pickup">Розыск снят!</s>
   </wanted>
 
   <toast>
