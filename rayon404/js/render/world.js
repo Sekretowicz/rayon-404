@@ -198,6 +198,7 @@ function draw(){
   for(const p of parts){const a=clamp(p.life/p.ml,0,1);ctx.globalAlpha=a;ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1.6-a*.6),0,7);ctx.fill();}
   ctx.globalAlpha=1;
   drawFires();drawWater();drawShells();drawHelisAloft(L,Rr,Tp,B);
+  drawLighting();                                   // время суток: всё выше (и вертолёт в воздухе) затемняется одним слоем, ниже (указатели, трассеры, цифры, HUD) — нет
   for(const t of vigTargets()){const y=t.y-(t.car?30:22)+Math.sin(time*6)*3;   // красный указатель над бандитами
     ctx.fillStyle='#ff3a3a';ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(t.x,y+9);ctx.lineTo(t.x-7,y-3);ctx.lineTo(t.x+7,y-3);ctx.closePath();ctx.fill();ctx.stroke();}
   ctx.lineCap='round';for(const t of tracers){ctx.strokeStyle=`rgba(255,236,170,${clamp(t.life/.09,0,1)*.85})`;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(t.x1,t.y1);ctx.lineTo(t.x2,t.y2);ctx.stroke();}ctx.lineCap='butt';

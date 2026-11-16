@@ -57,6 +57,16 @@ const FIRE=(()=>{const F=DATA.fire,w='fire.json',pair=(v,k)=>{dcheck(Array.isArr
     swim:F.swimming.speed,delay:d.delay_s,maxD:d.max_distance_m*DATA_PXM,spawn:pair(d.spawn_distance_m,'dispatch › spawn_distance_m').map(x=>x*DATA_PXM),merge:d.merge_distance_m*DATA_PXM};
   nums(o,['scatter','water','carDps','burn','pedDps','playerDps','swim','delay','maxD','merge'],w);
   dcheck(SPECS.fire&&SPECS.fire.water,w+' › dispatch: нужна машина «fire» с water_cannon в vehicles.json');return o;})();
+// день и ночь (data/daytime.json): метры → px, градусы → радианы, цвета → [r,g,b]; ambient — по возрастанию часа
+const DAYTIME=(()=>{const D=DATA.daytime,w='daytime.json',L=D.lights||{},rgb=(h,k)=>{dcheck(typeof h==='string'&&HEX.test(h),w+' › '+k+': нужен цвет #rrggbb');
+    const n=parseInt(String(h).slice(1),16)||0;return[n>>16&255,n>>8&255,n&255];};
+  const amb=(D.ambient||[]).map((p,i)=>[p[0],rgb(p[1],'ambient['+i+']')]);
+  dcheck(amb.length>=2&&amb.every((p,i)=>Number.isFinite(p[0])&&p[0]>=0&&p[0]<24&&(!i||p[0]>amb[i-1][0])),w+' › ambient: часы от 0 до 24 по возрастанию, не меньше двух точек');
+  const lt=(k,r='radius_m')=>({r:(L[k]||{})[r]*DATA_PXM,col:L[k]&&L[k].color?rgb(L[k].color,'lights › '+k+' › color'):null});
+  const o={dayMin:D.day_minutes,start:D.start_hour,amb,on:D.lights_on_below,
+    head:{...lt('headlight','range_m'),spread:(L.headlight||{}).spread_deg*PI/180},tail:lt('taillight'),siren:lt('siren'),fire:lt('fire'),player:lt('player')};
+  nums(o,['dayMin','start','on'],w);for(const k of['head','tail','siren','fire','player'])dcheck(Number.isFinite(o[k].r),w+' › lights › '+k+': нет радиуса');
+  return o;})();
 const REPAINT=paintsOf(DATA.vehicles.repaint_palette||'repaint','vehicles.json › repaint_palette');
 const OVERKILL=DATA.vehicles.instant_explode_overkill??.5;   // ниже −OVERKILL×макс. прочности машина взрывается сразу, без горения
 const ENGSND=(()=>{const e=DATA.vehicles.engine_sound||{},o={voices:e.voices??4,range:(e.range_m??70)*DATA_PXM,vol:e.volume??.35,traffic:e.traffic_volume??.45};   // звук моторов
