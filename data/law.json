@@ -5,6 +5,7 @@
   "star_cooldown": [0, 6, 8, 10, 12, 14, 14],
   "lose_star_after_s": [0, 14, 18, 24, 30, 36, 42],
   "seen_distance": 420,
+  "crew_out": { "min_out_s": 4, "chase_after_s": 1.2, "redeploy_after_s": 3 },
   "cars_by_stars": [0, 2, 3, 5, 6, 7, 8],
   "foot_cap_by_stars": [0, 2, 3, 5, 10, 14, 18],
   "dispatch": [

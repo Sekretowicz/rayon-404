@@ -84,9 +84,11 @@ function update(){
     const need=LAW.cars_by_stars[stars()];
     if(copT<=0&&cops.length+cars.filter(c=>!c.dead&&c.driver!=='ai'&&!c.rb&&footCars.has(c)).length<need){const c=spawnCar(650,1150,true);if(c){c.called=true;if(c.spec.cannon)toast(t('toast.tank_coming'),'#ff6b6b',2.4);}copT=1.2;}   // called — наряд по вызову, не патруль из трафика
     updRoadblocks();
-    if(stars()>=1){let n=foot.filter(p=>!p.rb&&!p.soldier).length;const cap=LAW.foot_cap_by_stars[stars()];   // игрок пешком и в досягаемости — выходят; с двух звёзд — и к машине игрока
-      for(const c of cops){if(n>=cap)break;const d=Math.hypot(c.x-player.x,c.y-player.y),k=crewOf(c);
-        const reach=player.car?(stars()>=2||Math.hypot(player.car.vx,player.car.vy)<1.2)&&d<200&&Math.abs(fwdOf(c))<2.2:d<COP.range&&Math.abs(fwdOf(c))<3.5;
+    const pv=player.car?Math.hypot(player.car.vx,player.car.vy):0;copChaseT=pv>=1.2?copChaseT+dt:0;   // игрок едет — копы снаружи бегут к машинам (cops.js)
+    for(const c of cops)if(c.redeploy>0)c.redeploy-=dt;
+    if(stars()>=1){let n=foot.filter(p=>!p.rb&&!p.soldier).length;const cap=LAW.foot_cap_by_stars[stars()];   // выходят, если игрок пешком в досягаемости или его машина стоит рядом; столкновения мало
+      for(const c of cops){if(n>=cap)break;if(c.redeploy>0)continue;const d=Math.hypot(c.x-player.x,c.y-player.y),k=crewOf(c);
+        const reach=player.car?pv<1.2&&!heliAir(player.car)&&d<200&&Math.abs(fwdOf(c))<2.2:d<COP.range&&Math.abs(fwdOf(c))<3.5;
         if(k>0&&reach&&rayClear(c.x,c.y,player.x,player.y)){deployCops(c,k);n+=k;}}}
     if(stars()>0){
       const seen=cops.some(c=>Math.hypot(c.x-player.x,c.y-player.y)<SEEN_D)||foot.some(p=>Math.hypot(p.x-player.x,p.y-player.y)<SEEN_D);

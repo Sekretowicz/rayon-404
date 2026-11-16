@@ -72,7 +72,7 @@
           "description": "Имя палитры из palettes или свой список окрасок",
           "oneOf": [{ "$ref": "common.schema.json#/$defs/id" }, { "$ref": "#/$defs/paints" }]
         },
-        "seats": { "type": "integer", "minimum": 1, "description": "Мест вместе с водителем. Больше в машину не сядет: экипаж отряда (law.json › units), банды (factions.json › gangs › crew), бандиты патруля, пассажиры кабриолета" },
+        "seats": { "type": "integer", "minimum": 1, "description": "Мест вместе с водителем. Больше в машину не сядет: экипаж отряда (law.json › units), банды (factions.json › gangs › crew), бандиты патруля, пассажиры в трафике (traffic.json › passengers)" },
         "steal_bonus": { "type": "number", "description": "Доплата за угон этой машины" },
         "variants": {
           "type": "object", "minProperties": 1, "description": "Вариации кроме цвета (как в GTA): id → вес; у новой машины выбирается случайно по весам. Вид каждой рисует js/render/vehicles.js по c.variant",

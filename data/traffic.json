@@ -1,5 +1,6 @@
 {
   "$schema": "schemas/traffic.schema.json",
   "civilian_cars": { "sedan": 48, "sport": 12, "van": 18, "police": 6, "taxi": 10, "lux": 6, "offroad": 8, "fire": 2, "utility": 3, "post": 5, "cash": 2, "coupe": 16, "wagon": 12 },
+  "passengers": [40, 30, 18, 12],
   "street_gangs": { "chance": 0.05, "factions": { "skull": 65, "mafia": 35 } }
 }
