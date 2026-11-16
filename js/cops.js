@@ -114,7 +114,7 @@ function updWeapons(){
       it.n=0;}
     else if(it.kind==='med'){if(player.hp>=100)continue;const v=Math.min(100-player.hp,MEDHP);player.hp+=v;addFloat(it.x,it.y,'+'+Math.round(v)+' ❤','#ff5a6a');puff(it.x,it.y,'#ff8a96',10,3,.5,4);it.n=0;}
     else if(it.kind==='armor'){if(player.armor>=100)continue;const v=Math.min(100-player.armor,ARMORPT);player.armor+=v;addFloat(it.x,it.y,t('toast.armor_float',{n:Math.round(v)}),'#8fc4ff');puff(it.x,it.y,'#bcd8ff',10,3,.5,4);it.n=0;}
-    else if(it.kind==='star'){if(wanted<=0)continue;wanted=0;calm=0;starCD=0;bustT=0;toast(t('wanted.star_pickup'),'#9fe39f',2.5);puff(it.x,it.y,'#fff3a0',16,4,.6,4);it.n=0;}   // звезда снимает розыск
+    else if(it.kind==='star'){if(wanted<=0)continue;wanted=Math.max(0,Math.floor(wanted)-1);calm=0;starCD=0;bustT=0;toast(wanted<1?t('wanted.lost'):'★'.repeat(stars())+'  '+t('wanted.star_pickup'),'#9fe39f',2.5);puff(it.x,it.y,'#fff3a0',16,4,.6,4);it.n=0;}   // звезда снимает одну звезду розыска
     else if(player.weapons[it.gun]){player.weapons[it.gun].ammo+=it.n;addFloat(it.x,it.y,t('toast.ammo_float',{n:it.n}),'#ffd23a');it.n=0;}}
   items=items.filter(it=>it.n>0);
 }

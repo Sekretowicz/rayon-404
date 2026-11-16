@@ -14,7 +14,7 @@
         "properties": { "weapon": { "$ref": "common.schema.json#/$defs/id" }, "ammo": { "type": "integer", "minimum": 1 } }
       }]
     },
-    "star": { "$ref": "#/$defs/spawn", "description": "Звезда: снимает весь розыск; подбирается, только когда он есть" }
+    "star": { "$ref": "#/$defs/spawn", "description": "Звезда: снимает одну звезду розыска; подбирается, только когда он есть" }
   },
   "additionalProperties": false,
   "$defs": {
