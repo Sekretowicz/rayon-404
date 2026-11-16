@@ -74,6 +74,7 @@
     <s id="wagon">Station wagon</s>
     <s id="heli">Attack helicopter</s>
     <s id="ambulance">Ambulance</s>
+    <s id="restomod">Restomod</s>
   </cars>
 
   <car_roles>
@@ -99,6 +100,7 @@
     <s id="wagon">Civilian · roomy</s>
     <s id="heli">Army · military base · F — land · LMB — gun</s>
     <s id="ambulance">Medics · paramedic missions (Tab)</s>
+    <s id="restomod">Civilian · classic with a sticker</s>
   </car_roles>
 
   <weapons>
