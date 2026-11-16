@@ -4,9 +4,10 @@
 // ---------- ДВИЖЕНИЕ МАШИН ----------
 const fwdOf=c=>c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a);
 const CPTS=[[1,1],[1,-1],[-1,1],[-1,-1],[0,1],[0,-1],[1,0],[-1,0]];
-// над водой угол машины может свисать: проверяем точку, сдвинутую к оси, — так проще въехать на узкий мост
+// над водой угол машины может свисать: проверяем точку, сдвинутую к оси, — так проще въехать на узкий мост;
+// настоящая вода (isLake, sink.js) машину не держит — в неё заезжают и тонут, стена только запас за краем карты
 function carHits(c,x,y,a){const ca=Math.cos(a),sa=Math.sin(a),hw=c.spec.w/2,hh=c.spec.h/2;for(const p of CPTS){const lx=p[0]*hw,ly=p[1]*hh,m=maskAt(x+ca*lx-sa*ly,y+sa*lx+ca*ly);
-  if(m===1)return true;if(m===2){const l2=lx*.8,w2=ly*.3;if(solidAt(x+ca*l2-sa*w2,y+sa*l2+ca*w2))return true;}}return false;}
+  if(m===1)return true;if(m===2&&!isLake(x+ca*lx-sa*ly,y+sa*lx+ca*ly)){const l2=lx*.8,w2=ly*.3;if(solidAt(x+ca*l2-sa*w2,y+sa*l2+ca*w2))return true;}}return false;}
 function tryMove(c,dx,dy){if(!carHits(c,c.x+dx,c.y+dy,c.a)){c.x+=dx;c.y+=dy;return true;}return false;}
 // ---------- СТОЛКНОВЕНИЯ МАШИН: повёрнутые прямоугольники (SAT) ----------
 const carRad=c=>Math.hypot(c.spec.w,c.spec.h)/2;
@@ -59,6 +60,7 @@ function carPhysics(c,thr,steer,hb,k){
   const s=c.spec,ca=Math.cos(c.a),sa=Math.sin(c.a);
   let fw=c.vx*ca+c.vy*sa,lt=-c.vx*sa+c.vy*ca;
   if(c.dead){thr=0;steer=0;hb=true;}
+  if(c.sink){thr=0;steer=0;}                       // тонет — не едет (sink.js)
   if(c===player.car){c.st=(c.st||0)+(steer-(c.st||0))*Math.min(1,s.steer*k);steer=c.st;}   // тяжёлый руль доворачивается не сразу
   if(thr>0)fw+=(fw<-.2?s.brake:s.acc)*thr*k;
   else if(thr<0)fw-=(fw>.2?s.brake:s.acc*.6)*(-thr)*k;
@@ -67,6 +69,7 @@ function carPhysics(c,thr,steer,hb,k){
   if(hb)fw*=Math.pow(s.mass>2?.985:.965,k);       // ручник тяжёлую машину почти не тормозит
   lt*=Math.pow(hb?.975:s.grip,k);
   c.vx=ca*fw-sa*lt;c.vy=sa*fw+ca*lt;
+  carInWater(c,k);                                 // в воде вязнет и тонет (sink.js)
   // гусеницы: разворот на месте (назад — руль наоборот, как у машины)
   const tf=s.tracks?(fw<-.2||(fw<.2&&thr<0)?-1:1)*Math.max(Math.abs(clamp(fw/3,-1,1)),.7):clamp(fw/3,-1,1);
   const na=c.a+steer*s.turn*tf*k*(hb?1.4:1)/(1+(s.mass-1)*.12*Math.abs(fw)/s.max)   // на скорости тяжёлые поворачивают шире

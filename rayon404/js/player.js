@@ -11,7 +11,7 @@ function toggleCar(){
     toast(t('toast.cant_exit'),'#ccc',1);return;
   }
   let best=null,bd=62;
-  for(const c of cars){if(c.dead)continue;const d=Math.hypot(c.x-player.x,c.y-player.y);if(d<bd){bd=d;best=c;}}
+  for(const c of cars){if(c.dead||c.sink)continue;const d=Math.hypot(c.x-player.x,c.y-player.y);if(d<bd){bd=d;best=c;}}
   if(!best){toast(t('toast.no_car'),'#ccc',1);return;}
   if(best.crew>0){if(best.gang)gangAlert(best.x,best.y,best.fac);else vigBail(best);}   // бандиты не сдают тачку — выскакивают и стреляют
   else if(best.driver==='ai'){

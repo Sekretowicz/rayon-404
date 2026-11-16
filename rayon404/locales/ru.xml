@@ -162,6 +162,7 @@
     <s id="repaint_cost">Перекраска стоит $100</s>
     <s id="repainted">Свежая краска — копы не узнают</s>
     <s id="waypoint_reached">Метка достигнута</s>
+    <s id="car_sinking">Машина тонет — выплывай!</s>
   </toast>
 
   <taxi>

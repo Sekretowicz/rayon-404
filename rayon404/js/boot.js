@@ -92,6 +92,7 @@ const GAME_FILES=[
   'weapons.js',
   'engine.js',
   'water.js',
+  'sink.js',
   'tank.js',
   'fire.js',
   'cops.js',
