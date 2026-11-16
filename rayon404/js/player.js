@@ -21,6 +21,15 @@ function toggleCar(){
     if(stars()<1)addWanted(best.police?1.6:.5);     // уже в розыске — за угон звёзд не добавляем
     p.flee=6;p.fx=player.x;p.fy=player.y;peds.push(p);
   }
-  best.driver='player';player.car=best;best.routeOk=false;best.st=0;carName=best.spec.name;carNameT=2.2;
+  best.driver='player';player.car=best;best.routeOk=false;best.st=0;best.station=null;carName=best.spec.name;carNameT=2.2;
+  boardLoot(best);
   if(best.burnT>0)toast(t('toast.car_on_fire'),'#ff8a3a',1.5);
+  else if(best.spec.cannon)toast(t('toast.tank_controls'),'#ffd23a',3.5);
+}
+// в машине силовиков лежит снаряжение (law.json › units › on_board): ствол с патронами, бронежилет; у каждой машины — один раз
+function boardLoot(c){
+  const L=c.police&&!c.looted&&UNITS[c.type]&&UNITS[c.type].board;if(!L)return;c.looted=true;
+  if(L.weapon){giveWeapon(L.weapon,L.ammo);     // новый ствол сразу в руках — выйдешь из машины уже с ним
+    toast(t('toast.board_weapon',{weapon:WEAPONS[L.weapon].label,n:L.ammo}),'#ffd23a',3);}
+  if(L.armor&&player.armor<L.armor){player.armor=L.armor;toast(t('toast.board_armor'),'#8fc4ff',3);}
 }

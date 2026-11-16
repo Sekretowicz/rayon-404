@@ -75,6 +75,32 @@
       ],
       "port": 8781,
       "autoPort": false
+    },
+    {
+      "name": "rayon404-6",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8782",
+        "--directory",
+        "C:/Users/Pirate/Gorodok"
+      ],
+      "port": 8782,
+      "autoPort": false
+    },
+    {
+      "name": "rayon404-7",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8783",
+        "--directory",
+        "C:/Users/Pirate/Gorodok"
+      ],
+      "port": 8783,
+      "autoPort": false
     }
   ]
 }

@@ -4,25 +4,26 @@
 // ---------- СПАВН ----------
 // случайная улица в кольце minD..maxD вокруг игрока: берём точку в кольце и ближайшую к ней улицу
 // (выбор улицы по всей карте на большой карте почти никогда не попадает в кольцо)
-function edgeNear(minD,maxD){
-  const a=R()*2*PI,d=minD+R()*(maxD-minD),x=player.x+Math.cos(a)*d,y=player.y+Math.sin(a)*d;
-  let best=null,bd=U(140);forSegsNear(x,y,s=>{const q=segD(x,y,s);if(q<bd){bd=q;best=s;}});
+function edgeNear(minD,maxD,cx=player.x,cy=player.y){
+  const a=R()*2*PI,d=minD+R()*(maxD-minD),x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;
+  let best=null,bd=UM(140);forSegsNear(x,y,s=>{const q=segD(x,y,s);if(q<bd){bd=q;best=s;}});
   return best?{e:EDGES[best.e],x,y}:null;
 }
-function spawnRoadPos(minD,maxD){
+// cx,cy — центр кольца (по умолчанию игрок); away — не ближе этого к игроку (чтобы машина не возникла на глазах)
+function spawnRoadPos(minD,maxD,cx=player.x,cy=player.y,away=0){
   for(let k=0;k<40;k++){
-    const near=edgeNear(minD,maxD);if(!near)continue;
+    const near=edgeNear(minD,maxD,cx,cy);if(!near)continue;
     const e=near.e,dir=e.ow||(R()<.5?1:-1),L=e.lane[dir>0?0:1];if(L.length<3)continue;
     let i=1,bi=1e18;for(let t=1;t<L.length-1;t++){const v=(L[t].x-near.x)**2+(L[t].y-near.y)**2;if(v<bi){bi=v;i=t;}}
-    const p=L[i],q=L[i+1],dd=Math.hypot(p.x-player.x,p.y-player.y);
-    if(dd<minD||dd>maxD)continue;
+    const p=L[i],q=L[i+1],dd=Math.hypot(p.x-cx,p.y-cy);
+    if(dd<minD||dd>maxD||Math.hypot(p.x-player.x,p.y-player.y)<away)continue;
     if(cars.some(c=>Math.abs(c.x-p.x)+Math.abs(c.y-p.y)<80))continue;
     return{x:p.x,y:p.y,a:Math.atan2(q.y-p.y,q.x-p.x),e:e.id,dir,i};
   }
   return null;
 }
-function spawnCar(minD,maxD,police,force){
-  const p=spawnRoadPos(minD,maxD);if(!p)return null;
+function spawnCar(minD,maxD,police,force,at){
+  const p=at?spawnRoadPos(minD,maxD,at.x,at.y,at.away):spawnRoadPos(minD,maxD);if(!p)return null;
   const type=force?force:police?lawType():pickWeighted(TRAFFIC.civilian_cars);
   const c=makeCar(type,p.x,p.y,p.a,'ai');c.e=p.e;c.dir=p.dir;buildCarPath(c,EDGES[p.e].lane[p.dir>0?0:1][p.i].s+36,false);c.routeOk=true;
   const sp=police?3.4:2.1;c.vx=Math.cos(c.a)*sp;c.vy=Math.sin(c.a)*sp;
@@ -30,7 +31,7 @@ function spawnCar(minD,maxD,police,force){
 }
 function spawnPed(minD,maxD){
   for(let i=0;i<30;i++){const a=R()*2*PI,dd=minD+R()*(maxD-minD),nx=player.x+Math.cos(a)*dd,ny=player.y+Math.sin(a)*dd;
-    let best=null,bd=U(140);const cx=Math.floor(nx/HC),cy=Math.floor(ny/HC);
+    let best=null,bd=UM(140);const cx=Math.floor(nx/HC),cy=Math.floor(ny/HC);
     for(let j=-1;j<=1;j++)for(let ii=-1;ii<=1;ii++){const arr=PSH.get(hkey(cx+ii,cy+j));if(arr)for(const si of arr){const sg=PSEG[si],v=segD(nx,ny,sg);if(v<bd){bd=v;best=sg;}}}
     if(!best)continue;const e=PEDGES[best.e],span=e.len-e.ta-e.tb;if(span<10)continue;
     const s=clamp(best.s0+R()*best.len,e.ta,e.len-e.tb),side=R()<.5?1:-1,q=pointAt(e,s),o=side*pedOff(e),x=q[0]-q[3]*o,y=q[1]+q[2]*o,d=Math.hypot(x-player.x,y-player.y);

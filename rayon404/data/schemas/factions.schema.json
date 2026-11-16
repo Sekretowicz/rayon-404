@@ -17,6 +17,7 @@
           "vehicle": { "$ref": "common.schema.json#/$defs/id", "description": "id машины из vehicles.json" },
           "outfits": { "$ref": "common.schema.json#/$defs/colors", "description": "Цвета одежды" },
           "bandana": { "$ref": "common.schema.json#/$defs/color" },
+          "weapon": { "$ref": "common.schema.json#/$defs/id", "description": "Оружие из weapons.json (по умолчанию pistol)" },
           "crew": {
             "type": "object", "required": ["min", "extra_chance"],
             "properties": { "min": { "type": "integer", "minimum": 0 }, "extra_chance": { "$ref": "common.schema.json#/$defs/chance" } },
@@ -37,6 +38,18 @@
         "max_cars": { "type": "integer", "minimum": 1 },
         "return_to_car_time": { "type": "number", "minimum": 0, "description": "Секунд, чтобы вернуться в полицейскую машину, иначе патруль окончен" },
         "vehicles": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/id" }, "description": "На чём удирают; повтор = больший вес" },
+        "heavy_weapons": {
+          "type": "array", "description": "Оружие мощнее пистолета на поздних уровнях патруля. Каждому бандиту правила проверяются по порядку: уровень не ниже min_level и выпал шанс chance — берёт weapon; ни одно не сработало — пистолет",
+          "items": {
+            "type": "object", "required": ["min_level", "weapon", "chance"],
+            "properties": {
+              "min_level": { "type": "integer", "minimum": 1 },
+              "weapon": { "$ref": "common.schema.json#/$defs/id", "description": "Оружие из weapons.json" },
+              "chance": { "$ref": "common.schema.json#/$defs/chance" }
+            },
+            "additionalProperties": false
+          }
+        },
         "shooter": { "$ref": "common.schema.json#/$defs/shooter" }
       },
       "additionalProperties": false

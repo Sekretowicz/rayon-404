@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Район 404 — пожарная машина</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  body{margin:0;background:#15171b;color:#ddd;font:14px system-ui,sans-serif}
+  header{padding:12px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  button{background:#2a2e36;color:#eee;border:1px solid #444;border-radius:6px;padding:6px 12px;cursor:pointer}
+  button.on{background:#3b5bdb;border-color:#5c7cfa}
+  canvas{display:block;margin:0 auto;max-width:100%}
+</style></head><body>
+<header>
+  <b>Пожарная машина</b>
+  <button id="bRot">Вращать</button>
+  <button id="bSir" class="on">Мигалки</button>
+  <button id="bSpray" class="on">Поливать</button>
+  <button id="bDead">Сгоревшая</button>
+  <span style="opacity:.6">сверху — крупно ×3, снизу — в масштабе игры рядом с седаном</span>
+</header>
+<canvas id="cv" width="1000" height="640"></canvas>
+<script>
+// ===== хелперы как в игре (js/core.js, js/render/vehicles.js) =====
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function shade(hex,k){let n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;
+  const f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));
+  return'#'+((1<<24)+(f(r)<<16)+(f(g)<<8)+f(b)).toString(16).slice(1);}
+let time=0;const PI=Math.PI;
+function wheelsOut(xs,h,ww=8){ctx.fillStyle='#0d0d0f';for(const x of xs){ctx.fillRect(x-ww/2,-h/2-1.5,ww,3);ctx.fillRect(x-ww/2,h/2-1.5,ww,3);}}
+function carLights(w,h){ctx.fillStyle='#fff6c2';ctx.fillRect(w/2-3,-h/2+2,3,4);ctx.fillRect(w/2-3,h/2-6,3,4);
+  ctx.fillStyle='#a01818';ctx.fillRect(-w/2,-h/2+2,2,4);ctx.fillRect(-w/2,h/2-6,2,4);}
+
+// ===== ЭТО ПЕРЕНОСИТСЯ В js/render/vehicles.js (CAR_DRAW.fire = drawFireCar) =====
+// Пожарная автоцистерна с лафетным стволом («поливалкой»): кабина-«бескапотник» с белой крышей, «01»
+// и балкой мигалок; кузов с отсеками по бортам и жёлтой полосой; сверху цистерна с люком и мостиком,
+// катушки рукавов; на передке цистерны — поворотный лафет. c.nz — угол ствола относительно машины
+// (0 — вперёд), c.spray — сейчас льёт. Перед — +x.
+const FIRE_NZ={x:-8.5,len:12};   // где стоит лафет (от центра машины) и длина ствола — нужно и для струи
+function fireNozzle(c){          // конец ствола в мировых координатах и куда он смотрит
+  const a=c.a+(c.nz||0),ca=Math.cos(c.a),sa=Math.sin(c.a),bx=c.x+ca*FIRE_NZ.x,by=c.y+sa*FIRE_NZ.x;
+  return{x:bx+Math.cos(a)*FIRE_NZ.len,y:by+Math.sin(a)*FIRE_NZ.len,a};}
+function drawFireCar(c,w,h){
+  const col=c.dead?'#2a2626':c.col,cabL=18,cx=w/2-cabL,bodyE=cx-1,bx=-w/2,bw=bodyE-bx;
+  wheelsOut([w/2-8,-w/2+11,-w/2+20],h,9);
+  ctx.fillStyle='#1d1d20';ctx.fillRect(bodyE-1,-h/2+3,3,h-6);                                    // стык кабины и кузова
+  ctx.fillStyle=shade(col,-.06);rr(bx,-h/2,bw,h,3);ctx.fill();                                    // кузов
+  ctx.fillStyle=col;rr(cx,-h/2,cabL,h,4);ctx.fill();                                              // кабина
+  if(c.dead){ctx.fillStyle='#111';ctx.fillRect(bx+3,-h/2+3,bw-6,h-6);ctx.fillRect(cx+2,-h/2+3,cabL-6,h-6);
+    ctx.fillStyle='#3b3936';ctx.beginPath();ctx.arc(FIRE_NZ.x,0,3,0,7);ctx.fill();ctx.fillRect(FIRE_NZ.x,-1,9,2);   // обгоревший лафет
+    return;}
+  // борта: отсеки с рулонными шторками и жёлтая светоотражающая полоса
+  ctx.fillStyle=shade(col,-.28);ctx.fillRect(bx+2,-h/2,bw-3,2.4);ctx.fillRect(bx+2,h/2-2.4,bw-3,2.4);
+  ctx.fillStyle=shade(col,-.45);for(let x=bx+12;x<bodyE-3;x+=10){ctx.fillRect(x,-h/2,.8,2.4);ctx.fillRect(x,h/2-2.4,.8,2.4);}
+  ctx.fillStyle='#f2c21b';ctx.fillRect(bx+2,-h/2+2.4,bw-3,.7);ctx.fillRect(bx+2,h/2-3.1,bw-3,.7);
+  ctx.fillStyle=shade(col,-.15);ctx.fillRect(bx+2,-h/2+3.1,bw-4,h-6.2);                            // крыша кузова
+  // цистерна: скруглённая «бочка» с бликом, обручами, люком и мостиком
+  const tx0=bx+3,tx1=bodyE-4,th=h-9;
+  ctx.fillStyle=shade(col,.06);rr(tx0,-th/2,tx1-tx0,th,th/2.2);ctx.fill();
+  ctx.fillStyle=shade(col,.32);ctx.fillRect(tx0+3,-th/2+1.6,tx1-tx0-6,1.4);                       // блик по верху
+  ctx.fillStyle=shade(col,-.2);for(const k of[.3,.62])ctx.fillRect(tx0+(tx1-tx0)*k,-th/2+.5,.9,th-1);   // обручи
+  ctx.fillStyle='#5b5f66';for(let x=tx0+4;x<tx0+(tx1-tx0)*.55;x+=2)ctx.fillRect(x,th/2-3.6,1.1,2.4);    // мостик-решётка
+  ctx.fillStyle='#c9ced6';ctx.beginPath();ctx.arc(tx0+(tx1-tx0)*.46,-1.5,2.6,0,7);ctx.fill();          // люк горловины
+  ctx.fillStyle='#8a9098';ctx.beginPath();ctx.arc(tx0+(tx1-tx0)*.46,-1.5,1.5,0,7);ctx.fill();
+  // катушки рукавов на корме
+  for(const s of[-1,1]){ctx.fillStyle='#3a3a3e';ctx.beginPath();ctx.arc(bx+4,s*(h/2-5.5),2.4,0,7);ctx.fill();
+    ctx.strokeStyle='#d9c9a0';ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(bx+4,s*(h/2-5.5),1.4,0,7);ctx.stroke();}
+  // лафетный ствол: площадка, поворотное основание, ствол с насадкой (поворачивается на c.nz)
+  const nx=FIRE_NZ.x;
+  ctx.fillStyle='#2e3136';rr(nx-5,-5.5,10,11,2);ctx.fill();
+  ctx.fillStyle='#4a4e55';ctx.beginPath();ctx.arc(nx,0,4,0,7);ctx.fill();
+  ctx.save();ctx.translate(nx,0);ctx.rotate(c.nz||0);
+  ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(1.5,-.5,FIRE_NZ.len,3);                              // тень ствола
+  ctx.fillStyle='#d5d9de';ctx.fillRect(0,-1.4,FIRE_NZ.len-3,2.8);
+  ctx.fillStyle='#e8b923';ctx.fillRect(FIRE_NZ.len-3.5,-1.9,3.5,3.8);                              // латунная насадка
+  ctx.fillStyle='#9aa1aa';ctx.fillRect(2,-1.4,.8,2.8);ctx.fillRect(5,-1.4,.8,2.8);
+  ctx.restore();
+  ctx.fillStyle='#c8161d';ctx.beginPath();ctx.arc(nx,0,1.8,0,7);ctx.fill();                         // маховик
+  // кабина: белая крыша с «01», балка мигалок, лобовое, бампер, зеркала
+  ctx.fillStyle='#f1f1ee';rr(cx+2,-h/2+2.5,cabL-8,h-5,2);ctx.fill();
+  ctx.fillStyle='#c8161d';ctx.font='bold 6px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.save();ctx.translate(cx+8.6,-h/2+6.5);ctx.rotate(PI/2);ctx.fillText('01',0,0);ctx.restore();
+  ctx.save();ctx.translate(cx+8.6,h/2-6.5);ctx.rotate(-PI/2);ctx.fillText('01',0,0);ctx.restore();
+  ctx.fillStyle='#1c2833';ctx.fillRect(w/2-6,-h/2+2.5,3.2,h-5);                                    // лобовое
+  ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(w/2-5.5,-h/2+4,.8,h/2-5);
+  ctx.fillStyle='#c9ced6';ctx.fillRect(w/2-1.4,-h/2+1.5,1.4,h-3);                                  // хромированный бампер
+  ctx.fillStyle='#0f1012';ctx.fillRect(w/2-7,-h/2-1.8,2.5,1.8);ctx.fillRect(w/2-7,h/2,2.5,1.8);    // зеркала
+  carLights(w,h);
+  const on=c.siren!==false,f=(time*9|0)%2===0;
+  for(let i=0;i<4;i++){const y=-h/2+3+i*(h-6)/4;ctx.fillStyle=!on?'#5a1a1a':(i%2===0)===f?'#ff2a2a':'#fff2f2';ctx.fillRect(cx+2.5,y,3,(h-6)/4-.5);}   // балка мигалок
+  ctx.fillStyle=on&&!f?'#ff2a2a':'#5a1a1a';ctx.fillRect(-w/2,-h/2+7,1.6,2.5);ctx.fillStyle=on&&f?'#ff2a2a':'#5a1a1a';ctx.fillRect(-w/2,h/2-9.5,1.6,2.5);   // задние стробы
+}
+// =====================================================================
+
+// простой седан для сравнения размеров (как обычная машина в игре)
+function drawSedan(c,w,h){ctx.fillStyle=c.col;rr(-w/2,-h/2,w,h,5);ctx.fill();ctx.fillStyle='#1c2833';ctx.fillRect(w*.08,-h/2+3,w*.17,h-6);ctx.fillRect(-w*.34,-h/2+3,w*.12,h-6);
+  ctx.fillStyle=shade(c.col,.15);ctx.fillRect(-w*.22,-h/2+3,w*.3,h-6);carLights(w,h);}
+
+const DRAW={fire:drawFireCar,sedan:drawSedan};
+function drawVehicle(c){
+  const w=c.spec.w,h=c.spec.h;
+  ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);
+  ctx.fillStyle='rgba(0,0,0,.35)';rr(-w/2+3,-h/2+4,w,h,5);ctx.fill();
+  DRAW[c.type](c,w,h);
+  ctx.restore();
+  if(!c.noGlow&&c.type==='fire'&&c.siren&&!c.dead){const f=(time*9|0)%2===0;ctx.fillStyle=f?'rgba(255,40,40,.14)':'rgba(255,240,240,.08)';ctx.beginPath();ctx.arc(c.x,c.y,58,0,7);ctx.fill();}
+}
+
+// струя: капли летят из насадки, расходятся конусом, тормозят и тают; в конце — брызги
+function sprayStep(c,dt){
+  c.drops=c.drops||[];
+  if(c.spray&&!c.dead){const n=fireNozzle(c);
+    for(let i=0;i<4;i++){const a=n.a+(Math.random()-.5)*.09,v=240+Math.random()*40;
+      c.drops.push({x:n.x,y:n.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,life:.42+Math.random()*.12});}}
+  for(const d of c.drops){d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.vx*=1-dt*1.6;d.vy*=1-dt*1.6;}
+  c.drops=c.drops.filter(d=>d.t<d.life);
+}
+function drawSpray(c){
+  for(const d of c.drops||[]){const k=d.t/d.life;
+    ctx.fillStyle='rgba(150,205,255,'+(.75*(1-k))+')';ctx.beginPath();ctx.arc(d.x,d.y,1+k*3.5,0,7);ctx.fill();
+    if(k<.25){ctx.fillStyle='rgba(235,248,255,.8)';ctx.fillRect(d.x-.6,d.y-.6,1.2,1.2);}}
+}
+
+// 7.5 × 2.5 м при 1 м = 10 px
+const FIRE={type:'fire',spec:{w:75,h:25},col:'#c8161d',x:330,y:230,a:0,nz:0,siren:true,spray:true,dead:false,noGlow:true};
+const small=[{...FIRE,noGlow:false,y:525,drops:[]},{type:'sedan',spec:{w:40,h:20},col:'#2f6fd6',x:0,y:555,a:0}];
+let rot=false,last=0;
+const tg=(id,fn)=>document.getElementById(id).onclick=e=>{fn();e.target.classList.toggle('on');};
+tg('bRot',()=>rot=!rot);tg('bSir',()=>{FIRE.siren=small[0].siren=!FIRE.siren;});tg('bDead',()=>{FIRE.dead=small[0].dead=!FIRE.dead;});
+tg('bSpray',()=>{FIRE.spray=small[0].spray=!FIRE.spray;});
+
+function frame(t){
+  const dt=Math.min(.05,(t-last)/1000||0);last=t;time+=dt;
+  ctx.fillStyle='#2b2d31';ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.fillStyle='#3a3c41';ctx.fillRect(0,490,cv.width,100);
+  ctx.fillStyle='#d8d8d8';for(let x=((-time*60)%40);x<cv.width;x+=40)ctx.fillRect(x,539,20,2);
+  FIRE.a=rot?time*.4:0;FIRE.nz=small[0].nz=Math.sin(time*.9)*.6;
+  sprayStep(FIRE,dt);
+  ctx.save();ctx.translate(FIRE.x,FIRE.y);ctx.scale(3,3);ctx.translate(-FIRE.x,-FIRE.y);drawVehicle(FIRE);drawSpray(FIRE);ctx.restore();
+  ctx.font='13px system-ui';ctx.textAlign='center';ctx.fillStyle='#bbb';ctx.fillText('Пожарная автоцистерна с лафетным стволом',330,420);
+  ctx.fillStyle='#777';ctx.fillText('75×25 px · 7.5×2.5 м',330,438);
+  small.forEach((c,i)=>{c.x=((time*70+i*420)%(cv.width+120))-60;drawVehicle(c);});
+  sprayStep(small[0],dt);drawSpray(small[0]);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></body></html>

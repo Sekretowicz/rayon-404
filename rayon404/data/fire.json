@@ -1,0 +1,25 @@
+{
+  "$schema": "schemas/fire.schema.json",
+  "fires": {
+    "per_explosion": [3, 5],
+    "radius_m": [1.2, 2.0],
+    "scatter_m": 3.5,
+    "burn_time_s": [25, 40],
+    "water_to_put_out_s": 0.8,
+    "car_damage_per_s": 30
+  },
+  "burning": {
+    "time_s": 6,
+    "ped_damage_per_s": 14,
+    "player_damage_per_s": 9
+  },
+  "swimming": {
+    "speed": 0.45
+  },
+  "dispatch": {
+    "delay_s": 6,
+    "max_distance_m": 160,
+    "spawn_distance_m": [50, 90],
+    "merge_distance_m": 15
+  }
+}

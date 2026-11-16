@@ -13,6 +13,7 @@
       "additionalProperties": { "type": "number", "minimum": 0 },
       "description": "Веса случайного выбора: ключ → вес (доли не обязаны давать 100)"
     },
+    "pair": { "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 2, "maxItems": 2, "description": "[от, до]" },
     "byStars": { "type": "array", "items": { "type": "number", "minimum": 0 }, "description": "Значение для 0, 1, 2… звёзд розыска (длина = max_stars + 1)" },
     "shooter": {
       "type": "object",

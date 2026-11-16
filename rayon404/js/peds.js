@@ -6,10 +6,12 @@ function killPed(p,byPlayer,vx,vy){
   if(p.dead)return;p.dead=true;p.vx=vx;p.vy=vy;p.dt=0;
   decals.push({k:0,x:p.x+vx*3,y:p.y+vy*3,r:9+R()*6});
   if(R()<.75)cash.push({x:p.x,y:p.y,v:5+(R()*36|0),t:0});
-  if(byPlayer&&!p.bandit&&!(p.gang&&p.angry))addWanted(p.cop?1.6:1);      // за бандитов (и за напавших «Черепов») звёзд не дают
-  if(p.bandit||p.gang){p.aim=false;items.push({x:p.x+vx*2,y:p.y+vy*2,kind:'gun',gun:'pistol',n:6});}
+  if(byPlayer&&!p.bandit&&!(p.gang&&p.angry))addWanted(p.cop?1.6:1,p.cop);      // за бандитов (и за напавших «Черепов») звёзд не дают
+  const gun=isGun(p.gun)?p.gun:'pistol';                                   // у силовика — drop_ammo, у бандита — drop_ammo_criminal (weapons.json)
+  if(p.bandit||p.gang){p.aim=false;items.push({x:p.x+vx*2,y:p.y+vy*2,kind:'gun',gun,n:WEAPONS[gun].dropCrim});}
   if(p.gang&&byPlayer)gangAlert(p.x,p.y,p.fac);
-  if(p.cop){p.cop=false;p.aim=false;items.push({x:p.x+vx*2,y:p.y+vy*2,kind:'gun',gun:'pistol',n:12});}   // у копа выпадает ствол
+  if(p.soldier&&byPlayer)soldierAlarm(p);                                  // убили солдата — поднимается вся часть рядом
+  if(p.cop){p.cop=false;p.aim=false;items.push({x:p.x+vx*2,y:p.y+vy*2,kind:'gun',gun,n:WEAPONS[gun].drop});}   // у копа выпадает ствол
   if(byPlayer&&taxi&&taxi.stage==='ride'&&player.car===taxi.car){taxi.comfort-=40;toast(t('taxi.passenger_angry'),'#ffb27a',2);}
   panic(p.x,p.y,240);
 }
@@ -54,7 +56,7 @@ function punch(){
   for(const p of peds)if(!p.dead&&Math.hypot(p.x-fx,p.y-fy)<20){
     p.hp-=34;const vx=Math.cos(player.a)*3,vy=Math.sin(player.a)*3;
     moveCircle(p,vx*4,vy*4,6);addWanted(.25);
-    if(p.hp<=0)killPed(p,true,vx,vy);else if(p.gang)gangAlert(p.x,p.y,p.fac);else{p.flee=6;p.fx=player.x;p.fy=player.y;panic(p.x,p.y,140);}
+    if(p.hp<=0)killPed(p,true,vx,vy);else if(p.gang)gangAlert(p.x,p.y,p.fac);else if(p.soldier){wantedAtLeast(1);soldierAlarm(p);}else{p.flee=6;p.fx=player.x;p.fy=player.y;panic(p.x,p.y,140);}
     return;
   }
 }

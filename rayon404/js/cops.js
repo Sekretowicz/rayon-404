@@ -2,30 +2,47 @@
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 'use strict';
 // ---------- ПЕШИЕ КОПЫ ----------
-// с двух звёзд копы выходят из машин и стреляют на поражение; звёзды сбросились — идут обратно и уезжают
+// игрок пешком и рядом — копы выходят из машины: с одной звезды бегут задерживать, с двух — стреляют на поражение
+// (с двух выходят и к игроку в машине); звёзды сбросились или на одной звезде игрок уехал — идут обратно и уезжают
 // сколько бойцов выходит из машины этого типа при текущих звёздах
 function crewOf(c){const u=UNITS[c.type]||UNITS.police;return c.type==='army'?c.troops+c.cab:Array.isArray(u.crew)?u.crew[stars()]:u.crew;}
 function deployCops(c,n){
   const ca=Math.cos(c.a),sa=Math.sin(c.a),type=UNITS[c.type]?c.type:'police',u=UNITS[type];
+  let dg=c.called&&u.driverGun&&stars()>=u.driverGun.stars?u.driverGun.gun:null;   // водитель наряда по вызову (первый вышедший) — со своим стволом; у патрульных из трафика — обычный
   c.driver=null;c.copsOut=true;c.vx*=.3;c.vy*=.3;
   for(let i=0,lim=n*2;i<lim&&n>0;i++){   // по очереди с обоих бортов, вдоль машины от кабины к корме
     const sd=i%2?1:-1,along=c.spec.w/2-10-(i>>1)*12,x=c.x+ca*along-sa*(c.spec.h/2+10)*sd,y=c.y+sa*along+ca*(c.spec.h/2+10)*sd;
     if(solidCircle(x,y,7))continue;
-    const p=mkPed(x,y);Object.assign(p,{cop:true,unit:type,uni:type==='police',car:c,hp:u.hp,shirt:u.shirt,cd:COP.react+R()*.6,aim:false,flash:0,det:0,da:0});
+    const p=mkPed(x,y);Object.assign(p,{cop:true,unit:type,uni:type==='police',car:c,hp:u.hp,shirt:u.shirt,gun:dg||u.gun,cd:COP.react+R()*.6,aim:false,flash:0,det:0,da:0});dg=null;
     if(type==='army'){if(c.troops>0)c.troops--;else c.cab--;}   // сначала кузов, потом кабина
     p.a=Math.atan2(player.y-y,player.x-x);peds.push(p);n--;}
 }
 // выстрел пешего стрелка по игроку: S — характеристики (COP или VIG), by — кого пуля не задевает (true — копов, 'bandit' — бандитов)
-function copFire(p,tx,ty,S=COP,by=true){
+// m — множитель урона (у автомата пуля слабее, зато их много)
+function copFire(p,tx,ty,S=COP,by=true,m=1){
+  const wp=WEAPONS[p.gun]||WEAPONS.pistol;
   const base=Math.atan2(ty-p.y,tx-p.x),ca=Math.cos(base),sa=Math.sin(base);
   const mv=player.car?Math.min(1,Math.hypot(player.car.vx,player.car.vy)/4):0,a=base+(R()-.5)*2*S.spread*(1+mv);   // по едущей машине — мажут чаще
-  const x0=p.x+ca*14-sa*1.6,y0=p.y+sa*14+ca*1.6,{x,y,hit}=bulletRay(x0,y0,Math.cos(a),Math.sin(a),S.range+60,by);
-  shotFx(p,x0,y0,x,y,ca,sa);
-  if(hit==='player'){hurtPlayer(S.dmg);puff(x,y,'#9e1414',5,2.5,.35,3);shake=Math.max(shake,4);}
-  else if(hit==='wall')puff(x,y,'#cfc6b0',4,2.5,.3,2.5);
-  else if(hit&&hit.spec){damageCar(hit,S.carDmg);puff(x,y,'#ffe08a',5,3,.2,2);if(hit===player.car)shake=Math.max(shake,3);}
-  else if(hit){hit.hp-=S.dmg*2;puff(x,y,'#9e1414',6,2.5,.35,3.5);if(hit.hp<=0)killPed(hit,false,Math.cos(a)*2,Math.sin(a)*2);}
+  const mz=longGun(p.gun)?22:14,x0=p.x+ca*mz-sa*1.6,y0=p.y+sa*mz+ca*1.6;
+  const rays=pelletRays(wp,x0,y0,a,wp.falloff?wp.range:S.range+60,by);   // дробовик — веер дробин, у остальных одна пуля
+  volleyFx(p,x0,y0,rays,ca,sa);
+  for(const{x,y,hit,a:ra,k}of rays){const q=m*k;
+    if(hit==='player'){hurtPlayer(S.dmg*q);puff(x,y,'#9e1414',5,2.5,.35,3);shake=Math.max(shake,4);}
+    else if(hit==='wall')puff(x,y,'#cfc6b0',4,2.5,.3,2.5);
+    else if(hit&&hit.spec){damageCar(hit,S.carDmg*q);puff(x,y,'#ffe08a',5,3,.2,2);if(hit===player.car)shake=Math.max(shake,3);}
+    else if(hit){hit.hp-=S.dmg*2*q;puff(x,y,'#9e1414',6,2.5,.35,3.5);if(hit.hp<=0)killPed(hit,false,Math.cos(ra)*2,Math.sin(ra)*2);}}
   panic(p.x,p.y,300);
+}
+// стрелок жмёт на спуск: пистолет — одиночный выстрел и пауза S.rate; автомат — очередь из burst патронов
+// с паузой оружия, потом пауза S.rate×pause; кончился магазин — перезарядка. jit — разброс паузы
+function npcShoot(p,tx,ty,S,by,jit){
+  const wp=WEAPONS[p.gun]||WEAPONS.pistol,N=wp.npc;
+  if(!N||!N.burst){copFire(p,tx,ty,S,by,N?N.dmg:1);p.cd=Math.max(S.rate,wp.rate)*(.8+R()*jit);return;}   // одиночными (пистолет, дробовик)
+  if(p.clip==null)p.clip=wp.clip;
+  if(!(p.burst>0))p.burst=N.burst[0]+(R()*(N.burst[1]-N.burst[0]+1)|0);
+  copFire(p,tx,ty,S,by,N.dmg);p.clip--;p.burst--;
+  if(p.clip<=0){p.clip=wp.clip;p.burst=0;p.cd=wp.reload*(1+R()*.3);}
+  else p.cd=p.burst>0?wp.rate:S.rate*N.pause*(.8+R()*jit);
 }
 // шаг пешего копа к точке; упёрся в стену — обходит боком
 function copStep(p,tx,ty,sp,k){
@@ -36,38 +53,51 @@ function copStep(p,tx,ty,sp,k){
 }
 function updCop(p,k){
   p.flash=Math.max(0,p.flash-dt);p.cd-=dt;p.up=onFootBridge(p.x,p.y);
+  if(p.soldier&&soldierCalm(p)){soldierIdle(p,k);return;}   // солдат военной части не в бою — стоит у своих (army.js)
   const c=p.car;
-  if(stars()<2||state!=='play'){p.aim=false;                       // отбой: назад в свою машину
+  if(stars()<1||(stars()<2&&player.car&&Math.hypot(player.car.vx,player.car.vy)>2)||state!=='play'){p.aim=false;  // отбой: назад в свою машину (на 1 звезде — если игрок уехал)
     if(!c||c.dead||c.driver||!cars.includes(c)){p.cop=false;p.e=-1;return;}   // машины нет — дальше просто прохожий
     const d=Math.hypot(c.x-p.x,c.y-p.y);
     if(d<c.spec.h/2+16){p.boarded=true;if(c.type==='army'){if(c.cab<UNITS.army.cab)c.cab++;else c.troops++;}if(!peds.some(q=>q!==p&&q.cop&&!q.dead&&!q.boarded&&q.car===c)){c.driver='ai';c.copsOut=false;c.routeOk=false;}}
     else copStep(p,c.x,c.y,1.4,k);
     return;}
   const tx=player.car?player.car.x:player.x,ty=player.car?player.car.y:player.y,d=Math.hypot(tx-p.x,ty-p.y);
+  // не стреляют, а идут задерживать: на одной звезде — всегда; на двух — если игрок пешком рядом и убрал оружие; с трёх — стреляют
+  const arrest=stars()<2||(stars()===2&&!player.car&&player.gun==='fist'&&d<COP.range*.5);
+  if(arrest){p.aim=false;if(d>16)copStep(p,tx,ty,Math.max(COP.speed,2.3),k);else p.a=Math.atan2(ty-p.y,tx-p.x);return;}   // бегом к игроку, вплотную — задержание
   const see=d<COP.range&&rayClear(p.x,p.y,tx,ty);
   if(see){
     if(!p.aim){p.aim=true;p.cd=Math.max(p.cd,COP.react*.6);}         // заметил — пауза на прицеливание
     p.a=Math.atan2(ty-p.y,tx-p.x);
-    if(d>COP.range*.65)copStep(p,tx,ty,.9,k);                         // подходит, не опуская ствол
-    if(p.cd<=0){copFire(p,tx,ty);p.cd=COP.rate*(.8+R()*.5);}
-  }else{p.aim=false;copStep(p,tx,ty,COP.speed,k);}
+    const wp=WEAPONS[p.gun]||WEAPONS.pistol,rr=wp.falloff?Math.min(COP.range,wp.range):COP.range;   // с дробовиком — подбегает ближе
+    const grab=player.car&&Math.hypot(player.car.vx,player.car.vy)<1.2&&(!p.post||Math.hypot(tx-p.post.x,ty-p.post.y)<RBLK.post);   // машина игрока встала — подходят вплотную вытащить водителя
+    if(grab){if(d>player.car.spec.w/2+12)copStep(p,tx,ty,COP.speed,k);}
+    else if(p.post){if(Math.hypot(p.x-p.post.x,p.y-p.post.y)>6)copStep(p,p.post.x,p.post.y,1.2,k);}   // на блокпосту — стреляет из-за своей машины, не наступает
+    else if(d>rr*(wp.falloff?.3:.65))copStep(p,tx,ty,wp.falloff?1.7:.9,k);  // подходит, не опуская ствол
+    if(p.cd<=0&&d<rr*(wp.falloff?.55:.9))npcShoot(p,tx,ty,COP,true,.5);
+  }else if(p.post){p.aim=false;const dp=Math.hypot(p.x-p.post.x,p.y-p.post.y);   // блокпост: игрока не видно — ждёт на месте
+    if(dp>6)copStep(p,p.post.x,p.post.y,1.4,k);else p.a=Math.atan2(ty-p.y,tx-p.x);}
+  else{p.aim=false;copStep(p,tx,ty,COP.speed,k);}
 }
-function fire(){
+function fire(held){                                // held — кнопка зажата (автоматический огонь)
   const wp=WEAPONS[player.gun],g=player.weapons[player.gun];
   if(!g||player.cd>0||player.rl>0)return;
-  if(g.clip<=0){if(g.ammo>0)startReload();else{toast(t('toast.out_of_ammo'),'#ccc',1);player.cd=.4;}return;}
+  if(g.clip<=0){if(g.ammo>0)startReload();else if(!held){toast(t('toast.out_of_ammo'),'#ccc',1);player.cd=.4;}return;}
   if(mouseAim()){const[wx,wy]=mouseWorld();player.a=Math.atan2(wy-player.y,wx-player.x);}
   else{const t=autoAim(player.a,wp.range);if(t!==null)player.a=t;}
-  g.clip--;player.cd=wp.rate;player.flash=.07;shake=Math.max(shake,2.5);
-  const a=player.a+(R()-.5)*2*wp.spread,dx=Math.cos(a),dy=Math.sin(a);
-  const ca=Math.cos(player.a),sa=Math.sin(player.a),x0=player.x+ca*18-sa*1.6,y0=player.y+sa*18+ca*1.6;   // дуло: в правой руке
-  const{x,y,hit}=bulletRay(x0,y0,dx,dy,wp.range,false);
-  shotFx(player,x0,y0,x,y,ca,sa);
-  if(hit==='wall')puff(x,y,'#cfc6b0',4,2.5,.3,2.5);
-  else if(hit&&hit.spec){damageCar(hit,wp.carDmg);puff(x,y,'#ffe08a',5,3,.2,2);if(hit.police&&(hit.driver==='ai'||hit.copsOut))addWanted(.4);if(hit.gang)gangAlert(hit.x,hit.y,hit.fac);}
-  else if(hit){hit.hp-=wp.dmg;puff(x,y,'#9e1414',6,2.5,.35,3.5);if(!hit.bandit&&!(hit.gang&&hit.angry))addWanted(hit.cop?.6:.25);if(hit.gang)gangAlert(hit.x,hit.y,hit.fac);
-    if(hit.hp<=0)killPed(hit,true,dx*2.5,dy*2.5);else if(!hit.cop&&!hit.bandit&&!hit.gang){hit.flee=6;hit.fx=player.x;hit.fy=player.y;}}
-  if(!(hit&&hit.bandit)&&stars()===0&&peds.some(p=>!p.dead&&Math.hypot(p.x-player.x,p.y-player.y)<wp.noise))addWanted(.15);   // свидетели звонят в полицию
+  g.clip--;player.cd=wp.rate;player.flash=.07;shake=Math.max(shake,wp.auto?1.6:wp.pellets>1?4.5:2.5);
+  const a=player.a+(R()-.5)*2*wp.spread;
+  const ca=Math.cos(player.a),sa=Math.sin(player.a),mz=longGun(player.gun)?24:18,x0=player.x+ca*mz-sa*1.6,y0=player.y+sa*mz+ca*1.6;   // дуло: в правой руке
+  const rays=pelletRays(wp,x0,y0,a,wp.range,false),once=new Set();   // once — за одну цель звёзды и тревога один раз, сколько бы дробин ни попало
+  volleyFx(player,x0,y0,rays,ca,sa);
+  let bandit=false;
+  for(const{x,y,hit,a:ra,k}of rays){const dx=Math.cos(ra),dy=Math.sin(ra),first=hit&&hit!=='wall'&&!once.has(hit);if(first)once.add(hit);
+    if(hit==='wall')puff(x,y,'#cfc6b0',4,2.5,.3,2.5);
+    else if(hit&&hit.spec){damageCar(hit,wp.carDmg*k,true);puff(x,y,'#ffe08a',5,3,.2,2);if(first){if(hit.police&&(hit.driver==='ai'||hit.copsOut)){addWanted(.4);wantedAtLeast(2);}if(hit.gang)gangAlert(hit.x,hit.y,hit.fac);}}
+    else if(hit){if(hit.bandit)bandit=true;hit.hp-=wp.dmg*k;puff(x,y,'#9e1414',6,2.5,.35,3.5);
+      if(first){if(!hit.bandit&&!(hit.gang&&hit.angry)){addWanted(hit.cop?.6:.25);if(hit.cop)wantedAtLeast(2);}if(hit.gang)gangAlert(hit.x,hit.y,hit.fac);if(hit.soldier)soldierAlarm(hit);}
+      if(hit.hp<=0)killPed(hit,true,dx*2.5,dy*2.5);else if(!hit.cop&&!hit.bandit&&!hit.gang){hit.flee=6;hit.fx=player.x;hit.fy=player.y;}}}
+  if(!bandit&&stars()===0&&peds.some(p=>!p.dead&&Math.hypot(p.x-player.x,p.y-player.y)<wp.noise))addWanted(.15);   // свидетели звонят в полицию
   panic(player.x,player.y,wp.noise);
   if(g.clip===0&&g.ammo>0)startReload();
 }
@@ -112,3 +142,11 @@ function drawVestIcon(g,s){g.save();g.scale(s,s);
 function rr0(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fill();}
 // значок пистолета стволом вправо, в начале координат
 function drawPistolIcon(g,s,col){g.save();g.scale(s,s);g.fillStyle=col||'#26262b';g.fillRect(-7,-3,15,4.5);g.fillRect(-7,0,5,7);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(-6,-3,13,1.2);g.restore();}
+// значок автомата стволом вправо: приклад, коробка, рожок, рукоять, ствол; ~28×12 при s=1
+function drawRifleIcon(g,s,col){g.save();g.scale(s,s);g.fillStyle=col||'#26262b';
+  g.beginPath();g.moveTo(-14,-3);g.lineTo(-7,-2.5);g.lineTo(-7,1.5);g.lineTo(-14,3.5);g.closePath();g.fill();
+  g.fillRect(-7,-3,15,4.5);g.fillRect(8,-2,6,2.2);g.fillRect(12,-3.5,1.5,1.5);g.fillRect(-5,1,2.6,4.5);
+  g.beginPath();g.moveTo(0,1.5);g.lineTo(3.5,1.5);g.quadraticCurveTo(4,5,6,7.5);g.lineTo(3,8.5);g.quadraticCurveTo(.8,5.5,0,1.5);g.closePath();g.fill();
+  g.fillStyle=col?'rgba(0,0,0,.25)':'#6b4a2a';g.fillRect(5,-2.6,5,3.6);
+  g.fillStyle='rgba(255,255,255,.25)';g.fillRect(-6,-3,13,1.2);g.restore();}
+function drawGunIcon(g,id,s,col){if(id==='rifle')drawRifleIcon(g,s,col);else if(id==='shotgun')drawShotgunIcon(g,s,col);else drawPistolIcon(g,s,col);}

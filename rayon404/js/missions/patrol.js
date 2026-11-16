@@ -26,7 +26,7 @@ function vigBail(b){                                 // бандиты (патр
   b.crew=0;b.bandit=false;b.gang=false;b.driver=null;b.vx*=.4;b.vy*=.4;b.routeOk=false;
   for(let i=0;i<n;i++){let x=b.x,y=b.y;
     for(let j=0;j<4;j++){const s=spots[(i+j)%4],r=s[2]+10+(i>>2)*12,qx=b.x+s[0]*r,qy=b.y+s[1]*r;if(!solidCircle(qx,qy,7)){x=qx;y=qy;break;}}
-    const p=gang?mkGang(x,y,true,fac):Object.assign(mkPed(x,y),{bandit:true,hp:VIG.hp,cd:VIG.react+R()*.9,aim:false,flash:0,det:0,da:0});
+    const p=gang?mkGang(x,y,true,fac):Object.assign(mkPed(x,y),{bandit:true,gun:banditGun(vig?vig.L:1),hp:VIG.hp,cd:VIG.react+R()*.9,aim:false,flash:0,det:0,da:0});
     p.a=Math.atan2(player.y-y,player.x-x);peds.push(p);}
   if(gang)toast(t('gang_bail.'+fac),FAC[fac].col,1.8);
   else if(vig)toast(t('patrol.bandits_bail'),'#ff8a3a',1.8);
@@ -39,6 +39,6 @@ function updBandit(p,k){                             // пеший бандит:
     if(!p.aim){p.aim=true;p.cd=Math.max(p.cd,VIG.react*.6);}
     p.a=Math.atan2(ty-p.y,tx-p.x);
     if(d>VIG.range*.7)copStep(p,tx,ty,.9,k);else if(d<70)copStep(p,2*p.x-tx,2*p.y-ty,1.2,k);
-    if(p.cd<=0){copFire(p,tx,ty,VIG,'bandit');p.cd=VIG.rate*(.8+R()*.6);}
+    if(p.cd<=0)npcShoot(p,tx,ty,VIG,'bandit',.6);
   }else{p.aim=false;copStep(p,tx,ty,VIG.speed,k);}
 }

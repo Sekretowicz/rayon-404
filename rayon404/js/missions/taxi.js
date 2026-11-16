@@ -45,7 +45,7 @@ let ADDR=null;
 function taxiAddress(c,minD,maxD){                   // случайный дом с адресом в кольце minD..maxD и тротуар перед ним
   if(!ADDR)ADDR=buildings.filter(b=>b.addr);if(!ADDR.length)return null;
   for(let i=0;i<80;i++){const b=ADDR[R()*ADDR.length|0],D=Math.hypot(b.cx-c.x,b.cy-c.y);if(D<minD||D>maxD)continue;
-    const w=sidewalkNear(b.cx,b.cy);if(Math.hypot(w.x-b.cx,w.y-b.cy)>b.rad+(CM?700:U(80)))continue;   // дом в глубине двора без подъезда
+    const w=sidewalkNear(b.cx,b.cy);if(Math.hypot(w.x-b.cx,w.y-b.cy)>b.rad+(CM?700*WS:UM(80)))continue;   // дом в глубине двора без подъезда
     return{x:w.x,y:w.y,b};}
   return null;
 }

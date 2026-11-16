@@ -5,25 +5,31 @@ function drawPed(p,shirt,skin,isPlayer){
   ctx.save();ctx.translate(p.x,p.y);
   if(p.dead){ctx.rotate(p.a+1.2);ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,0,10,5.5,0,0,7);ctx.fill();ctx.fillStyle=skin;ctx.beginPath();ctx.arc(9,0,4,0,7);ctx.fill();ctx.restore();return;}
   ctx.rotate(p.a);
-  const sw=Math.sin(p.step)*4;
+  const sw=Math.sin(p.step)*4,lk=p.unit&&UNITS[p.unit]?UNITS[p.unit].look:p.unit;   // lk — чья форма (у бойцов джипа — армейская)
   ctx.fillStyle='#222';ctx.beginPath();ctx.ellipse(sw,-3.5,3.2,2,0,0,7);ctx.ellipse(-sw,3.5,3.2,2,0,0,7);ctx.fill();
   ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(2,2,6,8,0,0,7);ctx.fill();
   ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,0,5,8,0,0,7);ctx.fill();
-  if(p.unit==='swat'){ctx.fillStyle='#111317';ctx.fillRect(-3.5,-6,7,12);ctx.fillStyle='#3a3f47';ctx.fillRect(-3,-5,1.5,10);}   // бронежилет
-  if(p.unit==='fbi'){ctx.fillStyle='#f2c21b';ctx.fillRect(-4.6,-3.5,1.6,7);}                                     // жёлтое FBI на спине
-  if(p.unit==='army'){ctx.fillStyle='#3a4623';ctx.beginPath();ctx.arc(-2,-4,1.8,0,7);ctx.arc(1.5,4.5,1.6,0,7);ctx.arc(-1,2,1.2,0,7);ctx.fill();}   // камуфляж
+  if(lk==='swat'){ctx.fillStyle='#111317';ctx.fillRect(-3.5,-6,7,12);ctx.fillStyle='#3a3f47';ctx.fillRect(-3,-5,1.5,10);}   // бронежилет
+  if(lk==='fbi'){ctx.fillStyle='#f2c21b';ctx.fillRect(-4.6,-3.5,1.6,7);}                                     // жёлтое FBI на спине
+  if(lk==='army'){ctx.fillStyle='#3a4623';ctx.beginPath();ctx.arc(-2,-4,1.8,0,7);ctx.arc(1.5,4.5,1.6,0,7);ctx.arc(-1,2,1.2,0,7);ctx.fill();   // камуфляж
+    if(!p.aim&&!isPlayer&&isGun(p.gun)){ctx.save();ctx.rotate(-.55);ctx.fillStyle='#1d1d21';ctx.fillRect(-9,-1.1,17,2.2);ctx.fillStyle='#5a3e24';ctx.fillRect(-9,-1.3,5,2.6);ctx.restore();}}   // автомат за спиной на ремне
   if(isPlayer?player.gun!=='fist':p.aim){           // ствол в вытянутой правой руке
-    ctx.fillStyle=skin;ctx.beginPath();ctx.arc(9,2.4,2.8,0,7);ctx.fill();
-    ctx.fillStyle='#1d1d21';ctx.fillRect(9,.8,9,3.2);
-    if(p.flash>0){ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.arc(21,2.4,4.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(20,2.4,2,0,7);ctx.fill();}}
+    const gid=isPlayer?player.gun:p.gun,fx=gid==='shotgun'?28:gid==='rifle'?27:21;   // автомат и дробовик — у плеча, обеими руками
+    if(gid==='shotgun'){ctx.fillStyle='#6b4a2a';ctx.fillRect(-1,1,9,3);ctx.fillStyle='#1d1d21';ctx.fillRect(7,1.2,19,2.4);ctx.fillRect(8,3.3,2.2,2.6);   // приклад, ствол, рукоять
+      ctx.fillStyle='#5a3e24';ctx.fillRect(15,1,6,3.4);                                                                                 // цевьё
+      ctx.fillStyle=skin;ctx.beginPath();ctx.arc(7,3.6,2.6,0,7);ctx.arc(18,1.4,2.4,0,7);ctx.fill();}
+    else if(fx>21){ctx.fillStyle='#1d1d21';ctx.fillRect(1,1.2,23,2.6);ctx.fillRect(10,3.4,2.4,3);ctx.fillStyle='#5a3e24';ctx.fillRect(15,.9,5,3.2);
+      ctx.fillStyle=skin;ctx.beginPath();ctx.arc(7,3.6,2.6,0,7);ctx.arc(16,1.4,2.4,0,7);ctx.fill();}
+    else{ctx.fillStyle=skin;ctx.beginPath();ctx.arc(9,2.4,2.8,0,7);ctx.fill();ctx.fillStyle='#1d1d21';ctx.fillRect(9,.8,9,3.2);}
+    if(p.flash>0){ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.arc(fx,2.4,4.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(fx-1,2.4,2,0,7);ctx.fill();}}
   if(isPlayer&&player.punch>0){ctx.fillStyle=skin;ctx.beginPath();ctx.arc(10+player.punch*20,4,3,0,7);ctx.fill();}
   ctx.fillStyle=skin;ctx.beginPath();ctx.arc(1,0,4.3,0,7);ctx.fill();
   if(isPlayer){ctx.fillStyle='#1a1a1a';ctx.beginPath();ctx.arc(-.5,0,4.4,PI*.5,PI*1.5);ctx.fill();}
   if(p.uni){ctx.fillStyle='#14204a';ctx.beginPath();ctx.arc(0,0,4.6,0,7);ctx.fill();ctx.fillRect(2.5,-3.5,3,7);   // фуражка с козырьком
     ctx.fillStyle='#e3c04a';ctx.fillRect(-.6,-1,1.6,2);}
-  if(p.unit==='swat'){ctx.fillStyle='#16181c';ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();ctx.fillStyle='#4a5a70';ctx.fillRect(2.6,-3,1.6,6);}   // шлем с забралом
-  if(p.unit==='fbi'){ctx.fillStyle='#2b2118';ctx.beginPath();ctx.arc(-.5,0,4.2,PI*.5,PI*1.5);ctx.fill();ctx.fillStyle='#0c0c0e';ctx.fillRect(3.3,-3,1.6,6);}   // причёска и тёмные очки
-  if(p.unit==='army'){ctx.fillStyle='#4f5d33';ctx.beginPath();ctx.arc(0,0,5.2,0,7);ctx.fill();ctx.fillStyle='#3a4623';ctx.beginPath();ctx.arc(-.6,-.6,3,0,7);ctx.fill();}   // каска
+  if(lk==='swat'){ctx.fillStyle='#16181c';ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();ctx.fillStyle='#4a5a70';ctx.fillRect(2.6,-3,1.6,6);}   // шлем с забралом
+  if(lk==='fbi'){ctx.fillStyle='#2b2118';ctx.beginPath();ctx.arc(-.5,0,4.2,PI*.5,PI*1.5);ctx.fill();ctx.fillStyle='#0c0c0e';ctx.fillRect(3.3,-3,1.6,6);}   // причёска и тёмные очки
+  if(lk==='army'){ctx.fillStyle='#4f5d33';ctx.beginPath();ctx.arc(0,0,5.2,0,7);ctx.fill();ctx.fillStyle='#3a4623';ctx.beginPath();ctx.arc(-.6,-.6,3,0,7);ctx.fill();}   // каска
   if(p.gang&&p.fac==='mafia'){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(1.5,1.5,5.8,0,7);ctx.fill();   // шляпа-федора: широкие поля, тулья с лентой
     ctx.fillStyle='#5a534a';ctx.beginPath();ctx.arc(.5,0,5.6,0,7);ctx.fill();
     ctx.fillStyle='#8a1c24';ctx.beginPath();ctx.arc(.5,0,3.7,0,7);ctx.fill();
@@ -42,34 +48,51 @@ function drawMarker(x,y,col,label){
 // неподвижная часть карты: рисуется в тайлы один раз, а не каждый кадр
 const TCOL=[['plaza','#7d7b74'],['sand','#b9a77a'],['hill','#5d6a4c'],['park','#4c8a3a'],['forest','#356b2e'],['lake','#2c5f80']];
 // x0..y1 — область в мировых координатах (по умолчанию вся карта): рисуются только пути её регионов
+// пешеходные мосты над дорогой — поверх машин, под людьми (тень — в тайлах, только на воде)
 function drawFootBridges(L,Rr,Tp,B){
   const R=regionsIn(L,Tp,Rr,B);if(!R.some(r=>r.fbr.size))return;
   ctx.lineJoin='round';ctx.lineCap='butt';
-  ctx.save();ctx.translate(6,8);ctx.strokeStyle='rgba(0,0,0,.28)';for(const r of R)for(const[w,p]of r.fbr){ctx.lineWidth=w+12;ctx.stroke(p);}ctx.restore();   // тень
   ctx.strokeStyle='#55595e';for(const r of R)for(const[w,p]of r.fbr){ctx.lineWidth=w+10;ctx.stroke(p);}   // перила
   ctx.strokeStyle='#bdb6a6';for(const r of R)for(const[w,p]of r.fbr){ctx.lineWidth=w;ctx.stroke(p);}       // настил
   ctx.lineJoin='miter';
 }
+const SHX=8*WS,SHY=10*WS;                             // смещение теней мостов (свет слева сверху)
 function drawStatic(g,x0=0,y0=0,x1=W,y1=W){
-  const R=regionsIn(x0,y0,x1,y1);
-  g.fillStyle='#55604a';g.fill(GROUND);
-  g.fillStyle='#4c8a3a';g.fill(PARKP);
-  g.fillStyle='#2c5f80';g.fill(WATER);
-  for(const[k,c]of TCOL){g.fillStyle=c;for(const r of R)if(r.terr[k])g.fill(r.terr[k]);}
+  const R=regionsIn(x0,y0,x1,y1),full=(op,col)=>{g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation=op;g.fillStyle=col;g.fillRect(0,0,g.canvas.width,g.canvas.height);g.restore();};
+  // 1) сначала одна вода на пустом холсте — тени мостов ложатся только на неё, не на сушу
+  g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,g.canvas.width,g.canvas.height);g.restore();
   g.lineCap='round';g.lineJoin='round';
+  g.fillStyle='#2c5f80';g.fill(WATER);for(const r of R)if(r.terr.lake)g.fill(r.terr.lake);
   g.strokeStyle='#2c5f80';for(const r of R)for(const[w,p]of r.river){g.lineWidth=w;g.stroke(p);}
+  g.globalCompositeOperation='source-atop';g.save();g.translate(SHX,SHY);g.strokeStyle='rgba(0,0,0,.32)';
+  g.lineWidth=2*(UM(26)+SW)+10*WS;g.stroke(BRIDGE);
+  for(const r of R)for(const[hw,p]of r.rbr){g.lineWidth=2*(hw+SW)+10*WS;g.stroke(p);}
+  for(const r of R)for(const M of[r.fbr,r.fbf])for(const[w,p]of M){g.lineWidth=w+10;g.stroke(p);}
+  g.restore();
+  // 2) суша — под воду, снизу вверх (destination-over рисует под уже нарисованным)
+  g.globalCompositeOperation='destination-over';
+  for(let i=TCOL.length-1;i>=0;i--){const[k,c]=TCOL[i];if(k==='lake')continue;g.fillStyle=c;for(const r of R)if(r.terr[k])g.fill(r.terr[k]);}
+  g.fillStyle='#4c8a3a';g.fill(PARKP);
+  g.fillStyle='#55604a';g.fill(GROUND);
+  full('destination-over','#22331f');
+  g.globalCompositeOperation='source-over';
+  // 3) дорожки, дороги; мосты — после обычных дорог, чтобы дорога под мостом не легла поверх него
   g.strokeStyle='#a39d8c';for(const r of R)for(const[w,p]of r.foot){g.lineWidth=w;g.stroke(p);}
-  g.strokeStyle='#7a766c';g.lineWidth=U(12);g.stroke(BANKS);
-  g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=U(96);g.stroke(BRIDGE);
-  g.strokeStyle='#4d5054';for(const r of R)for(const[hw,p]of r.rbr){g.lineWidth=2*(hw+SW)+10;g.stroke(p);}   // мосты: кант-перила
-  g.strokeStyle='#a3a6a9';for(const r of R)for(const[hw,p]of r.roads){g.lineWidth=2*(hw+SW);g.stroke(p);}
-  g.strokeStyle='#76797d';for(const r of R)for(const[hw,p]of r.roads){g.lineWidth=2*hw+4;g.stroke(p);}
-  g.strokeStyle='#36393e';for(const r of R)for(const[hw,p]of r.roads){g.lineWidth=2*hw;g.stroke(p);}
-  g.strokeStyle='#d8d8c8';g.lineWidth=2.5;g.setLineDash([18,16]);for(const r of R)g.stroke(r.dash);g.setLineDash([]);
-  g.strokeStyle='#d9c25a';g.lineWidth=2;for(const r of R)g.stroke(r.ave);
+  g.strokeStyle='#7a766c';g.lineWidth=UM(12);g.stroke(BANKS);
+  const roads=(M,dash,ave,rail)=>{
+    if(rail){g.strokeStyle='#4d5054';for(const r of R)for(const[hw,p]of r[M]){g.lineWidth=2*(hw+SW)+10*WS;g.stroke(p);}}   // мосты: кант-перила
+    g.strokeStyle='#a3a6a9';for(const r of R)for(const[hw,p]of r[M]){g.lineWidth=2*(hw+SW);g.stroke(p);}
+    g.strokeStyle='#76797d';for(const r of R)for(const[hw,p]of r[M]){g.lineWidth=2*hw+4*WS;g.stroke(p);}
+    g.strokeStyle='#36393e';for(const r of R)for(const[hw,p]of r[M]){g.lineWidth=2*hw;g.stroke(p);}
+    const cap=g.lineCap;g.lineCap='butt';g.strokeStyle='#d8d8c8';g.lineWidth=2.5*WS;g.setLineDash([18*WS,16*WS]);for(const r of R)g.stroke(r[dash]);g.setLineDash([]);
+    g.strokeStyle='#d9c25a';g.lineWidth=2*WS;for(const r of R)g.stroke(r[ave]);g.lineCap=cap;};
+  roads('roads','dash','ave',false);
   g.fillStyle='rgba(235,235,235,.55)';for(const r of R)g.fill(r.zeb);
-  g.strokeStyle='#8c8f93';g.lineWidth=3;g.stroke(RAIL);
-  g.lineCap='butt';g.lineJoin='miter';
+  g.strokeStyle='#55595e';for(const r of R)for(const[w,p]of r.fbf){g.lineWidth=w+10;g.stroke(p);}   // мостики на уровне земли: тротуары вдоль мостов, через ручьи
+  g.strokeStyle='#bdb6a6';for(const r of R)for(const[w,p]of r.fbf){g.lineWidth=w;g.stroke(p);}
+  if(R.some(r=>r.rbr.size)){g.lineCap='butt';roads('rbr','bdash','bave',true);}   // концы моста — встык с дорогой, без скруглений поверх неё
+  g.lineCap='butt';g.strokeStyle='#8c8f93';g.lineWidth=3*WS;g.stroke(RAIL);
+  g.lineJoin='miter';
   clipOutside(g);
 }
 // тайлы TPX×TPX экранных пикселей; уровень детализации lv — степень двойки под текущий масштаб
@@ -102,10 +125,10 @@ function drawMap(L,Rr,Tp,B){
   }
   if(CM)return;
   // фонтан на центральной площади
-  ctx.fillStyle='#9aa3a8';ctx.beginPath();ctx.arc(C.x,C.y,U(44),0,7);ctx.fill();
-  ctx.fillStyle='#3f8fc4';ctx.beginPath();ctx.arc(C.x,C.y,U(36),0,7);ctx.fill();
-  ctx.fillStyle='rgba(220,240,255,.7)';for(let i=0;i<6;i++){const a=i/6*2*PI+time*.6,r=U(14+Math.sin(time*3+i)*4);ctx.beginPath();ctx.arc(C.x+Math.cos(a)*r,C.y+Math.sin(a)*r,U(3),0,7);ctx.fill();}
-  ctx.fillStyle='#c9ced1';ctx.beginPath();ctx.arc(C.x,C.y,U(8),0,7);ctx.fill();
+  ctx.fillStyle='#9aa3a8';ctx.beginPath();ctx.arc(C.x,C.y,UM(44),0,7);ctx.fill();
+  ctx.fillStyle='#3f8fc4';ctx.beginPath();ctx.arc(C.x,C.y,UM(36),0,7);ctx.fill();
+  ctx.fillStyle='rgba(220,240,255,.7)';for(let i=0;i<6;i++){const a=i/6*2*PI+time*.6,r=UM(14+Math.sin(time*3+i)*4);ctx.beginPath();ctx.arc(C.x+Math.cos(a)*r,C.y+Math.sin(a)*r,UM(3),0,7);ctx.fill();}
+  ctx.fillStyle='#c9ced1';ctx.beginPath();ctx.arc(C.x,C.y,UM(8),0,7);ctx.fill();
 }
 function draw(){
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#22331f';ctx.fillRect(0,0,cv.width,cv.height);
@@ -118,6 +141,7 @@ function draw(){
     if(d.k===1){ctx.fillStyle='rgba(15,15,15,.32)';ctx.fillRect(d.x-2,d.y-2,4,4);}
     else if(d.k===0){ctx.fillStyle='rgba(120,10,10,.75)';ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,7);ctx.arc(d.x+d.r*.7,d.y-d.r*.4,d.r*.5,0,7);ctx.fill();}
     else{ctx.fillStyle='rgba(10,10,10,.5)';ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,7);ctx.fill();}}
+  drawSpikes(L,Rr,Tp,B);
   // маркеры
   if(mission)drawMarker(mission.x,mission.y,'#2ee66b',t('hud.marker_deliver'));
   if(waypoint)drawMarker(waypoint.x,waypoint.y,'#c45cff',t('hud.marker_waypoint'));
@@ -131,7 +155,7 @@ function draw(){
     if(it.kind==='med'){const b=Math.max(0,Math.sin(time*6))**8*.12;drawHeartIcon(ctx,.95,b);ctx.restore();continue;}   // сердце «бьётся»
     ctx.rotate(Math.sin(time*2+it.x)*.25);
     if(it.kind==='armor')drawVestIcon(ctx,.95);
-    else if(it.kind==='gun')drawPistolIcon(ctx,1.2);
+    else if(it.kind==='gun')drawGunIcon(ctx,it.gun,longGun(it.gun)?1:1.2);
     else{ctx.fillStyle='#5b4a1f';ctx.fillRect(-7,-5,14,10);ctx.fillStyle='#d9b44a';for(let i=0;i<4;i++)ctx.fillRect(-5.5+i*3.2,-3,2,6);}
     ctx.restore();}
   for(const p of peds)if(p.dead)drawPed(p,p.shirt,p.skin);
@@ -172,6 +196,7 @@ function draw(){
     b.pts.forEach((q,i)=>i?ctx.lineTo(q[0]+ox,q[1]+oy):ctx.moveTo(q[0]+ox,q[1]+oy));ctx.closePath();ctx.stroke();}
   for(const p of parts){const a=clamp(p.life/p.ml,0,1);ctx.globalAlpha=a;ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1.6-a*.6),0,7);ctx.fill();}
   ctx.globalAlpha=1;
+  drawFires();drawWater();drawShells();
   for(const t of vigTargets()){const y=t.y-(t.car?30:22)+Math.sin(time*6)*3;   // красный указатель над бандитами
     ctx.fillStyle='#ff3a3a';ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(t.x,y+9);ctx.lineTo(t.x-7,y-3);ctx.lineTo(t.x+7,y-3);ctx.closePath();ctx.fill();ctx.stroke();}
   ctx.lineCap='round';for(const t of tracers){ctx.strokeStyle=`rgba(255,236,170,${clamp(t.life/.09,0,1)*.85})`;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(t.x1,t.y1);ctx.lineTo(t.x2,t.y2);ctx.stroke();}ctx.lineCap='butt';

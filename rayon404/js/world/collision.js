@@ -19,8 +19,10 @@ for(const r of RIVERS)bucketLine(r.pts,r.w/2,'river');
 for(const s of SEG){const m=s.hw+SW;bucket(Math.min(s.x1,s.x2)-m,Math.min(s.y1,s.y2)-m,Math.max(s.x1,s.x2)+m,Math.max(s.y1,s.y2)+m,'cut',Object.assign({},s,{m}));}
 for(const b of buildings){b.ca=Math.cos(b.a);b.sa=Math.sin(b.a);bucket(b.cx-b.rad-4,b.cy-b.rad-4,b.cx+b.rad+4,b.cy+b.rad+4,'bld',b);}
 for(const r of DROADS)bucketLine(r.pts,r.hw,'pave');
+// въезд на автомобильный мост — воронкой: вода у концов моста срезается шире дороги
+for(const r of DROADS)if(r.br)for(const p of[r.pts[0],r.pts[r.pts.length-1]]){const m=(r.hw+SW)*1.6;bucket(p[0]-m,p[1]-m,p[0]+m,p[1]+m,'cut',{x1:p[0],y1:p[1],x2:p[0],y2:p[1],m});}
 // дорожки шире, чем рисуются, — чтобы человек (r≈6) проходил; арки под домами прорезают дом, мосты — воду
-for(const f of FOOTS){bucketLine(f.pts,Math.max(f.w/2,U(9)),f.arch?'arch':'foot');if(f.br)bucketLine(f.pts,Math.max(f.w,U(12))/2+U(4),'fbr');}
+for(const f of FOOTS){bucketLine(f.pts,Math.max(f.w/2,UM(9)),f.arch?'arch':'foot');if(f.over)bucketLine(f.pts,Math.max(f.w,UM(12))/2+UM(4),'fbr');}
 for(const P of BOUND)bucketLine([...P,P[0]],BBUF,'bnd');
 // пересечение горизонтали y с «капсулой» (точки ближе m к отрезку s): [x0, x1] или null. Капсула выпукла — это один отрезок.
 function capsuleRow(s,m,y){
@@ -60,7 +62,7 @@ function buildChunk(i,j){
     const x0=Math.max(cx0,Math.floor((b.cx-b.rad)/RES)),x1=Math.min(cx0+CSC-1,Math.ceil((b.cx+b.rad)/RES)),y0=Math.max(cy0,Math.floor((b.cy-b.rad)/RES)),y1=Math.min(cy0+CSC-1,Math.ceil((b.cy+b.rad)/RES));
     for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const dx=cx*RES+2-b.cx,dy=cy*RES+2-b.cy,lx=Math.abs(dx*b.ca+dy*b.sa),ly=Math.abs(-dx*b.sa+dy*b.ca),k=(cy-cy0)*CSC+cx-cx0;
       if(lx<b.hw&&ly<b.hh)M8[k]=1;else if(lx<b.hw+3&&ly<b.hh+3&&M8[k]===0)M8[k]=3;}}
-  if(!CM)for(let cy=Math.max(cy0,Math.floor((C.y-U(44))/RES));cy<=Math.min(cy0+CSC-1,Math.ceil((C.y+U(44))/RES));cy++)for(let cx=Math.max(cx0,Math.floor((C.x-U(44))/RES));cx<=Math.min(cx0+CSC-1,Math.ceil((C.x+U(44))/RES));cx++)if(Math.hypot(cx*RES+2-C.x,cy*RES+2-C.y)<U(42))M8[(cy-cy0)*CSC+cx-cx0]=1;
+  if(!CM)for(let cy=Math.max(cy0,Math.floor((C.y-UM(44))/RES));cy<=Math.min(cy0+CSC-1,Math.ceil((C.y+UM(44))/RES));cy++)for(let cx=Math.max(cx0,Math.floor((C.x-UM(44))/RES));cx<=Math.min(cx0+CSC-1,Math.ceil((C.x+UM(44))/RES));cx++)if(Math.hypot(cx*RES+2-C.x,cy*RES+2-C.y)<UM(42))M8[(cy-cy0)*CSC+cx-cx0]=1;
   // реальная карта: проезжая часть сквозь дом — арка (дом не твёрдый); асфальт и дорожки — 4, там не растут деревья
   for(const s of it.pave||[])line(s,s.m,k=>{if(M8[k]!==2)M8[k]=4;});
   for(const s of it.foot||[])line(s,s.m,k=>{if(M8[k]===0||M8[k]===2)M8[k]=4;});   // по воде — только по мосту/через трубу
@@ -92,11 +94,11 @@ function maskAt(x,y){
 }
 // для машин: быстрая сетка
 function solidAt(x,y){const m=maskAt(x,y);return m===1||m===2;}
-// для людей: у стен — точная проверка по контуру дома
-function solidPt(x,y){
+// для людей: у стен — точная проверка по контуру дома; swim — вода проходима (игрок плывёт)
+function solidPt(x,y,swim){
   if(x<0||y<0||x>=W||y>=W)return true;const m=maskAt(x,y);
-  if(m===0||m===4)return false;if(m===2)return true;
-  if(!CM&&Math.hypot(x-C.x,y-C.y)<U(42))return true;
+  if(m===0||m===4)return false;if(m===2)return !swim;
+  if(!CM&&Math.hypot(x-C.x,y-C.y)<UM(42))return true;
   const a=BH.get(hkey(Math.floor(x/BHC),Math.floor(y/BHC)));
   if(a)for(const b of a){const dx=x-b.cx,dy=y-b.cy;if(Math.abs(dx*b.ca+dy*b.sa)<b.hw&&Math.abs(-dx*b.sa+dy*b.ca)<b.hh&&(!b.poly||inPoly(b.pts,x,y)))return true;}
   return false;
@@ -109,31 +111,31 @@ function chunkTrees(c){
   const free=(x,y)=>x>=x0&&y>=y0&&x<x0+CSP&&y<y0+CSP&&c.m[(((y/RES)|0)-c.cy0)*CSC+((x/RES)|0)-c.cx0]===0;
   const ok=(x,y,r)=>free(x,y)&&free(x+r*.7,y)&&free(x-r*.7,y)&&free(x,y+r*.7)&&free(x,y-r*.7);
   const sow=(list,per)=>{if(!list)return;const n=Math.round(CSP*CSP/(per*PXM*PXM));
-    for(let k=0;k<n;k++){const x=x0+rnd()*CSP,y=y0+rnd()*CSP,r=U(15+rnd()*11);if(ok(x,y,r)&&list.some(P=>inPoly(P,x,y)))T.push({x,y,r});}};
+    for(let k=0;k<n;k++){const x=x0+rnd()*CSP,y=y0+rnd()*CSP,r=UM(15+rnd()*11);if(ok(x,y,r)&&list.some(P=>inPoly(P,x,y)))T.push({x,y,r});}};
   sow(it.forest,70);sow(it.park,450);
-  for(let k=0;k<10;k++){const x=x0+rnd()*CSP,y=y0+rnd()*CSP,r=U(13+rnd()*10);if(ok(x,y,r/.7)&&roadClear(x,y,U(6)))T.push({x,y,r});}   // дворы
+  for(let k=0;k<10;k++){const x=x0+rnd()*CSP,y=y0+rnd()*CSP,r=UM(13+rnd()*10);if(ok(x,y,r/.7)&&roadClear(x,y,UM(6)))T.push({x,y,r});}   // дворы
   return T;
 }
 // круглый коллайдер: 8 точек по окружности + центр
 const CIRC=[...Array(8)].map((_,i)=>[Math.cos(i*PI/4),Math.sin(i*PI/4)]);
-function solidCircle(x,y,r){if(solidPt(x,y))return true;for(const[u,v]of CIRC)if(solidPt(x+u*r,y+v*r))return true;return false;}
+function solidCircle(x,y,r,swim){if(solidPt(x,y,swim))return true;for(const[u,v]of CIRC)if(solidPt(x+u*r,y+v*r,swim))return true;return false;}
 // движение со скольжением вдоль стен под любым углом
-function moveCircle(o,dx,dy,r){
+function moveCircle(o,dx,dy,r,swim){
   if(!dx&&!dy)return;
-  if(!solidCircle(o.x+dx,o.y+dy,r)){o.x+=dx;o.y+=dy;return;}
+  if(!solidCircle(o.x+dx,o.y+dy,r,swim)){o.x+=dx;o.y+=dy;return;}
   // нормаль стены по точкам окружности: убираем составляющую «в стену» и чуть отталкиваемся
-  let nx=0,ny=0;for(const[u,v]of CIRC)if(solidPt(o.x+u*(r+3),o.y+v*(r+3))){nx-=u;ny-=v;}
+  let nx=0,ny=0;for(const[u,v]of CIRC)if(solidPt(o.x+u*(r+3),o.y+v*(r+3),swim)){nx-=u;ny-=v;}
   const nl=Math.hypot(nx,ny);
-  if(nl>0){nx/=nl;ny/=nl;const into=dx*nx+dy*ny;if(into<0){const tx=dx-nx*into+nx*.5,ty=dy-ny*into+ny*.5;if(!solidCircle(o.x+tx,o.y+ty,r)){o.x+=tx;o.y+=ty;return;}}}
+  if(nl>0){nx/=nl;ny/=nl;const into=dx*nx+dy*ny;if(into<0){const tx=dx-nx*into+nx*.5,ty=dy-ny*into+ny*.5;if(!solidCircle(o.x+tx,o.y+ty,r,swim)){o.x+=tx;o.y+=ty;return;}}}
   const L=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
-  for(const t of[.45,-.45,.9,-.9,1.3,-1.3]){const m=L*Math.cos(t),ax=Math.cos(a+t)*m,ay=Math.sin(a+t)*m;if(!solidCircle(o.x+ax,o.y+ay,r)){o.x+=ax;o.y+=ay;return;}}
-  if(!solidCircle(o.x+dx,o.y,r))o.x+=dx;else if(!solidCircle(o.x,o.y+dy,r))o.y+=dy;
+  for(const t of[.45,-.45,.9,-.9,1.3,-1.3]){const m=L*Math.cos(t),ax=Math.cos(a+t)*m,ay=Math.sin(a+t)*m;if(!solidCircle(o.x+ax,o.y+ay,r,swim)){o.x+=ax;o.y+=ay;return;}}
+  if(!solidCircle(o.x+dx,o.y,r,swim))o.x+=dx;else if(!solidCircle(o.x,o.y+dy,r,swim))o.y+=dy;
 }
 
 // --- деревья: парки, дворы, лесополоса за объездной ---
 const trees=[];
-for(const p of parks){if(p.fountain){for(let i=0;i<8;i++){const a=i/8*2*PI;trees.push({x:p.x+Math.cos(a)*U(66),y:p.y+Math.sin(a)*U(66),r:U(11+srnd()*4)});}continue;}
-  const n=Math.round(p.r*p.r/U(U(2600)));for(let i=0;i<n*3&&n>0;i++){const a=srnd()*2*PI,d=Math.sqrt(srnd())*p.r,x=p.x+Math.cos(a)*d,y=p.y+Math.sin(a)*d;if(roadClear(x,y,U(6))&&!inWater(x,y)&&!solidAt(x,y))trees.push({x,y,r:U(13+srnd()*12)});}}
-for(let i=0,c=0;i<5000&&c<320&&!CM;i++){const x=M+U(40)+srnd()*(W-2*M-U(80)),y=M+U(40)+srnd()*(W-2*M-U(80)),r=U(11+srnd()*10);
-  if(solidAt(x,y)||solidAt(x+r,y)||solidAt(x-r,y)||solidAt(x,y+r)||solidAt(x,y-r)||!roadClear(x,y,U(8))||inWater(x,y))continue;trees.push({x,y,r});c++;}
-for(let i=0,c=0;i<3000&&c<420&&!CM;i++){const x=srnd()*W,y=srnd()*W;if(inBox(x,y,M-U(50))||!inBox(x,y,U(12))||Math.abs(x-riverX(y))<RHW+U(20)||!roadClear(x,y,U(8)))continue;trees.push({x,y,r:U(15+srnd()*13)});c++;}
+for(const p of parks){if(p.fountain){for(let i=0;i<8;i++){const a=i/8*2*PI;trees.push({x:p.x+Math.cos(a)*UM(66),y:p.y+Math.sin(a)*UM(66),r:UM(11+srnd()*4)});}continue;}
+  const n=Math.round(p.r*p.r/UM(UM(2600)));for(let i=0;i<n*3&&n>0;i++){const a=srnd()*2*PI,d=Math.sqrt(srnd())*p.r,x=p.x+Math.cos(a)*d,y=p.y+Math.sin(a)*d;if(roadClear(x,y,UM(6))&&!inWater(x,y)&&!solidAt(x,y))trees.push({x,y,r:UM(13+srnd()*12)});}}
+for(let i=0,c=0;i<5000&&c<320&&!CM;i++){const x=M+UM(40)+srnd()*(W-2*M-UM(80)),y=M+UM(40)+srnd()*(W-2*M-UM(80)),r=UM(11+srnd()*10);
+  if(solidAt(x,y)||solidAt(x+r,y)||solidAt(x-r,y)||solidAt(x,y+r)||solidAt(x,y-r)||!roadClear(x,y,UM(8))||inWater(x,y))continue;trees.push({x,y,r});c++;}
+for(let i=0,c=0;i<3000&&c<420&&!CM;i++){const x=srnd()*W,y=srnd()*W;if(inBox(x,y,M-UM(50))||!inBox(x,y,UM(12))||Math.abs(x-riverX(y))<RHW+UM(20)||!roadClear(x,y,UM(8)))continue;trees.push({x,y,r:UM(15+srnd()*13)});c++;}

@@ -5,23 +5,24 @@
 // ГОРОД: улицы задаются полилиниями, из них строится граф перекрёстков
 // =====================================================================
 let seed=404;function srnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
-const K=1.5,U=v=>v*K;                              // масштаб мира: все размеры карты умножаются на K
+const K=1.5,U=v=>v*K;                              // игровые дистанции (оружие, ИИ, data/*.json) умножаются на K
+const WS=1.5,KM=K*WS,UM=v=>v*KM;                   // масштаб карты: дороги, дома, деревья ещё ×WS — машины и люди прежнего размера, вокруг просторнее
 const CM=window.CITYMAP&&window.CITYMAP.format==='citymap'?window.CITYMAP:null; // реальная карта (CityMap v2) или процедурный город
-const PXM=CM?10:12;                                 // пикселей на метр (машина 40 px)
+const PXM=(CM?10:12)*WS;                            // пикселей на метр карты (машина 40 px — её размер от WS не зависит)
 if(CM)document.getElementById('credit').style.display='block';   // данные OSM: подпись обязательна
-const W=CM?Math.ceil(Math.max(CM.meta.width,CM.meta.height)*PXM/64)*64:4800*K,WORLD=W,M=U(170),SW=U(14),RHW=U(85),EMB=U(52);   // мир, отступ кольцевой, ширина тротуара, полуширина реки, отступ набережной
+const W=CM?Math.ceil(Math.max(CM.meta.width,CM.meta.height)*PXM/64)*64:4800*KM,WORLD=W,M=UM(170),SW=UM(14),RHW=UM(85),EMB=UM(52);   // мир, отступ кольцевой, ширина тротуара, полуширина реки, отступ набережной
 const C={x:W*.3,y:W*.45},RING=[125,470,880].map(U);        // старый центр: площадь с фонтаном и два кольца
 function riverX(y){return W*.6+Math.sin(y/W*PI*1.7+.6)*W*.09-(y-W/2)*.12;}
 const inWater=(x,y)=>Math.abs(x-riverX(y))<RHW;
 const inBox=(x,y,m)=>x>m&&y>m&&x<W-m&&y<W-m;
 const dC=(x,y)=>Math.hypot(x-C.x,y-C.y);
-function warp(x,y,A){const u=x/K,v=y/K;A*=K;return[x+A*Math.sin(v*.0012+1.3)+A*.5*Math.sin((u+v)*.0021),y+A*Math.sin(u*.0014+.7)+A*.5*Math.cos((u-v)*.0019)];}
+function warp(x,y,A){const u=x/KM,v=y/KM;A*=KM;return[x+A*Math.sin(v*.0012+1.3)+A*.5*Math.sin((u+v)*.0021),y+A*Math.sin(u*.0014+.7)+A*.5*Math.cos((u-v)*.0019)];}
 
 const polys=[];   // {pts,hw,pr}  hw — полуширина проезжей части, pr — приоритет при конфликтах
 function addRuns(pts,hw,pr,keep,name){let run=[];const flush=()=>{if(run.length>1)polys.push({pts:run,hw,pr,name});run=[];};for(const p of pts){if(p&&keep(p[0],p[1]))run.push(p);else flush();}flush();}
-function circlePts(cx,cy,r){const n=Math.max(16,Math.round(2*PI*r/U(30))),P=[];for(let i=0;i<=n;i++){const a=i/n*2*PI;P.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]);}return P;}
+function circlePts(cx,cy,r){const n=Math.max(16,Math.round(2*PI*r/UM(30))),P=[];for(let i=0;i<=n;i++){const a=i/n*2*PI;P.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]);}return P;}
 function roundRect(m,r){
-  const x0=m,y0=m,x1=W-m,y1=W-m,P=[],st=U(30);
+  const x0=m,y0=m,x1=W-m,y1=W-m,P=[],st=UM(30);
   const line=(ax,ay,bx,by)=>{const n=Math.max(1,Math.round(Math.hypot(bx-ax,by-ay)/st));for(let i=0;i<n;i++)P.push([ax+(bx-ax)*i/n,ay+(by-ay)*i/n]);};
   const arc=(cx,cy,a0)=>{const n=Math.max(2,Math.round(r*PI/2/st));for(let i=0;i<n;i++){const a=a0+PI/2*i/n;P.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]);}};
   line(x0+r,y0,x1-r,y0);arc(x1-r,y0+r,-PI/2);line(x1,y0+r,x1,y1-r);arc(x1-r,y1-r,0);
@@ -31,10 +32,10 @@ function gridLines(th,S,o1,o2,A,hw,keep,names){let ni=0;
   const d=[Math.cos(th),Math.sin(th)],n=[-d[1],d[0]];
   for(const[u,v,o]of[[d,n,o1],[n,d,o2]])for(let k=-14;k<=14;k++){
     const off=k*S+o,pts=[];
-    for(let t=-W;t<=W;t+=U(30))pts.push(warp(W/2+u[0]*t+v[0]*off,W/2+u[1]*t+v[1]*off,A));
+    for(let t=-W;t<=W;t+=UM(30))pts.push(warp(W/2+u[0]*t+v[0]*off,W/2+u[1]*t+v[1]*off,A));
     const kept=[];pts.forEach((p,i)=>{if(keep(p[0],p[1]))kept.push(i);});
     if(kept.length<3)continue;
-    if(srnd()<.32){const i0=kept[(srnd()*kept.length)|0],len=Math.round(S*(.6+srnd()*.6)/U(30));for(let i=i0;i<Math.min(pts.length,i0+len);i++)pts[i]=null;}
+    if(srnd()<.32){const i0=kept[(srnd()*kept.length)|0],len=Math.round(S*(.6+srnd()*.6)/UM(30));for(let i=i0;i<Math.min(pts.length,i0+len);i++)pts[i]=null;}
     addRuns(pts,hw,0,keep,names[ni++%names.length]);
   }
 }
@@ -49,34 +50,43 @@ if(CM){
     // тоннели пропускаем, кроме арок под домами (building_passage): по ним ходят и ездят
     const arch=p.tunnel==='building_passage',br=!!p.bridge&&p.bridge!=='no';
     if(p.tunnel&&p.tunnel!=='no'&&!arch)continue;
-    if(r.preset==='path'||r.preset==='alley'){FOOTS.push({pts,w:clamp(r.width*PXM*.6,10,U(14)),br,arch});continue;}
+    if(r.preset==='path'||r.preset==='alley'){FOOTS.push({pts,w:clamp(r.width*PXM*.6,10,UM(14)),br,arch});continue;}
     const pr=PR[r.preset];if(pr===undefined)continue;
-    const hw=Math.round(clamp(r.width*PXM/2,U(16),U(60)));
+    const hw=Math.round(clamp(r.width*PXM/2,UM(16),UM(60)));
     DROADS.push({pts,hw,br});
     if(NOCAR[p.service])continue;                    // парковки и заезды рисуем, но машины по ним не ездят
-    polys.push({pts,hw,pr,name:r.name||'',ow:r.direction==='forward'?1:r.direction==='backward'?-1:0});
+    polys.push({pts,hw,pr,br,name:r.name||'',ow:r.direction==='forward'?1:r.direction==='backward'?-1:0});
   }
+  // пешеходный мост над проезжей частью (пересекает дорогу без общей точки) рисуется поверх машин;
+  // остальные — тротуары вдоль автомобильных мостов, мостики через ручьи — лежат на земле, под машинами
+  const bb=P=>{let x0=1e18,y0=1e18,x1=-1e18,y1=-1e18;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1]);}return[x0,y0,x1,y1];};
+  const cross=(p1,p2,q1,q2)=>{const rx=p2[0]-p1[0],ry=p2[1]-p1[1],sx=q2[0]-q1[0],sy=q2[1]-q1[1],den=rx*sy-ry*sx;if(Math.abs(den)<1e-9)return false;
+    const qx=q1[0]-p1[0],qy=q1[1]-p1[1],t=(qx*sy-qy*sx)/den,u=(qx*ry-qy*rx)/den;return t>.01&&t<.99&&u>.01&&u<.99;};
+  const RB=DROADS.map(r=>bb(r.pts));
+  for(const f of FOOTS){if(!f.br)continue;const[a0,b0,a1,b1]=bb(f.pts);
+    f.over=DROADS.some((r,i)=>{const q=RB[i];if(q[0]>a1||q[2]<a0||q[1]>b1||q[3]<b0)return false;
+      for(let k=0;k+1<f.pts.length;k++)for(let m=0;m+1<r.pts.length;m++)if(cross(f.pts[k],f.pts[k+1],r.pts[m],r.pts[m+1]))return true;return false;});}
 }else{
-PERIM=roundRect(M,U(300));
-polys.push({pts:PERIM,hw:U(28),pr:5,name:t('streets.ring_road')});                                             // объездная по краю
-RING.forEach((r,i)=>polys.push({pts:circlePts(C.x,C.y,r),hw:U([24,24,30][i]),pr:4,name:t.list('streets.rings')[i]})); // кольца центра
+PERIM=roundRect(M,UM(300));
+polys.push({pts:PERIM,hw:UM(28),pr:5,name:t('streets.ring_road')});                                             // объездная по краю
+RING.forEach((r,i)=>polys.push({pts:circlePts(C.x,C.y,r),hw:UM([24,24,30][i]),pr:4,name:t.list('streets.rings')[i]})); // кольца центра
 for(let k=0;k<7;k++){                                                           // радиальные проспекты
   const th=k*2*PI/7+.3,long=k===0||k===2||k===4||k===5,P=[];
-  for(let r=RING[0]-U(24);r<=(long?U(3800):RING[2]+U(28));r+=U(30)){const a=th+Math.sin(r/K*.0016)*.13;P.push([C.x+Math.cos(a)*r,C.y+Math.sin(a)*r]);}
-  addRuns(P,U(long?30:26),3,(x,y)=>inBox(x,y,M-U(28)),t.list('streets.avenues')[k]);
+  for(let r=RING[0]-UM(24);r<=(long?UM(3800):RING[2]+UM(28));r+=UM(30)){const a=th+Math.sin(r/KM*.0016)*.13;P.push([C.x+Math.cos(a)*r,C.y+Math.sin(a)*r]);}
+  addRuns(P,UM(long?30:26),3,(x,y)=>inBox(x,y,M-UM(28)),t.list('streets.avenues')[k]);
   const th2=th+PI/7,Q=[];
-  for(let r=RING[1]-U(24);r<=RING[2]+U(28);r+=U(30)){const a=th2+Math.sin(r/K*.0016)*.13;Q.push([C.x+Math.cos(a)*r,C.y+Math.sin(a)*r]);}
-  polys.push({pts:Q,hw:U(22),pr:1,name:t.list('streets.lanes')[k]});
+  for(let r=RING[1]-UM(24);r<=RING[2]+UM(28);r+=UM(30)){const a=th2+Math.sin(r/KM*.0016)*.13;Q.push([C.x+Math.cos(a)*r,C.y+Math.sin(a)*r]);}
+  polys.push({pts:Q,hw:UM(22),pr:1,name:t.list('streets.lanes')[k]});
 }
-for(const sg of[-1,1]){const P=[];for(let y=-U(60);y<=W+U(60);y+=U(30))P.push([riverX(y)+sg*(RHW+EMB),y]);addRuns(P,U(24),2,(x,y)=>inBox(x,y,M-U(28)),t(sg<0?'streets.embankment_west':'streets.embankment_east'));} // набережные
-for(const fy of[.15,.38,.85]){const y=W*fy,rx=riverX(y),P=[];for(let x=rx-RHW-EMB-U(34);x<=rx+RHW+EMB+U(34);x+=U(20))P.push([x,y]);polys.push({pts:P,hw:U(26),pr:3,name:t.list('streets.bridges')[fy<.2?0:fy<.5?1:2]});} // мосты
-gridLines(-.14,U(470),U(120),U(60),45,U(24),(x,y)=>inBox(x,y,M-U(28))&&x<riverX(y)-RHW-EMB+U(28)&&dC(x,y)>RING[2]-U(28),t.list('streets.west')); // западный район
-gridLines(.42,U(440),U(30),U(200),55,U(24),(x,y)=>inBox(x,y,M-U(28))&&x>riverX(y)+RHW+EMB-U(28),t.list('streets.east'));                     // восточный район
+for(const sg of[-1,1]){const P=[];for(let y=-UM(60);y<=W+UM(60);y+=UM(30))P.push([riverX(y)+sg*(RHW+EMB),y]);addRuns(P,UM(24),2,(x,y)=>inBox(x,y,M-UM(28)),t(sg<0?'streets.embankment_west':'streets.embankment_east'));} // набережные
+for(const fy of[.15,.38,.85]){const y=W*fy,rx=riverX(y),P=[];for(let x=rx-RHW-EMB-UM(34);x<=rx+RHW+EMB+UM(34);x+=UM(20))P.push([x,y]);polys.push({pts:P,hw:UM(26),pr:3,name:t.list('streets.bridges')[fy<.2?0:fy<.5?1:2]});} // мосты
+gridLines(-.14,UM(470),UM(120),UM(60),45,UM(24),(x,y)=>inBox(x,y,M-UM(28))&&x<riverX(y)-RHW-EMB+UM(28)&&dC(x,y)>RING[2]-UM(28),t.list('streets.west')); // западный район
+gridLines(.42,UM(440),UM(30),UM(200),55,UM(24),(x,y)=>inBox(x,y,M-UM(28))&&x>riverX(y)+RHW+EMB-UM(28),t.list('streets.east'));                     // восточный район
 }
 
 // --- пересечения полилиний -> узлы и рёбра ---
 function planarize(polys){
-  const NP=[],cuts=polys.map(()=>[]),segs=[],cell=new Map(),CS=U(200);
+  const NP=[],cuts=polys.map(()=>[]),segs=[],cell=new Map(),CS=UM(200);
   polys.forEach((p,pi)=>{for(let i=0;i<p.pts.length-1;i++){const a=p.pts[i],b=p.pts[i+1],k=segs.length;segs.push([pi,i]);
     for(let cx=Math.floor(Math.min(a[0],b[0])/CS);cx<=Math.floor(Math.max(a[0],b[0])/CS);cx++)
       for(let cy=Math.floor(Math.min(a[1],b[1])/CS);cy<=Math.floor(Math.max(a[1],b[1])/CS);cy++){const key=hkey(cx,cy);let arr=cell.get(key);if(!arr)cell.set(key,arr=[]);arr.push(k);}}});
@@ -94,7 +104,7 @@ function planarize(polys){
     n=NP.length;NP.push({x:P[P.length-1][0],y:P[P.length-1][1]});cuts[pi].push({k:P.length-1,n});});
   // слить близкие узлы
   const par=NP.map((_,i)=>i),fnd=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i];}return i;};
-  const MR=U(34),mc=new Map();
+  const MR=UM(34),mc=new Map();
   NP.forEach((p,i)=>{const k=hkey(Math.floor(p.x/MR),Math.floor(p.y/MR));let a=mc.get(k);if(!a)mc.set(k,a=[]);a.push(i);});
   NP.forEach((p,i)=>{const cx=Math.floor(p.x/MR),cy=Math.floor(p.y/MR);for(let j=-1;j<=1;j++)for(let q=-1;q<=1;q++){const a=mc.get(hkey(cx+q,cy+j));if(a)for(const o of a)if(o>i&&Math.hypot(NP[o].x-p.x,NP[o].y-p.y)<MR){const ra=fnd(i),rb=fnd(o);if(ra!==rb)par[rb]=ra;}}});
   const acc=new Map();NP.forEach((p,i)=>{const r=fnd(i);let a=acc.get(r);if(!a)acc.set(r,a={x:0,y:0,n:0,id:0});a.x+=p.x;a.y+=p.y;a.n++;});
@@ -104,7 +114,7 @@ function planarize(polys){
     for(let i=0;i<cs.length-1;i++){const A=nodeOf(cs[i].n),B=nodeOf(cs[i+1].n);if(A===B)continue;
       const pts=[[out[A].x,out[A].y]];for(let v=Math.floor(cs[i].k)+1;v<cs[i+1].k;v++)pts.push(P[v]);pts.push([out[B].x,out[B].y]);
       raw.push({a:A,b:B,pts,hw:p.hw,pr:p.pr,ow:p.ow||0,name:p.name||''});}});
-  return contractShort(out,raw,U(85));
+  return contractShort(out,raw,UM(85));
 }
 const polyLen=P=>{let L=0;for(let k=1;k<P.length;k++)L+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);return L;};
 // стянуть короткие рёбра: несколько перекрёстков вплотную -> один
@@ -132,7 +142,7 @@ function topoGraph(lines,minL){
 }
 
 let NODES=[],EDGES=[],SEG=[],SH=new Map(),ECUM=[],ETOT=0;
-const HC=U(160);
+const HC=UM(160);
 function pointAt(e,s){const c=e.cum,P=e.pts;let i=0;while(i<c.length-2&&c[i+1]<s)i++;const L=(c[i+1]-c[i])||1,t=clamp((s-c[i])/L,0,1),a=P[i],b=P[i+1];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,(b[0]-a[0])/L,(b[1]-a[1])/L];}
 function segD(x,y,s){const dx=s.x2-s.x1,dy=s.y2-s.y1,l2=dx*dx+dy*dy||1,t=clamp(((x-s.x1)*dx+(y-s.y1)*dy)/l2,0,1);return Math.hypot(x-s.x1-dx*t,y-s.y1-dy*t);}
 function forSegsNear(x,y,cb){const cx=Math.floor(x/HC),cy=Math.floor(y/HC);for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const a=SH.get(hkey(cx+i,cy+j));if(a)for(const si of a)cb(SEG[si]);}}
@@ -161,14 +171,14 @@ function makeGraph(NP,raw,opt={}){
     edges.push({a:nid.get(e.a),b:nid.get(e.b),pts:e.pts,hw:e.hw,pr:e.pr,ow:e.ow||0,name:e.name||'',raw:e});});
   edges.forEach((e,i)=>{e.id=i;nodes[e.a].edges.push(i);nodes[e.b].edges.push(i);
     const P=[[nodes[e.a].x,nodes[e.a].y]];
-    for(let k=1;k<e.pts.length-1;k++){const q=e.pts[k],l=P[P.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>U(2))P.push(q);}
-    const Bp=[nodes[e.b].x,nodes[e.b].y];if(P.length>1&&Math.hypot(Bp[0]-P[P.length-1][0],Bp[1]-P[P.length-1][1])<U(2))P.pop();P.push(Bp);
+    for(let k=1;k<e.pts.length-1;k++){const q=e.pts[k],l=P[P.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>UM(2))P.push(q);}
+    const Bp=[nodes[e.b].x,nodes[e.b].y];if(P.length>1&&Math.hypot(Bp[0]-P[P.length-1][0],Bp[1]-P[P.length-1][1])<UM(2))P.pop();P.push(Bp);
     e.pts=P;e.cum=[0];for(let k=1;k<P.length;k++)e.cum.push(e.cum[k-1]+Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]));e.len=e.cum[e.cum.length-1];});
   // радиус перекрёстка: чем острее угол между улицами, тем дальше от центра заканчиваются полосы
   nodes.forEach(n=>{if(n.edges.length<3){n.r=0;return;}let mw=0;const an=[];
-    for(const id of n.edges){const e=edges[id];mw=Math.max(mw,e.hw);const s=Math.min(U(30),e.len*.5),p=pointAt(e,e.a===n.id?s:e.len-s);an.push(Math.atan2(p[1]-n.y,p[0]-n.x));}
+    for(const id of n.edges){const e=edges[id];mw=Math.max(mw,e.hw);const s=Math.min(UM(30),e.len*.5),p=pointAt(e,e.a===n.id?s:e.len-s);an.push(Math.atan2(p[1]-n.y,p[0]-n.x));}
     an.sort((a,b)=>a-b);let mg=9;for(let i=0;i<an.length;i++){const g=i<an.length-1?an[i+1]-an[i]:an[0]+2*PI-an[i];mg=Math.min(mg,g);}
-    n.r=clamp((mw+SW)/Math.tan(Math.max(.25,mg)/2),mw+SW,U(150));});
+    n.r=clamp((mw+SW)/Math.tan(Math.max(.25,mg)/2),mw+SW,UM(150));});
   edges.forEach(e=>{e.ta=Math.min(nodes[e.a].r,e.len*.42);e.tb=Math.min(nodes[e.b].r,e.len*.42);});
   NODES=nodes;EDGES=edges;SEG=[];SH=new Map();
   edges.forEach(e=>{for(let k=0;k<e.pts.length-1;k++){const a=e.pts[k],b=e.pts[k+1],si=SEG.length,m=e.hw+SW+6;
@@ -180,16 +190,16 @@ function makeGraph(NP,raw,opt={}){
 function findConflicts(){
   const order=EDGES.slice().sort((a,b)=>a.pr-b.pr||a.hw-b.hw||a.len-b.len),dead=new Set();
   for(const e of order){let bad=false;
-    for(let s=e.ta+U(12);s<e.len-e.tb-U(12)&&!bad;s+=U(15)){const p=pointAt(e,s);
+    for(let s=e.ta+UM(12);s<e.len-e.tb-UM(12)&&!bad;s+=UM(15)){const p=pointAt(e,s);
       forSegsNear(p[0],p[1],sg=>{if(bad||sg.e===e.id||dead.has(sg.e))return;const f=EDGES[sg.e];
         const L=sg.len||1,dx=sg.x2-sg.x1,dy=sg.y2-sg.y1,t=clamp(((p[0]-sg.x1)*dx+(p[1]-sg.y1)*dy)/(L*L),0,1),px=sg.x1+dx*t,py=sg.y1+dy*t;
-        for(const nn of[f.a,f.b])if(nn===e.a||nn===e.b){const n=NODES[nn];if(Math.hypot(px-n.x,py-n.y)<n.r+U(20))return;} // ближе всего — сам общий перекрёсток
+        for(const nn of[f.a,f.b])if(nn===e.a||nn===e.b){const n=NODES[nn];if(Math.hypot(px-n.x,py-n.y)<n.r+UM(20))return;} // ближе всего — сам общий перекрёсток
         const cs=Math.abs(p[2]*dx/L+p[3]*dy/L);
         if(Math.hypot(p[0]-px,p[1]-py)-e.hw*cs<f.hw+SW*.6)bad=true;});}
     if(bad)dead.add(e.id);}
   return dead;
 }
-if(CM){const PL=topoGraph(polys,U(60));makeGraph(PL.NP,PL.raw,{deadEnds:true,minComp:U(2000)});}   // реальная карта: куски сети от 200 м
+if(CM){const PL=topoGraph(polys,UM(60));makeGraph(PL.NP,PL.raw,{deadEnds:true,minComp:UM(2000)});}   // реальная карта: куски сети от 200 м
 else{const PL=planarize(polys);makeGraph(PL.NP,PL.raw);
   const dead=findConflicts();if(dead.size)makeGraph(PL.NP,EDGES.filter(e=>!dead.has(e.id)).map(e=>e.raw));}
 
@@ -200,8 +210,8 @@ function buildLane(e,dir){const lo=e.ow?0:e.hw*.5;/* одностороннее 
 for(const e of EDGES){e.lane=[buildLane(e,1),buildLane(e,-1)];ETOT+=e.len;ECUM.push(ETOT);}
 function randEdge(){const r=R()*ETOT;let lo=0,hi=ECUM.length-1;while(lo<hi){const m=(lo+hi)>>1;if(ECUM[m]<r)lo=m+1;else hi=m;}return EDGES[lo];}
 function headAt(e,dir,end){const s=(dir>0)===end?e.len-e.tb:e.ta;const p=pointAt(e,s);return Math.atan2(p[3]*dir,p[2]*dir);}
-const NH=new Map();for(const n of NODES)if(n.edges.length>=3){const k=hkey(Math.floor(n.x/U(200)),Math.floor(n.y/U(200)));let a=NH.get(k);if(!a)NH.set(k,a=[]);a.push(n);}
-function nodeClear(x,y){const cx=Math.floor(x/U(200)),cy=Math.floor(y/U(200));for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const a=NH.get(hkey(cx+i,cy+j));if(a)for(const n of a)if(Math.hypot(x-n.x,y-n.y)<n.r+U(24))return false;}return true;}
+const NH=new Map();for(const n of NODES)if(n.edges.length>=3){const k=hkey(Math.floor(n.x/UM(200)),Math.floor(n.y/UM(200)));let a=NH.get(k);if(!a)NH.set(k,a=[]);a.push(n);}
+function nodeClear(x,y){const cx=Math.floor(x/UM(200)),cy=Math.floor(y/UM(200));for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const a=NH.get(hkey(cx+i,cy+j));if(a)for(const n of a)if(Math.hypot(x-n.x,y-n.y)<n.r+UM(24))return false;}return true;}
 
 // --- граф пешеходов ---
 // Реальная карта: дорожки, тропинки, лестницы, мосты и тротуары всех проездов, связанные по общим точкам OSM

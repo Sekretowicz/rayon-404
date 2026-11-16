@@ -308016,7 +308016,7 @@
   },
   {
    "id": "d_236232502",
-   "name": "Промзона",
+   "name": "Военная часть",
    "color": "#d63a84",
    "smooth": false,
    "points": [
@@ -308059,7 +308059,7 @@
    ],
    "props": {
     "osm": "way/236232502",
-    "landuse": "industrial"
+    "landuse": "military"
    }
   },
   {

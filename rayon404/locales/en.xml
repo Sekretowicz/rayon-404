@@ -8,15 +8,16 @@
     <s id="help">
       <b>Phone:</b> drag your finger across the screen to walk or steer — the car goes where you drag. Buttons on the right: <b>ENTER/EXIT</b> and <b>PUNCH/HANDBRAKE</b>.<br/>
       <b>Keyboard:</b> WASD or arrows, <b>E</b> — enter/exit, <b>Space</b> — punch/handbrake.<br/>
-      <b>Zoom:</b> mouse wheel or <b>+</b>/<b>−</b>, on a phone — pinch with two fingers.<br/>
+      <b>Zoom:</b> mouse wheel or <b>+</b>/<b>−</b>, on a phone — pinch with two fingers. <b>Shift</b> — on foot, the wheel switches weapons / zooms again.<br/>
       <b>G</b> — car guide (on a phone — the «CARS» button on the big map).<br/>
       <b>Map:</b> <b>M</b> or tap the minimap. Click the map to set a waypoint.<br/><br/>
       🟩 Bring cars to the green marker for cash.<br/>
       🚕 Get into a yellow <b>taxi</b> and press <b>T</b> (on a phone — the <b>TAXI</b> button) to start a shift: pick up people waving at you and drive them to the address. Fast and without crashes — bigger tips.<br/>
       🚓 Steal a <b>police</b> car and press <b>V</b> (the <b>PATROL</b> button): bandits flee in a car — ram it until they jump out, then finish them. Each level adds one more bandit, and the reward grows: $50, $150, $300, $500…<br/>
-      🔫 There is a <b>pistol</b> near the hospital. Shooting: <b>LMB</b> — towards the cursor, <b>Space</b> or the <b>FIRE</b> button — with auto-aim. <b>Q</b> — switch weapon, <b>R</b> — reload. Gunshots scare people and call the cops.<br/>
-      ⭐ Make trouble and the cops come. From ⭐⭐ they get out of their cars and <b>shoot to kill</b>. Shake them off or drive into the 🟦 <b>paint shop</b> ($100).<br/>
-      Cops standing next to you while you are on foot or stuck — <b>busted</b>.
+      🔫 There is a <b>pistol</b> near the hospital. Shooting: <b>LMB</b> — towards the cursor, <b>Space</b> or the <b>FIRE</b> button — with auto-aim. <b>1</b>–<b>4</b>, <b>Q</b> or the wheel (after <b>Shift</b>) — switch weapon (on a phone — the grey button above <b>FIRE</b> or tap the weapon under the minimap), <b>R</b> — reload. The <b>assault rifle</b> (carried by SWAT, FBI, army and mafia) keeps firing while you hold the button. Gunshots scare people and call the cops. The <b>shotgun</b> fires a fan of six pellets: deadly up close, almost harmless far away. Every police car has one, and a SWAT van has body armor; both are parked at the police station.<br/>
+      ⭐ Make trouble and the cops come. If you are on foot and close, they get out and run to arrest you; from ⭐⭐ they <b>shoot to kill</b> — unless you put your weapon away and they are close: then they arrest you again. Shake them off or drive into the 🟦 <b>paint shop</b> ($100).<br/>
+      🪖 At ⭐⭐⭐⭐⭐⭐ a <b>tank</b> sometimes shows up: only fire can hurt it, it rams and crushes, but never fires. Steal it — the turret follows the cursor, <b>LMB</b> fires the cannon (<b>Space</b> or <b>FIRE</b> — with auto-aim).<br/>
+      <b>Busted</b> if, at ⭐–⭐⭐, a cop reaches you while you hold no weapon, or if your car stops and a cop on foot gets to it. Holding a weapon, or on foot at ⭐⭐⭐+, they don't arrest — they shoot.
     </s>
     <s id="play">LET'S GO</s>
     <s id="map">Map</s>
@@ -50,12 +51,15 @@
     <s id="gang">Gang sports car</s>
     <s id="van">Van</s>
     <s id="police">Police car</s>
-    <s id="lux">Executive sedan</s>
-    <s id="mafia">Mafia car</s>
+    <s id="lux">Limousine</s>
+    <s id="mafia">Mafia limousine</s>
     <s id="taxi">Taxi</s>
     <s id="swat">SWAT truck</s>
     <s id="fbi">FBI SUV</s>
     <s id="army">Army truck</s>
+    <s id="jeep">Army jeep</s>
+    <s id="fire">Fire engine</s>
+    <s id="tank">Tank</s>
   </cars>
 
   <car_roles>
@@ -70,11 +74,16 @@
     <s id="swat">SWAT · from 4★</s>
     <s id="fbi">FBI · from 5★</s>
     <s id="army">Army · 6★</s>
+    <s id="jeep">Army · drives out of the military base</s>
+    <s id="fire">Firefighters · LMB — spray at cursor</s>
+    <s id="tank">Army · sometimes at 6★ · LMB — cannon</s>
   </car_roles>
 
   <weapons>
     <s id="fist">fist</s>
     <s id="pistol">pistol</s>
+    <s id="rifle">assault rifle</s>
+    <s id="shotgun">shotgun</s>
   </weapons>
 
   <gangs>
@@ -103,12 +112,22 @@
 
   <toast>
     <s id="intro">Walk up to a car and press ENTER (E)</s>
+    <s id="tires_popped">Tires blown!</s>
+    <s id="tank_controls">Tank! LMB — fire at the cursor, Space — with auto-aim</s>
+    <s id="tank_coming">They sent a tank after you!</s>
     <s id="car_burning">The car is on fire — GET OUT!</s>
+    <s id="fire_out">Fire is out</s>
+    <s id="on_fire">You are on fire! Jump into the water!</s>
+    <s id="fire_out_water">The fire is out</s>
     <s id="out_of_ammo">Out of ammo</s>
     <s id="ammo_float">+{n} rounds</s>
     <s id="armor_float">+{n} armor</s>
-    <s id="picked_up_touch">Picked up: {weapon} · GUN button — switch</s>
-    <s id="picked_up_keys">Picked up: {weapon} · LMB — fire, Q — switch, R — reload</s>
+    <s id="board_weapon">Found a {weapon} in the car (+{n} rounds)</s>
+    <s id="board_armor">Found body armor in the van</s>
+    <s id="picked_up_touch">Picked up: {weapon} · grey button or tap the weapon under the map — switch</s>
+    <s id="wheel_weapons">Wheel: switch weapon (Shift — back to zoom)</s>
+    <s id="wheel_zoom">Wheel: zoom</s>
+    <s id="picked_up_keys">Picked up: {weapon} · LMB — fire, digits or Q — switch, R — reload</s>
     <s id="cant_exit">Can't get out here</s>
     <s id="no_car">No car nearby</s>
     <s id="car_on_fire">It's on fire!</s>

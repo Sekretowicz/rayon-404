@@ -29,7 +29,24 @@
               "range": { "type": "number", "exclusiveMinimum": 0, "description": "Дальность, px до K" },
               "spread": { "type": "number", "minimum": 0, "description": "Разброс, рад" },
               "noise": { "type": "number", "minimum": 0, "description": "Радиус, в котором выстрел слышат и пугаются, px" },
-              "pickup_ammo": { "type": "integer", "minimum": 0, "description": "Патронов в найденном стволе" }
+              "pickup_ammo": { "type": "integer", "minimum": 0, "description": "Патронов в найденном стволе" },
+              "drop_ammo": { "type": "integer", "minimum": 0, "description": "Патронов в стволе, выпавшем у убитого силовика" },
+              "drop_ammo_criminal": { "type": "integer", "minimum": 0, "description": "Патронов в стволе, выпавшем у бандита или члена банды (по умолчанию — половина drop_ammo)" },
+              "auto": { "type": "boolean", "description": "Автоматический: стреляет, пока зажата кнопка" },
+              "pellets": { "type": "integer", "minimum": 1, "description": "Дробин за выстрел (по умолчанию 1); damage и car_damage — за каждую" },
+              "pellet_step_deg": { "type": "number", "minimum": 0, "description": "Угол между соседними дробинами веера, градусы" },
+              "falloff": { "type": "boolean", "description": "Урон линейно падает с расстояния: полный у дула, ноль на range" },
+              "npc": {
+                "type": "object", "description": "Как этим стреляют противники: очередями (burst и pause_mult) или одиночными (только damage_mult)",
+                "required": ["damage_mult"],
+                "dependentRequired": { "burst": ["pause_mult"], "pause_mult": ["burst"] },
+                "properties": {
+                  "damage_mult": { "type": "number", "minimum": 0, "description": "Урон пули (дробины) — доля от damage стрелка" },
+                  "burst": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 2, "maxItems": 2, "description": "Патронов в очереди: от и до" },
+                  "pause_mult": { "type": "number", "minimum": 0, "description": "Пауза между очередями — fire_interval стрелка, умноженный на это" }
+                },
+                "additionalProperties": false
+              }
             },
             "additionalProperties": false
           }

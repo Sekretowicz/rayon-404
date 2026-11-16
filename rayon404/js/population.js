@@ -2,10 +2,25 @@
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 'use strict';
 let popT=0,copT=0;
+// у полицейского участка вдоль тротуара стоят машины отрядов (law.json › parked_at_station): пустые, без водителя.
+// Угнали или разбили — новая появляется на месте, когда игрок далеко и не видит, как она возникает
+const STATION=(()=>{const e=EDGES[COPS.e],sd=COPS.side,out=[],gap=10;
+  let s=COPS.s-(STATION_TYPES.reduce((v,id)=>v+SPECS[id].w+gap,0)-gap)/2;   // ряд машин — по центру напротив участка
+  for(const type of STATION_TYPES){const sp=SPECS[type];s+=sp.w/2;
+    const p=pointAt(e,clamp(s,e.ta+sp.w/2,e.len-e.tb-sp.w/2)),o=sd*(e.hw-sp.h/2-1);
+    out.push({type,x:p[0]-p[3]*o,y:p[1]+p[2]*o,a:Math.atan2(p[3],p[2])+(sd<0?PI:0)});s+=sp.w/2+gap;}
+  return out;})();
+function stationCars(force){
+  STATION.forEach((st,i)=>{
+    if(cars.some(c=>c.station===i&&!c.dead))return;
+    if(!force&&Math.hypot(st.x-player.x,st.y-player.y)<900)return;
+    if(cars.some(c=>Math.hypot(c.x-st.x,c.y-st.y)<SPECS[st.type].w*.8))return;   // место занято
+    const c=makeCar(st.type,st.x,st.y,st.a,null);c.station=i;cars.push(c);});
+}
 function population(){
   const far=(o,d)=>Math.hypot(o.x-player.x,o.y-player.y)>d;
-  cars=cars.filter(c=>c===player.car||(c.crew>0&&c.bandit)||(!c.gone&&!far(c,c.dead?1300:1900)));
-  peds=peds.filter(p=>p.fare||(p.bandit&&!p.dead)||(!far(p,1500)&&!(p.dead&&p.dt>40)));
+  cars=cars.filter(c=>c===player.car||(c.crew>0&&c.bandit)||c.rb||(c.goal&&!far(c,FIRE.maxD+1900))||(!c.gone&&!far(c,c.dead?1300:1900)));   // пожарная на вызове не исчезает по дороге
+  peds=peds.filter(p=>p.fare||(p.rb&&!p.dead)||(p.bandit&&!p.dead)||(!far(p,1500)&&!(p.dead&&p.dt>40)));
   cash=cash.filter(m=>!far(m,1600));
   items=items.filter(it=>it.home||!far(it,1800));
   if(!player.weapons.pistol&&!items.some(it=>it.home))items.push({x:GUNSPOT.x,y:GUNSPOT.y,kind:'gun',gun:'pistol',n:WEAPONS.pistol.start,home:true});
@@ -15,6 +30,8 @@ function population(){
     if(items.filter(it=>it.kind===kind).length<max&&R()<ch){const r=spawnRoadPos(450,1500);if(r){const s=sidewalkNear(r.x,r.y);items.push({x:s.x,y:s.y,kind,n:1});}}
   const civ=cars.filter(c=>c.driver==='ai'&&!c.police&&!c.bandit&&!c.gang).length;
   for(const f of Object.keys(FAC))if(cars.filter(c=>c.gang&&c.crew>0&&(c.fac||'skull')===f).length<(CM?2:1)&&R()<FAC[f].spawnChance)spawnGangCar(f);   // банды иногда выезжают в город
+  stationCars(false);
+  baseLife();                                        // солдаты и джипы у военной части (army.js)
   for(let i=civ;i<20;i++)spawnCar(720,1400,false);
   const alive=peds.filter(p=>!p.dead).length;
   for(let i=alive;i<38;i++)spawnPed(560,1200);
@@ -25,6 +42,7 @@ function respawn(pos){
   if(player.car){player.car.driver=null;player.car=null;}
   player.x=pos.x;player.y=pos.y;player.hp=100;player.armor=0;wanted=0;starCD=0;calm=0;bustT=0;
   cars=cars.filter(c=>!(c.police&&c.driver==='ai'&&Math.hypot(c.x-pos.x,c.y-pos.y)<1500));
-  peds=peds.filter(p=>!p.cop);tracers=[];
+  resetRoadblocks();peds=peds.filter(p=>!p.cop);tracers=[];
+  if(pos===COPS)stationCars(true);                  // выпустили из участка — машины у входа на месте
   state='play';cam.x=pos.x;cam.y=pos.y;
 }

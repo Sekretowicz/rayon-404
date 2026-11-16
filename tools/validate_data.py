@@ -23,7 +23,7 @@ except ImportError:
     sys.exit("Нужен пакет jsonschema: python -m pip install jsonschema")
 
 DATA = Path(__file__).resolve().parent.parent / "rayon404" / "data"
-FILES = ["vehicles", "weapons", "law", "factions", "peds", "traffic", "pickups"]
+FILES = ["vehicles", "weapons", "law", "factions", "peds", "traffic", "pickups", "fire"]
 
 
 def load_registry(schemas_dir):
@@ -52,9 +52,20 @@ def cross_refs(d):
     if rp is not None and rp not in pal:
         err.append(f"vehicles.json › repaint_palette: нет палитры «{rp}»")
 
-    for k in ("star_cooldown", "cars_by_stars", "foot_cap_by_stars"):
+    mm = law.get("minor_max_stars")
+    if not isinstance(mm, int) or not 0 <= mm <= stars:
+        err.append("law.json › minor_max_stars: целое от 0 до max_stars")
+    for k in ("star_cooldown", "lose_star_after_s", "cars_by_stars", "foot_cap_by_stars"):
         if len(law.get(k, [])) <= stars:
             err.append(f"law.json › {k}: нужно {stars + 1} чисел (от 0 до {stars} звёзд)")
+    rb = law.get("roadblocks")
+    if rb is not None:
+        if len(rb.get("interval_by_stars", [])) <= stars:
+            err.append(f"law.json › roadblocks › interval_by_stars: нужно {stars + 1} чисел")
+        for k in ("distance", "cars"):
+            v = rb.get(k, [])
+            if len(v) != 2 or v[0] > v[1]:
+                err.append(f"law.json › roadblocks › {k}: нужно [от, до]")
     for uid, u in units.items():
         if uid not in veh:
             err.append(f"law.json › units › {uid}: нет машины «{uid}» в vehicles.json")
@@ -83,6 +94,35 @@ def cross_refs(d):
         if f not in gangs:
             err.append(f"traffic.json › street_gangs: нет банды «{f}»")
 
+    weapons = d["weapons"].get("weapons", {})
+    for where, ent in [*((f"law.json › units › {k}", v) for k, v in units.items()),
+                       *((f"factions.json › gangs › {k}", v) for k, v in gangs.items())]:
+        wid = ent.get("weapon", "pistol")
+        if wid not in weapons or weapons[wid].get("melee"):
+            err.append(f"{where} › weapon: нет огнестрельного оружия «{wid}»")
+    for uid, u in units.items():
+        for key, wid in (("driver_weapon", u.get("driver_weapon", {}).get("weapon")), ("on_board", u.get("on_board", {}).get("weapon"))):
+            if wid is not None and (wid not in weapons or weapons[wid].get("melee")):
+                err.append(f"law.json › units › {uid} › {key}: нет огнестрельного оружия «{wid}»")
+    for h in fac.get("bandits", {}).get("heavy_weapons", []):
+        wid = h.get("weapon")
+        if wid not in weapons or weapons[wid].get("melee"):
+            err.append(f"factions.json › bandits › heavy_weapons: нет огнестрельного оружия «{wid}»")
+    for uid in law.get("parked_at_station", []):
+        if uid not in units:
+            err.append(f"law.json › parked_at_station: нет отряда «{uid}»")
+    mb = law.get("military_base")
+    if mb is not None:
+        if mb.get("jeep") not in units:
+            err.append(f"law.json › military_base › jeep: нет отряда «{mb.get('jeep')}»")
+        if "army" not in units:
+            err.append("law.json › military_base: солдаты части — отряд «army», его нет в units")
+        gs = mb.get("group_size", [])
+        if len(gs) != 2 or gs[0] > gs[1] or gs[0] < 1:
+            err.append("law.json › military_base › group_size: нужно [от, до], от ≥ 1")
+    for uid, u in units.items():
+        if "look" in u and u["look"] not in units:
+            err.append(f"law.json › units › {uid} › look: нет отряда «{u['look']}»")
     w = d["pickups"].get("ammo_box", {}).get("weapon")
     if w not in d["weapons"].get("weapons", {}):
         err.append(f"pickups.json › ammo_box: нет оружия «{w}»")

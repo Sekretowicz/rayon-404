@@ -5,8 +5,9 @@
 function dataFail(msg){const d=document.createElement('pre');d.style.cssText='position:fixed;inset:0;z-index:99;margin:0;padding:24px;background:#1a0d0d;color:#ffb3b3;font:15px/1.5 monospace;white-space:pre-wrap;overflow:auto';
   d.textContent='Ошибка в файлах данных (rayon404/data):\n\n'+msg;document.body.appendChild(d);}
 const DATA=await(async()=>{
-  const req={vehicles:['palettes','vehicles'],weapons:['weapons'],law:['max_stars','star_cooldown','cars_by_stars','foot_cap_by_stars','dispatch','default_unit','shooter','units'],
-    factions:['gangs','bandits'],peds:['health','shirts','skins'],traffic:['civilian_cars','street_gangs'],pickups:['medkit','armor','ammo_box']};
+  const req={vehicles:['palettes','vehicles'],weapons:['weapons'],law:['max_stars','star_cooldown','lose_star_after_s','seen_distance','cars_by_stars','foot_cap_by_stars','dispatch','default_unit','shooter','units'],
+    factions:['gangs','bandits'],peds:['health','shirts','skins'],traffic:['civilian_cars','street_gangs'],pickups:['medkit','armor','ammo_box'],
+    fire:['fires','burning','swimming','dispatch']};
   const out={},err=[];
   await Promise.all(Object.keys(req).map(async n=>{
     try{const r=await fetch('data/'+n+'.json',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);out[n]=await r.json();
@@ -89,9 +90,14 @@ const GAME_FILES=[
   'vehicles.js',
   'peds.js',
   'weapons.js',
+  'water.js',
+  'tank.js',
+  'fire.js',
   'cops.js',
   'player.js',
   'spawn.js',
+  'roadblocks.js',
+  'army.js',
   'missions/taxi.js',
   'missions/patrol.js',
   'gangs.js',

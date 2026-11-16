@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gorodok.local/rayon404/data/schemas/fire.schema.json",
+  "title": "Огонь, горение, плавание, вызов пожарных (data/fire.json)",
+  "type": "object",
+  "required": ["fires", "burning", "swimming", "dispatch"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "fires": {
+      "type": "object", "description": "Очаги огня, которые остаются после взрыва машины",
+      "required": ["per_explosion", "radius_m", "scatter_m", "burn_time_s", "water_to_put_out_s", "car_damage_per_s"],
+      "properties": {
+        "per_explosion": { "$ref": "#/$defs/range", "description": "Сколько очагов от одного взрыва [от, до]" },
+        "radius_m": { "$ref": "#/$defs/range", "description": "Радиус очага, м [от, до]" },
+        "scatter_m": { "type": "number", "minimum": 0, "description": "Насколько далеко от остова разбрасывает очаги, м" },
+        "burn_time_s": { "$ref": "#/$defs/range", "description": "Сколько очаг горит сам, с [от, до]" },
+        "water_to_put_out_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд лить полной струёй, чтобы погасить очаг" },
+        "car_damage_per_s": { "type": "number", "minimum": 0, "description": "Урон машине, стоящей в огне, в секунду" }
+      },
+      "additionalProperties": false
+    },
+    "burning": {
+      "type": "object", "description": "Человек вошёл в огонь — загорелся",
+      "required": ["time_s", "ped_damage_per_s", "player_damage_per_s"],
+      "properties": {
+        "time_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько горит, если не потушить (водоём, струя)" },
+        "ped_damage_per_s": { "type": "number", "minimum": 0, "description": "Урон пешеходу в секунду (здоровье — peds.json › health)" },
+        "player_damage_per_s": { "type": "number", "minimum": 0, "description": "Урон игроку в секунду (бронежилет принимает часть)" }
+      },
+      "additionalProperties": false
+    },
+    "swimming": {
+      "type": "object", "description": "Игрок пешком может зайти в воду: огонь гаснет, но идёт медленнее",
+      "required": ["speed"],
+      "properties": { "speed": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Скорость в воде — доля обычной" } },
+      "additionalProperties": false
+    },
+    "dispatch": {
+      "type": "object", "description": "Пожарная машина едет на пожар (машина — vehicles.json › fire)",
+      "required": ["delay_s", "max_distance_m", "spawn_distance_m", "merge_distance_m"],
+      "properties": {
+        "delay_s": { "type": "number", "minimum": 0, "description": "Через сколько секунд после взрыва выезжают" },
+        "max_distance_m": { "type": "number", "exclusiveMinimum": 0, "description": "Пожар дальше от игрока — никто не едет, догорает сам" },
+        "spawn_distance_m": { "$ref": "#/$defs/range", "description": "Где появляется пожарная машина: кольцо вокруг пожара, м (не ближе 0.7 × «от» к игроку; не нашлось места — кольцо вокруг игрока)" },
+        "merge_distance_m": { "type": "number", "minimum": 0, "description": "Взрыв ближе к уже горящему месту — это тот же пожар, вторую машину не шлют" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "range": { "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 2, "maxItems": 2 }
+  }
+}

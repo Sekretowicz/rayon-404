@@ -8,11 +8,12 @@
   "properties": {
     "$schema": { "type": "string" },
     "palettes": {
-      "type": "object", "description": "Именованные наборы цветов: на них ссылаются vehicles.*.colors",
+      "type": "object", "description": "Именованные наборы окрасок: на них ссылаются vehicles.*.colors",
       "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
-      "additionalProperties": { "$ref": "common.schema.json#/$defs/colors" }
+      "additionalProperties": { "$ref": "#/$defs/paints" }
     },
     "repaint_palette": { "$ref": "common.schema.json#/$defs/id", "description": "Палитра для перекраски в гараже" },
+    "instant_explode_overkill": { "type": "number", "minimum": 0, "description": "Две отметки урона: прочность 0 — машина загорается и взрывается через пару секунд; прочность ниже −(эта доля × макс. прочность) — взрывается сразу (добили горящую, мощный удар)" },
     "delivery_reward": {
       "type": "object", "description": "Награда за пригнанную машину: base + per_condition × (прочность / макс.) + steal_bonus",
       "required": ["base", "per_condition"],
@@ -27,6 +28,14 @@
   },
   "additionalProperties": false,
   "$defs": {
+    "paint": {
+      "description": "Окраска: [основной, вторичный] (вторичный — полоса спорткара, крыша лимузина, полосы полиции, шашечки такси…) или один цвет — тогда оба одинаковые",
+      "oneOf": [
+        { "$ref": "common.schema.json#/$defs/color" },
+        { "type": "array", "items": { "$ref": "common.schema.json#/$defs/color" }, "minItems": 2, "maxItems": 2 }
+      ]
+    },
+    "paints": { "type": "array", "items": { "$ref": "#/$defs/paint" }, "minItems": 1, "description": "Список окрасок; повтор = больший вес" },
     "vehicle": {
       "type": "object",
       "required": ["length_m", "width_m", "mass_kg", "health", "max_speed_kmh", "colors", "handling"],
@@ -37,10 +46,41 @@
         "health": { "type": "number", "exclusiveMinimum": 0 },
         "max_speed_kmh": { "type": "number", "exclusiveMinimum": 0, "description": "Макс. скорость, км/ч (по масштабу реальной карты)" },
         "colors": {
-          "description": "Имя палитры из palettes или свой список цветов",
-          "oneOf": [{ "$ref": "common.schema.json#/$defs/id" }, { "$ref": "common.schema.json#/$defs/colors" }]
+          "description": "Имя палитры из palettes или свой список окрасок",
+          "oneOf": [{ "$ref": "common.schema.json#/$defs/id" }, { "$ref": "#/$defs/paints" }]
         },
         "steal_bonus": { "type": "number", "description": "Доплата за угон этой машины" },
+        "fire_only_damage": { "type": "boolean", "description": "Урон только от огня (очаги пожара); пули, взрывы и удары не берут (танк)" },
+        "cannon": {
+          "type": "object", "description": "Пушка танка: стреляет только игрок. Башня поворачивается к курсору, ЛКМ — выстрел туда (Пробел — с автонаведением); снаряд взрывается у курсора или о первое препятствие",
+          "required": ["range_m", "min_range_m", "reload_s", "shell_speed_mps", "blast_radius_m", "car_damage", "player_damage", "push", "turret_speed"],
+          "properties": {
+            "range_m": { "type": "number", "exclusiveMinimum": 0, "description": "Наибольшая дальность выстрела от оси башни, м" },
+            "min_range_m": { "type": "number", "minimum": 0, "description": "Ближе этого снаряд не разрывается (курсор вплотную к танку), м" },
+            "reload_s": { "type": "number", "exclusiveMinimum": 0, "description": "Перезарядка, с" },
+            "shell_speed_mps": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость снаряда, м/с" },
+            "blast_radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Радиус взрыва: люди в нём гибнут, машины получают урон, м" },
+            "car_damage": { "type": "number", "minimum": 0, "description": "Урон машине в центре взрыва (к краю — 40%)" },
+            "player_damage": { "type": "number", "minimum": 0, "description": "Урон игроку пешком в центре взрыва" },
+            "push": { "type": "number", "minimum": 0, "description": "Как сильно взрыв отбрасывает машины (делится на массу), px/кадр" },
+            "turret_speed": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость поворота башни, рад/с" }
+          },
+          "additionalProperties": false
+        },
+        "water_cannon": {
+          "type": "object", "description": "Лафетный ствол (пожарная машина): за рулём ЛКМ — струя в сторону курсора, дальность — до курсора",
+          "required": ["range_m", "min_range_m", "arc_deg", "turn_speed", "car_push", "ped_push", "extinguish_s"],
+          "properties": {
+            "range_m": { "type": "number", "exclusiveMinimum": 0, "description": "Наибольшая дальность струи, м" },
+            "min_range_m": { "type": "number", "minimum": 0, "description": "Наименьшая дальность (курсор вплотную к машине), м" },
+            "arc_deg": { "type": "number", "minimum": 0, "maximum": 180, "description": "Насколько ствол поворачивается в каждую сторону от «вперёд», градусы" },
+            "turn_speed": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость поворота ствола, рад/с" },
+            "car_push": { "type": "number", "minimum": 0, "description": "Как сильно струя толкает машину (делится на массу), px/кадр² при попадании всей струи" },
+            "ped_push": { "type": "number", "minimum": 0, "description": "На сколько px сносит человека за одну каплю" },
+            "extinguish_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд лить на горящую машину, чтобы потушить" }
+          },
+          "additionalProperties": false
+        },
         "handling": {
           "type": "object",
           "required": ["accel", "brake", "turn", "grip", "coast"],
@@ -50,7 +90,8 @@
             "turn": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость поворота, рад/кадр" },
             "grip": { "type": "number", "minimum": 0, "maximum": 1, "description": "Гашение заноса за кадр (меньше — цепче)" },
             "coast": { "type": "number", "minimum": 0, "maximum": 1, "description": "Накат без газа (ближе к 1 — дольше катится)" },
-            "steer": { "type": "number", "minimum": 0, "maximum": 1, "description": "Как быстро руль доходит до упора (1 — мгновенно)" }
+            "steer": { "type": "number", "minimum": 0, "maximum": 1, "description": "Как быстро руль доходит до упора (1 — мгновенно)" },
+            "tracks": { "type": "boolean", "description": "Гусеницы: разворот на месте, шипы не страшны, давит людей даже на малой скорости" }
           },
           "additionalProperties": false
         }

@@ -3,11 +3,14 @@
   "$id": "https://gorodok.local/rayon404/data/schemas/law.schema.json",
   "title": "Полиция и розыск (data/law.json)",
   "type": "object",
-  "required": ["max_stars", "star_cooldown", "cars_by_stars", "foot_cap_by_stars", "dispatch", "default_unit", "shooter", "units"],
+  "required": ["max_stars", "minor_max_stars", "star_cooldown", "cars_by_stars", "foot_cap_by_stars", "dispatch", "default_unit", "shooter", "units"],
   "properties": {
     "$schema": { "type": "string" },
     "max_stars": { "type": "integer", "minimum": 1 },
+    "minor_max_stars": { "type": "integer", "minimum": 0, "description": "Выше скольких звёзд розыск растёт только за тяжкое: убийство силовика или уничтоженную полицейскую/спецтехнику" },
     "star_cooldown": { "$ref": "common.schema.json#/$defs/byStars", "description": "Секунд после получения N-й звезды, пока следующая растёт медленнее" },
+    "lose_star_after_s": { "$ref": "common.schema.json#/$defs/byStars", "description": "Сколько секунд силовики не должны видеть игрока, чтобы снять одну звезду (при 0…max звёздах)" },
+    "seen_distance": { "type": "number", "exclusiveMinimum": 0, "description": "Силовик ближе этого (px до масштаба K) — игрок на виду, звёзды не спадают" },
     "cars_by_stars": { "$ref": "common.schema.json#/$defs/byStars", "description": "Сколько полицейских машин держать рядом" },
     "foot_cap_by_stars": { "$ref": "common.schema.json#/$defs/byStars", "description": "Максимум пеших бойцов" },
     "dispatch": {
@@ -17,13 +20,55 @@
         "properties": {
           "min_stars": { "type": "integer", "minimum": 0 },
           "unit": { "$ref": "common.schema.json#/$defs/id" },
-          "chance": { "$ref": "common.schema.json#/$defs/chance" }
+          "chance": { "$ref": "common.schema.json#/$defs/chance" },
+          "max_active": { "type": "integer", "minimum": 0, "description": "Больше стольких машин этого отряда на карте не бывает (тогда бросок проверяет следующие строки)" },
+          "roadblocks": { "type": "boolean", "description": "false — на блокпосты этот отряд не ставят" }
         },
         "additionalProperties": false
       }
     },
     "default_unit": { "$ref": "common.schema.json#/$defs/id" },
     "shooter": { "$ref": "common.schema.json#/$defs/shooter", "description": "Как стреляют все силовики" },
+    "roadblocks": {
+      "type": "object", "description": "Блокпосты на широких проспектах впереди по ходу машины игрока (нет поля — блокпостов нет)",
+      "required": ["min_stars", "interval_by_stars", "max_active", "min_rank", "min_road_width_m", "wide_street_width_m", "distance", "ahead_angle_deg", "cars", "crew_per_car", "crew_max", "post_radius", "spikes_from_stars", "flat_tire_speed"],
+      "properties": {
+        "min_stars": { "type": "integer", "minimum": 1, "description": "С какого розыска ставят блокпосты" },
+        "interval_by_stars": { "$ref": "common.schema.json#/$defs/byStars", "description": "Секунд между блокпостами при 0…max звёздах" },
+        "max_active": { "type": "integer", "minimum": 1, "description": "Сколько блокпостов стоит одновременно" },
+        "min_rank": { "type": "integer", "minimum": 0, "description": "Ранг дороги: 5 — шоссе/объездная, 4 — кольца, 3 — проспекты и мосты, 2 — набережные, 1 — улицы, 0 — переулки" },
+        "min_road_width_m": { "type": "number", "minimum": 0, "description": "Минимальная ширина проезжей части, м" },
+        "wide_street_width_m": { "type": "number", "minimum": 0, "description": "Или: обычная улица (ранг ≥ 1) не уже этого, м — на реальной карте широкие улицы часто размечены как street" },
+        "distance": { "$ref": "common.schema.json#/$defs/pair", "description": "На каком расстоянии от игрока ставить (px до масштаба K); всегда за краем экрана" },
+        "ahead_angle_deg": { "type": "number", "minimum": 0, "maximum": 180, "description": "Насколько в стороне от курса игрока может быть блокпост, градусы" },
+        "cars": { "$ref": "common.schema.json#/$defs/pair", "description": "Сколько машин поперёк дороги: от и до (точнее — по ширине дороги)" },
+        "crew_per_car": { "type": "integer", "minimum": 0, "description": "Бойцов у одной машины, не больше" },
+        "crew_max": { "type": "integer", "minimum": 0, "description": "Всего бойцов на блокпосту (делятся поровну между машинами)" },
+        "post_radius": { "type": "number", "minimum": 0, "description": "Игрок встал ближе этого к бойцу блокпоста (px до масштаба K) — тот бежит вытаскивать водителя; иначе стреляет из-за машины" },
+        "spikes_from_stars": { "type": "integer", "minimum": 0, "description": "С какого розыска перед машинами кладут шипы" },
+        "flat_tire_speed": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Доля максимальной скорости с пробитыми шинами (до перекраски в гараже)" }
+      },
+      "additionalProperties": false
+    },
+    "military_base": {
+      "type": "object", "description": "Военная часть — район карты с landuse=military (нет такого района или поля — части нет)",
+      "required": ["soldiers", "group_size", "alert_radius", "leash", "jeep", "jeep_chance", "jeep_max", "jeep_near"],
+      "properties": {
+        "soldiers": { "type": "integer", "minimum": 0, "description": "Сколько солдат держать на территории части рядом с игроком" },
+        "group_size": { "$ref": "common.schema.json#/$defs/pair", "description": "Солдаты стоят кучками: от и до человек" },
+        "alert_radius": { "type": "number", "minimum": 0, "description": "Игрок в розыске ближе этого к солдату (px до масштаба K) — тот вступает в бой" },
+        "leash": { "type": "number", "minimum": 0, "description": "Дальше этого от своего места (px до масштаба K) солдат не уходит — возвращается" },
+        "jeep": { "$ref": "common.schema.json#/$defs/id", "description": "Отряд (и машина) военного джипа" },
+        "jeep_chance": { "$ref": "common.schema.json#/$defs/chance", "description": "Шанс за полсекунды, что у части выедет джип" },
+        "jeep_max": { "type": "integer", "minimum": 0, "description": "Больше стольких джипов рядом не бывает" },
+        "jeep_near": { "type": "number", "minimum": 0, "description": "Джипы появляются, только когда игрок ближе этого к части (px)" }
+      },
+      "additionalProperties": false
+    },
+    "parked_at_station": {
+      "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" },
+      "description": "Машины отрядов, припаркованные у полицейского участка (по порядку вдоль тротуара)"
+    },
     "units": {
       "type": "object", "description": "Ключ — id отряда, он же id машины в vehicles.json",
       "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
@@ -34,7 +79,28 @@
           "crew": { "type": "integer", "minimum": 0, "description": "Сколько выходит из машины" },
           "crew_by_stars": { "$ref": "common.schema.json#/$defs/byStars", "description": "Или: сколько выходит при 0…max звёздах" },
           "cab": { "type": "integer", "minimum": 0, "description": "Сидят в кабине (армия)" },
-          "shirt": { "$ref": "common.schema.json#/$defs/color" }
+          "shirt": { "$ref": "common.schema.json#/$defs/color" },
+          "look": { "$ref": "common.schema.json#/$defs/id", "description": "Бойцы одеты как бойцы этого отряда (каска, камуфляж…); по умолчанию — свой id" },
+          "weapon": { "$ref": "common.schema.json#/$defs/id", "description": "Оружие из weapons.json (по умолчанию pistol)" },
+          "driver_weapon": {
+            "type": "object", "description": "Водитель (первый, кто выходит из машины) с min_stars звёзд вооружён другим стволом",
+            "required": ["weapon", "min_stars"],
+            "properties": {
+              "weapon": { "$ref": "common.schema.json#/$defs/id" },
+              "min_stars": { "type": "integer", "minimum": 0 }
+            },
+            "additionalProperties": false
+          },
+          "on_board": {
+            "type": "object", "description": "Что получает игрок, впервые сев в такую машину (у каждой машины — один раз)",
+            "properties": {
+              "weapon": { "$ref": "common.schema.json#/$defs/id", "description": "Ствол из weapons.json; если уже есть — только патроны" },
+              "ammo": { "type": "integer", "minimum": 0, "description": "Сколько патронов к нему" },
+              "armor": { "type": "number", "minimum": 0, "maximum": 100, "description": "Броня: поднимается до этого значения" }
+            },
+            "dependentRequired": { "weapon": ["ammo"] },
+            "additionalProperties": false
+          }
         },
         "oneOf": [{ "required": ["crew"] }, { "required": ["crew_by_stars"] }],
         "additionalProperties": false

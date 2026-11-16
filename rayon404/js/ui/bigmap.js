@@ -15,7 +15,7 @@ function buildOverview(){                          // один раз, при п
   g.lineWidth=1/s;for(const b of buildings){g.beginPath();b.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=b.roof;g.fill();g.strokeStyle=b.edge;g.stroke();}
   BM.ov=c;BM.ovS=s;
   // подписи улиц: для каждого названия — самый длинный участок
-  const best=new Map();for(const e of EDGES)if(e.name&&e.len>U(120)){const o=best.get(e.name);if(!o||e.len>o.len)best.set(e.name,e);}
+  const best=new Map();for(const e of EDGES)if(e.name&&e.len>UM(120)){const o=best.get(e.name);if(!o||e.len>o.len)best.set(e.name,e);}
   BM.labels=[...best.values()].sort((a,b)=>b.len-a.len).map(e=>{const p=pointAt(e,e.len/2);let a=Math.atan2(p[3],p[2]);if(a>PI/2)a-=PI;if(a<-PI/2)a+=PI;return{name:e.name,x:p[0],y:p[1],a,len:e.len};});
 }
 // тайл большой карты: дороги, рельеф и плоские крыши домов в масштабе lv
@@ -84,6 +84,12 @@ function drawBigMap(){
     for(let tx=Math.max(0,Math.floor(-ox/z/ws));tx<=Math.min(Math.ceil(BMX/ws)-1,Math.floor((VW-ox)/z/ws));tx++){
       let t=BMT.get(lv+':'+tx+':'+ty);if(!t&&budget>0){budget--;t=bmTile(lv,tx,ty);}
       if(t){t.used=bmClock;ctx.drawImage(t.c,ox+(tx*ws-1/lv)*z,oy+(ty*ws-1/lv)*z,(ws+2/lv)*z,(ws+2/lv)*z);}}
+  // номера домов: при сильном приближении, только если номер помещается в контур дома
+  {ctx.font='700 10px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.fillStyle='#fff6d8';
+    const x0=BM.x-VW/2/z-UM(60),x1=BM.x+VW/2/z+UM(60),y0=BM.y-VH/2/z-UM(60),y1=BM.y+VH/2/z+UM(60);
+    for(const b of buildings){if(!b.num||b.cx<x0||b.cx>x1||b.cy<y0||b.cy>y1)continue;
+      if(2*Math.min(b.hw,b.hh)*z<13)continue;const tw=ctx.measureText(b.num).width+4;if(2*Math.max(b.hw,b.hh)*z<tw)continue;
+      const sx=ox+b.cx*z,sy=oy+b.cy*z;ctx.strokeText(b.num,sx,sy);ctx.fillText(b.num,sx,sy);}}
   // подписи улиц: только те, что помещаются и не налезают друг на друга
   ctx.font='600 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
   const placed=[];
@@ -103,6 +109,7 @@ function drawBigMap(){
   {const t=taxiTarget();if(t)bmPin(t.x,t.y,'#ffd23a',t.pin);}
   for(const v of vigTargets())if(v.car)bmPin(v.x,v.y,'#ff3a3a',t('map.bandits'));
   if(waypoint)bmPin(waypoint.x,waypoint.y,'#c45cff',t('map.waypoint'));
+  for(const rb of roadblocks)if(!rb.done){ctx.fillStyle=(time*4|0)%2?'#ff3a3a':'#ffd23a';ctx.fillRect(ox+rb.x*z-5,oy+rb.y*z-5,10,10);}
   for(const c of cars)if(c.police&&!c.dead&&c.driver==='ai'){ctx.fillStyle=(time*6|0)%2?'#ff3a3a':'#5a7aff';ctx.beginPath();ctx.arc(ox+c.x*z,oy+c.y*z,3.5,0,7);ctx.fill();}
   {const px=ox+player.x*z,py=oy+player.y*z,a=player.car?player.car.a:player.a;   // игрок — стрелка по направлению
     ctx.save();ctx.translate(px,py);ctx.rotate(a);ctx.fillStyle='#fff';ctx.strokeStyle='#000';ctx.lineWidth=2;

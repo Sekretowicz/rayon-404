@@ -4,7 +4,7 @@
 // банды: fac — 'skull' («Черепа») или 'mafia'; механика общая, параметры и внешность свои
 function mkGang(x,y,angry,fac='skull'){
   const G=FAC[fac].st,sh=FAC[fac].outfits;
-  return Object.assign(mkPed(x,y),{gang:true,fac,angry,hp:G.hp,shirt:sh[R()*sh.length|0],cd:G.react+R()*.9,aim:false,flash:0,det:0,da:0});}
+  return Object.assign(mkPed(x,y),{gang:true,fac,gun:FAC[fac].gun,angry,hp:G.hp,shirt:sh[R()*sh.length|0],cd:G.react+R()*.9,aim:false,flash:0,det:0,da:0});}
 function gangAlert(x,y,fac='skull'){                 // задели банду — злятся все СВОИ рядом, из их тачек выскакивают (чужая банда не вмешивается)
   const G=FAC[fac].st;
   for(const p of peds)if(p.gang&&(p.fac||'skull')===fac&&!p.dead&&Math.hypot(p.x-x,p.y-y)<G.alert){if(!p.angry)p.cd=G.react+R()*.6;p.angry=true;}
@@ -19,7 +19,7 @@ function updGang(p,k){                               // злой бандит: �
     if(!p.aim){p.aim=true;p.cd=Math.max(p.cd,G.react*.6);}
     p.a=Math.atan2(ty-p.y,tx-p.x);
     if(d>G.range*.7)copStep(p,tx,ty,.9,k);else if(d<70)copStep(p,2*p.x-tx,2*p.y-ty,1.2,k);
-    if(p.cd<=0){copFire(p,tx,ty,G,'gang');p.cd=G.rate*(.8+R()*.6);}
+    if(p.cd<=0)npcShoot(p,tx,ty,G,'gang',.6);
   }else{p.aim=false;copStep(p,tx,ty,G.speed,k);}
 }
 function updGangCars(){                              // побили тачку — выскакивают
@@ -28,7 +28,7 @@ function updGangCars(){                              // побили тачку 
 }
 function spawnGangCar(fac='skull'){
   const c=spawnCar(800,1400,false,FAC[fac].car);if(!c)return;
-  c.gang=true;c.fac=fac;c.crew=FAC[fac].crew.min+(R()<FAC[fac].crew.extra_chance);   // мафия ездит плотнее — по трое-четверо
+  c.gang=true;c.fac=fac;c.crew=FAC[fac].crew.min+(R()<FAC[fac].crew.extra_chance);   // сколько в машине — factions.json › crew (мафия — по одному-двое)
 }
 function vigTargets(){
   if(!vig||vig.retry>0)return[];
