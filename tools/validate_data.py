@@ -23,7 +23,7 @@ except ImportError:
     sys.exit("Нужен пакет jsonschema: python -m pip install jsonschema")
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-FILES = ["vehicles", "weapons", "law", "factions", "peds", "traffic", "pickups", "fire", "daytime", "camera"]
+FILES = ["vehicles", "weapons", "law", "factions", "peds", "traffic", "pickups", "fire", "daytime", "camera", "metro"]
 
 
 def load_registry(schemas_dir):
@@ -200,6 +200,9 @@ def check_locales(loc_dir, game_dir, docs):
         need |= {f"weapons.{w}" for w in docs["weapons"].get("weapons", {})}
         for gid in docs["factions"].get("gangs", {}):
             need |= {f"gangs.{gid}", f"gang_bail.{gid}"}
+        for ln in docs["metro"].get("lines", {}).values():
+            need.add(f"metro.line_{ln.get('name')}")
+            need |= {f"metro.{st.get('id')}" for st in ln.get("stations", [])}
         stars = docs["law"].get("max_stars", 0)
         if dkeys.get("wanted.by_stars", ("list", 0))[1] <= stars:
             err.append(f"{dfile}: в <wanted> › by_stars нужно {stars + 1} строк (от 0 до {stars} звёзд)")

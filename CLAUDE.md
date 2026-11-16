@@ -38,6 +38,7 @@ Top-down игра в духе GTA. Без сборки и зависимосте
 | поведение оружия, вид в руках, иконка | `js/weapons.js`, `js/render/world.js`, `drawGunIcon` в `js/cops.js` |
 | ИИ силовиков / выезд отряда | `js/cops.js`, `js/roadblocks.js`, `js/army.js`; `data/law.json › dispatch` |
 | банда | `js/gangs.js` |
+| метро: трасса, станции, поезда | `data/metro.json` (ось и станции в метрах карты), рисование и расписание — `js/metro.js` |
 | текст в игре | только `t('группа.id')`, строку — через `i18n.py set` |
 | новое поле в JSON | ещё схема `data/schemas/*.schema.json`, чтение в `js/data.js`, описание в `data/README.md` |
 | новый JS-файл | `GAME_FILES` в `js/boot.js` (порядок важен) + строка в `js/README.md` |

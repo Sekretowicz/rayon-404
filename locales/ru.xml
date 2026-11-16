@@ -413,4 +413,12 @@
     </list>
   </streets>
 
+
+  <metro>
+    <s id="line_butovo">Бутовская линия</s>
+    <s id="skobelevskaya">Улица Скобелевская</s>
+    <s id="admirala_ushakova">Бульвар Адмирала Ушакова</s>
+    <s id="gorchakova">Улица Горчакова</s>
+    <s id="buninskaya">Бунинская аллея</s>
+  </metro>
 </locale>

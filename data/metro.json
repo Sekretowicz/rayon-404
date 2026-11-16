@@ -1,0 +1,55 @@
+{
+  "$schema": "schemas/metro.schema.json",
+  "lines": {
+    "butovo": {
+      "name": "butovo",
+      "color": "#8fb3e8",
+      "path": [
+        [5248, -60], [5252, 300], [5262, 640], [5278, 860], [5300, 930], [5318, 985],
+        [5318, 1060], [5320, 1180], [5322, 1270], [5310, 1330], [5260, 1375],
+        [5000, 1503], [4900, 1547], [4793, 1594],
+        [4700, 1560], [4600, 1600], [4440, 1660], [4400, 1658], [4221, 1637], [4013, 1601], [3865, 1578], [3740, 1585], [3640, 1625],
+        [3570, 1680], [3480, 1772], [3350, 1905], [3290, 1958], [3165, 2026], [3050, 2058], [2930, 2077], [2860, 2088],
+        [2790, 2105], [2740, 2127], [2690, 2162]
+      ],
+      "stations": [
+        { "id": "skobelevskaya", "at": [5320, 1150] },
+        { "id": "admirala_ushakova", "at": [4990, 1508] },
+        { "id": "gorchakova", "at": [3770, 1582] },
+        { "id": "buninskaya", "at": [3010, 2066] }
+      ]
+    }
+  },
+  "viaduct": {
+    "height_m": 8,
+    "deck_width_m": 12,
+    "track_spacing_m": 5,
+    "pillar_step_m": 28,
+    "pillar_size_m": 2.2,
+    "platform_length_m": 48,
+    "platform_width_m": 4.5,
+    "canopy_height_m": 4.5,
+    "crossover_length_m": 40,
+    "fade_alpha": 0.5
+  },
+  "train": {
+    "sections": 3,
+    "section_length_m": 13.5,
+    "width_m": 3.2,
+    "max_speed_kmh": 60,
+    "accel": 1.1,
+    "decel": 1.2,
+    "dwell_s": 14,
+    "reverse_s": 18,
+    "headway_s": 110,
+    "body": "#e9edf0",
+    "stripe": "#2f6fd6",
+    "roof": "#a9b1b8",
+    "front": "#33414f"
+  },
+  "lights": {
+    "headlight": { "range_m": 26, "spread_deg": 22, "color": "#fff1c4" },
+    "window": { "radius_m": 4, "color": "#ffe6a8" },
+    "platform": { "radius_m": 9, "color": "#d8e4ff", "step_m": 16 }
+  }
+}

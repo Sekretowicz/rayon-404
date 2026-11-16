@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gorodok.local/data/schemas/metro.schema.json",
+  "title": "Лёгкое метро на эстакаде (data/metro.json)",
+  "type": "object",
+  "required": ["lines", "viaduct", "train", "lights"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "lines": {
+      "description": "Линии по id карты из maps/maps.json (на карте без линии метро нет)",
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["name", "color", "path", "stations"],
+        "properties": {
+          "name": { "$ref": "common.schema.json#/$defs/id", "description": "Название линии — строка metro.line_<name> в locales" },
+          "color": { "$ref": "common.schema.json#/$defs/color", "description": "Цвет линии: полоса на навесах станций, линия на карте" },
+          "path": {
+            "description": "Ось эстакады, метры карты [x, y] (x на восток, y на юг). Первая точка — откуда приходят поезда (можно за краем карты), последняя — конец тупика за конечной станцией",
+            "type": "array", "minItems": 2,
+            "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+          },
+          "stations": {
+            "description": "Станции по порядку от начала пути; последняя — конечная (поезда оборачиваются в тупике за ней)",
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["id", "at"],
+              "properties": {
+                "id": { "$ref": "common.schema.json#/$defs/id", "description": "Название — строка metro.<id> в locales" },
+                "at": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "Середина платформы, метры карты (берётся ближайшая точка оси)" }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "viaduct": {
+      "description": "Эстакада и станции. Ширины и длины — в метрах масштаба машин (как length_m в vehicles.json)",
+      "type": "object",
+      "required": ["height_m", "deck_width_m", "track_spacing_m", "pillar_step_m", "pillar_size_m", "platform_length_m", "platform_width_m", "canopy_height_m", "crossover_length_m", "fade_alpha"],
+      "properties": {
+        "height_m": { "type": "number", "exclusiveMinimum": 0, "description": "Высота пути над землёй (для перспективы и тени)" },
+        "deck_width_m": { "type": "number", "exclusiveMinimum": 0, "description": "Ширина пролётного строения" },
+        "track_spacing_m": { "type": "number", "exclusiveMinimum": 0, "description": "Между осями двух путей" },
+        "pillar_step_m": { "type": "number", "exclusiveMinimum": 0, "description": "Шаг опор, метры карты" },
+        "pillar_size_m": { "type": "number", "exclusiveMinimum": 0, "description": "Толщина опоры" },
+        "platform_length_m": { "type": "number", "exclusiveMinimum": 0 },
+        "platform_width_m": { "type": "number", "exclusiveMinimum": 0, "description": "Боковые платформы — по одной с каждой стороны" },
+        "canopy_height_m": { "type": "number", "minimum": 0, "description": "Навес над платформой выше пути на столько" },
+        "crossover_length_m": { "type": "number", "exclusiveMinimum": 0, "description": "Съезд с пути на путь в тупике за конечной" },
+        "fade_alpha": { "type": "number", "minimum": 0, "maximum": 1, "description": "Прозрачность эстакады, когда игрок под ней (1 — не просвечивает)" }
+      },
+      "additionalProperties": false
+    },
+    "train": {
+      "description": "Поезд: сочленённый, из нескольких секций",
+      "type": "object",
+      "required": ["sections", "section_length_m", "width_m", "max_speed_kmh", "accel", "decel", "dwell_s", "reverse_s", "headway_s", "body", "stripe", "roof", "front"],
+      "properties": {
+        "sections": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "section_length_m": { "type": "number", "exclusiveMinimum": 0 },
+        "width_m": { "type": "number", "exclusiveMinimum": 0 },
+        "max_speed_kmh": { "type": "number", "exclusiveMinimum": 0 },
+        "accel": { "type": "number", "exclusiveMinimum": 0, "description": "Разгон, м/с²" },
+        "decel": { "type": "number", "exclusiveMinimum": 0, "description": "Торможение, м/с²" },
+        "dwell_s": { "type": "number", "minimum": 0, "description": "Стоянка на станции с открытыми дверями" },
+        "reverse_s": { "type": "number", "minimum": 0, "description": "Стоянка в тупике перед обратным рейсом" },
+        "headway_s": { "type": "number", "exclusiveMinimum": 0, "description": "Интервал между поездами" },
+        "body": { "$ref": "common.schema.json#/$defs/color" },
+        "stripe": { "$ref": "common.schema.json#/$defs/color", "description": "Полоса вдоль борта" },
+        "roof": { "$ref": "common.schema.json#/$defs/color" },
+        "front": { "$ref": "common.schema.json#/$defs/color", "description": "Лобовое стекло и маска кабины" }
+      },
+      "additionalProperties": false
+    },
+    "lights": {
+      "description": "Огни ночью",
+      "type": "object",
+      "required": ["headlight", "window", "platform"],
+      "properties": {
+        "headlight": {
+          "type": "object", "required": ["range_m", "spread_deg", "color"],
+          "properties": { "range_m": { "type": "number", "exclusiveMinimum": 0 }, "spread_deg": { "type": "number", "exclusiveMinimum": 0 }, "color": { "$ref": "common.schema.json#/$defs/color" } },
+          "additionalProperties": false
+        },
+        "window": {
+          "type": "object", "required": ["radius_m", "color"],
+          "properties": { "radius_m": { "type": "number", "exclusiveMinimum": 0 }, "color": { "$ref": "common.schema.json#/$defs/color" } },
+          "additionalProperties": false
+        },
+        "platform": {
+          "type": "object", "required": ["radius_m", "color", "step_m"],
+          "properties": { "radius_m": { "type": "number", "exclusiveMinimum": 0 }, "color": { "$ref": "common.schema.json#/$defs/color" }, "step_m": { "type": "number", "exclusiveMinimum": 0, "description": "Шаг фонарей вдоль платформы" } },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
