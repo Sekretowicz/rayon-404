@@ -71,9 +71,10 @@ def match(o, cond):
 
 
 def main(argv):
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     if len(argv) < 2:
         sys.exit(__doc__)
-    sys.stdout.reconfigure(encoding="utf-8")
     full = "--full" in argv
     only = argv[argv.index("--in") + 1] if "--in" in argv else None
     args = [a for i, a in enumerate(argv) if a not in ("--full", "--in") and (i == 0 or argv[i - 1] != "--in")]

@@ -1,0 +1,43 @@
+# Утилиты
+
+Все — Python 3 без сборки. `validate_data.py` требует `python -m pip install jsonschema`.
+В консоли Windows кириллица видна правильно, если задан `PYTHONIOENCODING=utf-8`
+(утилиты ниже переключают вывод в UTF-8 сами).
+
+| Файл | Что делает |
+|---|---|
+| `new.py` | машины, оружие, банды, отряды: `add` по образцу (`--from`), `set`, `get`, `list`, `rm` — с переводами и трафиком |
+| `i18n.py` | строки переводов: `get`, `group`, `find`, `set`, `rm`, `mv`, `missing` |
+| `mapq.py` | запросы к карте: сводка, объект по id, поиск по свойствам |
+| `mapedit.py` | правка карты по id: `set`, `unset`, `move`, `copy`, `add`, `rm`; игровая копия пересобирается сама |
+| `validate_data.py` | проверка `rayon404/data` и `rayon404/locales` (то же делает игра при запуске) |
+| `osm2citymap.py` | карта из OpenStreetMap → CityMap |
+| `citymap2js.py` | CityMap → `rayon404/maps/*.js` для игры |
+| `validate.py` | проверка файла CityMap по схеме |
+| `_textedit.py` | общий модуль: точечная правка JSON и XML без переформатирования |
+
+Подробное описание и примеры — в начале каждого файла (запуск без аргументов печатает его).
+
+## Как устроены new.py, i18n.py, mapedit.py
+
+- **Форматирование не трогается.** JSON данных и XML языков правятся как текст: меняется только нужный
+  кусок, остальное остаётся байт в байт (включая CRLF, поля в одну строку, комментарии).
+  Карта CityMap пишется через `json.dumps(indent=1)` — тем же форматом, что у `osm2citymap.py`;
+  если файл отформатирован иначе, `mapedit.py` откажется (`--force`).
+- **Проверка после правки.** `new.py` и `i18n.py` запускают `validate_data.py`; `new.py` при ошибке
+  возвращает все файлы как были. `--no-check` — не проверять (например, в серии команд, проверить последней).
+- **Удаление осторожное.** `new.py rm` откажет, если на id ссылаются другие данные или код,
+  и не даст удалить id, на которые код опирается напрямую (`fist`, `pistol`, `skull`, `police`, `army`).
+
+## Примеры
+
+```
+python tools/new.py add vehicle bus --from van --name "Автобус" "Bus" --role "Гражданский · огромный" "Civilian · huge" --traffic 4 --set length_m=9 max_speed_kmh=70
+python tools/new.py add vehicle ambulance --from van --name "Скорая" "Ambulance" --look fire
+python tools/new.py add weapon smg --from rifle --name "пистолет-пулемёт" "SMG" --set damage=18 fire_interval=0.07
+python tools/new.py add gang triads --from mafia --name "Триады" "Triads" --bail "Триады вышли!" "Triads bail out!" --street 20
+python tools/i18n.py set toast.fire_out "Пожар потушен" "Fire is out"
+python tools/i18n.py set patrol.left --plural "one={n} бандит|few={n} бандита|many={n} бандитов|other={n} бандита" "one={n} bandit|other={n} bandits"
+python tools/mapq.py butovo find landuse=military
+python tools/mapedit.py butovo set d_236232502 props.landuse=military
+```

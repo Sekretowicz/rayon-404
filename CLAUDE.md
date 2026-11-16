@@ -14,8 +14,7 @@
 - `maps/*.citymap.json` (Бутово — 5 МБ) и `rayon404/maps/*.js` (сгенерированные копии карт) закрыты
   для чтения в `.claude/settings.json`. Для запросов к карте:
   `python tools/mapq.py butovo` (сводка), `… id <id>`, `… find landuse=military`, `… find name~Бутов --in districts`.
-  Правка карты — Python-скриптом по id, затем пересобрать игровую копию:
-  `python tools/citymap2js.py maps/butovo.citymap.json rayon404/maps/butovo.js`.
+  Правка — `python tools/mapedit.py butovo set|unset|move|copy|add|rm …` (игровая копия пересобирается сама).
 - Большие JS (`rayon404/js/render/vehicles.js`, `world/roads.js`, `render/world.js`, корневые `js/editor.js`, `js/panels.js`):
   сначала `Grep` по имени функции, потом `Read` с `offset`/`limit`.
 
@@ -24,13 +23,21 @@
 Карта файлов кода и правила глобальной области — `rayon404/js/README.md`. Данные — `rayon404/data/README.md`,
 тексты — `rayon404/locales/README.md`. Читать их по нужде, а не все сразу.
 
-| Добавить | Трогать |
+**Сначала утилиты, а не ручная правка** (они сохраняют форматирование, сами запускают проверку и откатывают при ошибке; запуск без аргументов печатает справку, обзор — `tools/README.md`):
+
+- машина / оружие / банда / отряд: `python tools/new.py add vehicle bus --from van --name "Автобус" "Bus" --traffic 4 --set max_speed_kmh=70`;
+  правка полей — `new.py set vehicle bus k=v`, просмотр — `new.py get …`, `new.py list`, удаление — `new.py rm …`;
+- тексты: `python tools/i18n.py set toast.key "рус" "eng"`, `get`, `find`, `group`, `mv`, `rm`, `missing`.
+
+Руками остаётся только код:
+
+| Что | Где |
 |---|---|
-| машину | `data/vehicles.json` (+ `traffic.json › civilian_cars` для трафика), `locales/{ru,en}.xml › <cars>`, `<car_roles>`; особый вид — новая `drawXxxCar` в `js/render/vehicles.js` и ветка в `drawCar` |
-| оружие | `data/weapons.json`, `locales/{ru,en}.xml`; поведение — `js/weapons.js` |
-| отряд силовиков / розыск | `data/law.json`; ИИ — `js/cops.js`, `js/roadblocks.js`, `js/army.js` |
-| банду | `data/factions.json`, `locales › <gangs>`, `<gang_bail>`; код — `js/gangs.js` |
-| текст в игре | только `t('группа.id')` + строка в **обоих** `ru.xml` и `en.xml` |
+| особый вид машины | новая `drawXxxCar` в `js/render/vehicles.js` + запись в `CAR_DRAW` (вид как у существующей — `new.py … --look fire`) |
+| поведение оружия, вид в руках, иконка | `js/weapons.js`, `js/render/world.js`, `drawGunIcon` в `js/cops.js` |
+| ИИ силовиков / выезд отряда | `js/cops.js`, `js/roadblocks.js`, `js/army.js`; `data/law.json › dispatch` |
+| банда | `js/gangs.js` |
+| текст в игре | только `t('группа.id')`, строку — через `i18n.py set` |
 | новое поле в JSON | ещё схема `data/schemas/*.schema.json`, чтение в `js/data.js`, описание в `data/README.md` |
 | новый JS-файл | `GAME_FILES` в `js/boot.js` (порядок важен) + строка в `js/README.md` |
 
