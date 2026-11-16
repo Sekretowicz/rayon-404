@@ -1,8 +1,8 @@
 {
   "permissions": {
     "deny": [
-      "Read(./maps/*.citymap.json)",
-      "Read(./rayon404/maps/*.js)"
+      "Read(./citymaps/*.citymap.json)",
+      "Read(./maps/*.js)"
     ]
   }
 }

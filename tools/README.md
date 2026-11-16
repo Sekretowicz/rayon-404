@@ -10,9 +10,9 @@
 | `i18n.py` | строки переводов: `get`, `group`, `find`, `set`, `rm`, `mv`, `missing` |
 | `mapq.py` | запросы к карте: сводка, объект по id, поиск по свойствам |
 | `mapedit.py` | правка карты по id: `set`, `unset`, `move`, `copy`, `add`, `rm`; игровая копия пересобирается сама |
-| `validate_data.py` | проверка `rayon404/data` и `rayon404/locales` (то же делает игра при запуске) |
+| `validate_data.py` | проверка `data` и `locales` (то же делает игра при запуске) |
 | `osm2citymap.py` | карта из OpenStreetMap → CityMap |
-| `citymap2js.py` | CityMap → `rayon404/maps/*.js` для игры |
+| `citymap2js.py` | CityMap → `maps/*.js` для игры |
 | `validate.py` | проверка файла CityMap по схеме |
 | `_textedit.py` | общий модуль: точечная правка JSON и XML без переформатирования |
 

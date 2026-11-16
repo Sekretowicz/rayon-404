@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://gorodok.local/rayon404/data/schemas/pickups.schema.json",
+  "$id": "https://gorodok.local/data/schemas/pickups.schema.json",
   "title": "Предметы на тротуарах (data/pickups.json)",
   "type": "object",
   "required": ["medkit", "armor", "ammo_box"],

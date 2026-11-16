@@ -15,7 +15,7 @@ try:
 except ImportError:
     sys.exit("Нужен пакет jsonschema: python -m pip install jsonschema")
 
-SPEC = Path(__file__).resolve().parent.parent / "spec"
+SPEC = Path(__file__).resolve().parent.parent / "editor" / "spec"
 SCHEMAS = {
     "citymap": SPEC / "citymap.schema.json",
     "citymap-baked": SPEC / "citymap-baked.schema.json",

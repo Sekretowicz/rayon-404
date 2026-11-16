@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://gorodok.local/rayon404/data/schemas/vehicles.schema.json",
+  "$id": "https://gorodok.local/data/schemas/vehicles.schema.json",
   "title": "Машины (data/vehicles.json)",
   "description": "Названия и подписи машин — в locales/*.xml, группы <cars> и <car_roles>",
   "type": "object",
@@ -15,7 +15,7 @@
     "repaint_palette": { "$ref": "common.schema.json#/$defs/id", "description": "Палитра для перекраски в гараже" },
     "instant_explode_overkill": { "type": "number", "minimum": 0, "description": "Две отметки урона: прочность 0 — машина загорается и взрывается через пару секунд; прочность ниже −(эта доля × макс. прочность) — взрывается сразу (добили горящую, мощный удар)" },
     "engine_sound": {
-      "type": "object", "description": "Звук моторов (js/engine.js): слышны машина игрока и ближайшие машины с водителем",
+      "type": "object", "description": "Звук моторов (js/engine.js): пешком слышны ближайшие машины с водителем, в своей машине — только её мотор",
       "required": ["voices", "range_m", "volume", "traffic_volume"],
       "properties": {
         "voices": { "type": "integer", "minimum": 1, "description": "Сколько моторов звучит одновременно (вместе с машиной игрока)" },

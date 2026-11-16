@@ -7,7 +7,7 @@
     python tools/mapq.py КАРТА find name~Бутов       # name или props.* содержит подстроку
     python tools/mapq.py КАРТА find landuse=military --in districts --full
 
-КАРТА — путь или короткое имя: `butovo` → maps/butovo.citymap.json.
+КАРТА — путь или короткое имя: `butovo` → citymaps/butovo.citymap.json.
 По умолчанию у найденного печатаются id, раздел, name, props и рамка (bbox) точек; --full — объект целиком.
 Только стандартная библиотека Python.
 """
@@ -22,7 +22,7 @@ SECTIONS = ("roads", "terrain", "buildings", "districts", "buildingTypes", "prop
 def load(arg):
     p = Path(arg)
     if not p.exists():
-        p = ROOT / "maps" / f"{arg}.citymap.json"
+        p = ROOT / "citymaps" / f"{arg}.citymap.json"
     return json.loads(p.read_text(encoding="utf-8"))
 
 

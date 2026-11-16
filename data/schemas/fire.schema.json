@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://gorodok.local/rayon404/data/schemas/fire.schema.json",
+  "$id": "https://gorodok.local/data/schemas/fire.schema.json",
   "title": "Огонь, горение, плавание, вызов пожарных (data/fire.json)",
   "type": "object",
   "required": ["fires", "burning", "swimming", "dispatch"],

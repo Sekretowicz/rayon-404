@@ -1,8 +1,8 @@
-"""Проверка игровых данных «Района 404»: rayon404/data/*.json (JSON Schema и ссылки между файлами)
-и языков rayon404/locales/*.xml (все ли строки на месте).
+"""Проверка игровых данных «Района 404»: data/*.json (JSON Schema и ссылки между файлами)
+и языков locales/*.xml (все ли строки на месте).
 
 Использование:
-    python tools/validate_data.py            # rayon404/data и rayon404/locales
+    python tools/validate_data.py            # data и locales
     python tools/validate_data.py путь/к/data   (locales/, js/ и index.html ищутся рядом с ней)
 Требуется: pip install jsonschema
 Код возврата 0 — всё в порядке, 1 — есть ошибки.
@@ -22,7 +22,7 @@ try:
 except ImportError:
     sys.exit("Нужен пакет jsonschema: python -m pip install jsonschema")
 
-DATA = Path(__file__).resolve().parent.parent / "rayon404" / "data"
+DATA = Path(__file__).resolve().parent.parent / "data"
 FILES = ["vehicles", "weapons", "law", "factions", "peds", "traffic", "pickups", "fire", "daytime"]
 
 

@@ -1,7 +1,7 @@
 """Контент «Района 404»: машины, оружие, банды, отряды силовиков — одной командой.
 
-Копирует запись-образец в rayon404/data/*.json с тем же форматированием, дописывает строки
-во все языки (rayon404/locales), при нужде — в трафик, затем запускает tools/validate_data.py.
+Копирует запись-образец в data/*.json с тем же форматированием, дописывает строки
+во все языки (locales), при нужде — в трафик, затем запускает tools/validate_data.py.
 Если проверка не прошла, все файлы возвращаются как были.
 
 Виды: vehicle (машина), weapon (оружие), gang (банда), unit (отряд силовиков, law.json).
@@ -273,7 +273,7 @@ def references(f, kind, vid):
     for js in sorted((GAME / "js").rglob("*.js")):
         for n, line in enumerate(read(js).splitlines(), 1):
             if re.search(rf"""['"]{vid}['"]|\b{vid}:|CAR_DRAW\.{vid}\b""", line) and "tools/new.py" not in line:
-                refs.append(f"{js.relative_to(GAME.parent).as_posix()}:{n}")
+                refs.append(f"{js.relative_to(GAME).as_posix()}:{n}")
     return refs
 
 

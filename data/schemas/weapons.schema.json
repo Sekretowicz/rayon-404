@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://gorodok.local/rayon404/data/schemas/weapons.schema.json",
+  "$id": "https://gorodok.local/data/schemas/weapons.schema.json",
   "title": "Оружие (data/weapons.json)",
   "type": "object",
   "required": ["weapons"],

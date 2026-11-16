@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>CityMap Editor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">▦ CityMap</div>
+  <input id="mapName" class="map-name" spellcheck="false" title="Название карты">
+  <div class="sep"></div>
+  <button data-cmd="new">Новая</button>
+  <button data-cmd="open">Открыть…</button>
+  <button data-cmd="save" title="Ctrl+S — исходный документ редактора">Сохранить</button>
+  <button data-cmd="export" class="primary" title="Готовая геометрия, граф дорог, параметры зданий">Экспорт для движка</button>
+  <button data-cmd="svg">SVG</button>
+  <div class="sep"></div>
+  <button data-cmd="undo" title="Отменить (Ctrl+Z)">↶</button>
+  <button data-cmd="redo" title="Повторить (Ctrl+Shift+Z)">↷</button>
+  <div class="sep"></div>
+  <span class="snap-label">Привязка:</span>
+  <label class="toggle" title="G"><input type="checkbox" id="snapGrid"> сетка</label>
+  <label class="toggle"><input type="checkbox" id="snapNodes"> узлы дорог</label>
+  <div class="spacer"></div>
+  <button data-cmd="fit" title="F">Вписать карту</button>
+  <input type="file" id="fileInput" accept=".json,application/json" hidden>
+  <input type="file" id="underlayInput" accept="image/*" hidden>
+</header>
+<main>
+  <aside id="left">
+    <section><h3>Инструменты</h3><div id="tools" class="tools"></div></section>
+    <section id="toolOptions"></section>
+    <section><h3>Слои</h3><div id="layers"></div></section>
+    <section class="grow"><h3>Типы зданий <button class="mini" data-cmd="addType" title="Новый тип">＋ тип</button></h3><div id="types"></div></section>
+  </aside>
+  <div id="viewport">
+    <svg id="canvas" xmlns="http://www.w3.org/2000/svg">
+      <defs id="defs"></defs>
+      <g id="world"><g id="gGround" class="nohit"></g><g id="gUnder"></g><g id="gGrid" class="nohit"></g><g id="gScene"></g><g id="gOverlay"></g></g>
+    </svg>
+    <div id="statusbar"><span id="stCoords"></span><span id="stZoom"></span><span id="stHint"></span></div>
+    <div id="toast"></div>
+    <div class="calib-banner" id="calibBanner"></div>
+  </div>
+  <aside id="right"><section class="grow"><h3 id="propTitle">Свойства</h3><div id="props"></div></section></aside>
+</main>
+<script src="js/geometry.js"></script>
+<script src="js/model.js"></script>
+<script src="js/format.js"></script>
+<script src="js/render.js"></script>
+<script src="js/export.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/panels.js"></script>
+<script>boot();</script>
+</body>
+</html>

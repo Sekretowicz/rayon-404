@@ -18,7 +18,7 @@ for _s in (sys.stdout, sys.stderr):   # кириллица в консоли Win
     _s.reconfigure(encoding="utf-8")
 
 ROOT = Path(__file__).resolve().parent.parent
-GAME = ROOT / "rayon404"
+GAME = ROOT                  # игра лежит в корне репозитория
 DATA = GAME / "data"
 LOCALES = GAME / "locales"
 

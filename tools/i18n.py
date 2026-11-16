@@ -1,7 +1,7 @@
-"""Строки переводов «Района 404» (rayon404/locales/*.xml) из командной строки.
+"""Строки переводов «Района 404» (locales/*.xml) из командной строки.
 
 Правит только нужную строку, форматирование и комментарии файлов не трогает.
-Значения языков идут в порядке rayon404/locales/locales.xml (сейчас: ru en).
+Значения языков идут в порядке locales/locales.xml (сейчас: ru en).
 
     python tools/i18n.py get cars.fire toast.no_car       # строка во всех языках
     python tools/i18n.py group cars                       # вся группа
@@ -28,7 +28,7 @@ def usages(key):
     for f in [GAME / "index.html", *sorted((GAME / "js").rglob("*.js"))]:
         for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
             if key in line:
-                out.append(f"{f.relative_to(GAME.parent).as_posix()}:{n}")
+                out.append(f"{f.relative_to(GAME).as_posix()}:{n}")
     return out
 
 

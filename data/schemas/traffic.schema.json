@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://gorodok.local/rayon404/data/schemas/traffic.schema.json",
+  "$id": "https://gorodok.local/data/schemas/traffic.schema.json",
   "title": "Население города (data/traffic.json)",
   "type": "object",
   "required": ["civilian_cars", "street_gangs"],

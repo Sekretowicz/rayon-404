@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://gorodok.local/rayon404/data/schemas/factions.schema.json",
+  "$id": "https://gorodok.local/data/schemas/factions.schema.json",
   "title": "Банды и бандиты (data/factions.json)",
   "type": "object",
   "required": ["gangs", "bandits"],

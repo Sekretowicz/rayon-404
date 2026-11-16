@@ -1,6 +1,6 @@
 """Правка карты CityMap по id объекта — без открытия файла в редакторе и без чтения его целиком.
 
-Найти объект: tools/mapq.py. После правки игровая копия (rayon404/maps/<карта>.js) пересобирается
+Найти объект: tools/mapq.py. После правки игровая копия (maps/<карта>.js) пересобирается
 сама через tools/citymap2js.py, если она есть (--no-build — не пересобирать).
 
     python tools/mapedit.py butovo set d_236232502 props.landuse=military name="Военная часть"
@@ -27,7 +27,7 @@ SECTIONS = ("roads", "terrain", "buildings", "districts")
 
 def map_path(arg):
     p = Path(arg)
-    return p if p.exists() else ROOT / "maps" / f"{arg}.citymap.json"
+    return p if p.exists() else ROOT / "citymaps" / f"{arg}.citymap.json"
 
 
 def dump(doc, nl):

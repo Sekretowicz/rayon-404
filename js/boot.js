@@ -1,9 +1,9 @@
 // «Район 404» — загрузчик: данные (data/*.json), языки (locales/*.xml), затем файлы игры по порядку.
 // Модуль: может ждать загрузки (await) до старта игры.
 'use strict';
-// ---------- ДАННЫЕ ИГРЫ: rayon404/data/*.json (описание полей — data/README.md) ----------
+// ---------- ДАННЫЕ ИГРЫ: data/*.json (описание полей — data/README.md) ----------
 function dataFail(msg){const d=document.createElement('pre');d.style.cssText='position:fixed;inset:0;z-index:99;margin:0;padding:24px;background:#1a0d0d;color:#ffb3b3;font:15px/1.5 monospace;white-space:pre-wrap;overflow:auto';
-  d.textContent='Ошибка в файлах данных (rayon404/data):\n\n'+msg;document.body.appendChild(d);}
+  d.textContent='Ошибка в файлах данных (data):\n\n'+msg;document.body.appendChild(d);}
 const DATA=await(async()=>{
   const req={vehicles:['palettes','vehicles'],weapons:['weapons'],law:['max_stars','star_cooldown','lose_star_after_s','seen_distance','cars_by_stars','foot_cap_by_stars','dispatch','default_unit','shooter','units'],
     factions:['gangs','bandits'],peds:['health','shirts','skins'],traffic:['civilian_cars','street_gangs'],pickups:['medkit','armor','ammo_box'],
@@ -15,7 +15,7 @@ const DATA=await(async()=>{
     catch(e){err.push(n+'.json: '+e.message);}}));
   if(err.length){dataFail(err.join('\n'));throw new Error('data: '+err.join('; '));}
   return out;})();
-// ---------- ЯЗЫКИ: rayon404/locales/*.xml (формат — locales/README.md) ----------
+// ---------- ЯЗЫКИ: locales/*.xml (формат — locales/README.md) ----------
 // t('группа.id', {подстановки}) — строка на текущем языке; чего нет в нём — берётся из языка по умолчанию.
 // Язык: ?lang=en в адресе, иначе выбранный в меню (localStorage), иначе язык браузера, иначе default из locales.xml.
 const I18N=await(async()=>{
@@ -54,7 +54,7 @@ for(const el of document.querySelectorAll('[data-i18n]'))el.textContent=t(el.dat
 for(const el of document.querySelectorAll('[data-i18n-html]'))el.innerHTML=t.html(el.dataset.i18nHtml);
 
 // ---------- МЕНЮ: ВЫБОР КАРТЫ И ЯЗЫКА ----------
-// Карты — rayon404/maps/maps.json (названия — locales, группа <maps>), языки — locales/locales.xml.
+// Карты — maps/maps.json (названия — locales, группа <maps>), языки — locales/locales.xml.
 // Выбор меняет параметры адреса (?map=…&lang=…) и перезагружает страницу: карта грузится до старта игры.
 function pickRow(boxId,label,items){const box=document.getElementById(boxId);if(items.length<2)return;
   const lb=document.createElement('span');lb.textContent=label;box.appendChild(lb);

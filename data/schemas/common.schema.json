@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://gorodok.local/rayon404/data/schemas/common.schema.json",
+  "$id": "https://gorodok.local/data/schemas/common.schema.json",
   "title": "Общие типы данных «Района 404»",
   "$defs": {
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "Машинный ключ: латиница в нижнем регистре, цифры, _" },

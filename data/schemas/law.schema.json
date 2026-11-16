@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://gorodok.local/rayon404/data/schemas/law.schema.json",
+  "$id": "https://gorodok.local/data/schemas/law.schema.json",
   "title": "Полиция и розыск (data/law.json)",
   "type": "object",
   "required": ["max_stars", "minor_max_stars", "star_cooldown", "cars_by_stars", "foot_cap_by_stars", "dispatch", "default_unit", "shooter", "units"],

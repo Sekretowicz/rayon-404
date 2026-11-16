@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://gorodok.local/rayon404/data/schemas/daytime.schema.json",
+  "$id": "https://gorodok.local/data/schemas/daytime.schema.json",
   "title": "Смена дня и ночи, освещение (data/daytime.json)",
   "type": "object",
   "required": ["day_minutes", "start_hour", "ambient", "lights_on_below", "lights"],
