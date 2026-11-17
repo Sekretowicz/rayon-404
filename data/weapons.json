@@ -1,7 +1,7 @@
 {
   "$schema": "schemas/weapons.schema.json",
   "weapons": {
-    "fist": { "melee": true, "damage": 34, "car_damage": 3, "object_damage": 12 },
+    "fist": { "melee": true, "damage": 34, "car_damage": 3, "object_damage": 12, "assist_radius": 32, "assist_cone_deg": 50 },
     "pistol": {
       "damage": 40, "car_damage": 14, "fire_interval": 0.28, "clip": 12, "reload": 1.2,
       "range": 380, "spread": 0.035, "noise": 360, "pickup_ammo": 36, "drop_ammo": 12

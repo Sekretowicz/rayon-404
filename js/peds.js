@@ -62,12 +62,26 @@ function hurtPlayer(d,src){
   if(player.hp<=0){player.hp=0;state='dead';stateT=3.2;shake=10;}
 }
 // удар кулаком: человек, иначе машина (вмятина, урон fist.car_damage), иначе объект карты (fist.object_damage, как пуля); мимо — «вжух»
+// подгонка удара: ближайший противник в радиусе fist.assist_radius — в любую сторону (отбиться от копа за спиной),
+// прочие люди — только в конусе ±assist_cone_deg перед игроком; угол на цель или null
+const punchFoe=p=>p.cop||p.bandit||p.gang&&p.angry||p.fight>0;                   // у солдата в бою fight=true
+function punchAim(){
+  const F=WEAPONS.fist;let best=null,bs=1e18;
+  for(const p of peds){if(p.dead||p.up||p.fare||!sameLevel(p,player))continue;
+    const dx=p.x-player.x,dy=p.y-player.y,d=Math.hypot(dx,dy);if(d>F.assistR||d<1)continue;
+    const a=Math.atan2(dy,dx),da=Math.abs(angDiff(a,player.a)),foe=punchFoe(p);
+    if(!foe&&da>F.assistCone)continue;
+    const s=d*(1+da)*(foe?.5:1);if(s<bs){bs=s;best=a;}}
+  return best;
+}
 function punch(){
   player.punch=.22;
+  {const a=punchAim();if(a!=null)player.a=a;}
   const F=WEAPONS.fist,ca=Math.cos(player.a),sa=Math.sin(player.a),fx=player.x+ca*12,fy=player.y+sa*12;
   for(const p of peds)if(!p.dead&&Math.hypot(p.x-fx,p.y-fy)<20){
     p.hp-=F.dmg;const vx=ca*3,vy=sa*3;
     moveCircle(p,vx*4,vy*4,4.5);addWanted(.25);sfxPunch('body');
+    if(p.cop)bustT=0;                                  // отбился от копа — задержание начинается заново
     if(p.hp<=0)killPed(p,true,vx,vy);else if(p.gang)gangAlert(p.x,p.y,p.fac);else if(p.soldier){wantedAtLeast(1);soldierAlarm(p);}else if(!p.cop&&!p.bandit)civHit(p);
     return;
   }
