@@ -49,30 +49,35 @@ function metroSide(dir,s){const L=MLINE;if(dir>0)return 1;if(s>=L.x1)return 1;if
 
 // ---------- ВЕСТИБЮЛИ ----------
 // Вестибюль — дом OSM building=transportation / train_station, сквозь который проходит ось у станции. У большинства станций он
-// один, под платформой; у Скобелевской — два, по обе стороны улицы, а платформа — между ними. Каждый конец станции (end) —
-// будка на платформе (hu — её середина вдоль оси от середины станции, arr — где из неё выходят на платформу) и пара эскалаторов
-// (верх ut — в будке, низ ub — в вестибюле, площадка land за низом, линия турникетов ts ещё дальше). Вестибюль под платформой:
-// эскалатор идёт под её полом от будки у конца к середине. Вынесенный вестибюль: будка — над его ближним краем, эскалатор
-// уходит вниз внутрь него, а от платформы до будки — крытая галерея между путями (ext — на сколько; пути там тоже разведены).
-// Нет вестибюля — будка и отдельный павильон, вход по E (как раньше). В осях станции u — вдоль оси, v — вбок (+ вправо), h — высота.
+// один, под платформой; у Скобелевской — два, по обе стороны улицы, а платформа — между ними. Вестибюль сквозной: вход —
+// широкий проём в скошенном (закруглённом) торце на оси линии, за ним автоматы и турникеты, а дальше пара эскалаторов
+// (вверх и вниз) поднимается вдоль оси прямо на платформу и выходит на неё открытым проёмом — без будок и нажатий.
+// У Скобелевской эскалатор выходит в крытую галерею между путями, ведущую на платформу (ext — на сколько платформа с галереей
+// длиннее, пути там тоже разведены). Конец (end) — вход одного вестибюля: sg — с какой стороны от середины станции, ur — торец,
+// d — внутрь (к платформе), ts — турникеты, land — площадка у низа эскалатора, ub / ut — низ и верх, top — где сходят наверху.
+// Нет вестибюля — будка на платформе и отдельный павильон, вход по E (hu, arr). Оси станции: u — вдоль оси, v — вбок, h — высота.
 const METRO_VEST=(()=>{if(!MLINE)return null;const M=METRO,V=M.vest,P=DATA_PXM,[hL]=M.hut;
   const cand=buildings.filter(b=>b.kind==='transportation'||b.kind==='train_station');
-  return MLINE.st.map(S=>{const[sx,sy]=metroAt(S.s,0),vs=[];
+  return MLINE.st.map(S=>{const[sx,sy,tx,ty]=metroAt(S.s,0),vs=[];
     for(const b of cand){if(Math.hypot(b.cx-sx,b.cy-sy)>2600)continue;let s0=null,s1=null;   // участок оси внутри дома
       for(let u=-2600;u<=2600;u+=MDS*2){const[x,y]=metroAt(S.s+u,0);if(Math.abs(x-b.cx)<b.rad&&Math.abs(y-b.cy)<b.rad&&inPoly(b.pts,x,y)){if(s0===null)s0=u;s1=u;}}
-      if(s0!==null&&s1-s0>15*P)vs.push({b,s0,s1});}
-    const mid=vs.find(v=>v.s0<0&&v.s1>0);
-    const ends=[-1,1].map(sg=>{let e;
-      const side=mid?null:vs.filter(v=>Math.sign(v.s0+v.s1)===sg).sort((a,b)=>Math.abs(a.s0+a.s1)-Math.abs(b.s0+b.s1))[0];
-      if(mid){const hu=sg*(M.platL/2-hL/2-.5*P);e={sg,v:mid,hu,ut:hu,ub:hu-sg*V.run,ext:0};}
-      else if(side){const hu=(sg>0?side.s0:side.s1)+sg*(hL/2+P);e={sg,v:side,hu,ut:hu,ub:hu+sg*V.run,ext:Math.max(0,sg*hu+hL/2+.5*P-M.platL/2)};}
-      else e={sg,v:null,hu:sg*(M.platL/2-hL/2-.5*P),ext:0};
-      e.arr=e.hu-sg*(hL/2+1.6*P);
-      if(e.v){const d=Math.sign(e.ub-e.ut);e.land=e.ub+d*1.8*P;e.ts=e.land+d*V.ts;}
-      return e;});
+      if(s0===null||s1-s0<=15*P)continue;
+      // скошенный торец — у какого конца больше стен, идущих к оси наискось (а не вдоль или поперёк)
+      const loc=q=>[(q[0]-sx)*tx+(q[1]-sy)*ty,-(q[0]-sx)*ty+(q[1]-sy)*tx],diag=[0,0];
+      for(let k=0;k<b.pts.length;k++){const A=loc(b.pts[k]),B=loc(b.pts[(k+1)%b.pts.length]),a=Math.abs(Math.atan2(B[1]-A[1],B[0]-A[0])),g=Math.min(a,PI-a);
+        if(g>.3&&g<1.27)diag[(A[0]+B[0])/2>(s0+s1)/2?1:0]+=Math.hypot(B[0]-A[0],B[1]-A[1]);}
+      const r=diag[1]>=diag[0]?1:-1;let ur=r>0?s1:s0;
+      while(Math.abs(ur)<2600){const[x,y]=metroAt(S.s+ur+r*MDS,0);if(!inPoly(b.pts,x,y))break;ur+=r*MDS;}   // точная стена торца на оси
+      vs.push({b,s0,s1,r,ur});}
+    let ends;
+    if(vs.length)ends=vs.map(v=>{const d=-v.r,ts=v.ur+d*5*P,land=ts+d*4*P,ub=land+d*1.8*P,ut=ub+d*V.run;
+      return{sg:v.r,v,ur:v.ur,d,ts,land,ub,ut,top:ut+d*2.4*P,ext:Math.max(0,v.r*ub+2*P-M.platL/2)};});
+    else ends=[-1,1].map(sg=>{const hu=sg*(M.platL/2-hL/2-.5*P);return{sg,v:null,hu,arr:hu-sg*(hL/2+1.6*P),ext:0};});
     return{vs,ends};});})();
+// насколько платформа (с галереей) длиннее с той или другой стороны станции si
+const metroExt=(si,sg)=>Math.max(0,...METRO_VEST[si].ends.filter(e=>e.sg===sg).map(e=>e.ext));
 // разводка путей (островная платформа и галереи к вынесенным вестибюлям) и съезд за конечной
-if(MLINE){const L=MLINE,M=METRO,trans=25*DATA_PXM,ext=(si,sg)=>METRO_VEST[si].ends[sg>0?1:0].ext;
+if(MLINE){const L=MLINE,M=METRO,trans=25*DATA_PXM,ext=metroExt;
   for(let i=0;i<L.N;i++){let w=0;L.st.forEach((S,si)=>{const ds=i*MDS-S.s,d=Math.abs(ds)-M.platL/2-ext(si,ds>=0?1:-1),u=d<=0?1:d>=trans?0:1-d/trans;w=Math.max(w,u*u*(3-2*u));});
     L.HT[i]=L.ht0+(L.htSt-L.ht0)*w;}
   const ti=L.st.length-1;L.x0=L.st[ti].s+M.platL/2+ext(ti,1)+trans+10*DATA_PXM;L.x1=L.x0+M.xover;L.tail=Math.min(L.len-4*DATA_PXM,L.x1+L.trainL+8*DATA_PXM);}
@@ -103,22 +108,16 @@ const METRO_GEO=(()=>{const L=MLINE;if(!L)return null;const M=METRO,ht=L.ht0,rai
   const P=DATA_PXM,[hL]=M.hut,V=M.vest;
   // поперёк вестибюля в точке u: где стены [−слева, +справа] (от оси)
   const across=(S,b,u)=>{const r=[0,0];for(const k of[0,1]){const sg=k?1:-1;let lat=0;while(lat<80*P){const[x,y]=metroAt(S.s+u,sg*lat);if(!inPoly(b.pts,x,y))break;lat+=.5*P;}r[k]=lat;}return r;};
-  const stations=L.st.map((S,idx)=>{const VS=METRO_VEST[idx],[e0,e1]=VS.ends,a=S.s-M.platL/2,b=S.s+M.platL/2,a2=a-e0.ext,b2=b+e1.ext,[cx,cy,tx,ty]=metroAt(S.s,0);
+  const stations=L.st.map((S,idx)=>{const VS=METRO_VEST[idx],a=S.s-M.platL/2,b=S.s+M.platL/2,a2=a-metroExt(idx,-1),b2=b+metroExt(idx,1),[cx,cy,tx,ty]=metroAt(S.s,0);
     const o={...S,idx,x:cx,y:cy,ang:Math.atan2(ty,tx),deck:quad(a2-2*P,b2+2*P,-pout-.8*P,pout+.8*P),
       plat:quad(a2,b2,-pw,pw),edge:new Path2D(),canopy:quad(a+3*P,b-3*P,-cw,cw),ribs:new Path2D(),stripe:new Path2D(),lamps:[],
       ents:VS.ends,vs:VS.vs,doors:[],gal:[],lo:a2-S.s,hi:b2-S.s};
     for(const sg of[-1,1]){o.edge.addPath(line(a2,b2,sg*(pw-.35*P)));o.stripe.addPath(line(a+3*P,b-3*P,sg*(cw-.3*P)));
       for(let s=a2+M.plat.step/2;s<b2;s+=M.plat.step)o.lamps.push(metroAt(s,sg*pw/2));}
-    for(const e of VS.ends)if(e.ext>0){const s0=S.s+e.sg*M.platL/2,s1=S.s+e.hu-e.sg*hL/2;o.gal.push(quad(Math.min(s0,s1),Math.max(s0,s1),-pw*.85,pw*.85));}   // крыша галереи
-    // двери вестибюля: в боковых стенах посередине его «уличной» части (за турникетами), там, где снаружи свободно; до двух
-    for(const v of VS.vs){const own=VS.ends.filter(e=>e.v===v),uc=(v.s0+v.s1)/2,found=[];
-      for(const du of[0,4,-4,8,-8,12,-12,16,-16].map(q=>q*P)){const u=uc+du;if(!own.every(e=>(u-e.ts)*Math.sign(e.ts-e.land)>2*P))continue;
-        for(const side of[1,-1]){if(found.some(d=>d.side===side))continue;const lat=across(S,v.b,u)[side>0?1:0],[x,y,ttx,tty]=metroAt(S.s+u,side*lat),nx=-tty*side,ny=ttx*side;
-          const ox=x+nx*1.6*P,oy=y+ny*1.6*P;if(solidCircle(ox,oy,7)||!roadClear(ox,oy,-SW))continue;
-          found.push({side,v,x,y,nx,ny,ang:Math.atan2(tty,ttx),dx:ox,dy:oy,ou:u,ov:side*(lat+1.6*P),iu:u,iv:side*(lat-1.8*P)});}
-        if(found.length>=2)break;}
-      if(!found.length){const lat=across(S,v.b,uc)[1],[x,y,ttx,tty]=metroAt(S.s+uc,lat);found.push({side:1,v,x,y,nx:-tty,ny:ttx,ang:Math.atan2(tty,ttx),dx:x-tty*1.6*P,dy:y+ttx*1.6*P,ou:uc,ov:lat+1.6*P,iu:uc,iv:lat-1.8*P});}
-      o.doors.push(...found);}
+    for(const e of VS.ends)if(e.ext>0){const s0=S.s+e.sg*M.platL/2,s1=S.s+e.ub+e.sg*2*P;o.gal.push(quad(Math.min(s0,s1),Math.max(s0,s1),-pw*.85,pw*.85));}   // крыша галереи
+    // вход вестибюля — проём в скошенном торце на оси
+    for(const e of VS.ends)if(e.v){const[x,y,ttx,tty]=metroAt(S.s+e.ur,0),nx=ttx*e.sg,ny=tty*e.sg;
+      o.doors.push({v:e.v,x,y,nx,ny,ang:Math.atan2(tty,ttx),dx:x+nx*1.8*P,dy:y+ny*1.8*P,ou:e.ur+e.sg*1.8*P,ov:0,iu:e.ur-e.sg*1.8*P,iv:0});}
     for(const e of VS.ends)if(e.v){const[l,r]=across(S,e.v.b,e.ts);e.tsL=-l;e.tsR=r;}   // где ставить турникеты
     for(let s=a+5*DATA_PXM;s<=b-5*DATA_PXM;s+=4*DATA_PXM){const p=metroAt(s,-cw),q=metroAt(s,cw);o.ribs.moveTo(p[0],p[1]);o.ribs.lineTo(q[0],q[1]);}
     // конец без вестибюля: отдельный павильон сбоку от эстакады на ближайшем свободном месте, вход — по E
@@ -140,6 +139,9 @@ const METRO_GEO=(()=>{const L=MLINE;if(!L)return null;const M=METRO,ht=L.ht0,rai
       for(const sv of[-1,1])for(let u=e.ub;(far-u)*Math.sign(far-e.ub)>0;u+=Math.sign(far-e.ub)*40){const u2=Math.abs(far-u)<40?far:u+Math.sign(far-e.ub)*40,
         p=metroAt(S.s+u,sv*V.escW/2),q=metroAt(S.s+u2,sv*V.escW/2);segs.push({x1:p[0],y1:p[1],x2:q[0],y2:q[1],m:1.5});}}
     b.hollow={segs,gaps};b.vest={st:S.idx,v,roofA:1};}
+  // небольшие постройки прямо перед входом (в OSM — навес над ним, carport и т. п.) — проходимый полупрозрачный навес
+  for(const S of stations)for(const d of S.doors)for(let k=0;k<=12;k++)for(const w of[-.4,0,.4]){const x=d.x+d.nx*k*P-d.ny*w*M.door[0],y=d.y+d.ny*k*P+d.nx*w*M.door[0];
+    for(const b of buildings)if(!b.vest&&b.rad<20*PXM&&Math.abs(x-b.cx)<b.rad&&Math.abs(y-b.cy)<b.rad&&inPoly(b.pts,x,y)){b.hollow={segs:[],gaps:[]};b.vest={roofA:.45,canopy:true};b.underMetro=true;}}
   CHUNKS.clear();   // маска столкновений у вестибюлей могла быть уже построена — перестроится с полыми домами
   return{chunks,xo,xr,stations,ht,pw,pout};})();
 
@@ -225,10 +227,10 @@ function metroHallCheck(){if(player.car||state!=='play')return;const w=METRO.ves
     for(const e of S.ents){if(!e.v)continue;const b=e.v.b;if(!(Math.abs(player.x-b.cx)<b.rad&&Math.abs(player.y-b.cy)<b.rad&&inPoly(b.pts,player.x,player.y)))continue;
       const q=metroLocal(player.x,player.y);if(!q)continue;const u=q.s-S.s,d=Math.sign(e.land-e.ub),x=(u-e.ub)*d;
       if(x>-2&&x<(e.land-e.ub)*d+4&&Math.abs(q.v)<w){metroPay();
-        METRO_P={mode:'esc',st:S.idx,e,up:true,i:0,f:0,path:[[u,q.v,0],[e.ub,metroLane(),0],[e.ut,metroLane(),METRO.h],[e.arr,0,METRO.h]]};return;}}}}
+        METRO_P={mode:'esc',st:S.idx,e,up:true,i:0,f:0,path:[[u,q.v,0],[e.ub,metroLane(),0],[e.ut,metroLane(),METRO.h],[e.top,metroLane(),METRO.h]]};return;}}}}
 // с платформы вниз: дойти до будки конца e, спуститься, сойти на площадку в вестибюле
 function metroEscDown(e){const P=METRO_P,h=METRO.h,L=-metroLane();
-  METRO_P={mode:'esc',st:P.st,e,up:false,i:0,f:0,path:[[P.u,P.v,h],[e.arr,0,h],[e.ut,L,h],[e.ub,L,0],[e.land,L,0],[e.land+Math.sign(e.land-e.ub)*2.6*DATA_PXM,L*2,0]]};}   // сходит с площадки — иначе её снова «вызовет» эскалатор вверх
+  METRO_P={mode:'esc',st:P.st,e,up:false,i:0,f:0,path:[[P.u,P.v,h],[e.top,L,h],[e.ut,L,h],[e.ub,L,0],[e.land,L,0],[e.land-e.d*2.6*DATA_PXM,L*2,0]]};}   // сходит с площадки — иначе её снова «вызовет» эскалатор вверх
 let metroFlash=0;   // затемнение экрана при «телепорте» с улицы на платформу и обратно (1 → 0)
 // последняя остановка по ходу: дальше тупик (вперёд) или край карты (обратно) — сюда не садятся, отсюда всех высаживают
 function metroLast(tr){return tr.dir>0?!!(tr.stops[tr.k]&&tr.stops[tr.k].rev):tr.k>=tr.stops.length;}
@@ -242,7 +244,7 @@ function metroUse(){
   if(!MLINE||state!=='play')return false;const M=METRO,P=METRO_P;
   if(P&&P.mode==='wait'){const tr=metroBoardable(P.st);
     if(tr){METRO_P={mode:'ride',tr};toast(t('toast.metro_board',{st:t('metro.'+metroDest(tr))}),'#bcd3ff',2.5);}
-    else{const S=METRO_GEO.stations[P.st],ev=S.ents.filter(e=>e.v).sort((a,b)=>Math.abs(P.u-a.hu)-Math.abs(P.u-b.hu))[0];
+    else{const S=METRO_GEO.stations[P.st],ev=S.ents.filter(e=>e.v).sort((a,b)=>Math.abs(P.u-a.ut)-Math.abs(P.u-b.ut))[0];
       if(ev)metroEscDown(ev);   // в город — сам идёт к ближней будке и спускается на эскалаторе
       else{const e=S.ents[P.u<0?0:1].pav;let x=e.dx,y=e.dy;   // станция без вестибюля — к двери павильона
         if(solidCircle(x,y,7)){const q=sidewalkNear(x,y);x=q.x;y=q.y;}
@@ -281,13 +283,15 @@ function metroNpcWalk(){return METRO.ride.walk*FOOT*60*(.75+R()*.35);}
 function metroNpcNew(S,path){const p=mkPed(0,0);const o={st:S.idx,path,i:0,f:0,step:R()*9,a:0,shirt:p.shirt,skin:p.skin,hair:p.hair,walk:metroNpcWalk()};
   metroMove(o,0,o.walk,S);METRO_NPC.push(o);return o;}
 const metroGapV=e=>e.tsL+1.5*DATA_PXM+R()*Math.max(0,e.tsR-e.tsL-3*DATA_PXM);   // где пройти линию турникетов
-function metroNpcEnter(S){const d=S.doors[R()*S.doors.length|0];if(!d)return;const es=S.ents.filter(e=>e.v===d.v);if(!es.length)return;const e=es[R()*es.length|0],h=METRO.h,P=DATA_PXM,L=metroLane();
-  const o=metroNpcNew(S,[[d.ou,d.ov,0],[d.iu,d.iv,0],[e.ts,metroGapV(e),0],[e.land,L,0],[e.ub,L,0],[e.ut,L,h],[e.arr,0,h],
-    [-METRO.platL/2+3*P+R()*(METRO.platL-6*P),(R()*2-1)*(METRO_GEO.pw-1.2*P),h]]);o.toWait=true;}
+// где на платформе можно стоять (не за краем проёма эскалатора)
+function metroSpotU(S,u){for(const e of S.ents)if(e.v){const t0=e.ut+e.d*2.4*DATA_PXM;if((u-t0)*-e.d>0)u=t0;}return u;}
+function metroNpcEnter(S){const d=S.doors[R()*S.doors.length|0];if(!d)return;const e=S.ents.find(e=>e.v===d.v);if(!e)return;const h=METRO.h,P=DATA_PXM,L=metroLane();
+  const o=metroNpcNew(S,[[d.ou,d.ov,0],[d.iu,d.iv,0],[e.ts,metroGapV(e),0],[e.land,L,0],[e.ub,L,0],[e.ut,L,h],[e.top,L,h],
+    [metroSpotU(S,-METRO.platL/2+3*P+R()*(METRO.platL-6*P)),(R()*2-1)*(METRO_GEO.pw-1.2*P),h]]);o.toWait=true;}
 function metroNpcAlight(S,tr){const h=METRO.h,P=DATA_PXM,side=tr.dir>0?1:-1,u0=(R()*2-1)*(MLINE.trainL/2-P);
-  const es=S.ents.filter(e=>e.v);if(!es.length)return;const e=es.sort((a,b)=>Math.abs(u0-a.hu)-Math.abs(u0-b.hu))[0],ds=S.doors.filter(d=>d.v===e.v);if(!ds.length)return;
-  const d=ds[R()*ds.length|0],L=-metroLane();
-  metroNpcNew(S,[[u0,side*(METRO_GEO.pw-.4*P),h],[e.arr,0,h],[e.ut,L,h],[e.ub,L,0],[e.land,L,0],[e.ts,metroGapV(e),0],[d.iu,d.iv,0],[d.ou,d.ov,0]]);}
+  const es=S.ents.filter(e=>e.v);if(!es.length)return;const e=es.sort((a,b)=>Math.abs(u0-a.ut)-Math.abs(u0-b.ut))[0],d=S.doors.find(d=>d.v===e.v);if(!d)return;
+  const L=-metroLane();
+  metroNpcNew(S,[[metroSpotU(S,u0),side*(METRO_GEO.pw-.4*P),h],[e.top,L,h],[e.ut,L,h],[e.ub,L,0],[e.land,L,0],[e.ts,metroGapV(e),0],[d.iu,d.iv,0],[d.ou,d.ov,0]]);}
 function metroNpcUpd(dt){const V=METRO.vest,G=METRO_GEO,P=DATA_PXM;
   for(const S of G.stations){const si=S.idx,act=Math.hypot(S.x-player.x,S.y-player.y)<3600||METRO_P&&METRO_P.st===si;
     if(!act||!S.doors.length){for(let i=METRO_NPC.length-1;i>=0;i--)if(METRO_NPC[i].st===si)METRO_NPC.splice(i,1);S.npcT=0;continue;}
@@ -346,9 +350,10 @@ function metroControl(k){const P=METRO_P;if(P.mode!=='wait')return;
   const m=Math.hypot(mx,my);if(!m)return;mx/=m;my/=m;
   const S=METRO_GEO.stations[P.st],ca=Math.cos(S.ang),sa=Math.sin(S.ang),sp=METRO.ride.walk*FOOT*k,lim=METRO_GEO.pw-.7*DATA_PXM,[hL,hW]=METRO.hut;
   let nu=clamp(P.u+(mx*ca+my*sa)*sp,S.lo+1.5*DATA_PXM,S.hi-1.5*DATA_PXM),nv=clamp(P.v+(-mx*sa+my*ca)*sp,-lim,lim);
-  for(const e of S.ents)if(Math.abs(nu-e.hu)<hL/2+.4*DATA_PXM&&Math.abs(nv)<hW/2+.4*DATA_PXM){   // будка: в проём (со стороны платформы) — вниз, в стену — стоп
-    if(e.v&&Math.abs(P.v)<hW/2-.3*DATA_PXM&&(P.u-e.hu)*e.sg<0){metroEscDown(e);return;}
-    if(Math.abs(P.u-e.hu)<hL/2+.4*DATA_PXM)nv=P.v;else nu=P.u;}
+  for(const e of S.ents){
+    if(e.v){const t0=e.ut+e.d*1.2*DATA_PXM;   // край проёма эскалатора: шагнул в него — вниз, мимо (сбоку) — дальше нельзя
+      if((nu-t0)*-e.d>0){if(Math.abs(nv)<METRO.vest.escW/2){metroEscDown(e);return;}nu=t0;}continue;}
+    if(Math.abs(nu-e.hu)<hL/2+.4*DATA_PXM&&Math.abs(nv)<hW/2+.4*DATA_PXM){if(Math.abs(P.u-e.hu)<hL/2+.4*DATA_PXM)nv=P.v;else nu=P.u;}}   // будка павильонной станции — стена
   P.u=nu;P.v=nv;player.a=Math.atan2(my,mx);player.step+=dt*12*FOOT;}
 // подсказка внизу экрана (ключ hints.*) или ''
 function metroHint(){if(!MLINE||state!=='play')return'';const c=isCoarse()?'_touch':'_keys';
@@ -379,9 +384,8 @@ if(MLINE){for(let i=0;i<1500*4;i++)updateMetro(.25);metroFade=1;}
 // вестибюли изнутри (пол, стены, кассы, турникеты, эскалаторы) и люди внизу / на эскалаторах — на земле, до машин и людей улицы;
 // крыша (сам дом) рисуется позже с прозрачностью b.vest.roofA — пока игрок снаружи, она всё это закрывает
 function drawMetroFloors(L,Rr,Tp,B){if(!MLINE)return;const SS=metroStVis(L,Rr,Tp,B);if(!SS.length)return;const h=METRO.h;
-  for(const S of SS){for(const v of S.vs)if(v.b.vest.roofA<.99){drawMetroHall(S,v);for(const e of S.ents)if(e.v===v)drawMetroEscalator(S,e);}
-    for(const o of METRO_NPC)if(o.st===S.idx&&o.h<h-.01){if(o.h>0)metroLift(o.h,()=>drawPed(o,o.shirt,o.skin));else drawPed(o,o.shirt,o.skin);}}
-  const P=METRO_P;if(P&&P.mode==='esc'&&P.h<h-.01)metroLift(P.h,()=>drawPed(player,'#f4f4f4','#c68642',true));}
+  for(const S of SS){for(const v of S.vs)if(v.b.vest.roofA<.99)drawMetroHall(S,v);
+    for(const o of METRO_NPC)if(o.st===S.idx&&o.h<=0)drawPed(o,o.shirt,o.skin);}}
 // зал вестибюля: гранитный пол плиткой, стены, проёмы дверей, автоматы у дверей, турникеты
 function drawMetroHall(S,v){const b=v.b,P=DATA_PXM,R0=b.rad,ca=Math.cos(S.ang),sa=Math.sin(S.ang);
   ctx.save();ctx.translate(b.cx,b.cy);ctx.fillStyle='#c4beb1';ctx.fill(b.path);ctx.clip(b.path);ctx.rotate(S.ang);
@@ -391,7 +395,7 @@ function drawMetroHall(S,v){const b=v.b,P=DATA_PXM,R0=b.rad,ca=Math.cos(S.ang),s
   const box=(x,y,a,l,w,col)=>{ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle=col;ctx.fillRect(-l/2,-w/2,l,w);ctx.restore();};
   for(const d of S.doors)if(d.v===v){const ta=Math.atan2(d.nx,-d.ny);   // вдоль стены
     box(d.x,d.y,ta,METRO.door[0],METRO.vest.wall*1.8,'#c4beb1');box(d.x+d.nx*.1,d.y+d.ny*.1,ta,METRO.door[0],.25*P,'rgba(140,195,230,.8)');
-    for(const k of[-1,1]){const x=d.x-d.nx*1.2*P-d.ny*k*2.6*P,y=d.y-d.ny*1.2*P+d.nx*k*2.6*P;box(x,y,ta,1*P,.65*P,'#2e5f9e');box(x-d.nx*.15*P,y-d.ny*.15*P,ta,.6*P,.2*P,'#a8e1ff');}}   // автоматы
+    for(const k of[-1,1]){const o=METRO.door[0]/2+1.6*P,x=d.x-d.nx*1.6*P-d.ny*k*o,y=d.y-d.ny*1.6*P+d.nx*k*o;box(x,y,ta,1*P,.65*P,'#2e5f9e');box(x-d.nx*.15*P,y-d.ny*.15*P,ta,.6*P,.2*P,'#a8e1ff');}}   // автоматы
   for(const e of S.ents)if(e.v===v){const d=Math.sign(e.ts-e.land);   // турникеты: стойки вдоль хода, проходы между ними
     for(let vv=e.tsL+.6*P;vv<=e.tsR-.6*P;vv+=1.15*P){const[x,y]=metroAt(S.s+e.ts,vv);box(x,y,S.ang,1.3*P,.3*P,'#3b434a');
       const[gx,gy]=metroAt(S.s+e.ts-d*.55*P,vv);ctx.fillStyle='#47e07a';ctx.beginPath();ctx.arc(gx,gy,.12*P,0,7);ctx.fill();}}}
@@ -453,10 +457,14 @@ function drawMetro(L,Rr,Tp,B){if(!MLINE)return;const C=metroVis(L,Rr,Tp,B),SS=me
     for(const tr of TV)drawTrainShadow(tr);
   });
   metroLift(h+3.4,()=>{for(const tr of TV)drawTrain(tr);});
-  ctx.globalAlpha=1;metroLift(h+.5,()=>{for(const o of METRO_NPC)if(o.h>=h-.01&&SS.some(S=>S.idx===o.st))drawPed(o,o.shirt,o.skin);   // люди на платформах
+  ctx.globalAlpha=1;
+  for(const S of SS)for(const e of S.ents)if(e.v)drawMetroEscalator(S,e);   // эскалаторы: открытый проём в платформе, лента до вестибюля
+  for(const o of METRO_NPC)if(o.h>0&&o.h<h-.01&&SS.some(S=>S.idx===o.st))metroLift(o.h,()=>drawPed(o,o.shirt,o.skin));   // едущие на эскалаторах
+  if(METRO_P&&METRO_P.mode==='esc'&&METRO_P.h>0&&METRO_P.h<h-.01)metroLift(METRO_P.h,()=>drawPed(player,'#f4f4f4','#c68642',true));
+  metroLift(h+.5,()=>{for(const o of METRO_NPC)if(o.h>=h-.01&&SS.some(S=>S.idx===o.st))drawPed(o,o.shirt,o.skin);   // люди на платформах
     if(METRO_P&&(METRO_P.mode==='wait'||METRO_P.mode==='esc'&&METRO_P.h>=h-.01))drawPed(player,'#f4f4f4','#c68642',true);});ctx.globalAlpha=metroFade;   // игрок на платформе
-  metroLift(h+.2,()=>{for(const S of SS)for(const e of S.ents)drawMetroHut(S,e,true);});   // будки лестниц: стены (низ)…
-  metroLift(h+2.8,()=>{for(const S of SS)for(const e of S.ents)drawMetroHut(S,e,false);}); // …и крыша — разница высот даёт объём
+  metroLift(h+.2,()=>{for(const S of SS)for(const e of S.ents)if(e.pav)drawMetroHut(S,e,true);});   // будки (только у станций без вестибюля): стены…
+  metroLift(h+2.8,()=>{for(const S of SS)for(const e of S.ents)if(e.pav)drawMetroHut(S,e,false);}); // …и крыша
   // навесы платформ с полосой цвета линии, знак «М» и название станции
   metroLift(h+M.canopyH,()=>{
     for(const S of SS){const here=METRO_P&&METRO_P.mode==='wait'&&METRO_P.st===S.idx;   // игрок на этой платформе — навес почти прозрачный
@@ -485,17 +493,13 @@ function drawMetroEntrance(e){const[eL,eW]=METRO.ent,k=metroK(METRO.entH),ox=(e.
   ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(-eL/2+.5*P,-.15*P,eL-1*P,.3*P);                                                          // световой фонарь на крыше
   ctx.restore();metroBadge(e.x+ox,e.y+oy,1*P);}   // значок — без поворота, буквой вверх
 // вход в стене здания станции: коврик и тёмный проём со стеклянными дверями на земле, над ним — козырёк с «М» на высоте ~3 м
-function drawMetroDoor(e){const P=DATA_PXM,[dW,dD]=METRO.door,tx=-e.ny,ty=e.nx;   // t — вдоль стены
-  const quad=(a0,a1,b0,b1,ox=0,oy=0)=>{ctx.beginPath();for(const[u,v]of[[a0,b0],[a1,b0],[a1,b1],[a0,b1]])ctx.lineTo(e.x+tx*u+e.nx*v+ox,e.y+ty*u+e.ny*v+oy);ctx.closePath();ctx.fill();};
-  ctx.fillStyle='#8f989f';quad(-dW/2-.6*P,dW/2+.6*P,0,dD+.6*P);                                  // коврик / ступень
-  ctx.fillStyle='#1b232b';quad(-dW/2,dW/2,-.9*P,.15*P);                                          // проём в стене
-  ctx.fillStyle='rgba(150,200,235,.55)';quad(-dW/2+.15*P,-.08*P,-.35*P,.05*P);quad(.08*P,dW/2-.15*P,-.35*P,.05*P);   // створки
-  const k=metroK(3),cx=e.x+e.nx*dD/2,cy=e.y+e.ny*dD/2,ox=(cx-cam.x)*k,oy=(cy-cam.y)*k;
-  ctx.fillStyle='rgba(0,0,0,.22)';quad(-dW/2-.8*P,dW/2+.8*P,0,dD,.6*P,.8*P);                      // тень козырька
-  ctx.fillStyle='#5c6976';quad(-dW/2-.8*P,dW/2+.8*P,-.2*P,dD,ox*.5,oy*.5);                        // стойки/торец
-  ctx.fillStyle='#e3e9ee';quad(-dW/2-.8*P,dW/2+.8*P,-.2*P,dD,ox,oy);                              // козырёк
-  ctx.fillStyle=MLINE.color;quad(-dW/2-.8*P,dW/2+.8*P,dD-.35*P,dD,ox,oy);
-  metroBadge(cx+ox,cy+oy,.85*P);}
+function drawMetroDoor(e){const P=DATA_PXM,[dW]=METRO.door,tx=-e.ny,ty=e.nx;   // t — вдоль стены
+  const quad=(a0,a1,b0,b1)=>{ctx.beginPath();for(const[u,v]of[[a0,b0],[a1,b0],[a1,b1],[a0,b1]])ctx.lineTo(e.x+tx*u+e.nx*v,e.y+ty*u+e.ny*v);ctx.closePath();ctx.fill();};
+  ctx.fillStyle='#9aa1a6';quad(-dW/2-.8*P,dW/2+.8*P,0,2.2*P);                                    // гранитная площадка перед входом
+  ctx.fillStyle='#c4beb1';quad(-dW/2,dW/2,-1.2*P,.1*P);                                          // проём: пол зала продолжается наружу
+  ctx.fillStyle='rgba(150,200,235,.7)';for(let k=0;k<4;k++)quad(-dW/2+k*dW/4+.15*P,-dW/2+(k+1)*dW/4-.15*P,-.25*P,0);   // раздвижные стеклянные двери (открыты)
+  ctx.fillStyle=MLINE.color;quad(-dW/2-.8*P,-dW/2-.3*P,-.6*P,.3*P);quad(dW/2+.3*P,dW/2+.8*P,-.6*P,.3*P);   // пилоны цвета линии
+  metroBadge(e.x+tx*(dW/2+1.6*P)+e.nx*.8*P,e.y+ty*(dW/2+1.6*P)+e.ny*.8*P,.8*P);}   // «М» у входа
 // будка лестницы на конце платформы; low — стены (рисуется ниже), иначе крыша. Открытая сторона — к середине платформы
 function drawMetroHut(S,e,low){const[hL,hW]=METRO.hut,P=DATA_PXM,[x,y,tx,ty]=metroAt(S.s+e.hu,0);
   ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(ty,tx));
@@ -552,7 +556,7 @@ function metroNightLights(TV,SS){if(NIGHT<=0)return;const M=METRO,hh=M.h+2;
   for(const S of SS)for(const q of S.lamps){const[ux,uy]=metroUp(q[0],q[1],M.h+M.canopyH);addLight(ux,uy,M.plat.r,M.plat.col,.7);}
   for(const S of SS){for(const d of S.doors)addLight(d.dx,d.dy,M.plat.r*.8,M.plat.col,.8);   // свет у входов, в вестибюле и из будок
     for(const v of S.vs)if(v.b.vest.roofA<.9)addLight(v.b.cx,v.b.cy,v.b.rad*.9,M.plat.col,.7*(1-v.b.vest.roofA));
-    for(const e of S.ents){if(e.pav)addLight(e.pav.dx,e.pav.dy,M.plat.r*.8,M.plat.col,.8);const[x,y]=metroAt(S.s+e.hu,0),[ux,uy]=metroUp(x,y,M.h+2.8);addLight(ux,uy,M.plat.r*.6,M.plat.col,.6);}}
+    for(const e of S.ents){if(e.pav)addLight(e.pav.dx,e.pav.dy,M.plat.r*.8,M.plat.col,.8);const[x,y]=metroAt(S.s+(e.v?e.ut:e.hu),0),[ux,uy]=metroUp(x,y,M.h+2.8);addLight(ux,uy,M.plat.r*.6,M.plat.col,.6);}}
 }
 
 // ---------- КАРТЫ ----------

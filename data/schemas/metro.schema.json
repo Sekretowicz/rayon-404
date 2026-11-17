@@ -56,7 +56,7 @@
         "entrance_size_m": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "minItems": 2, "maxItems": 2, "description": "Наземный павильон входа у каждого конца платформы: [длина вдоль пути, ширина]" },
         "entrance_height_m": { "type": "number", "exclusiveMinimum": 0, "description": "Высота павильона (для перспективы)" },
         "hut_size_m": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "minItems": 2, "maxItems": 2, "description": "Будка лестницы на конце платформы: [длина, ширина] — уже платформы" },
-        "door_size_m": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "minItems": 2, "maxItems": 2, "description": "Вход в боковой стене здания станции у конца платформы: [ширина проёма, вынос козырька]. Нет здания — вместо двери павильон entrance_size_m" }
+        "door_size_m": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "minItems": 2, "maxItems": 2, "description": "Вход в скошенном торце вестибюля: [ширина проёма, глубина площадки перед ним]. Нет вестибюля — вместо входа павильон entrance_size_m" }
       },
       "additionalProperties": false
     },

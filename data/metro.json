@@ -31,7 +31,7 @@
     "entrance_size_m": [5, 3.6],
     "entrance_height_m": 3.2,
     "hut_size_m": [5, 3],
-    "door_size_m": [3.4, 2.2]
+    "door_size_m": [5, 2.2]
   },
   "train": {
     "sections": 3,
