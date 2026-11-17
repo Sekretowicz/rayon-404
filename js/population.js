@@ -46,7 +46,7 @@ function respawn(pos){
   if(ffj)ffEnd(null);
   if(player.car){player.car.driver=null;player.car=null;}
   player.x=pos.x;player.y=pos.y;player.hp=player.maxHp;player.armor=0;wanted=0;starCD=0;calm=0;bustT=0;
-  Object.assign(player,{burn:0,swim:false,up:false,punch:0});lvReset(player);
+  Object.assign(player,{burn:0,swim:false,up:false,punch:0});lvReset(player);METRO_P=null;
   resetWorld();
   state='play';cam.x=pos.x;cam.y=pos.y;
 }

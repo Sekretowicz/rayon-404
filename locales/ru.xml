@@ -301,6 +301,8 @@
     <s id="metro_ride_touch">На станции кнопка СЕСТЬ — выйти</s>
     <s id="metro_hall_keys">Эскалатор — к поездам</s>
     <s id="metro_hall_touch">Эскалатор — к поездам</s>
+    <s id="metro_platform_keys">Ждите поезд · WASD — ходить · в город — эскалатор вниз</s>
+    <s id="metro_platform_touch">Ждите поезд · в город — эскалатор вниз</s>
   </hints>
 
   <hud>

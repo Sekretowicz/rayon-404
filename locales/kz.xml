@@ -291,6 +291,8 @@
     <s id="metro_enter_touch">ОТЫРУ батырмасы — метроға кіру</s>
     <s id="metro_wait_keys">Пойызды күтіңіз · WASD — жүру · E — қалаға шығу</s>
     <s id="metro_wait_touch">Пойызды күтіңіз · ОТЫРУ батырмасы — қалаға шығу</s>
+    <s id="metro_platform_keys">Пойызды күтіңіз · WASD — жүру · қалаға — төмен түсетін эскалатормен</s>
+    <s id="metro_platform_touch">Пойызды күтіңіз · қалаға — төмен түсетін эскалатормен</s>
     <s id="metro_board_keys">E — пойызға отыру</s>
     <s id="metro_board_touch">ОТЫРУ батырмасы — пойызға отыру</s>
     <s id="metro_ride_keys">Станцияда E — шығу</s>

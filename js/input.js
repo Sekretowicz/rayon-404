@@ -110,7 +110,7 @@ if(!matchMedia('(pointer:coarse)').matches)document.getElementById('btns').style
 // walkA — «вперёд» прошлого кадра (−π/2 — вверх по экрану), walkLatch — {a, кнопки, зажатые в момент смены}
 let walkA=-PI/2,walkAim=false,walkLatch=null;
 function controlPlayer(k){
-  if(METRO_P){metroControl(k);return null;}         // в метро: только ходьба по платформе (metro.js)
+  if(METRO_P)return null;                           // в поезде метро (metro.js): ни ходьбы, ни стрельбы
   const up=keys.KeyW||keys.ArrowUp,dn=keys.KeyS||keys.ArrowDown,lf=keys.KeyA||keys.ArrowLeft,rt=keys.KeyD||keys.ArrowRight;
   const hold=!!(keys.Space||btnAct),[jx,jy,jm]=joyVec(),kb=up||dn||lf||rt;
   if(player.car){
