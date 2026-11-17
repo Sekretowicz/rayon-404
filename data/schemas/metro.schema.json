@@ -3,7 +3,7 @@
   "$id": "https://gorodok.local/data/schemas/metro.schema.json",
   "title": "Лёгкое метро на эстакаде (data/metro.json)",
   "type": "object",
-  "required": ["lines", "viaduct", "train", "lights"],
+  "required": ["lines", "viaduct", "train", "sound", "lights"],
   "properties": {
     "$schema": { "type": "string" },
     "lines": {
@@ -74,6 +74,19 @@
         "stripe": { "$ref": "common.schema.json#/$defs/color", "description": "Полоса вдоль борта" },
         "roof": { "$ref": "common.schema.json#/$defs/color" },
         "front": { "$ref": "common.schema.json#/$defs/color", "description": "Лобовое стекло и маска кабины" }
+      },
+      "additionalProperties": false
+    },
+    "sound": {
+      "description": "Гул поезда рядом (синтез, как моторы машин): грохот колёс, перестук на стыках рельсов, вой тяговых двигателей",
+      "type": "object",
+      "required": ["range_m", "volume", "voices", "rail_joint_m", "whine"],
+      "properties": {
+        "range_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальше этого (метры масштаба машин, с учётом высоты эстакады) поезд не слышно" },
+        "volume": { "type": "number", "minimum": 0, "description": "Общая громкость (вплотную к поезду на полном ходу)" },
+        "voices": { "type": "integer", "minimum": 1, "maximum": 4, "description": "Сколько ближайших поездов слышно одновременно" },
+        "rail_joint_m": { "type": "number", "exclusiveMinimum": 0, "description": "Длина рельса: через столько каждая колёсная пара стучит на стыке" },
+        "whine": { "type": "number", "minimum": 0, "description": "Громкость воя двигателей при разгоне и торможении (доля от грохота)" }
       },
       "additionalProperties": false
     },

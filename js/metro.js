@@ -224,3 +224,57 @@ function drawMetroBig(ox,oy,z){if(!MLINE)return;const L=MLINE,stp=Math.max(1,Mat
 function drawMetroRadar(g,s){if(!MLINE)return;g.strokeStyle=MLINE.color;g.lineWidth=Math.max(METRO.deckW,2.2/s);g.lineJoin='round';
   for(const c of METRO_GEO.chunks)g.stroke(c.mid);g.fillStyle='#fff';for(const S of METRO_GEO.stations){g.beginPath();g.arc(S.x,S.y,3/s,0,7);g.fill();}}
 if(MLINE)renderRadar(mmOrg.x,mmOrg.y);
+
+// ---------- ЗВУК ----------
+// Гул ближайших поездов (metro.json › sound), синтез WebAudio без файлов, как моторы машин (engine.js):
+//  - грохот колёс — шум через фильтр низких частот: чем быстрее поезд, тем громче и выше;
+//  - перестук на стыках: голова поезда проходит стык (каждые rail_joint_m) — по нему по очереди стучат все колёсные пары
+//    (у каждой секции две тележки по две оси), отсюда знакомое «та-тах … та-тах»;
+//  - вой тяговых двигателей — тон растёт со скоростью, громче при разгоне и торможении, на выбеге почти не слышен;
+//  - стоящий поезд тихо гудит (вентиляция); громкость падает с расстоянием до ближайшей секции (с учётом высоты эстакады),
+//    звук смещается влево/вправо. Голосов voices; голос держится за поездом, пока тот среди ближайших.
+let METRO_BUS=null;const METRO_V=[];
+function metroVoice(){const v={tr:null,ld:0};
+  v.out=AC.createGain();v.out.gain.value=0;v.pan=AC.createStereoPanner?AC.createStereoPanner():AC.createGain();v.out.connect(v.pan);v.pan.connect(METRO_BUS);
+  v.rum=AC.createBufferSource();v.rum.buffer=NOISE;v.rum.loop=true;v.lp=AC.createBiquadFilter();v.lp.type='lowpass';v.lp.Q.value=.7;
+  v.rumG=AC.createGain();v.rumG.gain.value=0;v.rum.connect(v.lp);v.lp.connect(v.rumG);v.rumG.connect(v.out);v.rum.start(0,Math.random());
+  v.osc=AC.createOscillator();v.osc.type='sawtooth';v.bp=AC.createBiquadFilter();v.bp.type='bandpass';v.bp.Q.value=6;
+  v.oscG=AC.createGain();v.oscG.gain.value=0;v.osc.connect(v.bp);v.bp.connect(v.oscG);v.oscG.connect(v.out);v.osc.start();
+  return v;}
+// оси колёсных пар: расстояние от головы поезда (px), по порядку
+const metroAxles=()=>{const M=METRO,P=DATA_PXM,a=[];for(let i=0;i<M.secs;i++){const f=i*(M.secL+MLINE.gap);for(const b of[2.2*P,M.secL-2.2*P])a.push(f+b-1.1*P,f+b+1.1*P);}return a;};
+// расстояние от игрока до ближайшей секции поезда; высота эстакады — третьей координатой
+function metroHear(tr){const h=METRO.h*DATA_PXM;let bd=1e18,bx=0;
+  for(const[x,y]of trainSecs(tr)){const d=Math.hypot(x-player.x,y-player.y,h);if(d<bd){bd=d;bx=x-player.x;}}return[bd,bx];}
+// каждый кадр: on — идёт игра (не меню, не пауза, не большая карта)
+function updMetroSound(on){
+  if(!AC||!MLINE)return;
+  const S=METRO.snd,now=AC.currentTime;
+  if(!METRO_BUS){METRO_BUS=AC.createGain();METRO_BUS.gain.value=0;METRO_BUS.connect(AC.destination);engBus();}   // engBus — заодно буфер шума NOISE
+  on=on&&state!=='menu'&&!document.hidden;
+  METRO_BUS.gain.setTargetAtTime(on?S.vol:0,now,on?.2:.04);
+  if(!on)return;
+  // кто слышен: ближайшие поезда в пределах range
+  const cand=[];for(const tr of trains){const[d]=metroHear(tr);if(d<S.range)cand.push([d,tr]);}
+  cand.sort((a,b)=>a[0]-b[0]);const want=new Set(cand.slice(0,S.voices).map(c=>c[1]));
+  for(const v of METRO_V)if(v.tr&&!want.has(v.tr))v.tr=null;
+  for(const tr of want)if(!METRO_V.some(v=>v.tr===tr)){let v=METRO_V.find(v=>!v.tr);if(!v){if(METRO_V.length>=S.voices)continue;v=metroVoice();METRO_V.push(v);}
+    v.tr=tr;v.pv=tr.v;v.ld=0;tr.joint=Math.floor(tr.s/S.joint);}
+  const M=METRO,ax=metroAxles();
+  for(const v of METRO_V){
+    if(!v.tr){v.out.gain.setTargetAtTime(0,now,.15);continue;}
+    const tr=v.tr,[d,dx]=metroHear(tr),sp=clamp(tr.v/M.vmax,0,1);
+    const acc=(tr.v-v.pv)/Math.max(dt,1e-3);v.pv=tr.v;v.ld+=(clamp(Math.abs(acc)/M.acc,0,1)-v.ld)*Math.min(1,dt*4);   // нагрузка: разгон или торможение
+    v.out.gain.setTargetAtTime(clamp(1-d/S.range,0,1)**1.6,now,.08);
+    if(v.pan.pan)v.pan.pan.setTargetAtTime(clamp(dx/(S.range*.5),-.85,.85),now,.08);
+    v.lp.frequency.setTargetAtTime(110+520*sp,now,.1);
+    v.rumG.gain.setTargetAtTime(.08+1.1*sp,now,.1);                                            // стоит — только тихий гул вентиляции
+    v.osc.frequency.setTargetAtTime(55+780*sp,now,.05);v.bp.frequency.setTargetAtTime(110+1560*sp,now,.05);   // вой двигателей
+    v.oscG.gain.setTargetAtTime(S.whine*(sp>.02?.15+.85*v.ld:0)*(.4+.6*sp),now,.08);
+    // стыки рельсов: голова прошла стык — каждая ось стучит по нему, когда до него доедет
+    const j=Math.floor(tr.s/S.joint);
+    if(j!==tr.joint){tr.joint=j;if(tr.v>1.5*DATA_PXM){const js=(tr.dir>0?j:j+1)*S.joint,lag=Math.abs(tr.s-js),pk=.25+.75*sp;
+      for(const a of ax){const t0=now+Math.max(0,(a-lag)/tr.v);if(t0-now>2.5)break;   // ось a px за головой доедет до стыка через (a−lag)/v
+        noiseHit(t0,.07+.05*(1-sp),'lowpass',1400+900*sp,260,1.2,pk,v.out);}}}
+  }
+}
