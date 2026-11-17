@@ -2,8 +2,9 @@
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 //
 // Как звучит мотор:
-//  - обороты считаются по скорости: скорость делится на передачи (engine.gears), в каждой передаче обороты растут
-//    от ~45% до max_rpm (на высшей — до 85%), при переключении падают — слышно «вжж… вжж…»; под газом обороты чуть выше, на месте газ — перегазовка;
+//  - обороты и нагрузку считает физика (ptDrive в js/vehicles.js: мотор, автомат, передачи) — c.erpm и c.eload:
+//    под газом обороты растут до точки переключения, автомат включает следующую — обороты падают, слышно «вжж… вжж…»;
+//    пока идёт переключение и при сброшенном газе нагрузки нет — звук тише и глуше; трогание — обороты гидротрансформатора;
 //  - основной тон — частота вспышек в цилиндрах: обороты/60 × цилиндры/2 (4 цилиндра на холостых ~25 Гц, спорткар на отсечке ~400 Гц);
 //  - звучит петля вспышек (engRattle), записанная на 60 Гц и проигрываемая быстрее/медленнее по оборотам: у каждого цилиндра
 //    своя сила, у каждой вспышки — случайный разброс силы и момента, щелчок клапанов/впрыска и редкие пропуски.
@@ -65,14 +66,9 @@ function engSetCar(v,c){
   if(!v.src||v.src.buffer!==buf){if(v.src){try{v.src.stop();}catch(_){}v.src.disconnect();}
     v.src=AC.createBufferSource();v.src.buffer=buf;v.src.loop=true;v.src.connect(v.oscG);v.src.start(AC.currentTime,Math.random()*buf.duration);}
 }
-// обороты машины c (об/мин) и нагрузка 0…1 — по скорости, передаче и газу
+// обороты машины c (об/мин) и нагрузка 0…1 — из физики (ptDrive); s — доля максимальной скорости (лязг гусениц)
 function engState(c){
-  const e=c.spec.engine,ca=Math.cos(c.a),sa=Math.sin(c.a),fw=c.vx*ca+c.vy*sa,thr=c.thr||0;
-  const s=clamp(Math.abs(fw)/c.spec.max,0,1),pos=s*e.gears,g=Math.min(e.gears-1,Math.floor(pos)),loc=pos-g;
-  let fr=(g===0?loc:.45+.55*loc)*(g===e.gears-1?.85:1);   // доля от холостых до max_rpm внутри передачи; на высшей — не до отсечки
-  const load=thr!==0&&(Math.abs(fw)<.3||Math.sign(thr)===Math.sign(fw))?Math.abs(thr):0;   // тормоз — не нагрузка
-  if(s<.06&&load>0)fr=Math.max(fr,.3*load);            // газ на месте: перегазовка
-  return{rpm:e.idle+(e.max-e.idle)*clamp(fr*(.88+.12*load),0,1),load,s};
+  return{rpm:c.erpm||c.spec.engine.idle,load:c.eload||0,s:clamp(Math.abs(fwdOf(c))/c.spec.max,0,1)};
 }
 // каждый кадр: on — идёт игра (не меню, не пауза, не большая карта)
 function updEngines(on){
@@ -95,7 +91,7 @@ function updEngines(on){
   for(const v of ENG_V){
     if(!v.car){v.amp.gain.setTargetAtTime(0,now,.05);v.lfoG.gain.setTargetAtTime(0,now,.05);continue;}
     const c=v.car,e=c.spec.engine,st=engState(c),mine=c===player.car;
-    v.rpm+=(st.rpm-v.rpm)*Math.min(1,dt*(st.rpm>v.rpm?7:5));   // обороты не скачут мгновенно, переключение — быстрый спад
+    v.rpm+=(st.rpm-v.rpm)*Math.min(1,dt*(st.rpm>v.rpm?12:9));   // сглаживание поверх физики: переключение — быстрый, но не мгновенный спад
     const f=v.rpm/60*e.cyl/2,crank=v.rpm/60;
     const dist=mine?1:clamp(1-Math.hypot(c.x-player.x,c.y-player.y)/ENGSND.range,0,1)**1.5*ENGSND.traffic;
     const base=e.vol*dist*(.5+.5*st.load)*(.75+.25*(v.rpm-e.idle)/(e.max-e.idle));

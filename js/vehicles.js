@@ -58,16 +58,64 @@ function damageCar(c,d,byPlayer=false,fire=false){if(DEV.god&&c===player.car)ret
   const blame=()=>{if(c.plHitT!==undefined&&time-c.plHitT<=BLAME_S)c.byPlayer=true;};
   if(c.hp<=-c.spec.hp*OVERKILL){blame();explode(c);return;}
   if(c.hp<=0&&c.burnT<0){blame();c.burnT=2.6;if(c===player.car)toast(t('toast.car_burning'),'#ff8a3a',2.2);}}
+// ---------- МОТОР И АВТОМАТ ----------
+// Скорость здесь — в м/с, тяга — в м/с² (px/кадр: × MPS_PX и A_PX). Цифры машины — vehicles.json › engine, общие — › powertrain (PT).
+// Мотор крутит колёса через передачу: обороты = скорость × передаточное число (e.ratios — об/мин на 1 м/с, ptGearbox в data.js),
+// тяга = момент × передаточное число × КПД, но не больше, чем держат шины (привод → PT.traction). На короткой первой тяга
+// большая, но кончается быстро; на длинной высшей — слабее, зато едет быстро. Автомат переключает по оборотам и газу:
+// полный газ — до max_rpm, слабый — раньше; без газа и при кикдауне — вниз. Пока идёт переключение (shift_s), тяги нет.
+const MPS_PX=DATA_PXM/60,A_PX=DATA_PXM/3600,RPM_W=2*PI/60;   // м/с → px/кадр, м/с² → px/кадр², об/мин → рад/с
+// момент мотора на оборотах rpm, Н·м: на холостых — доля, к полке растёт, дальше упирается в мощность; за отсечкой — ноль
+function ptTorque(e,rpm){
+  const tq=e.nm*(PT.tqIdle+(1-PT.tqIdle)*clamp((rpm-e.idle)/((e.max-e.idle)*PT.tqPeak),0,1));
+  return rpm>e.max*1.03?0:Math.min(tq,e.kw*1000/(Math.max(rpm,1)*RPM_W));
+}
+// тяга мотора, м/с² вдоль кузова (+ вперёд); thr −1…1 — газ (минус — задний ход, тормоз решает carPhysics);
+// v — скорость вдоль кузова, м/с; run — мотор заведён (есть водитель). Пишет в машину передачу c.gear (−1 — задняя),
+// обороты c.erpm и нагрузку c.eload (0…1) — их слышно в js/engine.js и видно в HUD
+function ptDrive(c,thr,v,run,dts){
+  const e=c.spec.engine,span=e.max-e.idle,a=Math.abs(thr);
+  if(!run){c.gear=0;c.erpm=0;c.eload=0;c.shiftT=0;return 0;}
+  if(!c.gear){let g=1;while(g<e.gears&&v*e.ratios[g]>e.idle+span*PT.upLight)g++;c.gear=g;c.shiftT=0;c.since=9;}   // завели на ходу — сразу нужная
+  if(thr<0&&c.gear>0&&v<1.2)c.gear=-1;else if(thr>0&&c.gear<0&&v>-1.2)c.gear=1;   // R ⇄ D: только почти стоя
+  const rev=c.gear<0,vs=rev?-v:v;
+  c.shiftT=Math.max(0,(c.shiftT||0)-dts);c.since=(c.since||0)+dts;
+  if(!rev&&c.shiftT<=0&&c.since>PT.hold){
+    const wr=Math.max(0,vs*e.ratios[c.gear-1]),up=e.idle+span*(PT.upLight+(1-PT.upLight)*a*a),dn=e.idle+span*(PT.down0+(PT.down1-PT.down0)*a);
+    if(c.gear<e.gears&&wr>=up){c.gear++;c.shiftT=e.shift;c.since=0;}
+    else if(c.gear>1&&wr<dn&&vs*e.ratios[c.gear-2]<e.max*.9){c.gear--;c.shiftT=e.shift*.5;c.since=0;}   // вниз — если не перекрутит
+  }
+  const r=rev?e.ratios[0]*PT.rev:e.ratios[c.gear-1],wr=Math.max(0,vs*r);
+  const rpm=Math.max(wr,e.idle+span*PT.launch*a);   // ниже — проскальзывает гидротрансформатор: мотор держит обороты трогания
+  c.erpm=c.erpm?c.erpm+(rpm-c.erpm)*Math.min(1,dts*(c.shiftT>0?10:18)):rpm;
+  let f=0;c.eload=0;
+  if(c.shiftT>0){}                                   // переключение: тяги нет
+  else if(a>0){f=ptTorque(e,rpm)*a*r*RPM_W*PT.eff/e.kg;c.eload=a;}
+  else if(wr>e.idle*1.15)f=-e.nm*PT.ebrake*(wr/e.max)*r*RPM_W/e.kg;   // без газа — торможение мотором
+  if(f>0){const vl=rev?e.max*.8/r:e.vmax;f=Math.min(f,e.grip)*clamp((vl-vs)/(PT.gov*vl),0,1);}   // шины не держат больше; ограничитель скорости (назад — не до отсечки)
+  return rev?-f:f;
+}
+// сопротивление качению и воздуха, м/с² (модуль; всегда против движения)
+const ptDrag=(e,v)=>(Math.abs(v)>.05?e.rollA:0)+e.cd*v*v/e.kg;
+// за сколько секунд машина s разгоняется с места до kmh км/ч при полном газе (справочник G); null — не может
+function ptAccelTime(s,kmh){
+  const c={spec:s},dts=1/60;let v=0;
+  for(let i=0;i<60*40;i++){v+=ptDrive(c,1,v,true,dts)*dts;v=Math.max(0,v-ptDrag(s.engine,v)*dts);if(v*3.6>=kmh)return(i+1)*dts;}
+  return null;
+}
 function carPhysics(c,thr,steer,hb,k){
-  const s=c.spec,ca=Math.cos(c.a),sa=Math.sin(c.a);
+  const s=c.spec,e=s.engine,ca=Math.cos(c.a),sa=Math.sin(c.a);
   let fw=c.vx*ca+c.vy*sa,lt=-c.vx*sa+c.vy*ca;
   if(c.dead){thr=0;steer=0;hb=true;}
   if(c.sink){thr=0;steer=0;}                       // тонет — не едет (sink.js)
   if(c===player.car){c.st=(c.st||0)+(steer-(c.st||0))*Math.min(1,s.steer*k);steer=c.st;}   // тяжёлый руль доворачивается не сразу
-  if(thr>0)fw+=(fw<-.2?s.brake:s.acc)*thr*k;
-  else if(thr<0)fw-=(fw>.2?s.brake:s.acc*.6)*(-thr)*k;
+  let pthr=thr;                                    // газ, дошедший до мотора: пока жмём против хода — это тормоз
+  if(thr>0&&fw<-.2){fw+=s.brake*thr*k;pthr=0;}
+  else if(thr<0&&fw>.2){fw-=s.brake*(-thr)*k;pthr=0;}
+  const run=!c.dead&&!c.sink&&(c===player.car||!!c.driver);
+  fw+=ptDrive(c,pthr,fw/MPS_PX,run,k/60)*A_PX*k;
+  fw=Math.sign(fw)*Math.max(0,Math.abs(fw)-ptDrag(e,fw/MPS_PX)*A_PX*k);   // воздух и качение: до нуля, не назад
   fw=clamp(fw,-s.max*.45,c.flat&&!s.tracks?s.max*RBLK.flat:s.max);   // пробитые шипами шины (гусеницам шипы не страшны)
-  fw*=Math.pow(thr===0?s.coast:.996,k);
   if(hb)fw*=Math.pow(s.mass>2?.985:.965,k);       // ручник тяжёлую машину почти не тормозит
   lt*=Math.pow(hb?.975:s.grip,k);
   c.vx=ca*fw-sa*lt;c.vy=sa*fw+ca*lt;
@@ -170,9 +218,9 @@ function updAI(c){
   const da=angDiff(Math.atan2(ty-c.y,tx-c.x),c.a);
   const steer=clamp(da*3,-1,1),fw=fwdOf(c);
   if(c.rev>0){c.rev-=dt;return[-1,-steer,false];}
-  let thr=fw<tsp-.2?1:(fw>tsp+.4?-1:0);
+  let thr=fw<tsp-.2?Math.min(1,.35+(tsp-fw)*.45):(fw>tsp+.4?-1:0);   // газ по отставанию: трафик спокойно, погоня — в пол (автомат переключает раньше или позже)
   if(tsp===0)thr=fw>.15?-1:0;
-  if(thr>0&&Math.abs(fw)<.4){c.stuck+=dt;if(c.stuck>(chase?.6:1.4)){c.stuck=0;c.rev=.75;
+  if(thr>0&&Math.abs(fw)<.4){c.stuck+=dt;if(c.stuck>(chase?1.2:2)){c.stuck=0;c.rev=.75;
     if(++c.revN>=3){c.revN=0;if(dpl>700&&!c.bandit&&!c.goal)c.gone=true;else c.routeOk=false;}}}   // застрял намертво: за кадром убираем, на виду — новый маршрут
   else c.stuck=Math.max(0,c.stuck-dt);
   return[thr,steer,false];

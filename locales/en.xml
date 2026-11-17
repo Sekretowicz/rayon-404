@@ -293,6 +293,8 @@
     <s id="meters">{n} m</s>
     <s id="km">{n} km</s>
     <s id="shop_sign">PAINT · REPAIR</s>
+    <s id="car_speed">{g} · {n} km/h</s>
+    <s id="gear_reverse">R</s>
   </hud>
 
   <!-- developer mode (js/dev.js) -->
@@ -365,6 +367,9 @@
     <s id="health">Durability</s>
     <s id="mass">Mass</s>
     <s id="seats">Seats</s>
+    <s id="accel_value">0–60 in {n} s</s>
+    <s id="engine">Engine</s>
+    <s id="engine_value">{hp} hp · {g}-spd</s>
   </garage>
 
   <streets>

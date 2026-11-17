@@ -24,6 +24,33 @@
       },
       "additionalProperties": false
     },
+    "powertrain": {
+      "type": "object", "description": "Общие правила моторов и автомата (js/vehicles.js, ptDrive): тяга = момент × передаточное число × КПД, не больше сцепления шин; сопротивление — воздух и качение",
+      "required": ["efficiency", "top_gear_rpm", "governor", "gear_spread", "reverse_ratio", "torque_at_idle", "torque_peak_at", "launch_rpm", "upshift_light", "downshift", "shift_hold_s", "engine_brake", "air_drag", "rolling", "rolling_tracks", "traction_g"],
+      "properties": {
+        "efficiency": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "КПД трансмиссии: доля момента, дошедшая до колёс" },
+        "top_gear_rpm": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Обороты на высшей передаче на max_speed_kmh, доля max_rpm" },
+        "governor": { "type": "number", "exclusiveMinimum": 0, "description": "Ограничитель скорости: тяга плавно спадает до нуля на последних (эта доля × max_speed_kmh)" },
+        "gear_spread": { "type": "number", "minimum": 0, "description": "Диапазон коробки: первая короче высшей в 1 + gear_spread × (передач − 1) раз, между ними — геометрически" },
+        "reverse_ratio": { "type": "number", "exclusiveMinimum": 0, "description": "Задняя передача относительно первой" },
+        "torque_at_idle": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Момент на холостых, доля torque_nm" },
+        "torque_peak_at": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Где момент выходит на полку: доля пути от холостых до max_rpm" },
+        "launch_rpm": { "type": "number", "minimum": 0, "maximum": 1, "description": "Обороты трогания (проскальзывание гидротрансформатора) при полном газе, доля пути от холостых до max_rpm" },
+        "upshift_light": { "type": "number", "minimum": 0, "maximum": 1, "description": "Слабый газ — переключение вверх раньше: на этой доле пути от холостых до max_rpm (полный газ — на max_rpm)" },
+        "downshift": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2, "description": "Переключение вниз, когда обороты ниже доли пути от холостых до max_rpm: [без газа, полный газ — кикдаун]" },
+        "shift_hold_s": { "type": "number", "minimum": 0, "description": "Пауза после переключения, прежде чем автомат решит снова (без «дёрганья»)" },
+        "engine_brake": { "type": "number", "minimum": 0, "description": "Торможение мотором без газа: доля torque_nm на max_rpm (меньше — дольше катится накатом)" },
+        "air_drag": { "type": "number", "minimum": 0, "description": "Сопротивление воздуха: сила = air_drag × width_m² × скорость² (Н, м/с)" },
+        "rolling": { "type": "number", "minimum": 0, "description": "Сопротивление качению колёс, доля веса" },
+        "rolling_tracks": { "type": "number", "minimum": 0, "description": "То же у гусениц" },
+        "traction_g": {
+          "type": "object", "description": "Наибольший разгон, который держат шины, в g — по приводу",
+          "required": ["fwd", "rwd", "awd", "tracks"],
+          "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }
+        }
+      },
+      "additionalProperties": false
+    },
     "repaint_shop": {
       "type": "object", "description": "Автомастерская (js/repaint.js): дом с props.service=repaint на карте (иначе ближайший подходящий дом у прежней точки перекраски). Стены с воротами со стороны дороги, внутри видно мастерскую; заехал и встал — перекраска, ремонт, розыск снят",
       "required": ["cost", "work_s", "door_m", "wall_m", "min_size_m", "roof_alpha", "roof_fade_s"],
@@ -100,13 +127,17 @@
           }
         },
         "engine": {
-          "type": "object", "description": "Звук мотора (синтез в js/engine.js): частота — обороты × цилиндры / 2, обороты считаются по скорости и передаче",
-          "required": ["idle_rpm", "max_rpm", "cylinders", "gears", "tone", "rough", "volume"],
+          "type": "object", "description": "Мотор и автоматическая коробка (разгон — js/vehicles.js, ptDrive) и его звук (синтез в js/engine.js: частота — обороты × цилиндры / 2). Обязателен у всех, кроме вертолёта",
+          "required": ["idle_rpm", "max_rpm", "power_kw", "torque_nm", "gears", "drive", "shift_s", "cylinders", "tone", "rough", "volume"],
           "properties": {
             "idle_rpm": { "type": "number", "exclusiveMinimum": 0, "description": "Холостые обороты, об/мин" },
-            "max_rpm": { "type": "number", "exclusiveMinimum": 0, "description": "Обороты перед переключением передачи, об/мин (дизель ~3000–4000, спорткар 8000+)" },
+            "max_rpm": { "type": "number", "exclusiveMinimum": 0, "description": "Обороты переключения при полном газе (отсечка — на 3% выше), об/мин (дизель ~3000–4000, спорткар 8000+)" },
+            "power_kw": { "type": "number", "exclusiveMinimum": 0, "description": "Наибольшая мощность, кВт (1 кВт ≈ 1.36 л.с.): потолок тяги на высоких оборотах" },
+            "torque_nm": { "type": "number", "exclusiveMinimum": 0, "description": "Наибольший крутящий момент, Н·м: тяга на средних оборотах; на холостых — доля powertrain.torque_at_idle" },
+            "drive": { "enum": ["fwd", "rwd", "awd", "tracks"], "description": "Привод: передний, задний, полный, гусеницы — сколько тяги держат шины (powertrain.traction_g)" },
+            "shift_s": { "type": "number", "minimum": 0, "description": "Сколько длится переключение вверх (тяги нет): старый автомат ~0.5, робот спорткара ~0.1" },
             "cylinders": { "type": "integer", "minimum": 1, "description": "Цилиндров: чем больше, тем выше и ровнее гул" },
-            "gears": { "type": "integer", "minimum": 1, "description": "Передач до максимальной скорости" },
+            "gears": { "type": "integer", "minimum": 1, "maximum": 10, "description": "Передач вперёд в автомате: передаточные числа считаются сами (высшая — max_speed_kmh на top_gear_rpm, первая — в 1 + gear_spread × (передач − 1) раз короче)" },
             "tone": { "type": "number", "exclusiveMinimum": 0, "description": "Яркость звука: 0.5 — глухой бас (дизель, грузовик), 1 — обычный, 1.5 — звонкий спорткар" },
             "rough": { "type": "number", "minimum": 0, "maximum": 1, "description": "Неровность работы: 0 — гладкий V12, 0.5 — бурлящий V8 / тарахтящий дизель" },
             "volume": { "type": "number", "minimum": 0, "description": "Громкость относительно седана (≈0.8)" }
@@ -209,13 +240,13 @@
         },
         "handling": {
           "type": "object",
-          "required": ["accel", "brake", "turn", "grip", "coast"],
+          "required": ["brake", "turn", "grip"],
           "properties": {
-            "accel": { "type": "number", "exclusiveMinimum": 0, "description": "Разгон, px/кадр²" },
+            "accel": { "type": "number", "exclusiveMinimum": 0, "description": "Только вертолёт: разгон, px/кадр² (машины разгоняет мотор — engine)" },
             "brake": { "type": "number", "exclusiveMinimum": 0, "description": "Торможение" },
             "turn": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость поворота, рад/кадр" },
             "grip": { "type": "number", "minimum": 0, "maximum": 1, "description": "Гашение заноса за кадр (меньше — цепче)" },
-            "coast": { "type": "number", "minimum": 0, "maximum": 1, "description": "Накат без газа (ближе к 1 — дольше катится)" },
+            "coast": { "type": "number", "minimum": 0, "maximum": 1, "description": "Только вертолёт: сопротивление воздуха за кадр (машины тормозит воздух и качение — powertrain)" },
             "steer": { "type": "number", "minimum": 0, "maximum": 1, "description": "Как быстро руль доходит до упора (1 — мгновенно)" },
             "tracks": { "type": "boolean", "description": "Гусеницы: разворот на месте, шипы не страшны, давит людей даже на малой скорости" }
           },
