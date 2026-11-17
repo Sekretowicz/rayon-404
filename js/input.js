@@ -67,6 +67,8 @@ cv.addEventListener('pointerdown',e=>{if(state==='menu')return;
   if(e.clientX>=VW-MM-12&&e.clientX<=VW-12&&e.clientY>=12&&e.clientY<=12+MM){openBigMap();e.preventDefault();return;} // тап по миникарте
   if(e.pointerType!=='mouse'&&gunHudHit(e.clientX,e.clientY)){switchWeapon();e.preventDefault();return;}               // тап по оружию под миникартой — следующее
   if(e.pointerType==='mouse'&&(hoseCar()||tankCar()||heliCar())){if(e.button===0||e.button===2){mouse.x=e.clientX;mouse.y=e.clientY;mouse.t=performance.now();if(e.button===0)mouse.down=true;else mouse.alt=true;}e.preventDefault();return;}   // в пожарной машине ЛКМ — струя, в вертолёте ЛКМ — пушка, ПКМ — ракеты
+  if(e.pointerType==='mouse'&&player.gun==='fist'&&!player.car&&e.button===0){mouse.x=e.clientX;mouse.y=e.clientY;mouse.t=performance.now();   // с кулаками ЛКМ — удар в сторону курсора
+    if(!mouseMode()){const[wx,wy]=mouseWorld();player.a=Math.atan2(wy-player.y,wx-player.x);}actPress=true;e.preventDefault();return;}
   if(e.pointerType==='mouse'&&player.gun!=='fist'&&!player.car){if(e.button===0){mouse.x=e.clientX;mouse.y=e.clientY;mouse.t=performance.now();actPress=true;mouse.down=true;}e.preventDefault();return;} // со стволом ЛКМ — выстрел по курсору
   ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId);}catch(_){}
   if(ptrs.size===2){joy=null;pinch={d:pinchDist(),z:zoomMul};}

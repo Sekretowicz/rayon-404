@@ -115,8 +115,10 @@ function updWeapons(){
   if(player.rl>0){player.rl-=dt;if(player.rl<=0){player.rl=0;const g=player.weapons[player.gun],wp=WEAPONS[player.gun];
     if(g){const n=Math.min(wp.clip-g.clip,g.ammo);g.clip+=n;g.ammo-=n;}}}
   for(const t of tracers)t.life-=dt;tracers=tracers.filter(t=>t.life>0);
-  if(state!=='play'||player.car)return;
-  for(const it of items){if(Math.hypot(it.x-player.x,it.y-player.y)>22)continue;
+  if(state!=='play')return;
+  const pc=player.car;if(pc&&(pc.alt||0)>0)return;   // из взлетевшего вертолёта ничего не подобрать
+  for(const it of items){if(Math.hypot(it.x-player.x,it.y-player.y)>(pc?Math.max(22,pc.spec.w*.5):22))continue;
+    if(pc&&it.kind!=='star')continue;                  // на машине подбираются только звёзды
     if(it.kind==='gun'){const had=giveWeapon(it.gun,it.n);
       if(had)addFloat(it.x,it.y,t('toast.ammo_float',{n:it.n}),'#ffd23a');
       else toast(t(isCoarse()?'toast.picked_up_touch':'toast.picked_up_keys',{weapon:WEAPONS[it.gun].label}),'#ffd23a',3.5);

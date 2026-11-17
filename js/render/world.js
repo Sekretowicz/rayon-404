@@ -24,7 +24,7 @@ function drawPed(p,shirt,skin,isPlayer){
     if(p.flash>0){ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.arc(fx,2.4,4.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(fx-1,2.4,2,0,7);ctx.fill();}}
   if(isPlayer&&player.punch>0){ctx.fillStyle=skin;ctx.beginPath();ctx.arc(10+player.punch*20,4,3,0,7);ctx.fill();}
   ctx.fillStyle=skin;ctx.beginPath();ctx.arc(1,0,4.3,0,7);ctx.fill();
-  if(isPlayer){ctx.fillStyle='#1a1a1a';ctx.beginPath();ctx.arc(-.5,0,4.4,PI*.5,PI*1.5);ctx.fill();}
+  {const hr=isPlayer?PLAYER_LOOK.hair:p.hair;if(hr&&!p.uni&&lk!=='swat'&&lk!=='army'&&lk!=='fbi'){ctx.fillStyle=hr;ctx.beginPath();ctx.arc(-.5,0,4.4,PI*.5,PI*1.5);ctx.fill();}}   // причёска — как у сидящих в открытой машине (drawRider); под формой — свой головной убор
   if(p.uni){ctx.fillStyle='#14204a';ctx.beginPath();ctx.arc(0,0,4.6,0,7);ctx.fill();ctx.fillRect(2.5,-3.5,3,7);   // фуражка с козырьком
     ctx.fillStyle='#e3c04a';ctx.fillRect(-.6,-1,1.6,2);}
   if(lk==='swat'){ctx.fillStyle='#16181c';ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();ctx.fillStyle='#4a5a70';ctx.fillRect(2.6,-3,1.6,6);}   // шлем с забралом

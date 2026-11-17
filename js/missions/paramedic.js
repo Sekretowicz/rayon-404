@@ -29,7 +29,7 @@ function paraLevel(){
 // пострадавший выходит у задней двери (сдали в больницу или смена сорвалась)
 function paraUnload(c,look,i,flee){
   const ca=Math.cos(c.a),sa=Math.sin(c.a),x=c.x-ca*(c.spec.w/2+8)+(-sa)*(i-1)*9,y=c.y-sa*(c.spec.w/2+8)+ca*(i-1)*9;
-  const p=mkPed(solidCircle(x,y,7)?c.x-ca*(c.spec.w/2+8):x,solidCircle(x,y,7)?c.y-sa*(c.spec.w/2+8):y);p.shirt=look.shirt;p.skin=look.skin;
+  const p=mkPed(solidCircle(x,y,7)?c.x-ca*(c.spec.w/2+8):x,solidCircle(x,y,7)?c.y-sa*(c.spec.w/2+8):y);p.shirt=look.shirt;p.skin=look.skin;if(look.hair)p.hair=look.hair;
   if(flee){p.flee=3;p.fx=c.x;p.fy=c.y;}peds.push(p);return p;
 }
 function paraEnd(msg,col){
@@ -82,7 +82,7 @@ function updPara(){
 }
 function paraBoard(p){
   const i=peds.indexOf(p);if(i>=0)peds.splice(i,1);
-  para.wait=para.wait.filter(q=>q!==p);para.aboard.push({shirt:p.shirt,skin:p.skin});
+  para.wait=para.wait.filter(q=>q!==p);para.aboard.push({shirt:p.shirt,skin:p.skin,hair:p.hair});
   const h=nearestHospital(p.x,p.y),add=PARA.bonus+Math.hypot(h.x-p.x,h.y-p.y)*PARA.perM;para.T+=add;
   toast(t('paramedic.boarded',{n:para.aboard.length,cap:PARA.cap,s:Math.round(add)}),'#ff8a9a',2);
 }
