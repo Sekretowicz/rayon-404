@@ -134,6 +134,9 @@ const METRO=(()=>{const M=DATA.metro,w='metro.json',V=M.viaduct,T=M.train,L=M.li
   nums(o,['h','deckW','track','pillarStep','pillarW','platL','platW','canopyH','xover','fade','secs','secL','trainW','vmax','acc','dec','dwell','rev','headway'],w);
   for(const[id,ln]of Object.entries(o.lines||{}))dcheck(Array.isArray(ln.path)&&ln.path.length>=2&&Array.isArray(ln.stations)&&ln.stations.length>=1,w+' › lines › '+id+': нужны path (≥ 2 точек) и stations');
   return o;})();
+// уровни (data/levels.json, js/world/levels.js): высоты — метры как есть, длины — px, скорость — px/с
+const LVL=(()=>{const L=DATA.levels,o={join:L.join_m,entry:L.ramp_entry_m*DATA_PXM,sight:L.edge_sight_m*DATA_PXM,speed:L.ramp_speed_mps*DATA_PXM};
+  nums(o,Object.keys(o),'levels.json');return o;})();
 const OVERKILL=DATA.vehicles.instant_explode_overkill??.5;   // ниже −OVERKILL×макс. прочности машина взрывается сразу, без горения
 const ENGSND=(()=>{const e=DATA.vehicles.engine_sound||{},o={voices:e.voices??4,range:(e.range_m??70)*DATA_PXM,vol:e.volume??.35,traffic:e.traffic_volume??.45};   // звук моторов
   nums(o,Object.keys(o),'vehicles.json › engine_sound');

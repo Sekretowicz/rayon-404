@@ -134,17 +134,25 @@ function chunkTrees(c){
 // круглый коллайдер: 8 точек по окружности + центр
 const CIRC=[...Array(8)].map((_,i)=>[Math.cos(i*PI/4),Math.sin(i*PI/4)]);
 function solidCircle(x,y,r,swim){if(solidPt(x,y,swim))return true;for(const[u,v]of CIRC)if(solidPt(x+u*r,y+v*r,swim))return true;return false;}
-// движение со скольжением вдоль стен под любым углом
+// движение со скольжением вдоль стен под любым углом. У человека на уровне (o.lv — настил или переход, world/levels.js)
+// стены — края его уровня, а не дома; рядом с переходом на земле после шага проверяется, не ступил ли он на него
 function moveCircle(o,dx,dy,r,swim){
   if(!dx&&!dy)return;
-  if(!solidCircle(o.x+dx,o.y+dy,r,swim)){o.x+=dx;o.y+=dy;return;}
+  const lv=o.lv||levelNear(o.x+dx,o.y+dy),
+    hit=lv?(x,y)=>levelSolid(o,x,y,r,swim):(x,y)=>solidCircle(x,y,r,swim),
+    pt=o.lv?(x,y)=>levelSolid(o,x,y,0,swim):(x,y)=>solidPt(x,y,swim);
+  mvSlide(o,dx,dy,r,hit,pt);
+  if(lv)levelSettle(o);
+}
+function mvSlide(o,dx,dy,r,hit,pt){
+  if(!hit(o.x+dx,o.y+dy)){o.x+=dx;o.y+=dy;return;}
   // нормаль стены по точкам окружности: убираем составляющую «в стену» и чуть отталкиваемся
-  let nx=0,ny=0;for(const[u,v]of CIRC)if(solidPt(o.x+u*(r+3),o.y+v*(r+3),swim)){nx-=u;ny-=v;}
+  let nx=0,ny=0;for(const[u,v]of CIRC)if(pt(o.x+u*(r+3),o.y+v*(r+3))){nx-=u;ny-=v;}
   const nl=Math.hypot(nx,ny);
-  if(nl>0){nx/=nl;ny/=nl;const into=dx*nx+dy*ny;if(into<0){const tx=dx-nx*into+nx*.5,ty=dy-ny*into+ny*.5;if(!solidCircle(o.x+tx,o.y+ty,r,swim)){o.x+=tx;o.y+=ty;return;}}}
+  if(nl>0){nx/=nl;ny/=nl;const into=dx*nx+dy*ny;if(into<0){const tx=dx-nx*into+nx*.5,ty=dy-ny*into+ny*.5;if(!hit(o.x+tx,o.y+ty)){o.x+=tx;o.y+=ty;return;}}}
   const L=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
-  for(const t of[.45,-.45,.9,-.9,1.3,-1.3]){const m=L*Math.cos(t),ax=Math.cos(a+t)*m,ay=Math.sin(a+t)*m;if(!solidCircle(o.x+ax,o.y+ay,r,swim)){o.x+=ax;o.y+=ay;return;}}
-  if(!solidCircle(o.x+dx,o.y,r,swim))o.x+=dx;else if(!solidCircle(o.x,o.y+dy,r,swim))o.y+=dy;
+  for(const q of[.45,-.45,.9,-.9,1.3,-1.3]){const m=L*Math.cos(q),ax=Math.cos(a+q)*m,ay=Math.sin(a+q)*m;if(!hit(o.x+ax,o.y+ay)){o.x+=ax;o.y+=ay;return;}}
+  if(!hit(o.x+dx,o.y))o.x+=dx;else if(!hit(o.x,o.y+dy))o.y+=dy;
 }
 
 // --- деревья: парки, дворы, лесополоса за объездной ---

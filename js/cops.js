@@ -55,7 +55,7 @@ function copStep(p,tx,ty,sp,k){sp*=FOOT;
   if(!p.aim)p.a=a;
 }
 function updCop(p,k){
-  p.flash=Math.max(0,p.flash-dt);p.cd-=dt;p.up=onFootBridge(p.x,p.y);
+  p.flash=Math.max(0,p.flash-dt);p.cd-=dt;p.up=p.z>0||onFootBridge(p.x,p.y);
   if(p.soldier&&soldierCalm(p)){soldierIdle(p,k);return;}   // солдат военной части не в бою — стоит у своих (army.js)
   const c=p.car;p.out=(p.out||0)+dt;
   const calm=stars()<1||state!=='play',hasCar=c&&!c.dead&&!c.driver&&cars.includes(c);

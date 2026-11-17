@@ -29,7 +29,7 @@ const PLACES=[
 function teleportTo(x,y){
   const c=player.car;
   if(c){const q=nearest(x,y);c.x=q.x;c.y=q.y;c.vx=c.vy=0;c.a=Math.atan2(q.ty,q.tx);player.x=c.x;player.y=c.y;}
-  else{if(solidCircle(x,y,7)){const s=sidewalkNear(x,y);x=s.x;y=s.y;}player.x=x;player.y=y;player.swim=false;}
+  else{if(solidCircle(x,y,7)){const s=sidewalkNear(x,y);x=s.x;y=s.y;}player.x=x;player.y=y;player.swim=false;lvReset(player);}
   bustT=0;joy=null;cam.x=player.x;cam.y=player.y;
   for(let i=0;i<14;i++)spawnCar(150,1300,false);
   for(let i=0;i<30;i++)spawnPed(60,1100);

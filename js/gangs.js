@@ -12,7 +12,7 @@ function gangAlert(x,y,fac='skull'){                 // задели банду 
 }
 function updGang(p,k){                               // злой бандит: как в патруле — подходит и стреляет; убежал далеко — остывает
   const G=FAC[p.fac||'skull'].st;
-  p.flash=Math.max(0,p.flash-dt);p.cd-=dt;p.up=onFootBridge(p.x,p.y);
+  p.flash=Math.max(0,p.flash-dt);p.cd-=dt;p.up=p.z>0||onFootBridge(p.x,p.y);
   const tx=player.car?player.car.x:player.x,ty=player.car?player.car.y:player.y,d=Math.hypot(tx-p.x,ty-p.y);
   if(state!=='play'||d>G.calm){p.angry=false;p.aim=false;p.e=-1;return;}
   if(d<G.range&&rayClear(p.x,p.y,tx,ty)){
