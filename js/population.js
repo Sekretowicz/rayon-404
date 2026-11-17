@@ -19,8 +19,8 @@ function stationCars(force){
 }
 function population(){
   const far=(o,d)=>Math.hypot(o.x-player.x,o.y-player.y)>d;
-  cars=cars.filter(c=>c===player.car||(c.crew>0&&c.bandit)||c.rb||(c.goal&&!far(c,FIRE.maxD+1900))||(!c.gone&&!far(c,c.dead?1300:1900)));   // пожарная на вызове не исчезает по дороге
-  peds=peds.filter(p=>p.fare||(p.rb&&!p.dead)||(p.bandit&&!p.dead)||(!far(p,1500)&&!(p.dead&&p.dt>40)));
+  cars=cars.filter(c=>c===player.car||(c.ffBurn&&!c.dead)||(c.crew>0&&c.bandit)||c.rb||(c.goal&&!far(c,FIRE.maxD+1900))||(!c.gone&&!far(c,c.dead?1300:1900)));   // пожарная на вызове не исчезает по дороге
+  peds=peds.filter(p=>p.fare||(p.patient&&!p.dead)||(p.ffVictim&&!p.dead)||(p.rb&&!p.dead)||(p.bandit&&!p.dead)||(!far(p,1500)&&!(p.dead&&p.dt>40)));
   cash=cash.filter(m=>!far(m,1600));
   items=items.filter(it=>it.home||!far(it,1800));
   if(!player.weapons.pistol&&!items.some(it=>it.home))items.push({x:GUNSPOT.x,y:GUNSPOT.y,kind:'gun',gun:'pistol',n:WEAPONS.pistol.start,home:true});
@@ -31,6 +31,7 @@ function population(){
   const civ=cars.filter(c=>c.driver==='ai'&&!c.police&&!c.bandit&&!c.gang).length;
   for(const f of Object.keys(FAC))if(cars.filter(c=>c.gang&&c.crew>0&&(c.fac||'skull')===f).length<(CM?2:1)&&R()<FAC[f].spawnChance)spawnGangCar(f);   // банды иногда выезжают в город
   stationCars(false);
+  hospitalCars(false);                               // скорые у больниц (missions/paramedic.js)
   baseLife();                                        // солдаты и джипы у военной части (army.js)
   for(let i=civ;i<20;i++)spawnCar(720,1400,false);
   const alive=peds.filter(p=>!p.dead).length;
@@ -39,8 +40,10 @@ function population(){
 function respawn(pos){
   if(taxi){taxiEnd(null);taxiStreak=0;}
   if(vig)vigEnd(null);
+  if(para)paraEnd(null);
+  if(ffj)ffEnd(null);
   if(player.car){player.car.driver=null;player.car=null;}
-  player.x=pos.x;player.y=pos.y;player.hp=100;player.armor=0;wanted=0;starCD=0;calm=0;bustT=0;
+  player.x=pos.x;player.y=pos.y;player.hp=player.maxHp;player.armor=0;wanted=0;starCD=0;calm=0;bustT=0;
   cars=cars.filter(c=>!(c.police&&c.driver==='ai'&&Math.hypot(c.x-pos.x,c.y-pos.y)<1500));
   resetRoadblocks();peds=peds.filter(p=>!p.cop);tracers=[];
   if(pos===COPS)stationCars(true);                  // выпустили из участка — машины у входа на месте

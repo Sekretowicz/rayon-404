@@ -17,7 +17,7 @@ function fireFromExplosion(c,byPl){
 }
 // человек загорелся: by — игрок ли виноват (тогда за смерть — розыск)
 function ignite(o,byPl){
-  if(o===player){if(player.swim||player.car)return;if(!(player.burn>0))toast(t('toast.on_fire'),'#ff8a3a',2.4);player.burn=FIRE.burn;return;}
+  if(o===player){if(player.swim||player.car||player.fireproof)return;if(!(player.burn>0))toast(t('toast.on_fire'),'#ff8a3a',2.4);player.burn=FIRE.burn;return;}
   if(o.dead||o.up)return;o.burn=FIRE.burn;o.burnBy=o.burnBy||byPl;
 }
 function douse(o){if(o.burn>0){o.burn=0;puff(o.x,o.y,'#e6edf2',6,2,.8,6);}}
@@ -40,7 +40,7 @@ function updFire(){
   for(const p of peds){if(!(p.burn>0))continue;p.burn-=dt;
     if(R()<.3*k)puff(p.x,p.y,R()<.5?'#ff7a1a':'#ffcf3a',1,1.4,.4,4);
     if(p.dead){p.burn=Math.min(p.burn,2);continue;}
-    p.hp-=FIRE.pedDps*dt;
+    if(!p.ffVictim)p.hp-=FIRE.pedDps*dt;            // пострадавший из миссии пожарного горит, пока не потушат или не выйдет время
     if(p.hp<=0){killPed(p,!!p.burnBy,0,0);p.skin='#3a2a20';continue;}
     if(!p.cop&&!p.bandit&&!(p.gang&&p.angry)&&(p.flee<=.2||R()<.02*k)){p.flee=1+R();p.fx=p.x+(R()-.5)*120;p.fy=p.y+(R()-.5)*120;}}   // бегает куда глаза глядят
   // игрок
@@ -86,6 +86,8 @@ function flameAt(x,y,s,seed){                   // язычки пламени: 
 }
 function drawFires(){
   for(const f of flames){const fade=Math.min(1,f.life/3);flameAt(f.x,f.y,f.r*(.55+.45*fade),f.t);}
+  for(const c of cars)if(c.burnT>0&&!c.dead&&!c.sink){const k=c.spec.w/4;flameAt(c.x+Math.cos(c.a)*k,c.y+Math.sin(c.a)*k,Math.min(12,c.spec.h*.45),c.x*.01);   // горящая машина: пламя из-под капота
+    if(c.ffBurn)flameAt(c.x-Math.cos(c.a)*k,c.y-Math.sin(c.a)*k,Math.min(9,c.spec.h*.35),c.y*.01);}   // на вызове пожарного — горит вся
   for(const p of peds)if(p.burn>0&&!p.dead)flameAt(p.x,p.y,6,p.step);
   if(player.burn>0&&!player.car)flameAt(player.x,player.y,6,player.step);
   if(player.swim&&state!=='menu'){ctx.strokeStyle='rgba(200,230,255,.55)';ctx.lineWidth=1.2;   // круги на воде вокруг плывущего

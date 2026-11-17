@@ -1,0 +1,37 @@
+{
+  "$schema": "schemas/jobs.schema.json",
+  "paramedic": {
+    "vehicle": "ambulance",
+    "capacity": 3,
+    "spawn_distance_m": [60, 260],
+    "start_time_s": 25,
+    "time_per_meter_s": 0.2,
+    "pickup_bonus_s": 6,
+    "board_distance_m": 11,
+    "hospital_radius_m": 9,
+    "crash_penalty_s": 0.12,
+    "pay_per_patient": 40,
+    "pay_per_level": 15,
+    "level_bonus": 60,
+    "return_time_s": 25,
+    "perk_level": 12,
+    "perk_max_health": 150
+  },
+  "firefighter": {
+    "vehicle": "fire",
+    "spawn_distance_m": [90, 300],
+    "spread_m": 25,
+    "start_time_s": 35,
+    "time_per_meter_s": 0.12,
+    "time_per_target_s": 12,
+    "cars": [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4],
+    "victims_from_level": 3,
+    "victims_per_car": [1, 2],
+    "moving_from_level": 6,
+    "moving_chance": 0.4,
+    "burning_cars": ["sedan", "wagon", "coupe", "sport", "van", "taxi", "lux", "offroad", "post"],
+    "pay_per_level": 120,
+    "return_time_s": 25,
+    "perk_level": 12
+  }
+}

@@ -23,7 +23,7 @@ except ImportError:
     sys.exit("Нужен пакет jsonschema: python -m pip install jsonschema")
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-FILES = ["vehicles", "weapons", "law", "factions", "peds", "traffic", "pickups", "fire", "daytime", "camera"]
+FILES = ["vehicles", "weapons", "law", "factions", "peds", "traffic", "pickups", "fire", "daytime", "camera", "jobs"]
 
 
 def load_registry(schemas_dir):
@@ -48,6 +48,19 @@ def cross_refs(d):
     for vid, v in veh.items():
         if isinstance(v.get("colors"), str) and v["colors"] not in pal:
             err.append(f"vehicles.json › {vid}: нет палитры «{v['colors']}»")
+    jobs = d["jobs"]
+    pm, ff = jobs.get("paramedic", {}), jobs.get("firefighter", {})
+    if pm.get("vehicle") not in veh:
+        err.append(f"jobs.json › paramedic › vehicle: нет машины «{pm.get('vehicle')}»")
+    elif pm.get("capacity", 1) > veh[pm["vehicle"]].get("seats", 1) - 1:
+        err.append("jobs.json › paramedic › capacity: больше, чем мест в машине без водителя")
+    if ff.get("vehicle") not in veh:
+        err.append(f"jobs.json › firefighter › vehicle: нет машины «{ff.get('vehicle')}»")
+    elif "water_cannon" not in veh[ff["vehicle"]]:
+        err.append(f"jobs.json › firefighter › vehicle: у «{ff['vehicle']}» нет water_cannon")
+    for vid in ff.get("burning_cars", []):
+        if vid not in veh:
+            err.append(f"jobs.json › firefighter › burning_cars: нет машины «{vid}»")
     rp = d["vehicles"].get("repaint_palette")
     if rp is not None and rp not in pal:
         err.append(f"vehicles.json › repaint_palette: нет палитры «{rp}»")

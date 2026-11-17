@@ -47,6 +47,8 @@
     <s id="stop">STOP</s>
     <s id="shift">SHIFT</s>
     <s id="rockets">ROCKETS</s>
+    <s id="paramedic">PARAMEDIC</s>
+    <s id="firefighter">FIREFIGHTER</s>
   </buttons>
 
   <cars>
@@ -71,6 +73,7 @@
     <s id="coupe">Coupe</s>
     <s id="wagon">Station wagon</s>
     <s id="heli">Attack helicopter</s>
+    <s id="ambulance">Ambulance</s>
   </cars>
 
   <car_roles>
@@ -87,7 +90,7 @@
     <s id="army">Army · 6★</s>
     <s id="jeep">Army · drives out of the military base</s>
     <s id="offroad">Civilian · off-road</s>
-    <s id="fire">Firefighters · LMB — spray at cursor</s>
+    <s id="fire">Firefighters · LMB — spray at cursor · Tab — missions</s>
     <s id="tank">Army · sometimes at 6★ · LMB — cannon</s>
     <s id="utility">Service · slow</s>
     <s id="post">Service · roomy</s>
@@ -95,6 +98,7 @@
     <s id="coupe">Civilian · hardtop or convertible</s>
     <s id="wagon">Civilian · roomy</s>
     <s id="heli">Army · military base · F — land · LMB — gun</s>
+    <s id="ambulance">Medics · paramedic missions (Tab)</s>
   </car_roles>
 
   <weapons>
@@ -163,7 +167,7 @@
     <s id="heli_moving">Can't land here — moving to a clear spot</s>
     <s id="heli_no_place">Nowhere to land — fly to an open area</s>
     <s id="cam_mouse">Camera: experimental — W toward cursor, A/D strafe, auto zoom (V — next)</s>
-    <s id="no_mission">Missions are in a taxi or a police car (Tab)</s>
+    <s id="no_mission">Missions: taxi, police car, ambulance or fire engine (Tab)</s>
     <s id="cam_near">Camera: near (V — next)</s>
     <s id="cam_mid">Camera: medium (V — next)</s>
     <s id="cam_far">Camera: far (V — next)</s>
@@ -240,6 +244,7 @@
     <s id="hud">🚓 PATROL · lvl {n}</s>
     <s id="waiting">waiting for a call…</s>
     <s id="return">back to the car: {n} s</s>
+    <s id="perk">Vigilante pro: max armor {n}!</s>
   </patrol>
 
   <hints>
@@ -255,6 +260,19 @@
     <s id="find_car">Find a car and steal it (yellow ones are taxis)</s>
     <s id="deliver">Drive the car to the green arrow</s>
     <s id="patrol_heli">Shoot up the bandits' cars — they'll bail, finish them</s>
+    <s id="para_return">Get back in the ambulance</s>
+    <s id="para_wait">New call coming…</s>
+    <s id="para_hospital">Drive to a hospital — follow the blue arrow</s>
+    <s id="para_more">Pick up more or drive to a hospital (blue arrow)</s>
+    <s id="para_pickup">Drive up to a patient and stop</s>
+    <s id="para_touch">PARAMEDIC button — carry patients</s>
+    <s id="para_keys">Tab — paramedic shift</s>
+    <s id="ff_return">Get back in the fire engine</s>
+    <s id="ff_wait">New call coming…</s>
+    <s id="ff_victims">Hose down the burning people</s>
+    <s id="ff_spray">Put it out: LMB sprays at the cursor</s>
+    <s id="ff_touch">FIREFIGHTER button — put out fires</s>
+    <s id="ff_keys">Tab — firefighter shift</s>
   </hints>
 
   <hud>
@@ -409,4 +427,60 @@
     </list>
   </streets>
 
+
+  <paramedic>
+    <s id="patients"><one>{n} patient</one><other>{n} patients</other></s>
+    <s id="level_start">Level {level}: {patients} — get them to hospital!</s>
+    <s id="levels_done">levels done: {n}</s>
+    <s id="over">Paramedic shift over</s>
+    <s id="abandoned">Shift over: you left the ambulance</s>
+    <s id="car_lost">Shift over: the ambulance is wrecked</s>
+    <s id="timeout">Time's up — the patients didn't make it</s>
+    <s id="patient_died">A patient died</s>
+    <s id="only_ambulance">Paramedic missions need an ambulance</s>
+    <s id="started">Paramedic shift! Waiting for a call…</s>
+    <s id="hint_touch">PARAMEDIC button — take patients to hospital</s>
+    <s id="hint_keys">Press Tab — paramedic shift</s>
+    <s id="crash">Patients shaken! −{n} s</s>
+    <s id="full">Ambulance full — drive to a hospital</s>
+    <s id="wont_board">Nobody gets in with cops on your tail</s>
+    <s id="boarded">Aboard: {n}/{cap} · +{s} s</s>
+    <s id="delivered">Delivered: +${n} · {left} left</s>
+    <s id="level_done">Level {level} complete: +${n}</s>
+    <s id="perk">Paramedic pro: max health {n}!</s>
+    <s id="patient_marker">PATIENT</s>
+    <s id="patient_pin">Patient</s>
+    <s id="hospital_marker">HOSPITAL</s>
+    <s id="hud">🚑 PARAMEDIC · lvl {n}</s>
+    <s id="status">aboard {aboard}/{cap} · {left} left</s>
+    <s id="waiting">waiting for a call…</s>
+    <s id="return">back to the ambulance: {n} s</s>
+  </paramedic>
+
+  <firefighter>
+    <s id="cars"><one>{n} car</one><other>{n} cars</other></s>
+    <s id="level_start">Level {level}: {cars} on fire!</s>
+    <s id="with_victims"><one>A person is burning!</one><other>{n} people are burning!</other></s>
+    <s id="levels_done">levels done: {n}</s>
+    <s id="over">Firefighter shift over</s>
+    <s id="abandoned">Shift over: you left the fire engine</s>
+    <s id="car_lost">Shift over: the fire engine is wrecked</s>
+    <s id="car_exploded">A car exploded — too late</s>
+    <s id="victim_died">A victim died</s>
+    <s id="timeout">Time's up — the fire got out of control</s>
+    <s id="only_truck">Firefighter missions need a fire engine</s>
+    <s id="started">Firefighter shift! Waiting for a call…</s>
+    <s id="hint_touch">FIREFIGHTER button — put out fires</s>
+    <s id="hint_keys">Press Tab — firefighter shift</s>
+    <s id="put_out">Put out! {n} left</s>
+    <s id="level_done">Level {level} complete: +${n}</s>
+    <s id="perk">Firefighter pro: you're fireproof!</s>
+    <s id="fire_marker">FIRE</s>
+    <s id="fire_pin">Fire</s>
+    <s id="victim_pin">Burning person</s>
+    <s id="hud">🚒 FIREFIGHTER · lvl {n}</s>
+    <s id="status">burning: {n}</s>
+    <s id="waiting">waiting for a call…</s>
+    <s id="return">back to the truck: {n} s</s>
+  </firefighter>
 </locale>

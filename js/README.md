@@ -24,7 +24,7 @@
 | `world/collision.js` | маска твёрдых клеток по кускам, `solidAt`, `moveCircle`, деревья |
 | `world/paths.js` | готовые пути для отрисовки, обрезка по границе карты, миникарта |
 | `data.js` | таблицы из `data/*.json`: `SPECS`, `UNITS`, `WEAPONS`, `FAC`, `VIG`, `TRAFFIC`, `PICK` |
-| `state.js` | состояние игры, игрок, больница/участок/перекраска, `makeCar`, `mkPed`, `toast`, розыск |
+| `state.js` | состояние игры, игрок, больницы (`HOSPITALS`, главная `HOSP`, `nearestHospital`)/участок/перекраска, `makeCar`, `mkPed`, `toast`, розыск |
 | `vehicles.js` | физика машин, маршруты и ИИ трафика |
 | `peds.js` | пешеходы, удар, урон игроку |
 | `weapons.js` | стрельба игрока, пули, звук выстрела |
@@ -41,6 +41,8 @@
 | `army.js` | военная часть (район карты с landuse=military): солдаты кучками на территории, выезд армейского джипа |
 | `missions/taxi.js` | работа таксистом |
 | `missions/patrol.js` | полицейский патруль (Tab) |
+| `missions/paramedic.js` | парамедик (Tab в скорой): пострадавшие на тротуарах, отвезти в любую больницу; скорые у больниц (`hospitalCars`) |
+| `missions/firefighter.js` | пожарный (Tab в пожарной): горящие машины и люди на вызове; общий для подработок `toggleJob`, `jobButton`, `jobVictimDied` |
 | `gangs.js` | «Черепа» и мафия |
 | `population.js` | кого держать вокруг игрока, предметы, возрождение |
 | `input.js` | клавиатура, мышь, тач, кнопки, масштаб; режимы камеры (V): `camMode`, `camPreset()`, режим мыши `mouseMode()`, `mouseFacing()` — ходьба относительно курсора |

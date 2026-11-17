@@ -13,6 +13,7 @@ function killPed(p,byPlayer,vx,vy){
   if(p.soldier&&byPlayer)soldierAlarm(p);                                  // убили солдата — поднимается вся часть рядом
   if(p.cop){p.cop=false;p.aim=false;items.push({x:p.x+vx*2,y:p.y+vy*2,kind:'gun',gun,n:WEAPONS[gun].drop});}   // у копа выпадает ствол
   if(byPlayer&&taxi&&taxi.stage==='ride'&&player.car===taxi.car){taxi.comfort-=40;toast(t('taxi.passenger_angry'),'#ffb27a',2);}
+  if(p.patient||p.ffVictim)jobVictimDied(p);
   panic(p.x,p.y,240);
 }
 function panic(x,y,r){for(const q of peds)if(!q.dead&&!q.cop&&!q.gang&&Math.hypot(q.x-x,q.y-y)<r){q.flee=4+R()*3;q.fx=x;q.fy=y;}}
@@ -27,6 +28,7 @@ function pedNext(p){
 function updPed(p,k){
   if(p.dead){p.x+=p.vx*k;p.y+=p.vy*k;p.vx*=Math.pow(.88,k);p.vy*=Math.pow(.88,k);p.dt+=dt;return;}
   if(p.fare){p.up=false;return;}
+  if(p.patient){updPatient(p,k);return;}
   if(p.cop){updCop(p,k);return;}
   if(p.bandit){updBandit(p,k);return;}
   if(p.gang&&p.angry){updGang(p,k);return;}

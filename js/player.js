@@ -26,7 +26,7 @@ function toggleCar(){
     if(stars()<1)addWanted(best.police?1.6:.5);     // уже в розыске — за угон звёзд не добавляем
     p.flee=6;p.fx=player.x;p.fy=player.y;peds.push(p);
   }
-  best.driver='player';player.car=best;best.routeOk=false;best.st=0;best.station=null;carName=best.spec.name;carNameT=2.2;
+  best.driver='player';player.car=best;best.routeOk=false;best.st=0;best.station=null;best.hospCar=null;carName=best.spec.name;carNameT=2.2;
   boardLoot(best);
   if(best.burnT>0)toast(t('toast.car_on_fire'),'#ff8a3a',1.5);
   else if(best.spec.cannon)toast(t('toast.tank_controls'),'#ffd23a',3.5);

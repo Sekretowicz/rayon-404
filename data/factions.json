@@ -22,7 +22,7 @@
     }
   },
   "bandits": {
-    "crew_per_car": 3, "max_cars": 4, "return_to_car_time": 30,
+    "crew_per_car": 3, "max_cars": 4, "return_to_car_time": 30, "perk_level": 12, "perk_max_armor": 150,
     "vehicles": ["sedan", "sport", "van", "sedan", "taxi"],
     "heavy_weapons": [
       { "min_level": 7, "weapon": "rifle", "chance": 0.12 },

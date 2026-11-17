@@ -15,7 +15,7 @@
   "instant_explode_overkill": 0.5,
   "engine_sound": { "voices": 4, "range_m": 70, "volume": 0.18, "traffic_volume": 0.45 },
   "delivery_reward": { "base": 120, "per_condition": 150 },
-  "repaint_shop": { "cost": 100, "work_s": 3, "door_m": 7, "wall_m": 1.2, "min_size_m": [8, 11], "roof_alpha": 0.1, "roof_fade_s": 0.35, "refuse_vehicles": ["fire", "heli"] },
+  "repaint_shop": { "cost": 100, "work_s": 3, "door_m": 7, "wall_m": 1.2, "min_size_m": [8, 11], "roof_alpha": 0.1, "roof_fade_s": 0.35, "refuse_vehicles": ["fire", "ambulance", "heli"] },
   "water": { "max_speed_kmh": 7, "drag": 0.07, "sink_fraction": 0.85, "sink_shore_m": 8, "sink_time_s": 4 },
   "vehicles": {
     "sedan": {
@@ -52,6 +52,12 @@
     "van": {
       "length_m": 4.8, "width_m": 2.3, "mass_kg": 2040, "health": 150, "max_speed_kmh": 82, "seats": 3,
       "colors": "work_van", "steal_bonus": 0,
+      "engine": { "idle_rpm": 700, "max_rpm": 4200, "cylinders": 4, "gears": 5, "tone": 0.6, "rough": 0.4, "volume": 0.95 },
+      "handling": { "accel": 0.065, "brake": 0.22, "turn": 0.04, "grip": 0.86, "coast": 0.988, "steer": 0.3 }
+    },
+    "ambulance": {
+      "length_m": 4.8, "width_m": 2.3, "mass_kg": 2040, "health": 170, "max_speed_kmh": 95, "seats": 4,
+      "colors": [["#f2f2ee", "#d42a2a"]], "steal_bonus": 120,
       "engine": { "idle_rpm": 700, "max_rpm": 4200, "cylinders": 4, "gears": 5, "tone": 0.6, "rough": 0.4, "volume": 0.95 },
       "handling": { "accel": 0.065, "brake": 0.22, "turn": 0.04, "grip": 0.86, "coast": 0.988, "steer": 0.3 }
     },

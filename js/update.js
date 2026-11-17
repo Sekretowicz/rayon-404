@@ -22,7 +22,7 @@ function attackerZoom(tz){
 function update(){
   chTick++;devTick();
   const k=dt*60;time+=dt;tickClock(dt);
-  if(state==='dead'||state==='busted'){stateT-=dt;if(stateT<=0){if(state==='dead'){money=Math.max(0,money-100);respawn(HOSP);toast(t('toast.hospital'),'#ff6b6b');}else{const armed=Object.keys(player.weapons).length>0;player.weapons={};player.gun='fist';player.rl=0;   // при задержании ствол изымают
+  if(state==='dead'||state==='busted'){stateT-=dt;if(stateT<=0){if(state==='dead'){money=Math.max(0,money-100);respawn(nearestHospital(player.x,player.y));toast(t('toast.hospital'),'#ff6b6b');}else{const armed=Object.keys(player.weapons).length>0;player.weapons={};player.gun='fist';player.rl=0;   // при задержании ствол изымают
     money=Math.floor(money*.7);respawn(COPS);toast(t(armed?'toast.released_armed':'toast.released'),'#7fb4ff');}}}
   let pc=null;
   if(state==='play')pc=controlPlayer(k);
@@ -101,13 +101,13 @@ function update(){
       if(bustT>(player.car?2.6:1.4)){state='busted';stateT=3;bustT=0;if(player.car){player.car.driver=null;}}
     }else{calm=0;bustT=0;}
   }
-  if(state==='play'){updTaxi();updVig();}
+  if(state==='play'){updTaxi();updVig();updPara();updFF();}
   updGangCars();
   updShop();                                        // автомастерская: перекраска, ремонт, прозрачная крыша (repaint.js)
   // доставка угнанной машины
   if(state==='play'&&player.car&&!player.car.dead){
     const c=player.car,sp=Math.hypot(c.vx,c.vy);
-    if(mission&&!(taxi&&taxi.stage==='ride')&&!vig&&Math.hypot(c.x-mission.x,c.y-mission.y)<60&&sp<4){
+    if(mission&&!(taxi&&taxi.stage==='ride')&&!vig&&!para&&!ffj&&Math.hypot(c.x-mission.x,c.y-mission.y)<60&&sp<4){
       const rew=DELIVERY.base+Math.round(Math.max(0,c.hp)/c.spec.hp*DELIVERY.per_condition)+c.spec.bonus;
       money+=rew;addFloat(c.x,c.y,'+$'+rew,'#6dff8a');toast(t('toast.delivered',{n:rew}),'#6dff8a');
       player.car=null;cars.splice(cars.indexOf(c),1);newMission();
@@ -137,6 +137,8 @@ function update(){
   {const cur=state==='play'&&((player.gun!=='fist'||mouseMode())&&!player.car||hoseCar()||tankCar())?'crosshair':'';if(cv.style.cursor!==cur)cv.style.cursor=cur;}
   {const show=!!(taxi||(player.car&&player.car.type==='taxi'&&!player.car.dead)),lt=taxi?t('buttons.stop')+String.fromCharCode(10)+t('buttons.shift'):t('buttons.taxi'),d=show?'block':'none';
     if(bTaxi.style.display!==d)bTaxi.style.display=d;if(bTaxi.textContent!==lt){bTaxi.textContent=lt;bTaxi.style.whiteSpace='pre-line';}}
+  {const lt=jobButton(),d=lt?'block':'none';if(bJob.style.display!==d)bJob.style.display=d;
+    if(lt&&bJob.textContent!==lt){bJob.textContent=lt;bJob.style.whiteSpace='pre-line';bJob.style.background=para||isAmbulance(player.car)&&!ffj?'rgba(200,40,50,.65)':'rgba(220,100,20,.7)';}}
   {const show=!!(vig||isPatrolCar(player.car)),lt=vig?t('buttons.stop')+String.fromCharCode(10)+t('buttons.patrol'):t('buttons.patrol'),d=show?'block':'none';
     if(bVig.style.display!==d)bVig.style.display=d;if(bVig.textContent!==lt){bVig.textContent=lt;bVig.style.whiteSpace='pre-line';}}
 }

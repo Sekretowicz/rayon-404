@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gorodok.local/data/schemas/jobs.schema.json",
+  "title": "Подработки: парамедик и пожарный (data/jobs.json)",
+  "type": "object",
+  "required": ["paramedic", "firefighter"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "paramedic": {
+      "type": "object", "description": "Миссии парамедика: Tab в скорой. Уровень L — L пострадавших; отвезти в любую больницу (больницы — здания карты с building=hospital)",
+      "required": ["vehicle", "capacity", "spawn_distance_m", "start_time_s", "time_per_meter_s", "pickup_bonus_s", "board_distance_m", "hospital_radius_m",
+                   "crash_penalty_s", "pay_per_patient", "pay_per_level", "level_bonus", "return_time_s", "perk_level", "perk_max_health"],
+      "properties": {
+        "vehicle": { "type": "string", "description": "Машина скорой (vehicles.json)" },
+        "capacity": { "type": "integer", "minimum": 1, "description": "Сколько пострадавших помещается сразу (не больше мест машины минус водитель)" },
+        "spawn_distance_m": { "$ref": "#/$defs/range", "description": "Где появляются пострадавшие: кольцо вокруг игрока, м [от, до]" },
+        "start_time_s": { "type": "number", "minimum": 0, "description": "Время на уровень в начале, с (плюс дорога до ближайшего пострадавшего)" },
+        "time_per_meter_s": { "type": "number", "minimum": 0, "description": "Секунд за метр по прямой: до первого пострадавшего и от подобранного до ближайшей больницы" },
+        "pickup_bonus_s": { "type": "number", "minimum": 0, "description": "Сколько секунд добавляется за каждого подобранного сверх дороги" },
+        "board_distance_m": { "type": "number", "exclusiveMinimum": 0, "description": "Остановись ближе — пострадавший сам дойдёт до задних дверей" },
+        "hospital_radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Насколько близко к входу больницы остановиться, м" },
+        "crash_penalty_s": { "type": "number", "minimum": 0, "description": "Сколько секунд снимает каждая единица урона скорой, пока внутри пострадавшие (их трясёт)" },
+        "pay_per_patient": { "type": "integer", "minimum": 0, "description": "Плата за доставленного: pay_per_patient + pay_per_level × L" },
+        "pay_per_level": { "type": "integer", "minimum": 0, "description": "См. pay_per_patient" },
+        "level_bonus": { "type": "integer", "minimum": 0, "description": "Премия за уровень: level_bonus × L" },
+        "return_time_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд можно быть вне скорой, прежде чем смена кончится" },
+        "perk_level": { "type": "integer", "minimum": 1, "description": "После этого уровня — награда: максимум здоровья perk_max_health" },
+        "perk_max_health": { "type": "number", "minimum": 100, "description": "Новый максимум здоровья игрока (было 100)" }
+      },
+      "additionalProperties": false
+    },
+    "firefighter": {
+      "type": "object", "description": "Миссии пожарного: Tab в пожарной машине. Горят машины (а с какого-то уровня — и люди рядом); потушить всё до конца времени",
+      "required": ["vehicle", "spawn_distance_m", "spread_m", "start_time_s", "time_per_meter_s", "time_per_target_s", "cars", "victims_from_level",
+                   "victims_per_car", "moving_from_level", "moving_chance", "burning_cars", "pay_per_level", "return_time_s", "perk_level"],
+      "properties": {
+        "vehicle": { "type": "string", "description": "Машина с лафетным стволом (vehicles.json, нужен water_cannon)" },
+        "spawn_distance_m": { "$ref": "#/$defs/range", "description": "Где пожар: кольцо вокруг игрока, м [от, до]" },
+        "spread_m": { "type": "number", "minimum": 0, "description": "Насколько далеко друг от друга горящие машины одного вызова, м" },
+        "start_time_s": { "type": "number", "minimum": 0, "description": "Время на уровень: start + метры до пожара × time_per_meter_s + целей × time_per_target_s" },
+        "time_per_meter_s": { "type": "number", "minimum": 0, "description": "См. start_time_s" },
+        "time_per_target_s": { "type": "number", "minimum": 0, "description": "См. start_time_s; цель — горящая машина или человек" },
+        "cars": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 1, "description": "Сколько машин горит на уровнях 1, 2, 3…; дальше — последнее число" },
+        "victims_from_level": { "type": "integer", "minimum": 1, "description": "С этого уровня из горящих машин выскакивают горящие люди — их тоже тушить" },
+        "victims_per_car": { "$ref": "#/$defs/range", "description": "Горящих людей у машины [от, до]" },
+        "moving_from_level": { "type": "integer", "minimum": 1, "description": "С этого уровня горящая машина может ехать — водитель не заметил" },
+        "moving_chance": { "type": "number", "minimum": 0, "maximum": 1, "description": "Доля горящих машин, которые едут" },
+        "burning_cars": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Какие машины горят (vehicles.json)" },
+        "pay_per_level": { "type": "integer", "minimum": 0, "description": "Награда за уровень L: pay_per_level × L" },
+        "return_time_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд можно быть вне пожарной машины" },
+        "perk_level": { "type": "integer", "minimum": 1, "description": "После этого уровня — награда: игрок не горит в огне" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "range": { "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 2, "maxItems": 2 }
+  }
+}
