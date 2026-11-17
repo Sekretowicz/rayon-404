@@ -138,6 +138,9 @@ const METRO=(()=>{const M=DATA.metro,w='metro.json',V=M.viaduct,T=M.train,L=M.li
 // уровни (data/levels.json, js/world/levels.js): высоты — метры как есть, длины — px, скорость — px/с
 const LVL=(()=>{const L=DATA.levels,o={join:L.join_m,entry:L.ramp_entry_m*DATA_PXM,sight:L.edge_sight_m*DATA_PXM,speed:L.ramp_speed_mps*DATA_PXM};
   nums(o,Object.keys(o),'levels.json');return o;})();
+// край мира (data/edge.json, js/edge.js): расстояние — метры карты → px (PXM, как граница карты), остальное как есть
+const EDGE=(()=>{const E=DATA.edge,o={fade:E.fade_m*PXM,alpha:E.max_alpha,textAt:E.text_at,vol:E.volume,ease:E.ease_s,dps:E.damage_hp_s};
+  nums(o,Object.keys(o),'edge.json');return o;})();
 const OVERKILL=DATA.vehicles.instant_explode_overkill??.5;   // ниже −OVERKILL×макс. прочности машина взрывается сразу, без горения
 const ENGSND=(()=>{const e=DATA.vehicles.engine_sound||{},o={voices:e.voices??4,range:(e.range_m??70)*DATA_PXM,vol:e.volume??.35,traffic:e.traffic_volume??.45};   // звук моторов
   nums(o,Object.keys(o),'vehicles.json › engine_sound');

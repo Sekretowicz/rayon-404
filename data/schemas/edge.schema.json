@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gorodok.local/data/schemas/edge.schema.json",
+  "title": "Край мира: череп, звук и надпись, когда игрок уходит за пределы карты (data/edge.json, код — js/edge.js)",
+  "type": "object",
+  "required": ["fade_m", "max_alpha", "text_at", "volume", "ease_s", "damage_hp_s"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "fade_m": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько метров карты за её краем эффект набирает полную силу: на краю череп и звук только начинают проступать, дальше этого — во всю силу" },
+    "max_alpha": { "type": "number", "minimum": 0, "maximum": 1, "description": "Непрозрачность черепа и тёмной пелены в полную силу (меньше 1 — сквозь них видно, куда ехать назад)" },
+    "text_at": { "type": "number", "minimum": 0, "maximum": 1, "description": "Сила эффекта (0…1), при которой надпись видна полностью: она проявляется быстрее черепа" },
+    "volume": { "type": "number", "minimum": 0, "description": "Громкость воя в полную силу (растёт как сила в степени 1,5)" },
+    "ease_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сглаживание, с: за сколько примерно эффект догоняет новое расстояние (без рывков при телепорте и т. п.)" },
+    "damage_hp_s": { "type": "number", "minimum": 0, "description": "Медленный урон в полную силу, здоровья в секунду (у края — пропорционально силе); бронежилет не спасает, в машине и вертолёте — тоже" }
+  },
+  "additionalProperties": false
+}

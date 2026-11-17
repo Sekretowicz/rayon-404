@@ -551,4 +551,9 @@
       <s>“Weird guy”</s>
     </list>
   </peds>
+
+  <edge>
+    <s id="title">404: DISTRICT NOT FOUND</s>
+    <s id="hint">There is nothing out there. Turn back.</s>
+  </edge>
 </locale>

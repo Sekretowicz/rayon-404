@@ -371,6 +371,12 @@ function sfxScream(){try{audio();engBus();const now=AC.currentTime,dur=METRO.rid
 function drawMetroScream(){const P=METRO_P;if(!P||!P.scream)return;const u=P.scream,rnd=Math.random;
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=(u*14|0)%2?'#000':'#2a0000';ctx.fillRect(0,0,VW,VH);
   const R=Math.min(VW,VH)*.46*(.55+.6*Math.min(1,u/.18)),x=VW/2+(rnd()-.5)*R*.16,y=VH/2+(rnd()-.5)*R*.16;
+  drawSkull(x,y,R,u);
+  const v=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.3,VW/2,VH/2,Math.max(VW,VH)*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(90,0,0,.85)');
+  ctx.fillStyle=v;ctx.fillRect(0,0,VW,VH);                                                          // красная виньетка
+  ctx.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<14;i++)ctx.fillRect(0,rnd()*VH,VW,1+rnd()*3);}   // рябь
+// череп скримера (и края мира, edge.js) с центром x, y и «радиусом» R; u — сколько секунд он на экране: мигание глаз, кровь из глазниц
+function drawSkull(x,y,R,u){const rnd=Math.random;
   ctx.save();ctx.translate(x,y);ctx.rotate((rnd()-.5)*.08);ctx.scale(1+(rnd()-.5)*.06,1+(rnd()-.5)*.06);
   const bone=ctx.createRadialGradient(0,-R*.45,R*.05,0,0,R*1.15);bone.addColorStop(0,'#f6efdc');bone.addColorStop(.6,'#c9bb98');bone.addColorStop(1,'#6d5f45');
   ctx.fillStyle=bone;ctx.beginPath();                                                              // свод, скулы, узкая вытянутая челюсть
@@ -388,10 +394,7 @@ function drawMetroScream(){const P=METRO_P;if(!P||!P.scream)return;const u=P.scr
   ctx.fillStyle='#e9dfc4';const T=[.9,.7,1,.0,.8,1,.6,.95];                                         // кривые зубы, одного нет
   for(let i=0;i<8;i++){const w=R*.8/8,tx=-R*.4+i*w;if(T[i])ctx.fillRect(tx+w*.12,R*.5,w*.76,R*.13*T[i]);if(T[7-i])ctx.fillRect(tx+w*.12,R*.84-R*.11*T[7-i],w*.76,R*.11*T[7-i]);}
   ctx.strokeStyle='rgba(30,18,8,.8)';ctx.lineWidth=R*.018;ctx.beginPath();ctx.moveTo(-R*.12,-R*1.0);ctx.lineTo(-R*.02,-R*.7);ctx.lineTo(-R*.2,-R*.5);ctx.lineTo(-R*.1,-R*.3);
-  ctx.moveTo(R*.4,-R*.9);ctx.lineTo(R*.28,-R*.6);ctx.lineTo(R*.36,-R*.45);ctx.stroke();ctx.restore();
-  const v=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.3,VW/2,VH/2,Math.max(VW,VH)*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(90,0,0,.85)');
-  ctx.fillStyle=v;ctx.fillRect(0,0,VW,VH);                                                          // красная виньетка
-  ctx.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<14;i++)ctx.fillRect(0,rnd()*VH,VW,1+rnd()*3);}   // рябь
+  ctx.moveTo(R*.4,-R*.9);ctx.lineTo(R*.28,-R*.6);ctx.lineTo(R*.36,-R*.45);ctx.stroke();ctx.restore();}
 // подсказка внизу экрана (ключ hints.*) или ''
 function metroHint(){if(!MLINE||state!=='play')return'';const c=isCoarse()?'_touch':'_keys';
   if(METRO_P)return METRO_P.mode==='ride'?'metro_ride'+c:'';
