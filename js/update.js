@@ -101,7 +101,7 @@ function update(){
       let near=false;const pspd=player.car?Math.hypot(player.car.vx,player.car.vy):0;
       // задержание только двумя способами: 1) игрок пешком, без оружия, 1–2 звезды, коп рядом (пеший или в машине);
       // 2) игрок в машине почти стоит, а у машины — пеший коп. Иначе полоски нет
-      const dP=o=>Math.hypot(o.x-player.x,o.y-player.y);
+      const dP=o=>sameLevel(o,player)?Math.hypot(o.x-player.x,o.y-player.y):1e9;   // задерживают только на том же уровне (world/levels.js)
       if(player.car)near=!heliAir(player.car)&&pspd<1.2&&foot.some(p=>dP(p)<player.car.spec.w/2+22);
       else near=stars()<=2&&player.gun==='fist'&&(foot.some(p=>dP(p)<26)||cops.some(c=>dP(c)<62&&Math.abs(fwdOf(c))<2.6));
       if(near&&!METRO_P)bustT+=dt;else bustT=0;     // в метро не задержать
