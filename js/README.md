@@ -46,7 +46,7 @@
 | `missions/firefighter.js` | пожарный (Tab в пожарной): горящие машины и люди на вызове; общий для подработок `toggleJob`, `jobButton`, `jobVictimDied` |
 | `gangs.js` | «Черепа» и мафия |
 | `population.js` | кого держать вокруг игрока, предметы, возрождение |
-| `input.js` | клавиатура, мышь, тач, кнопки, масштаб; режимы камеры (V): `camMode`, `camPreset()`, режим мыши `mouseMode()`, `mouseFacing()` — ходьба относительно курсора |
+| `input.js` | клавиатура, мышь, тач, кнопки, масштаб; режимы камеры (V): `camMode`, `camPreset()`, режим мыши `mouseMode()` (с ПКМ — прицел), `mouseFacing()` — ходьба относительно курсора |
 | `update.js` | игровой шаг `update()`, камера; автоприближение режима мыши (`autoZoomMul`, `attackerZoom`) |
 | `render/vehicles.js` | рисование машин — шпаргалка: [`render/CARS.md`](render/CARS.md) |
 | `render/world.js` | люди, маркеры, тайлы карты, кадр `draw()` |

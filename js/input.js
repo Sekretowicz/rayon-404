@@ -39,8 +39,8 @@ function toggleMission(){
 let zoomMul=1;try{zoomMul=clamp(+localStorage.getItem('r404zoom')||1,.45,2.5);}catch(_){}
 function setZoom(m){zoomMul=clamp(m,.45,2.5);try{localStorage.setItem('r404zoom',zoomMul);}catch(_){}}
 // режимы камеры (V, по кругу, запоминается): близко / средне / далеко — множитель масштаба из data/camera.json › presets;
-// экспериментальный — режим мыши: пешком W — к курсору, S — от него, A/D — вбок, взгляд всегда на курсор,
-// камера сама приближается и отдаляется (update.js). На тач-экране экспериментальный не действует — там как «средне»
+// экспериментальный — режим мыши: пешком без ПКМ WASD — по экрану, лицом по ходу; с зажатой ПКМ — прицеливание:
+// взгляд за курсором, W — к курсору, S — от него, A/D — вбок поперёк прицела. Камера сама приближается и отдаляется (update.js). На тач-экране экспериментальный не действует — там как «средне»
 const CAM_MODES=['near','mid','far','mouse'];
 let camMode=1;try{const v=localStorage.getItem('r404cam');camMode=v!=null?clamp(+v|0,0,CAM_MODES.length-1):localStorage.getItem('r404ctl')==='mouse'?3:1;}catch(_){}
 function setCamMode(m){camMode=m;setZoom(1);   // ручная поправка колесом сбрасывается — режим даёт ровно свой масштаб
@@ -61,26 +61,32 @@ cv.addEventListener('wheel',e=>{e.preventDefault();if(GR.open){GR.scroll+=e.delt
   wheelAcc+=dy;if(Math.abs(wheelAcc)>=60){switchWeapon(null,wheelAcc>0?1:-1);wheelAcc=0;}},{passive:false});
 const ptrs=new Map();let pinch=null;
 const pinchDist=()=>{const[a,b]=[...ptrs.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1;};
-cv.addEventListener('pointerdown',e=>{if(state==='menu')return;
+function cvDown(e){if(state==='menu')return;
   if(GR.open){try{cv.setPointerCapture(e.pointerId);}catch(_){}GR.drag={id:e.pointerId,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false};e.preventDefault();return;}
   if(BM.open){try{cv.setPointerCapture(e.pointerId);}catch(_){}bmPointerDown(e);e.preventDefault();return;}
   if(e.clientX>=VW-MM-12&&e.clientX<=VW-12&&e.clientY>=12&&e.clientY<=12+MM){openBigMap();e.preventDefault();return;} // тап по миникарте
   if(e.pointerType!=='mouse'&&gunHudHit(e.clientX,e.clientY)){switchWeapon();e.preventDefault();return;}               // тап по оружию под миникартой — следующее
   if(e.pointerType==='mouse'&&(hoseCar()||tankCar()||heliCar())){if(e.button===0||e.button===2){mouse.x=e.clientX;mouse.y=e.clientY;mouse.t=performance.now();if(e.button===0)mouse.down=true;else mouse.alt=true;}e.preventDefault();return;}   // в пожарной машине ЛКМ — струя, в вертолёте ЛКМ — пушка, ПКМ — ракеты
   if(e.pointerType==='mouse'&&player.gun==='fist'&&!player.car&&e.button===0){mouse.x=e.clientX;mouse.y=e.clientY;mouse.t=performance.now();   // с кулаками ЛКМ — удар в сторону курсора
-    if(!mouseMode()){const[wx,wy]=mouseWorld();player.a=Math.atan2(wy-player.y,wx-player.x);}actPress=true;e.preventDefault();return;}
+    const[wx,wy]=mouseWorld();player.a=Math.atan2(wy-player.y,wx-player.x);actPress=true;e.preventDefault();return;}
+  if(e.pointerType==='mouse'&&!player.car&&e.button===2){mouse.x=e.clientX;mouse.y=e.clientY;mouse.t=performance.now();mouse.alt=true;e.preventDefault();return;}   // пешком ПКМ — прицеливание (режим мыши)
   if(e.pointerType==='mouse'&&player.gun!=='fist'&&!player.car){if(e.button===0){mouse.x=e.clientX;mouse.y=e.clientY;mouse.t=performance.now();actPress=true;mouse.down=true;}e.preventDefault();return;} // со стволом ЛКМ — выстрел по курсору
   ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId);}catch(_){}
   if(ptrs.size===2){joy=null;pinch={d:pinchDist(),z:zoomMul};}
   else if(!joy&&!pinch)joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY};
-  e.preventDefault();});
-cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mouse.x=e.clientX;mouse.y=e.clientY;mouse.t=performance.now();}
+  e.preventDefault();}
+cv.addEventListener('pointerdown',cvDown);
+// вторая кнопка мыши, нажатая при уже зажатой первой (ЛКМ во время прицеливания ПКМ), приходит не pointerdown, а pointermove
+// с e.button ≠ −1 — разбираем как нажатие / отпускание
+function mouseUp(e){if(e.pointerType!=='mouse')return;if(e.button===0)mouse.down=false;if(e.button===2)mouse.alt=false;}
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mouse.x=e.clientX;mouse.y=e.clientY;mouse.t=performance.now();
+    if((e.button===0||e.button===2)&&!GR.open&&!BM.open){if(e.buttons&(e.button===0?1:2))return cvDown(e);mouseUp(e);}}
   if(GR.open){const d=GR.drag;if(d&&e.pointerId===d.id){GR.scroll-=e.clientY-d.y;d.y=e.clientY;if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)>6)d.moved=true;grClamp();}return;}
   if(BM.open){bmPointerMove(e);return;}const p=ptrs.get(e.pointerId);if(p){p.x=e.clientX;p.y=e.clientY;}
   if(pinch&&ptrs.size>=2)setZoom(pinch.z*pinchDist()/pinch.d);
   else if(joy&&e.pointerId===joy.id){joy.x=e.clientX;joy.y=e.clientY;}});
 const endJ=e=>{if(GR.open){const d=GR.drag;if(d&&e.pointerId===d.id){GR.drag=null;if(!d.moved&&e.type==='pointerup')grTap(e.clientX,e.clientY);}return;}if(BM.open){bmPointerUp(e);return;}ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(joy&&e.pointerId===joy.id)joy=null;};
-addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button===0)mouse.down=false;if(e.pointerType==='mouse'&&e.button===2)mouse.alt=false;});addEventListener('blur',()=>{mouse.down=mouse.alt=false;});   // ЛКМ отпущена — автомат замолкает
+addEventListener('pointerup',mouseUp);addEventListener('blur',()=>{mouse.down=mouse.alt=false;});   // ЛКМ отпущена — автомат замолкает
 cv.addEventListener('pointerup',endJ);cv.addEventListener('pointercancel',endJ);
 function joyVec(){if(!joy)return[0,0,0];let dx=joy.x-joy.ox,dy=joy.y-joy.oy;const m=Math.hypot(dx,dy),R0=60;
   if(m>R0){joy.ox=joy.x-dx/m*R0;joy.oy=joy.y-dy/m*R0;dx=dx/m*R0;dy=dy/m*R0;}return[dx/R0,dy/R0,Math.min(1,m/R0)];}
@@ -115,12 +121,12 @@ function controlPlayer(k){
     player.x=c.x;player.y=c.y;
     return[thr,st,hold&&!c.spec.cannon];   // в танке Пробел — выстрел, а не ручник
   }
-  let mx=0,my=0;const mm=mouseMode();
+  let mx=0,my=0;const mm=mouseMode()&&mouse.alt;   // режим мыши с зажатой ПКМ — прицеливание
   if(kb&&mm){const fa=mouseFacing(true),f=(up?1:0)-(dn?1:0),s=(rt?1:0)-(lf?1:0);   // вперёд — к курсору, вбок — поперёк
     mx=Math.cos(fa)*f-Math.sin(fa)*s;my=Math.sin(fa)*f+Math.cos(fa)*s;const m=Math.hypot(mx,my)||1;mx/=m;my/=m;}
   else if(kb){mx=(rt?1:0)-(lf?1:0);my=(dn?1:0)-(up?1:0);const m=Math.hypot(mx,my)||1;mx/=m;my/=m;}
   else if(jm>.15){mx=jx;my=jy;}
-  const aim=mm||player.gun!=='fist'&&mouseAim();   // со стволом и мышью (и всегда в режиме мыши) смотрим на курсор, а идём куда угодно
+  const aim=mm||player.gun!=='fist'&&mouseAim()&&!mouseMode();   // со стволом и мышью (в режиме мыши — только с ПКМ) смотрим на курсор, а идём куда угодно
   if(mm)player.a=mouseFacing();else if(aim){const[wx,wy]=mouseWorld();player.a=Math.atan2(wy-player.y,wx-player.x);}
   const sp=2.4*FOOT*(player.swim?FIRE.swim:1);                // в воде — медленнее (data/fire.json › swimming)
   if(mx||my){if(!aim)player.a=Math.atan2(my,mx);player.step+=dt*(player.swim?6:12)*FOOT;moveCircle(player,mx*sp*k,my*sp*k,5,true);}
