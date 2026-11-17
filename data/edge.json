@@ -1,0 +1,8 @@
+{
+  "$schema": "schemas/edge.schema.json",
+  "fade_m": 60,
+  "max_alpha": 0.85,
+  "text_at": 0.3,
+  "volume": 0.45,
+  "ease_s": 0.35
+}

@@ -252,6 +252,7 @@ function draw(){
   ctx.textAlign='center';ctx.font='bold 16px system-ui';
   for(const f of floats){ctx.globalAlpha=clamp(f.life,0,1);ctx.font='bold '+f.sz+'px system-ui';ctx.strokeStyle='#000';ctx.lineWidth=f.sz/5;ctx.strokeText(f.txt,f.x,f.y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,f.y);}
   ctx.globalAlpha=1;
+  drawEdge();                                        // край мира: череп и «404» за пределами карты (edge.js)
   drawHUD();
   drawMetroScream();                                 // пасхалка метро: скример поверх всего (metro.js)
 }
