@@ -5,6 +5,9 @@
     python tools/objects.py along butovo street_lamp --near 2324 2138 600 --step 30 --sides auto --presets highway,avenue,street
     python tools/objects.py clear butovo street_lamp --near 2324 2138 600   # убрать (без ассета — все объекты)
     python tools/objects.py count butovo                                 # сколько каких объектов на карте
+    python tools/objects.py scatter butovo                               # мелочь по правилам data/objects.json › scatter
+    python tools/objects.py scatter butovo park_benches playgrounds --near 2400 3000 500   # только эти правила, только тут
+    python tools/objects.py unscatter butovo [правила…]                  # убрать расставленное правилами
 
 along — расставить ассет вдоль автомобильных дорог (как их видит игра: ломаная по точкам, полуширина
 clamp(width/2, 2.4, 9) м) с шагом --step м, на --offset м от края проезжей части внутрь тротуара, «лицом»
@@ -13,12 +16,20 @@ auto (по умолчанию) — с двух сторон на дорогах 
 части других дорог, на поперечных пешеходных дорожках (переходы), внутри домов и ближе --gap м (6) к уже стоящим объектам.
 Без --near — по всей карте (тысячи объектов: подумайте дважды).
 
+scatter — процедурная мелочь (скамейки, урны, фонари в парках, детские площадки, контейнеры у домов, люки) по правилам
+data/objects.json › scatter (описание — data/README.md, «Процедурная расстановка»). Детерминированно (seed): тот же запуск
+даёт те же объекты. Перед расстановкой убирает прежние объекты этих правил (у них props.scatter = id правила), остальные
+не трогает — правленное руками объектом без props.scatter переживёт перезапуск. Против перегруза: правила идут по
+порядку (раньше — важнее), у каждого gap_m (ни к чему ближе) и spacing_m (к своим ближе), а на всю карту — квота:
+в клетке cell_m × cell_m не больше cell_max объектов (мелочь с quota 0 не считается).
+
 Один объект по id — tools/mapedit.py (set / move / rm), поиск — tools/mapq.py butovo find asset=street_lamp.
 --dry — показать, что изменится, и не записывать; --no-build — не пересобирать maps/<карта>.js.
 Только стандартная библиотека Python.
 """
 import json
 import math
+import random
 import subprocess
 import sys
 from pathlib import Path
@@ -198,6 +209,391 @@ def along(doc, asset, near, step, sides, presets, off, wide, gap):
     return made
 
 
+# ---------------------------------------------------------------- scatter: процедурная мелочь по правилам
+# Правила — data/objects.json › scatter (описание — data/README.md, «Процедурная расстановка»). Всё в метрах карты.
+ASSET_M = 10 / 15                                       # 1 м ассета (масштаб машин, 10 px) в метрах карты (15 px)
+CLOSED = {"plaza", "sand", "hill", "park", "forest", "lake"}
+SIDEWALK = 2.1                                          # тротуар у каждой проезжей части в игре, м карты (SW = UM(14) / PXM)
+FOOT_DRAWN = 1.45                                       # полуширина нарисованной пешеходной дорожки, м карты (не уже — collision.js › UM(9))
+
+
+def scatter_half(r):
+    """Полуширина полосы, на которую нельзя ставить: проезжая часть с тротуарами или пешеходная дорожка."""
+    if r.get("preset") in CAR_PRESETS:
+        return road_half(r) + SIDEWALK
+    return max(r.get("width", 2) * 0.3, FOOT_DRAWN)
+
+
+def matches(item, conds, special):
+    """Подходит ли рельеф / дорога / здание хотя бы под одно условие [{ключ: значение | [значения]}]."""
+    if not conds:
+        return True
+    props = item.get("props") or {}
+    for c in conds:
+        ok = True
+        for k, want in c.items():
+            v = item.get(k) if k in special else props.get(k)
+            if v not in (want if isinstance(want, list) else [want]):
+                ok = False
+                break
+        if ok:
+            return True
+    return False
+
+
+def in_poly(pts, x, y):
+    inside, j = False, len(pts) - 1
+    for i in range(len(pts)):
+        xi, yi = pts[i]
+        xj, yj = pts[j]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
+            inside = not inside
+        j = i
+    return inside
+
+
+def poly_area(pts):
+    return abs(sum(pts[i - 1][0] * p[1] - p[0] * pts[i - 1][1] for i, p in enumerate(pts))) / 2
+
+
+def edge_dist(pts, x, y):
+    return min(seg_dist(x, y, *pts[i - 1], *p) for i, p in enumerate(pts))
+
+
+def asset_box(a):
+    """Рамка рисунка ассета (x0, y0, x1, y1) в метрах карты: по ней — отступы и «радиус» для зазоров."""
+    xs, ys = [], []
+    for sh in a.get("draw", []):
+        if "circle" in sh:
+            x, y, r = sh["circle"]
+            xs += [x - r, x + r]
+            ys += [y - r, y + r]
+        elif "rect" in sh:
+            x, y, w, h = sh["rect"]
+            xs += [x - w / 2, x + w / 2]
+            ys += [y - h / 2, y + h / 2]
+        else:
+            v = next(sh[k] for k in ("line", "poly", "pole") if k in sh)
+            v = v[:2] if "pole" in sh else v
+            xs += v[0::2]
+            ys += v[1::2]
+    return tuple(c * ASSET_M for c in (min(xs), min(ys), max(xs), max(ys)))
+
+
+def world_poly(b, t):
+    o = b.get("overrides") or {}
+    w, d = o.get("width", t.get("width", 10)), o.get("depth", t.get("depth", 10))
+    fp = b.get("footprint") or [{"x": -.5, "y": -.5}, {"x": .5, "y": -.5}, {"x": .5, "y": .5}, {"x": -.5, "y": .5}]
+    a = math.radians(b.get("rot", 0))
+    ca, sa = math.cos(a), math.sin(a)
+    return [(b["x"] + p["x"] * w * ca - p["y"] * d * sa, b["y"] + p["x"] * w * sa + p["y"] * d * ca) for p in fp]
+
+
+def face_rot(fx, fy):
+    """Поворот (° по часовой), при котором «лицо» ассета (−y) смотрит по (fx, fy)."""
+    return round(math.degrees(math.atan2(fx, -fy)) % 360, 2)
+
+
+class Scatter:
+    def __init__(self, doc, catalog, cfg, near):
+        self.doc, self.cat, self.cfg, self.near = doc, catalog, cfg, near
+        self.box = {aid: asset_box(a) for aid, a in catalog.items()}
+        self.rad = {aid: max(math.hypot(b[0], b[1]), math.hypot(b[2], b[3]), math.hypot(b[0], b[3]), math.hypot(b[2], b[1]))
+                    for aid, b in self.box.items()}
+        self.cell, self.cell_max = cfg.get("cell_m", 40), cfg.get("cell_max", 8)
+        self.quota = {}
+        self.roads, self.blds, self.terr, self.objs = Grid(), Grid(60.0), Grid(100.0), Grid(20.0)
+        for r in doc.get("roads") or []:
+            pts = r.get("points") or []
+            half = scatter_half(r)
+            for a, b in zip(pts, pts[1:]):
+                self.roads.add(min(a["x"], b["x"]) - half, min(a["y"], b["y"]) - half,
+                               max(a["x"], b["x"]) + half, max(a["y"], b["y"]) + half, (r, half, a["x"], a["y"], b["x"], b["y"]))
+        types = {t["id"]: t for t in doc.get("buildingTypes") or []}
+        self.buildings = []
+        for b in doc.get("buildings") or []:
+            t = types.get(b.get("typeId"), {})
+            P = world_poly(b, t)
+            item = (b, P)
+            self.buildings.append(item)
+            xs, ys = [p[0] for p in P], [p[1] for p in P]
+            self.blds.add(min(xs), min(ys), max(xs), max(ys), item)
+        self.avoid, self.polys = [], []
+        for tr in doc.get("terrain") or []:
+            if tr.get("kind") not in CLOSED or len(tr.get("points") or []) < 3:
+                if tr.get("kind") == "river" and matches(tr, cfg.get("avoid"), ("kind",)):
+                    pts = tr.get("points") or []
+                    half = tr.get("width", 10) / 2
+                    for a, b in zip(pts, pts[1:]):
+                        self.roads.add(min(a["x"], b["x"]) - half, min(a["y"], b["y"]) - half,
+                                       max(a["x"], b["x"]) + half, max(a["y"], b["y"]) + half, (tr, half, a["x"], a["y"], b["x"], b["y"]))
+                continue
+            P = [(p["x"], p["y"]) for p in tr["points"]]
+            xs, ys = [p[0] for p in P], [p[1] for p in P]
+            item = (tr, P, (min(xs), min(ys), max(xs), max(ys)))
+            self.polys.append(item)
+            if matches(tr, cfg.get("avoid"), ("kind",)):
+                self.terr.add(min(xs), min(ys), max(xs), max(ys), item)
+        for o in doc.get("objects") or []:
+            self.put_index(o, None, 1)
+
+    # --- проверки места
+    def put_index(self, o, rule, weight):
+        r = self.rad.get(o.get("asset"), 0.5)
+        self.objs.add(o["x"] - r, o["y"] - r, o["x"] + r, o["y"] + r, (o, r, rule))
+        k = (math.floor(o["x"] / self.cell), math.floor(o["y"] / self.cell))
+        self.quota[k] = self.quota.get(k, 0) + weight
+
+    def quota_ok(self, x, y, weight):
+        k = (math.floor(x / self.cell), math.floor(y / self.cell))
+        return self.quota.get(k, 0) + weight <= self.cell_max
+
+    def free(self, x, y, asset, gap, rule=None, spacing=0, on_road=False):
+        r = self.rad[asset]
+        W, H = self.doc["meta"]["width"], self.doc["meta"]["height"]
+        if not (r <= x <= W - r and r <= y <= H - r):
+            return False
+        if self.near and math.hypot(x - self.near[0], y - self.near[1]) > self.near[2]:
+            return False
+        if not on_road:
+            for (_, half, ax, ay, bx, by) in self.roads.near(x, y, r + HALF_MAX + 10):
+                if seg_dist(x, y, ax, ay, bx, by) < half + r * 0.8:
+                    return False
+        for (b, P) in self.blds.near(x, y, r + 1):
+            if in_poly(P, x, y) or edge_dist(P, x, y) < r + 0.4:
+                return False
+        for (tr, P, bb) in self.terr.near(x, y, r):
+            if in_poly(P, x, y):
+                return False
+        R = max(gap, spacing) + r + 2
+        for (o, ro, orule) in self.objs.near(x, y, R):
+            d = math.hypot(x - o["x"], y - o["y"])
+            if d < max(gap, (r + ro) * 0.85) or (spacing and orule == rule and d < spacing):
+                return False
+        return True
+
+    def polys_at(self, conds):
+        return [it for it in self.polys if matches(it[0], conds, ("kind",))]
+
+    @staticmethod
+    def inside_any(polys, x, y):
+        return any(bb[0] <= x <= bb[2] and bb[1] <= y <= bb[3] and in_poly(P, x, y) for (_, P, bb) in polys)
+
+
+def scatter_rule(S, rid, R, seed, new_id):
+    """Одно правило: список новых объектов (главные + спутники); счётчики — для отчёта.
+    Зерно своё у каждой дороги / контура / дома: расстановка с --near совпадает с той же частью полной."""
+    rnd = random.Random(f"{seed}:{rid}")
+    made, stat = [], {"quota": 0}
+    place, gap, spacing = R["place"], R.get("gap_m", 2), R.get("spacing_m", 0)
+    chance, cap = R.get("chance", 1), R.get("max")
+
+    def props_for():
+        p = {"scatter": rid}
+        p.update(R.get("props") or {})
+        if R.get("variants"):
+            p.update(rnd.choice(R["variants"]))
+        return p
+
+    def put(asset, x, y, rot, weight, sp=0, on_road=False):
+        if not S.free(x, y, asset, gap if sp is not None else 0, rid, sp or 0, on_road):
+            return None
+        if not S.quota_ok(x, y, weight):
+            stat["quota"] += 1
+            return None
+        o = {"id": new_id(rid), "asset": asset, "x": round(x, 2), "y": round(y, 2), "rot": round(rot % 360, 2), "props": props_for()}
+        S.put_index(o, rid, weight)
+        made.append(o)
+        return o
+
+    def companions(o):
+        a = math.radians(o["rot"])
+        ca, sa = math.cos(a), math.sin(a)
+        for c in R.get("with", []):
+            if rnd.random() >= c.get("chance", 1):
+                continue
+            dx, dy = c["at_m"]
+            put(c["asset"], o["x"] + dx * ca - dy * sa, o["y"] + dx * sa + dy * ca, o["rot"], c.get("quota", 1), None)
+
+    def full():
+        return cap is not None and sum(1 for o in made if o["asset"] == R.get("asset")) >= cap
+
+    w_main = R.get("quota", 1)
+    if place in ("path", "road"):
+        polys = S.polys_at(R["in"]) if R.get("in") else None
+        step, jit = R.get("step_m", 30), R.get("jitter_m", 0)
+        for r in S.doc.get("roads") or []:
+            if not matches(r, R["roads"], ("preset", "typeId")):
+                continue
+            rnd = random.Random(f"{seed}:{rid}:{r.get('id')}")
+            if place == "road" and not is_car_road(r, CAR_PRESETS):
+                continue
+            pts = [(p["x"], p["y"]) for p in r.get("points") or []]
+            if len(pts) < 2:
+                continue
+            if S.near and all(math.hypot(px - S.near[0], py - S.near[1]) > S.near[2] + 200 for px, py in pts):
+                continue
+            lens = [math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:])]
+            L = sum(lens)
+            half = road_half(r) if place == "road" else scatter_half(r)
+            side_mode = R.get("side", "alternate")
+            sides = {"both": (1, -1), "right": (1,), "left": (-1,), "alternate": (1,)}[side_mode]
+            d, k_step = step / 2 + rnd.uniform(0, step / 2), 0
+            while d < L - 1 and not full():
+                dd = min(max(d + rnd.uniform(-jit, jit), 0.5), L - 0.5)
+                d += step
+                k_step += 1
+                acc, k = 0.0, 0
+                while k < len(lens) - 1 and acc + lens[k] < dd:
+                    acc += lens[k]
+                    k += 1
+                (ax, ay), (bx, by) = pts[k], pts[k + 1]
+                tt = (dd - acc) / lens[k] if lens[k] else 0
+                ang = math.atan2(by - ay, bx - ax)
+                px, py = ax + (bx - ax) * tt, ay + (by - ay) * tt
+                if place == "road":
+                    if rnd.random() >= chance:
+                        continue
+                    lat = rnd.uniform(-1, 1) * R.get("lateral", 0) * half
+                    put(R["asset"], px - math.sin(ang) * lat, py + math.cos(ang) * lat, rnd.uniform(0, 360), w_main, spacing, True)
+                    continue
+                for side in sides:
+                    if side_mode == "alternate":
+                        side = 1 if k_step % 2 else -1
+                    if rnd.random() >= chance:
+                        continue
+                    off = half + R.get("offset_m", 0.5) - S.box[R["asset"]][1]      # лицо (−y) к дорожке, спиной от неё
+                    x, y = px - math.sin(ang) * side * off, py + math.cos(ang) * side * off
+                    if polys is not None and not S.inside_any(polys, x, y):
+                        continue
+                    o = put(R["asset"], x, y, face_rot(px - x, py - y), w_main, spacing)
+                    if o:
+                        companions(o)
+    elif place == "area":
+        for (tr, P, bb) in S.polys_at(R["in"]):
+            rnd = random.Random(f"{seed}:{rid}:{tr.get('id')}")
+            if S.near and not (bb[0] - S.near[2] <= S.near[0] <= bb[2] + S.near[2] and bb[1] - S.near[2] <= S.near[1] <= bb[3] + S.near[2]):
+                continue
+            A = poly_area(P)
+            if A < R.get("min_area_m2", 0):
+                continue
+            edges = [(P[i - 1], p, math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1])) for i, p in enumerate(P)]
+            Ltot = sum(e[2] for e in edges) or 1
+            ea, eb, _ = max(edges, key=lambda e: e[2])
+            base = math.degrees(math.atan2(eb[1] - ea[1], eb[0] - ea[0]))     # оси площадки — по длинной стороне
+
+            def edge_spot(asset):
+                u = rnd.uniform(0, Ltot)
+                for a, b, l in edges:
+                    if u <= l or (a, b, l) == edges[-1]:
+                        break
+                    u -= l
+                if l < 0.5:
+                    return None
+                ux, uy = (b[0] - a[0]) / l, (b[1] - a[1]) / l
+                ex, ey = a[0] + ux * min(u, l), a[1] + uy * min(u, l)
+                nx, ny = -uy, ux                              # нормаль внутрь: проверяем точкой
+                if not in_poly(P, ex + nx * 0.5, ey + ny * 0.5):
+                    nx, ny = -nx, -ny
+                back = S.box[asset][3] + 0.6
+                return ex + nx * back, ey + ny * back, face_rot(nx, ny)
+
+            def inner_spot(asset):
+                x, y = rnd.uniform(bb[0], bb[2]), rnd.uniform(bb[1], bb[3])
+                if not in_poly(P, x, y) or edge_dist(P, x, y) < S.rad[asset] + 0.5:
+                    return None
+                return x, y, base + 90 * rnd.randrange(4)
+
+            if R.get("kit"):
+                items = [(it, it.get("edge", False)) for it in R["kit"] for _ in range(it.get("n", 1))]
+            else:
+                n = A / 10000 * R.get("per_ha", 1)
+                n = int(n) + (1 if rnd.random() < n - int(n) else 0)
+                n = min(n, R.get("max_per_area", n))
+                items = [({"asset": R["asset"], "chance": chance, "quota": w_main}, False)] * n
+            for it, edge in items:
+                if rnd.random() >= it.get("chance", 1):
+                    continue
+                for _ in range(30):
+                    sp = (edge_spot if edge else inner_spot)(it["asset"])
+                    if sp and put(it["asset"], sp[0], sp[1], sp[2], it.get("quota", 1), spacing):
+                        break
+    elif place == "building":
+        row, rstep = R.get("row", 1), R.get("row_step_m", 1.5)
+        need = (row - 1) * rstep + 2 * S.rad[R["asset"]] + 2
+        for (b, P) in S.buildings:
+            if full():
+                break
+            rnd = random.Random(f"{seed}:{rid}:{b.get('id')}")
+            if not matches(b, R.get("in"), ("typeId",)) or rnd.random() >= chance:
+                continue
+            if S.near and math.hypot(b["x"] - S.near[0], b["y"] - S.near[1]) > S.near[2]:
+                continue
+            edges = [(P[i - 1], p, math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1])) for i, p in enumerate(P)]
+            edges = [e for e in edges if e[2] >= need]
+            if not edges:
+                continue
+            for _ in range(12):
+                a, p, l = rnd.choices(edges, weights=[e[2] for e in edges])[0]
+                ux, uy = (p[0] - a[0]) / l, (p[1] - a[1]) / l
+                nx, ny = uy, -ux                              # наружу: проверяем точкой
+                mx, my = (a[0] + p[0]) / 2, (a[1] + p[1]) / 2
+                if in_poly(P, mx + nx * 0.5, my + ny * 0.5):
+                    nx, ny = -nx, -ny
+                tt = rnd.uniform(need / 2 / l, 1 - need / 2 / l)
+                back = R.get("offset_m", 3) + S.box[R["asset"]][3]
+                cx, cy = a[0] + ux * l * tt + nx * back, a[1] + uy * l * tt + ny * back
+                rot = face_rot(nx, ny)
+                spots = [(cx + ux * (i - (row - 1) / 2) * rstep, cy + uy * (i - (row - 1) / 2) * rstep) for i in range(row)]
+                if not all(S.free(x, y, R["asset"], gap if i == 0 else 0, rid, spacing if i == 0 else 0) for i, (x, y) in enumerate(spots)):
+                    continue
+                if not S.quota_ok(cx, cy, w_main * row):
+                    stat["quota"] += 1
+                    break
+                first = put(R["asset"], *spots[0], rot, w_main, spacing)
+                for x, y in spots[1:]:
+                    put(R["asset"], x, y, rot, w_main, None)
+                if first:
+                    companions(first)
+                break
+    return made, stat
+
+
+def scatter(doc, catalog, cfg, only, near):
+    """Удаляет прежние объекты выбранных правил (props.scatter) и расставляет заново."""
+    rules = cfg.get("rules") or {}
+    chosen = [r for r in rules if not only or r in only]
+    gone = [o for o in doc.get("objects") or [] if (o.get("props") or {}).get("scatter") in chosen
+            and (not near or math.hypot(o["x"] - near[0], o["y"] - near[1]) <= near[2])]
+    gone_ids = {id(o) for o in gone}
+    doc["objects"] = [o for o in doc.get("objects") or [] if id(o) not in gone_ids]
+    if gone:
+        print(f"− {len(gone)} прежних объектов этих правил")
+    S = Scatter(doc, catalog, cfg, near)
+    used = {o.get("id") for k in ("roads", "terrain", "buildings", "districts", "objects", "buildingTypes") for o in doc.get(k) or []}
+    nums = {}
+
+    def new_id(rid):
+        while True:
+            nums[rid] = nums.get(rid, 0) + 1
+            oid = f"o_{rid}_{nums[rid]}"
+            if oid not in used:
+                used.add(oid)
+                return oid
+
+    total = []
+    for rid in chosen:
+        made, stat = scatter_rule(S, rid, rules[rid], cfg.get("seed", 404), new_id)
+        cnt = {}
+        for o in made:
+            cnt[o["asset"]] = cnt.get(o["asset"], 0) + 1
+        print(f"+ {rid:14} " + (", ".join(f"{a} × {c}" for a, c in cnt.items()) or "ничего")
+              + (f"   (квота клеток не дала {stat['quota']})" if stat["quota"] else ""))
+        total += made
+    doc["objects"].extend(total)
+    return total
+
+
 def save(path, doc, text, flags):
     nl = "\r\n" if "\r\n" in text else "\n"
     if "--dry" in flags:
@@ -256,6 +652,21 @@ def main(argv):
         made = along(doc, argv[2], near, step, sides, presets, off, wide, gap)
         objs.extend(made)
         print(f"+ {len(made)} × {argv[2]}" + (f" в радиусе {near[2]:g} м от ({near[0]:g}, {near[1]:g})" if near else " по всей карте"))
+    elif cmd in ("scatter", "unscatter"):
+        cfg = json.loads((DATA / "objects.json").read_text(encoding="utf-8")).get("scatter") or {}
+        rules = cfg.get("rules") or {}
+        only = argv[2:]
+        bad = [r for r in only if r not in rules]
+        if bad:
+            sys.exit(f"нет правил {', '.join(bad)}; есть: {', '.join(rules)}")
+        if cmd == "scatter":
+            made = scatter(doc, catalog, cfg, only, near)
+            print(f"— всего + {len(made)}" + (f" в радиусе {near[2]:g} м от ({near[0]:g}, {near[1]:g})" if near else " по всей карте"))
+        else:
+            keep = [o for o in objs if (o.get("props") or {}).get("scatter") not in (only or rules)
+                    or (near and math.hypot(o["x"] - near[0], o["y"] - near[1]) > near[2])]
+            print(f"− {len(objs) - len(keep)} объектов")
+            doc["objects"] = keep
     elif cmd == "clear":
         asset = argv[2] if len(argv) > 2 else None
         keep = [o for o in objs if (asset and o.get("asset") != asset) or (near and math.hypot(o["x"] - near[0], o["y"] - near[1]) > near[2])]

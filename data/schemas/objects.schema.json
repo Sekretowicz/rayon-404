@@ -28,10 +28,88 @@
       "description": "Ассеты по id. Id — то, что пишется в карте (objects[].asset)",
       "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
       "additionalProperties": { "$ref": "#/$defs/asset" }
+    },
+    "scatter": {
+      "type": "object",
+      "description": "Правила процедурной расстановки мелочи (скамейки, урны, контейнеры…) — для tools/objects.py scatter, игра раздел не читает. Метры — метры карты",
+      "required": ["rules"],
+      "properties": {
+        "seed": { "type": "integer", "description": "Зерно: тот же seed и та же карта — те же объекты" },
+        "cell_m": { "type": "number", "exclusiveMinimum": 0, "description": "Сторона клетки квоты, м карты" },
+        "cell_max": { "type": "integer", "minimum": 1, "description": "Сколько расставленных объектов (с весом quota) может быть в одной клетке — против перегруза" },
+        "avoid": { "$ref": "#/$defs/match_list", "description": "Куда не ставить ничего: контуры рельефа (вода, спортплощадки)" },
+        "rules": {
+          "type": "object",
+          "description": "Правила по id; порядок — приоритет (раньше — первым занимает место и квоту). Id пишется в props.scatter экземпляров",
+          "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+          "additionalProperties": { "$ref": "#/$defs/scatter_rule" }
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false,
   "$defs": {
+    "match": {
+      "type": "object", "minProperties": 1,
+      "description": "Условие на рельеф, дорогу или здание: kind (вид рельефа), preset (дороги), typeId (здания) или ключ props; значение — строка или список подходящих",
+      "additionalProperties": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 1 }] }
+    },
+    "match_list": { "type": "array", "items": { "$ref": "#/$defs/match" }, "minItems": 1, "description": "Подходит, если подходит хотя бы одно условие" },
+    "scatter_with": {
+      "type": "object", "required": ["asset", "at_m"],
+      "description": "Спутник: ставится рядом с главным объектом (урна у скамейки)",
+      "properties": {
+        "asset": { "$ref": "common.schema.json#/$defs/id" },
+        "at_m": { "$ref": "#/$defs/point", "description": "Сдвиг от главного в его осях, м карты (+x — вправо, −y — к лицу)" },
+        "chance": { "$ref": "common.schema.json#/$defs/chance" },
+        "quota": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "scatter_rule": {
+      "type": "object", "required": ["place"],
+      "properties": {
+        "place": { "enum": ["path", "area", "building", "road"], "description": "path — вдоль пешеходных дорожек, area — внутри контуров рельефа, building — у стен зданий, road — на проезжей части" },
+        "asset": { "$ref": "common.schema.json#/$defs/id", "description": "Что ставить (у area можно вместо этого kit)" },
+        "in": { "$ref": "#/$defs/match_list", "description": "path / area — в каких контурах рельефа; building — какие здания" },
+        "roads": { "$ref": "#/$defs/match_list", "description": "path / road — какие дороги" },
+        "chance": { "$ref": "common.schema.json#/$defs/chance" },
+        "quota": { "type": "number", "minimum": 0 },
+        "max": { "type": "integer", "minimum": 0, "description": "Не больше стольких главных объектов по правилу на карту" },
+        "gap_m": { "type": "number", "minimum": 0, "description": "Не ближе к любому другому объекту, м" },
+        "spacing_m": { "type": "number", "minimum": 0, "description": "Не ближе к объекту этого же правила, м" },
+        "step_m": { "type": "number", "exclusiveMinimum": 0, "description": "path / road: шаг вдоль дороги" },
+        "jitter_m": { "type": "number", "minimum": 0, "description": "path / road: случайный сдвиг вдоль дороги ±" },
+        "side": { "enum": ["alternate", "both", "right", "left"], "description": "path: с какой стороны дорожки (alternate — по очереди)" },
+        "offset_m": { "type": "number", "minimum": 0, "description": "path — от края дорожки; building — от стены" },
+        "lateral": { "type": "number", "minimum": 0, "maximum": 1, "description": "road: разброс поперёк, доля полуширины проезжей части" },
+        "min_area_m2": { "type": "number", "minimum": 0, "description": "area: контуры меньше — пропускаются" },
+        "per_ha": { "type": "number", "minimum": 0, "description": "area с asset: сколько на гектар (дробная часть — вероятность ещё одного)" },
+        "max_per_area": { "type": "integer", "minimum": 0, "description": "area с asset: не больше в одном контуре" },
+        "kit": {
+          "type": "array", "minItems": 1,
+          "description": "area: набор на каждый контур (детская площадка: песочница, качели, скамейки по краю)",
+          "items": {
+            "type": "object", "required": ["asset"],
+            "properties": {
+              "asset": { "$ref": "common.schema.json#/$defs/id" },
+              "n": { "type": "integer", "minimum": 1 },
+              "chance": { "$ref": "common.schema.json#/$defs/chance" },
+              "quota": { "type": "number", "minimum": 0 },
+              "edge": { "type": "boolean", "description": "У края контура лицом внутрь (скамейки), иначе — где-нибудь внутри" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "row": { "type": "integer", "minimum": 1, "description": "building: сколько в ряд вдоль стены (контейнеры)" },
+        "row_step_m": { "type": "number", "exclusiveMinimum": 0, "description": "building: шаг ряда, м" },
+        "props": { "type": "object", "description": "props каждого экземпляра (переопределения ассета)" },
+        "variants": { "type": "array", "items": { "type": "object" }, "minItems": 1, "description": "Случайный из вариантов props (повтор — чаще)" },
+        "with": { "type": "array", "items": { "$ref": "#/$defs/scatter_with" } }
+      },
+      "additionalProperties": false
+    },
     "paint": {
       "type": "string", "pattern": "^(#[0-9a-fA-F]{6}|\\$[a-z][a-z0-9_]*)$",
       "description": "Цвет #rrggbb или $имя из colors ассета (экземпляр может перекрасить: props colors.имя)"

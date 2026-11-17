@@ -154,6 +154,25 @@ def cross_refs(d):
     if w not in d["weapons"].get("weapons", {}):
         err.append(f"pickups.json › ammo_box: нет оружия «{w}»")
     err += object_refs(d["objects"].get("objects", {}))
+    err += scatter_refs(d["objects"])
+    return err
+
+
+def scatter_refs(doc):
+    """Правила scatter (tools/objects.py scatter) ссылаются на существующие ассеты; у area — asset или kit."""
+    err, assets = [], doc.get("objects", {})
+    for rid, r in ((doc.get("scatter") or {}).get("rules") or {}).items():
+        w = f"objects.json › scatter › rules › {rid}"
+        used = [r.get("asset")] + [k.get("asset") for k in r.get("kit", [])] + [c.get("asset") for c in r.get("with", [])]
+        for a in used:
+            if a is not None and a not in assets:
+                err.append(f"{w}: нет ассета «{a}»")
+        if r.get("place") == "area" and bool(r.get("asset")) == bool(r.get("kit")):
+            err.append(f"{w}: у area нужен ровно один из asset и kit")
+        elif r.get("place") != "area" and (not r.get("asset") or "kit" in r):
+            err.append(f"{w}: нужен asset (kit — только у area)")
+        if r.get("place") in ("path", "road") and not r.get("roads"):
+            err.append(f"{w}: у {r.get('place')} нужен roads")
     return err
 
 
