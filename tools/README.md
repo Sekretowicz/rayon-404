@@ -10,6 +10,7 @@
 | `new.py` | машины, оружие, банды, отряды: `add` по образцу (`--from`), `set`, `get`, `list`, `rm` — с переводами и трафиком |
 | `i18n.py` | строки переводов: `get`, `group`, `find`, `set`, `rm`, `mv`, `missing` |
 | `mapq.py` | запросы к карте: сводка, объект по id, поиск по свойствам; `--near X Y R` — рядом с точкой (м), `--limit N` — сколько показать (0 — все) |
+| `objects.py` | объекты-ассеты на карте (`data/objects.json`): `list`, `along` — расставить вдоль дорог рядом с точкой, `clear`, `count` |
 | `mapedit.py` | правка карты по id: `set`, `unset`, `move`, `copy`, `add`, `rm`; игровая копия пересобирается сама |
 | `validate_data.py` | проверка `data` и `locales` (то же делает игра при запуске) |
 | `osm2citymap.py` | карта из OpenStreetMap → CityMap |
@@ -41,4 +42,6 @@ python tools/i18n.py set toast.fire_out "Пожар потушен" "Fire is out
 python tools/i18n.py set patrol.left --plural "one={n} бандит|few={n} бандита|many={n} бандитов|other={n} бандита" "one={n} bandit|other={n} bandits"
 python tools/mapq.py butovo find landuse=military
 python tools/mapedit.py butovo set d_236232502 props.landuse=military
+python tools/objects.py along butovo street_lamp --near 2859 1675 700 --presets street --step 30
+python tools/mapedit.py butovo set o_street_lamp_12 props.light.flicker=0.3
 ```

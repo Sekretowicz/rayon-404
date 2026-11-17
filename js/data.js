@@ -218,4 +218,35 @@ dcheck(WEAPONS[PICK.ammo_box.weapon],'pickups.json › ammo_box: нет оруж
 for(const[grp,ids]of[['cars',Object.keys(SPECS)],['car_roles',Object.keys(SPECS)],['weapons',Object.keys(WEAPONS)],['gangs',Object.keys(FAC)],['gang_bail',Object.keys(FAC)]])
   for(const id of ids)dcheck(I18N.def.map.has(grp+'.'+id),'locales/'+I18N.def.id+'.xml: нет строки <'+grp+'> › '+id);
 dcheck(t.list('wanted.by_stars').length>MAXSTARS,'locales: в <wanted> › by_stars нужно '+(MAXSTARS+1)+' строк');
+// ---------- ОБЪЕКТЫ-АССЕТЫ КАРТЫ (data/objects.json, экземпляры — CityMap objects[], код — js/objects.js) ----------
+// Размеры ассета — метры масштаба машин → px (× DATA_PXM); скорость сноса — км/ч → px/кадр; цвета света — [r,g,b].
+// parseObjAsset(raw, где, ошибка) разбирает и ассет из каталога, и его копию с переопределениями экземпляра (props).
+const OBJVIEW=(()=>{const v=DATA.objects.view||{},s=v.shadow||{};return{par:v.parallax_per_m??.006,sdx:s.dx??.22,sdy:s.dy??.32,sa:s.alpha??.22};})();
+function parseObjAsset(A,w,bad=dcheck){
+  const m=DATA_PXM,rgb=h=>{const n=parseInt(String(h).slice(1),16)||0;return[n>>16&255,n>>8&255,n&255];};
+  const cols=A.colors||{},paint=(v,k)=>{if(v==null)return null;if(v[0]==='$'){bad(cols[v.slice(1)],w+' › '+k+': нет цвета «'+v.slice(1)+'» в colors');return cols[v.slice(1)]||'#ff00ff';}
+    bad(HEX.test(v),w+' › '+k+': нужен цвет #rrggbb или $имя');return v;};
+  const KINDS=['circle','rect','line','poly','pole'];
+  const shapes=(L,k)=>(Array.isArray(L)?L:[]).map((S,i)=>{const kind=KINDS.find(q=>Array.isArray(S[q])),wk=w+' › '+k+'['+i+']';
+    if(!bad(kind,wk+': нужна одна из фигур '+KINDS.join(', ')))return null;
+    return{kind,v:S[kind],fill:paint(S.fill,k+'['+i+'].fill'),stroke:paint(S.stroke,k+'['+i+'].stroke'),lw:S.lw??.1,r:S.r||0,h:S.h_m||0,glow:!!S.glow};}).filter(Boolean);
+  const o={name:A.name||'',shadow:!!A.shadow,draw:shapes(A.draw,'draw'),col:null,brk:null,light:null};
+  bad(o.draw.length,w+' › draw: нужна хотя бы одна фигура');
+  const C=A.collider;
+  if(C){const at=C.at_m||[0,0];o.col={box:C.shape==='box',r:(C.r_m||0)*m,hw:(C.size_m||[0,0])[0]*m/2,hh:(C.size_m||[0,0])[1]*m/2,ox:at[0]*m,oy:at[1]*m};
+    bad(o.col.box?o.col.hw>0&&o.col.hh>0:o.col.r>0,w+' › collider: нужен r_m (circle) или size_m (box)');
+    o.col.rad=o.col.box?Math.hypot(o.col.hw,o.col.hh):o.col.r;}
+  const B=A.breakable;
+  if(B){bad(B.hp>0,w+' › breakable › hp: нужно число больше 0');
+    o.brk={hp:B.hp,carV:B.car_kmh==null?null:B.car_kmh/3.6*DATA_PXM/60,carDmg:B.car_damage||0,slow:B.car_slow??.8,bullets:B.bullets!==false,boom:B.explosions!==false,
+      debris:B.debris&&B.debris.length?B.debris:['#777777'],respawn:B.respawn_s||0,solid:!!B.solid,impact:B.fall!=='object',draw:B.draw?shapes(B.draw,'breakable › draw'):null};}
+  const L=A.light;
+  if(L){const at=Array.isArray(L.at_m)&&Array.isArray(L.at_m[0])?L.at_m:[L.at_m||[0,0]];
+    bad(HEX.test(L.color||''),w+' › light › color: нужен цвет #rrggbb');bad(L.radius_m>0,w+' › light › radius_m: нужно число больше 0');
+    bad((L.on_from==null)===(L.on_to==null),w+' › light: on_from и on_to задаются вместе');
+    o.light={at:at.map(p=>[p[0]*m,p[1]*m]),r:(L.radius_m||1)*m,col:rgb(L.color),a:L.intensity??1,from:L.on_from,to:L.on_to,flicker:L.flicker||0};}
+  return o;}
+const OBJASSETS={};
+dcheck(DATA.objects.format==='r404-objects'&&DATA.objects.version===1,'objects.json: нужен format "r404-objects", version 1');
+for(const id in DATA.objects.objects)OBJASSETS[id]=parseObjAsset(DATA.objects.objects[id],'objects.json › '+id);
 if(DERR.length){dataFail(DERR.join('\n'));throw new Error('data: '+DERR.join('; '));}

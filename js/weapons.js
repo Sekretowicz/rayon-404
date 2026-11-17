@@ -141,12 +141,15 @@ function sfxExplosion(vol=1){
 function bulletRay(x0,y0,dx,dy,range,byCop){
   const R2=(range+60)**2,np=peds.filter(p=>!p.dead&&!p.up&&!(byCop&&(byCop==='bandit'?p.bandit:byCop==='gang'?p.gang:p.cop))&&(p.x-x0)**2+(p.y-y0)**2<R2),nc=cars.filter(c=>(c.x-x0)**2+(c.y-y0)**2<R2);
   const pl=byCop&&!player.car&&!player.up&&state==='play';
+  const ob=OBJ_HOOK.ray&&OBJ_HOOK.ray(x0,y0,dx,dy,range);   // объект-ассет на пути (фонарь): пуля в него — как в стену, плюс урон (obj)
   let x=x0,y=y0;
   for(let s=0;s<range;s+=4){x=x0+dx*s;y=y0+dy*s;
+    if(ob&&s>=ob.s)return{x:x0+dx*ob.s,y:y0+dy*ob.s,hit:'wall',obj:ob.o};
     if(bulletWall(x,y))return{x,y,hit:'wall'};
     if(pl&&(player.x-x)**2+(player.y-y)**2<64)return{x,y,hit:'player'};
     for(const p of np)if((p.x-x)**2+(p.y-y)**2<64)return{x,y,hit:p};
     for(const c of nc){const cc=Math.cos(c.a),cs=Math.sin(c.a),lx=(x-c.x)*cc+(y-c.y)*cs,ly=-(x-c.x)*cs+(y-c.y)*cc;if(Math.abs(lx)<c.spec.w/2&&Math.abs(ly)<c.spec.h/2)return{x,y,hit:c};}}
+  if(ob)return{x:x0+dx*ob.s,y:y0+dy*ob.s,hit:'wall',obj:ob.o};
   return{x,y,hit:null};
 }
 // трассер, вспышка у дула, гильза вправо, звук (тише издалека)

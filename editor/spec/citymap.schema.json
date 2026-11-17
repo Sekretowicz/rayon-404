@@ -15,7 +15,8 @@
     "roads": { "type": "array", "items": { "$ref": "#/$defs/road" } },
     "terrain": { "type": "array", "items": { "$ref": "#/$defs/terrain" } },
     "buildings": { "type": "array", "items": { "$ref": "#/$defs/building" } },
-    "districts": { "type": "array", "items": { "$ref": "#/$defs/district" } }
+    "districts": { "type": "array", "items": { "$ref": "#/$defs/district" } },
+    "objects": { "type": "array", "items": { "$ref": "#/$defs/object" }, "description": "Необязательно: объекты-ассеты (фонари, столбики…) из внешней библиотеки ассетов" }
   },
   "$defs": {
     "id": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,64}$" },
@@ -88,7 +89,7 @@
       "required": ["entity", "key", "type"],
       "additionalProperties": false,
       "properties": {
-        "entity": { "enum": ["road", "terrain", "buildingType", "building", "district"] },
+        "entity": { "enum": ["road", "terrain", "buildingType", "building", "district", "object"] },
         "key": { "type": "string", "minLength": 1, "maxLength": 64 },
         "type": { "enum": ["string", "int", "number", "bool", "enum"] },
         "values": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Допустимые значения для type=enum" },
@@ -154,6 +155,20 @@
             "properties": { "x": { "type": "number", "minimum": -0.5, "maximum": 0.5 }, "y": { "type": "number", "minimum": -0.5, "maximum": 0.5 } }
           }
         },
+        "props": { "$ref": "#/$defs/props" }
+      }
+    },
+    "object": {
+      "type": "object",
+      "description": "Экземпляр ассета из библиотеки (в игре «Район 404» — data/objects.json). Вид, столкновения, разрушаемость и свет описаны в ассете; props вида light.color, breakable.hp, colors.<имя> переопределяют поля ассета у этого экземпляра",
+      "required": ["id", "asset", "x", "y", "rot", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "asset": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "id ассета в библиотеке" },
+        "x": { "type": "number", "description": "Точка объекта (у фонаря — основание столба)" },
+        "y": { "type": "number" },
+        "rot": { "$ref": "#/$defs/angle", "description": "Поворот по часовой; при 0 «лицо» ассета (локальная −y) смотрит на север" },
         "props": { "$ref": "#/$defs/props" }
       }
     },

@@ -10,17 +10,18 @@ const App = {
     snapGrid: true, snapNodes: true, alignToRoad: true,
     layers: {
       terrain: { visible: true, locked: false }, roads: { visible: true, locked: false },
-      buildings: { visible: true, locked: false }, districts: { visible: true, locked: false },
+      buildings: { visible: true, locked: false }, objects: { visible: true, locked: false }, districts: { visible: true, locked: false },
       labels: { visible: true, locked: true }, grid: { visible: true, locked: true },
       underlay: { visible: true, locked: false },
     },
     roadPreset: 'street', terrainKind: 'lake', currentType: 'bt_khrush', placeRot: 0, districtColor: DISTRICT_COLORS[0],
+    objAsset: 'street_lamp', objCurb: 0.6, objStep: 30, objSides: 'both',
   },
   sel: [], activeNode: null, drawing: null, drag: null, preview: null, ghost: null, snapHint: null, marquee: null,
   calib: null, undo: [], redo: [], spaceDown: false,
   find(id) {
     const d = this.doc;
-    for (const [kind, list] of [['road', d.roads], ['terrain', d.terrain], ['building', d.buildings], ['district', d.districts],
+    for (const [kind, list] of [['road', d.roads], ['terrain', d.terrain], ['building', d.buildings], ['object', d.objects || []], ['district', d.districts],
       ['btype', d.buildingTypes], ['underlay', d.meta.underlays || []]]) {
       const obj = list.find(o => o.id === id);
       if (obj) return { kind, obj, list };
@@ -29,7 +30,7 @@ const App = {
   },
 };
 
-const LAYER_OF = { road: 'roads', terrain: 'terrain', building: 'buildings', district: 'districts', underlay: 'underlay' };
+const LAYER_OF = { road: 'roads', terrain: 'terrain', building: 'buildings', object: 'objects', district: 'districts', underlay: 'underlay' };
 const $ = s => document.querySelector(s);
 const svg = $('#canvas'), gGround = $('#gGround'), gScene = $('#gScene'), gOverlay = $('#gOverlay'), gWorld = $('#world');
 const gUnder = $('#gUnder'), gGrid = $('#gGrid');
@@ -348,6 +349,55 @@ function placementFor(w, noAlign) {
   return { x: p.x, y: p.y, rot: App.ui.placeRot, type: t };
 }
 
+// Размещение объекта: у бордюра ближайшей дороги (отступ objCurb м от края проезжей части), «лицом» (−y ассета) к дороге
+function objPlacementFor(w, noAlign) {
+  const asset = App.ui.objAsset;
+  if (!ObjLib.get(asset)) return null;
+  if (App.ui.alignToRoad && !noAlign) {
+    let best = null;
+    for (const r of App.doc.roads) {
+      if (r.preset === 'path') continue;
+      const s = R.roadSamples(r);
+      if (s.length < 2) continue;
+      const h = Geo.nearestOnPolyline(s, w), half = r.width / 2;
+      if (h.d < half + (+r.sidewalk || 0) + 6 && (!best || h.d - half < best.score)) best = { h, s, half, score: h.d - half };
+    }
+    if (best) {
+      const { h, s, half } = best;
+      const tan = Geo.norm(Geo.sub(s[h.i + 1], s[h.i])), n = { x: -tan.y, y: tan.x };
+      const side = Math.sign(Geo.dot(Geo.sub(w, h.q), n)) || 1, dist = half + App.ui.objCurb;
+      const rot = normRot(Math.atan2(tan.y, tan.x) * 180 / Math.PI + (side < 0 ? 180 : 0));
+      return { x: h.q.x + n.x * side * dist, y: h.q.y + n.y * side * dist, rot, asset, aligned: true };
+    }
+  }
+  const p = snapPoint(w);
+  return { x: p.x, y: p.y, rot: App.ui.placeRot, asset };
+}
+
+function placeObject(e, w) {
+  const pl = objPlacementFor(w, e.altKey);
+  if (!pl) return toast(ObjLib.loaded ? 'Выберите ассет в параметрах инструмента' : 'Библиотека ассетов не загружена (панель карты → «Библиотека ассетов…»)');
+  pushUndo();
+  const o = makeObject(pl.asset, pl.x, pl.y, pl.rot);
+  App.doc.objects.push(o);
+  App.sel = [o.id];
+  selectionChanged(); changed(); renderLayers();
+}
+
+// Расставить выбранный ассет вдоль выделенных дорог (параметры — в настройках инструмента «Объект»)
+function placeAlongSelectedRoads() {
+  const roads = App.sel.map(id => App.find(id)).filter(it => it && it.kind === 'road').map(it => it.obj);
+  if (!roads.length) return toast('Сначала выделите дороги (инструмент «Выбор», Shift — несколько)');
+  if (!ObjLib.get(App.ui.objAsset)) return toast('Выберите ассет');
+  pushUndo();
+  const made = [];
+  for (const r of roads) made.push(...objectsAlongRoad(App.doc, r, App.ui.objAsset, { step: App.ui.objStep, off: App.ui.objCurb, sides: App.ui.objSides }));
+  App.doc.objects.push(...made);
+  App.sel = made.map(o => o.id);
+  selectionChanged(); changed(); renderLayers();
+  toast(`Поставлено объектов: ${made.length}`);
+}
+
 // ---------- указатель ----------
 svg.addEventListener('contextmenu', e => e.preventDefault());
 svg.addEventListener('wheel', e => {
@@ -375,6 +425,7 @@ svg.addEventListener('pointerdown', e => {
   if (tool === 'select') selectDown(e, w);
   else if (tool === 'road' || tool === 'terrain' || tool === 'district') drawDown(e, w);
   else if (tool === 'building') placeBuilding(e, w);
+  else if (tool === 'object') placeObject(e, w);
 });
 
 function cloneGeom(o) { return o.points ? { points: o.points.map(p => ({ ...p })) } : { x: o.x, y: o.y }; }
@@ -505,7 +556,7 @@ svg.addEventListener('pointermove', e => {
     const last = App.drawing && App.drawing.points[App.drawing.points.length - 1];
     App.preview = snapPoint(w, { nodes: tool === 'road', edges: tool === 'road', from: last, shift: e.shiftKey });
   } else App.snapHint = null;
-  App.ghost = tool === 'building' ? placementFor(w, e.altKey) : null;
+  App.ghost = tool === 'building' ? placementFor(w, e.altKey) : tool === 'object' ? objPlacementFor(w, e.altKey) : null;
   requestRender();
 });
 
@@ -526,6 +577,7 @@ svg.addEventListener('pointerup', e => {
       if (ok('roads')) App.doc.roads.forEach(o => o.points.every(inside) && found.push(o.id));
       if (ok('terrain')) App.doc.terrain.forEach(o => o.points.every(inside) && found.push(o.id));
       if (ok('buildings')) App.doc.buildings.forEach(o => inside(o) && found.push(o.id));
+      if (ok('objects')) App.doc.objects.forEach(o => inside(o) && found.push(o.id));
       if (ok('districts')) App.doc.districts.forEach(o => o.points.every(inside) && found.push(o.id));
       App.sel = d.add ? [...new Set(App.sel.concat(found))] : found;
       selectionChanged();
@@ -616,8 +668,8 @@ function nudge(dx, dy) {
 }
 
 function rotateSelected(da) {
-  const bs = App.sel.map(id => App.find(id)).filter(it => it && it.kind === 'building');
-  if (App.ui.tool === 'building' && !bs.length) {
+  const bs = App.sel.map(id => App.find(id)).filter(it => it && (it.kind === 'building' || it.kind === 'object'));
+  if ((App.ui.tool === 'building' || App.ui.tool === 'object') && !bs.length) {
     App.ui.placeRot = ((App.ui.placeRot + da) % 360 + 360) % 360;
     renderToolOptions(); requestRender(); return;
   }
@@ -647,7 +699,7 @@ window.addEventListener('keydown', e => {
   if (ctrl && c === 'KeyA') {
     e.preventDefault();
     const L = App.ui.layers, ok = k => L[k].visible && !L[k].locked;
-    App.sel = [].concat(ok('roads') ? App.doc.roads : [], ok('terrain') ? App.doc.terrain : [], ok('buildings') ? App.doc.buildings : [], ok('districts') ? App.doc.districts : []).map(o => o.id);
+    App.sel = [].concat(ok('roads') ? App.doc.roads : [], ok('terrain') ? App.doc.terrain : [], ok('buildings') ? App.doc.buildings : [], ok('objects') ? App.doc.objects : [], ok('districts') ? App.doc.districts : []).map(o => o.id);
     selectionChanged(); return;
   }
   if (c === 'Space') { if (!App.spaceDown) { App.spaceDown = true; svg.classList.add('grab'); } e.preventDefault(); return; }
@@ -658,6 +710,7 @@ window.addEventListener('keydown', e => {
     case 'KeyR': setTool('road'); break;
     case 'KeyT': setTool('terrain'); break;
     case 'KeyB': setTool('building'); break;
+    case 'KeyO': setTool('object'); break;
     case 'KeyD': setTool('district'); break;
     case 'KeyH': setTool('pan'); break;
     case 'KeyF': fit(); break;
@@ -745,7 +798,7 @@ document.addEventListener('click', e => {
   if (!b) return;
   ({
     new: cmdNew, demo: cmdDemo, open: () => $('#fileInput').click(), save: cmdSave, export: cmdExport, svg: cmdSvg,
-    undo, redo, fit, addType: () => addType(), addUnderlay: () => cmdAddUnderlay(),
+    undo, redo, fit, addType: () => addType(), addUnderlay: () => cmdAddUnderlay(), loadLib: () => $('#libInput').click(),
   })[b.dataset.cmd]?.();
 });
 
@@ -784,6 +837,16 @@ function boot() {
   $('#snapNodes').addEventListener('change', e => { App.ui.snapNodes = e.target.checked; saveLocal(); });
   svg.dataset.tool = 'select';
   renderAllPanels(); updateHint();
+  // Библиотека ассетов объектов (js/assets.js): без неё объекты видны красными метками
+  ObjLib.load().then(ok => { if (!ok) toast('Библиотека ассетов: ' + ObjLib.error); sceneDirty = true; renderAllPanels(); requestRender(); });
+  $('#libInput').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try { ObjLib.fromFile(await file.text(), file.name); } catch (err) { return alert('Не удалось загрузить библиотеку ассетов:\n' + err.message); }
+    sceneDirty = true; renderAllPanels(); requestRender();
+    toast(`Библиотека ассетов: ${ObjLib.ids().length} шт. из ${file.name}`);
+  });
   // Вписываем после раскладки, иначе размер холста ещё нулевой
   requestAnimationFrame(() => { if (hadView && App.ui.zoom > 0.05) requestRender(); else fit(); });
 }

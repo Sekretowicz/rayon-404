@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SECTIONS = ("roads", "terrain", "buildings", "districts", "buildingTypes", "propDefs")
+SECTIONS = ("roads", "terrain", "buildings", "districts", "objects", "buildingTypes", "propDefs")
 
 
 def load(arg):
@@ -50,7 +50,7 @@ def bbox(o):
 
 def brief(sec, o):
     out = {"section": sec, "id": o.get("id")}
-    for k in ("name", "type", "props"):
+    for k in ("name", "type", "asset", "props"):
         if o.get(k) not in (None, "", {}):
             out[k] = o[k]
     b = bbox(o)

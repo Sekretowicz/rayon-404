@@ -10,12 +10,12 @@ const ENUMS = {
   corner: ['sharp', 'fillet', 'spline'],
   terrainKind: ['plaza', 'sand', 'hill', 'park', 'forest', 'lake', 'river'],
   roof: ['flat', 'pitched', 'hip'],
-  propEntity: ['road', 'terrain', 'buildingType', 'building', 'district'],
+  propEntity: ['road', 'terrain', 'buildingType', 'building', 'district', 'object'],
   propType: ['string', 'int', 'number', 'bool', 'enum'],
 };
 const LINE_KINDS = ['river'];
 const KEYS = {
-  root: ['format', 'version', 'meta', 'propDefs', 'buildingTypes', 'roads', 'terrain', 'buildings', 'districts'],
+  root: ['format', 'version', 'meta', 'propDefs', 'buildingTypes', 'roads', 'terrain', 'buildings', 'districts', 'objects'],
   meta: ['name', 'width', 'height', 'gridSize', 'crs', 'underlays'],
   underlay: ['id', 'name', 'src', 'widthPx', 'heightPx', 'x', 'y', 'metersPerPixel', 'rotation', 'opacity', 'visible', 'locked'],
   propDef: ['entity', 'key', 'type', 'values', 'default', 'description'],
@@ -26,6 +26,7 @@ const KEYS = {
   road: ['id', 'name', 'preset', 'width', 'lanes', 'sidewalk', 'direction', 'surface', 'corner', 'radius', 'points', 'props'],
   terrain: ['id', 'kind', 'name', 'smooth', 'width', 'elevation', 'points', 'props'],
   district: ['id', 'name', 'color', 'smooth', 'points', 'props'],
+  object: ['id', 'asset', 'x', 'y', 'rot', 'props'],
   point: ['x', 'y', 'r'],
 };
 
@@ -57,13 +58,14 @@ function migrateDoc(raw) {
   d.meta = Object.assign({}, base.meta, d.meta);
   if (!Array.isArray(d.meta.underlays)) d.meta.underlays = [];
   if (!Array.isArray(d.propDefs)) d.propDefs = [];
-  for (const k of ['buildingTypes', 'roads', 'terrain', 'buildings', 'districts']) if (!Array.isArray(d[k])) d[k] = [];
-  for (const c of [d.roads, d.terrain, d.districts, d.buildingTypes, d.buildings]) for (const o of c) if (!o.props || typeof o.props !== 'object') o.props = {};
+  for (const k of ['buildingTypes', 'roads', 'terrain', 'buildings', 'districts', 'objects']) if (!Array.isArray(d[k])) d[k] = [];
+  for (const c of [d.roads, d.terrain, d.districts, d.buildingTypes, d.buildings, d.objects]) for (const o of c) if (!o.props || typeof o.props !== 'object') o.props = {};
   for (const b of d.buildings) {
     if (!b.overrides || typeof b.overrides !== 'object') b.overrides = {};
     if (typeof b.rot === 'number') b.rot = normRot(b.rot);
     if (typeof b.overrides.floors === 'number') b.overrides.floors = Math.max(1, Math.round(b.overrides.floors));
   }
+  for (const o of d.objects) if (typeof o.rot === 'number') o.rot = normRot(o.rot);
   for (const t of d.buildingTypes) if (typeof t.floors === 'number') t.floors = Math.max(1, Math.round(t.floors));
   for (const t of d.terrain) if (!LINE_KINDS.includes(t.kind)) delete t.width;
   return { doc: d, notes };
@@ -236,6 +238,20 @@ function validateDoc(d) {
     points(t, p, 3);
     props(t, p, 'district');
   });
+
+  // Объекты-ассеты: ассет ищется в загруженной библиотеке (js/assets.js); без библиотеки ссылки не проверяются
+  const unknown = new Map();
+  (d.objects || []).forEach((o, i) => {
+    const p = `$.objects[${i}]`;
+    if (!isObj(o)) return err(p, 'должен быть объект');
+    keys(o, KEYS.object, p); idCheck(o, p);
+    if (typeof o.asset !== 'string' || !/^[a-z][a-z0-9_]*$/.test(o.asset)) err(`${p}.asset`, 'id ассета: латиница в нижнем регистре, цифры, _');
+    else if (typeof ObjLib !== 'undefined' && ObjLib.loaded && !ObjLib.get(o.asset)) unknown.set(o.asset, (unknown.get(o.asset) || 0) + 1);
+    num(o, 'x', p); num(o, 'y', p); num(o, 'rot', p, { min: 0 });
+    if (o.rot >= 360) err(`${p}.rot`, 'должно быть < 360');
+    props(o, p, 'object');
+  });
+  for (const [a, n] of unknown) warn('$.objects', `ассета «${a}» нет в библиотеке ${ObjLib.source} (объектов: ${n})`);
 
   return out;
 }

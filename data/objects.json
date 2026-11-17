@@ -1,0 +1,91 @@
+{
+  "$schema": "schemas/objects.schema.json",
+  "format": "r404-objects",
+  "version": 1,
+  "view": {
+    "parallax_per_m": 0.006,
+    "shadow": { "dx": 0.22, "dy": 0.32, "alpha": 0.22 }
+  },
+  "objects": {
+    "street_lamp": {
+      "name": "Фонарный столб",
+      "category": "Улица",
+      "icon": "💡",
+      "colors": { "pole": "#5a6068", "base": "#3f444b", "head": "#2e3238", "glass": "#fff4cf" },
+      "shadow": true,
+      "collider": { "shape": "circle", "r_m": 0.25 },
+      "breakable": {
+        "hp": 60,
+        "car_kmh": 22,
+        "car_damage": 4,
+        "car_slow": 0.8,
+        "debris": ["#5a6068", "#d8d0b0", "#9aa0a8"],
+        "respawn_s": 300,
+        "fall": "impact",
+        "draw": [
+          { "circle": [0, 0, 0.3], "fill": "$base" },
+          { "line": [0, 0, 6.3, 0], "stroke": "$pole", "lw": 0.22 },
+          { "line": [6.3, 0, 6.3, -1.4], "stroke": "$pole", "lw": 0.16 },
+          { "rect": [6.3, -1.6, 0.45, 0.85], "fill": "$head", "r": 0.12 },
+          { "circle": [6.6, 0.4, 0.12], "fill": "$glass" },
+          { "circle": [5.9, -0.5, 0.08], "fill": "$glass" }
+        ]
+      },
+      "light": { "at_m": [0, -1.6], "radius_m": 12, "color": "#ffd9a0", "intensity": 0.9, "on_from": 19, "on_to": 6.5 },
+      "draw": [
+        { "circle": [0, 0, 0.32], "fill": "$base" },
+        { "pole": [0, 0, 0, 6.5], "stroke": "$pole", "lw": 0.22 },
+        { "line": [0, 0, 0, -1.4], "h_m": 6.5, "stroke": "$pole", "lw": 0.16 },
+        { "rect": [0, -1.6, 0.45, 0.85], "h_m": 6.5, "fill": "$head", "r": 0.12 },
+        { "rect": [0, -1.6, 0.27, 0.6], "h_m": 6.5, "fill": "$glass", "r": 0.08, "glow": true }
+      ]
+    },
+    "street_lamp_double": {
+      "name": "Фонарь двойной (проспект)",
+      "category": "Улица",
+      "icon": "🏮",
+      "colors": { "pole": "#5a6068", "base": "#3f444b", "head": "#2e3238", "glass": "#fff4cf" },
+      "shadow": true,
+      "collider": { "shape": "circle", "r_m": 0.3 },
+      "breakable": {
+        "hp": 90,
+        "car_kmh": 30,
+        "car_damage": 6,
+        "car_slow": 0.7,
+        "debris": ["#5a6068", "#d8d0b0", "#9aa0a8"],
+        "respawn_s": 300,
+        "fall": "impact",
+        "draw": [
+          { "circle": [0, 0, 0.36], "fill": "$base" },
+          { "line": [0, 0, 7.8, 0], "stroke": "$pole", "lw": 0.26 },
+          { "line": [7.8, 1.5, 7.8, -1.5], "stroke": "$pole", "lw": 0.16 },
+          { "rect": [7.8, -1.7, 0.45, 0.85], "fill": "$head", "r": 0.12 },
+          { "rect": [7.8, 1.7, 0.45, 0.85], "fill": "$head", "r": 0.12 },
+          { "circle": [7.2, 0.6, 0.1], "fill": "$glass" }
+        ]
+      },
+      "light": { "at_m": [[0, -1.7], [0, 1.7]], "radius_m": 14, "color": "#ffd9a0", "intensity": 0.9, "on_from": 19, "on_to": 6.5 },
+      "draw": [
+        { "circle": [0, 0, 0.36], "fill": "$base" },
+        { "pole": [0, 0, 0, 8], "stroke": "$pole", "lw": 0.26 },
+        { "line": [0, 1.5, 0, -1.5], "h_m": 8, "stroke": "$pole", "lw": 0.16 },
+        { "rect": [0, -1.7, 0.45, 0.85], "h_m": 8, "fill": "$head", "r": 0.12 },
+        { "rect": [0, 1.7, 0.45, 0.85], "h_m": 8, "fill": "$head", "r": 0.12 },
+        { "rect": [0, -1.7, 0.27, 0.6], "h_m": 8, "fill": "$glass", "r": 0.08, "glow": true },
+        { "rect": [0, 1.7, 0.27, 0.6], "h_m": 8, "fill": "$glass", "r": 0.08, "glow": true }
+      ]
+    },
+    "bollard": {
+      "name": "Столбик",
+      "category": "Улица",
+      "icon": "🚧",
+      "colors": { "body": "#3b3f46", "band": "#e8e2c8" },
+      "shadow": true,
+      "collider": { "shape": "circle", "r_m": 0.16 },
+      "draw": [
+        { "circle": [0, 0, 0.17], "fill": "$body", "h_m": 0.9 },
+        { "circle": [0, 0, 0.1], "fill": "$band", "h_m": 0.9 }
+      ]
+    }
+  }
+}

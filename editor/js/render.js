@@ -163,6 +163,21 @@ const R = (() => {
     return `<g class="nohit" fill="rgba(45,38,30,.16)">${sh.join('')}</g><g>${bd.join('')}</g>`;
   }
 
+  // Объекты-ассеты: рисунок ассета 1:1 в метрах; мелкие при отдалении — точкой-маркером, чтобы их было видно и можно было выбрать
+  function objectsSvg(doc, z) {
+    let s = '';
+    for (const o of doc.objects || []) {
+      const a = effectiveAsset(o), r = a ? assetRadius(a) : 0.6;
+      const tr = `translate(${f(o.x)} ${f(o.y)}) rotate(${f(o.rot)})`;
+      if (!a) { s += `<g transform="${tr}" data-id="${o.id}"><circle r="${f(Math.max(0.8, 4 / z))}" fill="#e0402a"/><path d="M0 ${f(-Math.max(0.8, 4 / z))}V${f(-Math.max(2.4, 12 / z))}" stroke="#e0402a" stroke-width="${f(1.2 / z)}"/></g>`; continue; }
+      const small = r * z < 3.5;
+      s += `<g transform="${tr}" data-id="${o.id}">` + (small
+        ? `<circle r="${f(3.5 / z)}" fill="#f0b429" stroke="#7a5200" stroke-width="${f(1 / z)}"/>`
+        : assetSvg(a, f) + `<circle r="${f(Math.max(r, 4 / z))}" fill="transparent"/>`) + `</g>`;
+    }
+    return s;
+  }
+
   function districtsSvg(doc, z, labels) {
     let fill = '', lines = '', text = '';
     for (const d of doc.districts) {
@@ -210,6 +225,7 @@ const R = (() => {
     if (L.terrain.visible) s += layerG('terrain', L.terrain, terrainSvg(doc));
     if (L.roads.visible) s += layerG('roads', L.roads, roadsSvg(doc));
     if (L.buildings.visible) s += layerG('buildings', L.buildings, buildingsSvg(doc, z));
+    if (L.objects.visible) s += layerG('objects', L.objects, objectsSvg(doc, z));
     if (L.labels.visible) s += layerG('labels', { locked: true }, labelsSvg(doc, z, L));
     if (L.districts.visible) s += layerG('districts', L.districts, districtsSvg(doc, z, L.labels.visible));
     const M = doc.meta;
@@ -240,6 +256,9 @@ const R = (() => {
       } else if (it.kind === 'building') {
         const e = effectiveBuilding(doc, ob);
         o.push(`<path d="${pathD(Geo.rect(ob.x, ob.y, e.width + 2 / z, e.depth + 2 / z, ob.rot), true)}" fill="none" stroke="${blue}" stroke-width="${f(2 / z)}" class="nohit"/>`);
+      } else if (it.kind === 'object') {
+        const r = Math.max(assetRadius(effectiveAsset(ob)), 4 / z) + 3 / z;
+        o.push(`<circle cx="${f(ob.x)}" cy="${f(ob.y)}" r="${f(r)}" fill="none" stroke="${blue}" stroke-width="${f(2 / z)}" class="nohit"/>`);
       }
     }
     if (A.sel.length === 1) {
@@ -257,9 +276,9 @@ const R = (() => {
           const first = i === 0;
           o.push(`<circle class="handle" data-handle="${i}" cx="${f(p.x)}" cy="${f(p.y)}" r="${act ? f(6.5 / z) : hr}" fill="${act ? '#ff5a4f' : (first ? '#cfe0ff' : '#fff')}" stroke="${blue}" stroke-width="${sw}"/>`);
         });
-      } else if (it && it.kind === 'building') {
-        const b = it.obj, e = effectiveBuilding(doc, b), a = (b.rot - 90) * Math.PI / 180;
-        const dd = e.depth / 2 + 14 / z;
+      } else if (it && (it.kind === 'building' || it.kind === 'object')) {
+        const b = it.obj, a = (b.rot - 90) * Math.PI / 180;
+        const dd = (it.kind === 'building' ? effectiveBuilding(doc, b).depth / 2 : Math.max(assetRadius(effectiveAsset(b)), 4 / z)) + 14 / z;
         const hx = b.x + Math.cos(a) * dd, hy = b.y + Math.sin(a) * dd;
         o.push(`<line x1="${f(b.x)}" y1="${f(b.y)}" x2="${f(hx)}" y2="${f(hy)}" stroke="${blue}" stroke-width="${f(1 / z)}" class="nohit"/>`);
         o.push(`<circle class="handle rot" data-handle="rot" cx="${f(hx)}" cy="${f(hy)}" r="${hr}" fill="#fff" stroke="${blue}" stroke-width="${sw}"/>`);
@@ -282,7 +301,12 @@ const R = (() => {
       o.push(`<path d="${pathD(pts)}" fill="none" stroke="${blue}" stroke-width="${sw}" class="nohit"/>`);
       dr.points.forEach((p, i) => o.push(`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f((i === 0 && !dr.isLine ? 6 : 4) / z)}" fill="#fff" stroke="${blue}" stroke-width="${sw}" class="nohit"/>`));
     }
-    if (A.ghost) {
+    if (A.ghost && A.ghost.asset) {
+      const g = A.ghost, a = ObjLib.get(g.asset), r = a ? assetRadius(a) : 1;
+      o.push(`<g transform="translate(${f(g.x)} ${f(g.y)}) rotate(${f(g.rot)})" class="nohit" opacity=".7">` + (a ? assetSvg(a, f) : '') +
+        `<circle r="${f(Math.max(r, 4 / z))}" fill="none" stroke="${blue}" stroke-width="${sw}"/>` +
+        `<path d="M0 0V${f(-Math.max(r, 4 / z) - 8 / z)}" stroke="${blue}" stroke-width="${f(1.5 / z)}"/></g>`);
+    } else if (A.ghost) {
       const g = A.ghost, e = g.type;
       o.push(`<g transform="translate(${f(g.x)} ${f(g.y)}) rotate(${f(g.rot)})" class="nohit" opacity=".6">` +
         `<rect x="${f(-e.width / 2)}" y="${f(-e.depth / 2)}" width="${e.width}" height="${e.depth}" fill="${e.color}" stroke="${blue}" stroke-width="${sw}"/>` +

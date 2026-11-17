@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gorodok.local/data/schemas/objects.schema.json",
+  "title": "Объекты-ассеты карты (data/objects.json)",
+  "description": "Каталог ассетов: как объект выглядит (векторные фигуры), сталкивается, ломается и светит. На карте CityMap стоят экземпляры (objects[]: asset, x, y, rot, props). Размеры фигур — в метрах (в игре 1 м = 10 px, как у машин), локальные оси: +x вправо, −y — «лицом» объекта (у фонаря — к дороге), поворот экземпляра — по часовой.",
+  "type": "object",
+  "required": ["format", "version", "objects"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "r404-objects" },
+    "version": { "const": 1 },
+    "view": {
+      "type": "object",
+      "description": "Как рисовать все объекты",
+      "properties": {
+        "parallax_per_m": { "type": "number", "minimum": 0, "description": "Псевдо-3D: фигура на высоте h м сдвигается от камеры на h × это (как крыши домов)" },
+        "shadow": {
+          "type": "object",
+          "description": "Тень поднятых фигур (у ассета shadow: true): сдвиг на высоту × (dx, dy) м и прозрачность",
+          "properties": { "dx": { "type": "number" }, "dy": { "type": "number" }, "alpha": { "$ref": "common.schema.json#/$defs/chance" } },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "objects": {
+      "type": "object",
+      "description": "Ассеты по id. Id — то, что пишется в карте (objects[].asset)",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+      "additionalProperties": { "$ref": "#/$defs/asset" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "paint": {
+      "type": "string", "pattern": "^(#[0-9a-fA-F]{6}|\\$[a-z][a-z0-9_]*)$",
+      "description": "Цвет #rrggbb или $имя из colors ассета (экземпляр может перекрасить: props colors.имя)"
+    },
+    "point": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "[x, y], м" },
+    "shape": {
+      "type": "object",
+      "description": "Фигура. Ровно одна из: circle, rect, line, poly, pole",
+      "properties": {
+        "circle": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "[x, y, радиус]" },
+        "rect": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4, "description": "[x центра, y центра, ширина по x, длина по y]" },
+        "line": { "type": "array", "items": { "type": "number" }, "minItems": 4, "description": "Ломаная [x1, y1, x2, y2, …]" },
+        "poly": { "type": "array", "items": { "type": "number" }, "minItems": 6, "description": "Многоугольник [x1, y1, x2, y2, …], замыкается сам" },
+        "pole": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4, "description": "Вертикальная стойка [x, y, высота низа, высота верха] — рисуется отрезком с учётом псевдо-3D" },
+        "fill": { "$ref": "#/$defs/paint" },
+        "stroke": { "$ref": "#/$defs/paint" },
+        "lw": { "type": "number", "exclusiveMinimum": 0, "description": "Толщина линии, м" },
+        "r": { "type": "number", "minimum": 0, "description": "Только rect: скругление углов, м" },
+        "h_m": { "type": "number", "minimum": 0, "description": "Высота над землёй, м: 0 — рисуется под машинами и людьми, выше — над ними, со сдвигом псевдо-3D" },
+        "glow": { "type": "boolean", "description": "Рисуется только пока горит свет ассета (стекло плафона) — своей заливкой, поверх ночного затемнения" }
+      },
+      "oneOf": [
+        { "required": ["circle"] }, { "required": ["rect"] }, { "required": ["line"] }, { "required": ["poly"] }, { "required": ["pole"] }
+      ],
+      "additionalProperties": false
+    },
+    "shapes": { "type": "array", "items": { "$ref": "#/$defs/shape" }, "minItems": 1 },
+    "asset": {
+      "type": "object",
+      "required": ["name", "draw"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "description": "Название для редактора карт" },
+        "category": { "type": "string", "description": "Группа в палитре редактора" },
+        "icon": { "type": "string", "description": "Значок в палитре редактора (эмодзи)" },
+        "colors": {
+          "type": "object", "description": "Именованные цвета для фигур ($имя)",
+          "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+          "additionalProperties": { "$ref": "common.schema.json#/$defs/color" }
+        },
+        "shadow": { "type": "boolean", "description": "Поднятые фигуры (h_m > 0) отбрасывают тень" },
+        "draw": { "$ref": "#/$defs/shapes", "description": "Как выглядит целый объект (вид сверху)" },
+        "collider": {
+          "type": "object",
+          "description": "Твёрдое тело: не пускает людей и машины, останавливает пули. Нет поля — объект проходимый (декор)",
+          "required": ["shape"],
+          "properties": {
+            "shape": { "enum": ["circle", "box"] },
+            "r_m": { "type": "number", "exclusiveMinimum": 0, "description": "circle: радиус, м" },
+            "size_m": { "$ref": "#/$defs/point", "description": "box: [ширина по x, длина по y], м" },
+            "at_m": { "$ref": "#/$defs/point", "description": "Центр относительно точки объекта, м (по умолчанию 0, 0)" }
+          },
+          "if": { "properties": { "shape": { "const": "circle" } } },
+          "then": { "required": ["r_m"] },
+          "else": { "required": ["size_m"] },
+          "additionalProperties": false
+        },
+        "breakable": {
+          "type": "object",
+          "description": "Разрушаемость. Нет поля — объект не ломается",
+          "required": ["hp"],
+          "properties": {
+            "hp": { "type": "number", "exclusiveMinimum": 0, "description": "Прочность: урон пуль вычитается из неё" },
+            "car_kmh": { "type": "number", "minimum": 0, "description": "Машина массой седана сносит объект с этой скорости (тяжёлая — раньше: делится на √массы); медленнее — упирается. Нет поля — машины не сносят" },
+            "car_damage": { "type": "number", "minimum": 0, "description": "Урон машине, которая снесла объект" },
+            "car_slow": { "$ref": "common.schema.json#/$defs/chance", "description": "Скорость машины после сноса × это" },
+            "bullets": { "type": "boolean", "description": "Пули отнимают прочность (по умолчанию да)" },
+            "explosions": { "type": "boolean", "description": "Взрыв рядом ломает (по умолчанию да)" },
+            "debris": { "$ref": "common.schema.json#/$defs/colors", "description": "Цвета обломков" },
+            "respawn_s": { "type": "number", "minimum": 0, "description": "Через сколько секунд объект восстанавливается (когда не на экране); 0 или нет поля — не восстанавливается" },
+            "solid": { "type": "boolean", "description": "Сломанный остаётся твёрдым (по умолчанию нет)" },
+            "fall": { "enum": ["impact", "object"], "description": "Как повёрнут вид сломанного: impact — +x по направлению удара (столб падает от машины), object — как целый" },
+            "draw": { "$ref": "#/$defs/shapes", "description": "Как выглядит сломанный. Нет поля — исчезает" }
+          },
+          "additionalProperties": false
+        },
+        "light": {
+          "type": "object",
+          "description": "Свет ночью. Пятно на земле под точкой at_m",
+          "required": ["at_m", "radius_m", "color"],
+          "properties": {
+            "at_m": {
+              "description": "Где пятно света, м: [x, y] или список таких точек (несколько плафонов)",
+              "oneOf": [{ "$ref": "#/$defs/point" }, { "type": "array", "items": { "$ref": "#/$defs/point" }, "minItems": 1 }]
+            },
+            "radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Радиус пятна, м (как у машин: 1 м = 10 px)" },
+            "color": { "$ref": "common.schema.json#/$defs/color" },
+            "intensity": { "type": "number", "minimum": 0, "maximum": 1, "description": "Яркость 0…1 (по умолчанию 1)" },
+            "on_from": { "type": "number", "minimum": 0, "maximum": 24, "description": "С какого часа горит (с on_to; можно через полночь: 19 → 6.5). Нет — горит, когда темно" },
+            "on_to": { "type": "number", "minimum": 0, "maximum": 24, "description": "До какого часа горит" },
+            "flicker": { "$ref": "common.schema.json#/$defs/chance", "description": "Мигает: доля времени, когда гаснет (старый фонарь)" }
+          },
+          "dependentRequired": { "on_from": ["on_to"], "on_to": ["on_from"] },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

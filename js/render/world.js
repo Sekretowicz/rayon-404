@@ -165,6 +165,7 @@ function draw(){
     else if(it.kind==='gun')drawGunIcon(ctx,it.gun,longGun(it.gun)?1:1.2);
     else{ctx.fillStyle='#5b4a1f';ctx.fillRect(-7,-5,14,10);ctx.fillStyle='#d9b44a';for(let i=0;i<4;i++)ctx.fillRect(-5.5+i*3.2,-3,2,6);}
     ctx.restore();}
+  drawObjectsGround(L,Rr,Tp,B);                     // объекты карты: тени и всё, что лежит на земле (objects.js)
   for(const p of peds)if(p.dead)drawPed(p,p.shirt,p.skin);
   drawHeliPad(L,Rr,Tp,B);
   for(const c of cars)if(c.x>L-40&&c.x<Rr+40&&c.y>Tp-40&&c.y<B+40&&!heliAloft(c))(c.sink?drawSinkingCar(c):drawCar(c));   // взлетевший вертолёт — позже, поверх домов
@@ -173,6 +174,7 @@ function draw(){
     if(p.fare&&!(taxi&&taxi.walk)){const a=p.a-PI/2,w=Math.sin(time*9)*3;ctx.fillStyle=p.skin;ctx.beginPath();ctx.arc(p.x+Math.cos(p.a)*4+Math.cos(a)*(9+w),p.y+Math.sin(p.a)*4+Math.sin(a)*(9+w),3,0,7);ctx.fill();}}  // клиент машет рукой
   if(!player.car&&state!=='menu'&&!(state==='dead'))drawPed(player,'#f4f4f4','#c68642',true);
   if(state==='dead'&&!player.car)drawPed({x:player.x,y:player.y,a:player.a,dead:true},'#f4f4f4','#c68642');
+  drawObjectsUp(L,Rr,Tp,B);                         // объекты карты: стойки и головы фонарей — над людьми и машинами
   // деревья
   let TV=trees;
   if(CM){TV=[];for(let i=Math.max(0,Math.floor((L-40)/CSP));i<=Math.min(NCH-1,Math.floor((Rr+40)/CSP));i++)for(let j=Math.max(0,Math.floor((Tp-40)/CSP));j<=Math.min(NCH-1,Math.floor((B+40)/CSP));j++)for(const t of chunkTrees(chunk(i,j)))TV.push(t);}
@@ -208,6 +210,7 @@ function draw(){
   ctx.globalAlpha=1;
   drawFires();drawWater();drawShells();drawHelisAloft(L,Rr,Tp,B);
   drawLighting();                                   // время суток: всё выше (и вертолёт в воздухе) затемняется одним слоем, ниже (указатели, трассеры, цифры, HUD) — нет
+  drawObjectsGlow(L,Rr,Tp,B);                       // горящие плафоны фонарей — поверх затемнения
   drawParaPointers();drawFFPointers();
   for(const t of vigTargets()){const y=t.y-(t.car?30:22)+Math.sin(time*6)*3;   // красный указатель над бандитами
     ctx.fillStyle='#ff3a3a';ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(t.x,y+9);ctx.lineTo(t.x-7,y-3);ctx.lineTo(t.x+7,y-3);ctx.closePath();ctx.fill();ctx.stroke();}

@@ -38,6 +38,7 @@ function blast(x,y,C,byPl,sfx=sfxBoom){   // sfx — звук разрыва (у
     if(byPl&&c!==player.car){if(c.police&&(c.driver==='ai'||c.copsOut)){addWanted(.4);wantedAtLeast(2);}if(c.gang)gangAlert(c.x,c.y,c.fac);}}
   for(const p of peds)if(!p.dead&&Math.hypot(p.x-x,p.y-y)<r*1.15)killPed(p,byPl,(p.x-x)*.15,(p.y-y)*.15);
   if(!player.car&&state==='play'){const d=Math.hypot(player.x-x,player.y-y);if(d<r*1.3)hurtPlayer(C.plDmg*(1-d/(r*1.3))+10);}
+  objectsBlast(x,y,r*1.1,byPl);                      // фонари и прочее разрушаемое (objects.js)
   panic(x,y,500);
 }
 function updTanks(){

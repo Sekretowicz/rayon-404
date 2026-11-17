@@ -46,6 +46,8 @@ function bakeForEngine(doc) {
         district: dist ? dist.id : null, props: e.props,
       };
     }),
+    // объекты-ассеты: как в исходнике (ассеты — библиотека движка), плюс район
+    objects: (doc.objects || []).map(o => { const dist = districtOf(o); return { id: o.id, asset: o.asset, x: o.x, y: o.y, rot: o.rot, district: dist ? dist.id : null, props: o.props }; }),
     districts: districts.map(({ d, s }) => ({
       id: d.id, name: d.name, color: d.color, props: d.props,
       outline: s.map(P), area: round2(Geo.area(s)),

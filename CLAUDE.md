@@ -39,6 +39,7 @@ Top-down игра в духе GTA. Без сборки и зависимосте
 | ИИ силовиков / выезд отряда | `js/cops.js`, `js/roadblocks.js`, `js/army.js`; `data/law.json › dispatch` |
 | банда | `js/gangs.js` |
 | миссии такси / патруля / парамедика / пожарного | `js/missions/*.js`; числа подработок — `data/jobs.json`; больницы — `HOSPITALS` в `js/state.js` |
+| объект на карте (фонарь, столбик…): вид, твёрдость, разрушаемость, свет | ассет — `data/objects.json` (формат — `data/README.md`, «Объекты-ассеты»), код не нужен; расставить — редактор (инструмент «Объект») или `python tools/objects.py along …`; поведение всех объектов — `js/objects.js` |
 | метро: трасса, станции, поезда | `data/metro.json` (ось и станции в метрах карты), рисование и расписание — `js/metro.js` |
 | текст в игре | только `t('группа.id')`, строку — через `i18n.py set` |
 | новое поле в JSON | ещё схема `data/schemas/*.schema.json`, чтение в `js/data.js`, описание в `data/README.md` |

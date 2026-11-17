@@ -106,3 +106,10 @@ input[type=range] { padding: 0; accent-color: var(--accent); }
 #toast { position: absolute; left: 50%; top: 14px; transform: translate(-50%, -8px); background: rgba(21,23,28,.94); border: 1px solid var(--line); padding: 7px 14px; border-radius: 8px; opacity: 0; transition: .2s; pointer-events: none; }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 ::-webkit-scrollbar { width: 9px; } ::-webkit-scrollbar-thumb { background: #333a47; border-radius: 5px; }
+
+/* палитра ассетов объектов (инструмент «Объект») */
+.asset-grid { display: grid; grid-template-columns: 1fr; gap: 4px; }
+.asset { display: flex; align-items: center; gap: 6px; padding: 4px 6px; text-align: left; font-size: 12px; line-height: 1.2; min-height: 40px; }
+.asset svg { flex: none; background: #e9e5dc; border-radius: 4px; }
+.asset span { overflow: hidden; text-overflow: ellipsis; }
+.asset.active { border-color: var(--accent); background: var(--accent-soft); }

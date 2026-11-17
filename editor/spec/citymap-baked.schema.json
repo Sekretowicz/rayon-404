@@ -140,6 +140,24 @@
         }
       }
     },
+    "objects": {
+      "type": "array",
+      "description": "Необязательно: объекты-ассеты как в исходнике плюс район. Параметры ассета движок берёт из своей библиотеки",
+      "items": {
+        "type": "object",
+        "required": ["id", "asset", "x", "y", "rot", "district", "props"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "asset": { "type": "string" },
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "rot": { "type": "number" },
+          "district": { "type": ["string", "null"] },
+          "props": { "$ref": "#/$defs/props" }
+        }
+      }
+    },
     "districts": {
       "type": "array",
       "items": {

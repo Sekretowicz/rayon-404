@@ -29,9 +29,9 @@ function copFire(p,tx,ty,S=COP,by=true,m=1){
   const mz=(longGun(p.gun)?22:14)*PED_S,x0=p.x+ca*mz-sa*1.6*PED_S,y0=p.y+sa*mz+ca*1.6*PED_S;
   const rays=pelletRays(wp,x0,y0,a,wp.falloff?wp.range:S.range+60,by);   // дробовик — веер дробин, у остальных одна пуля
   volleyFx(p,x0,y0,rays,ca,sa);
-  for(const{x,y,hit,a:ra,k}of rays){const q=m*k;
+  for(const{x,y,hit,a:ra,k,obj}of rays){const q=m*k;
     if(hit==='player'){hurtPlayer(S.dmg*q,p);puff(x,y,'#9e1414',5,2.5,.35,3);shake=Math.max(shake,4);}
-    else if(hit==='wall')puff(x,y,'#cfc6b0',4,2.5,.3,2.5);
+    else if(hit==='wall'){puff(x,y,'#cfc6b0',4,2.5,.3,2.5);if(obj)shootObject(obj,S.dmg*q,ra,false);}
     else if(hit&&hit.spec){damageCar(hit,S.carDmg*q);puff(x,y,'#ffe08a',5,3,.2,2);if(hit===player.car)shake=Math.max(shake,3);}
     else if(hit){hit.hp-=S.dmg*2*q;puff(x,y,'#9e1414',6,2.5,.35,3.5);if(hit.hp<=0)killPed(hit,false,Math.cos(ra)*2,Math.sin(ra)*2);}}
   panic(p.x,p.y,300);
@@ -100,8 +100,8 @@ function fire(held){                                // held — кнопка з�
   const rays=pelletRays(wp,x0,y0,a,wp.range,false),once=new Set();   // once — за одну цель звёзды и тревога один раз, сколько бы дробин ни попало
   volleyFx(player,x0,y0,rays,ca,sa);
   let bandit=false;
-  for(const{x,y,hit,a:ra,k}of rays){const dx=Math.cos(ra),dy=Math.sin(ra),first=hit&&hit!=='wall'&&!once.has(hit);if(first)once.add(hit);
-    if(hit==='wall')puff(x,y,'#cfc6b0',4,2.5,.3,2.5);
+  for(const{x,y,hit,a:ra,k,obj}of rays){const dx=Math.cos(ra),dy=Math.sin(ra),first=hit&&hit!=='wall'&&!once.has(hit);if(first)once.add(hit);
+    if(hit==='wall'){puff(x,y,'#cfc6b0',4,2.5,.3,2.5);if(obj)shootObject(obj,wp.dmg*k,ra,true);}
     else if(hit&&hit.spec){damageCar(hit,wp.carDmg*k,true);puff(x,y,'#ffe08a',5,3,.2,2);if(first){if(hit.police&&(hit.driver==='ai'||hit.copsOut)){addWanted(.4);wantedAtLeast(2);}if(hit.gang)gangAlert(hit.x,hit.y,hit.fac);}}
     else if(hit){if(hit.bandit)bandit=true;hit.hp-=wp.dmg*k;puff(x,y,'#9e1414',6,2.5,.35,3.5);
       if(first){if(!hit.bandit&&!(hit.gang&&hit.angry)){addWanted(hit.cop?.6:.25);if(hit.cop)wantedAtLeast(2);}if(hit.gang)gangAlert(hit.x,hit.y,hit.fac);if(hit.soldier)soldierAlarm(hit);}

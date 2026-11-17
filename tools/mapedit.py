@@ -12,6 +12,7 @@
     python tools/mapedit.py butovo set d_1 props.landuse=military --dry   # показать, что изменится, и не записывать
 
 Значения: JSON (5, true, [..], {..}) или строка; вложенные поля — через точку (props.landuse).
+props плоские: всё после «props.» — один ключ (props.light.color=#9fd0ff — переопределение у объекта-ассета).
 Файл записывается в том же формате (отступ 1, как у osm2citymap и редактора). Если исходник
 отформатирован иначе, утилита откажется (--force — переформатировать).
 """
@@ -22,7 +23,7 @@ from pathlib import Path
 
 from _textedit import GAME, ROOT, parse_value, read, write
 
-SECTIONS = ("roads", "terrain", "buildings", "districts")
+SECTIONS = ("roads", "terrain", "buildings", "districts", "objects")
 
 
 def map_path(arg):
@@ -51,15 +52,21 @@ def new_id(doc, sec, like=None):
     return f"{prefix}_x{n}"
 
 
-def set_path(o, dotted, value):
+def split_path(dotted):
+    """props плоские (формат CityMap): всё после «props.» — один ключ, даже с точками (props.light.color)."""
     keys = dotted.split(".")
+    return ["props", ".".join(keys[1:])] if keys[0] == "props" and len(keys) > 2 else keys
+
+
+def set_path(o, dotted, value):
+    keys = split_path(dotted)
     for k in keys[:-1]:
         o = o.setdefault(k, {})
     o[keys[-1]] = value
 
 
 def unset_path(o, dotted):
-    keys = dotted.split(".")
+    keys = split_path(dotted)
     for k in keys[:-1]:
         o = o.get(k) or {}
     return o.pop(keys[-1], None) is not None
@@ -83,7 +90,7 @@ def shift(o, dx, dy):
 
 
 def brief(o):
-    s = {k: o[k] for k in ("id", "name", "type", "props") if k in o}
+    s = {k: o[k] for k in ("id", "name", "type", "asset", "props") if k in o}
     pts = o.get("points") or []
     if pts:
         xs, ys = [p["x"] for p in pts], [p["y"] for p in pts]

@@ -122,6 +122,7 @@ const TOOLS = [
   { id: 'road', label: 'Дорога', ic: '═', key: 'R' },
   { id: 'terrain', label: 'Рельеф', ic: '≈', key: 'T' },
   { id: 'building', label: 'Здание', ic: '▣', key: 'B' },
+  { id: 'object', label: 'Объект', ic: '✦', key: 'O' },
   { id: 'district', label: 'Район', ic: '⬡', key: 'D' },
   { id: 'pan', label: 'Рука', ic: '✋', key: 'H' },
 ];
@@ -148,6 +149,12 @@ function renderToolOptions() {
     return row(label, el);
   };
   const hint = txt => h('p', { class: 'hint' }, txt);
+  // число настройки инструмента (не документа: без undo)
+  const uiNum = (label, get, set, step) => {
+    const inp = h('input', { type: 'number', value: fmt(get()), step });
+    inp.addEventListener('change', () => { const v = parseFloat(inp.value); if (!isNaN(v)) { set(v); saveLocal(); } inp.value = fmt(get()); });
+    return row(label, inp);
+  };
   box.append(h('h3', {}, 'Параметры инструмента'));
   if (t === 'select') {
     box.append(hint('Клик — выбрать, Shift — добавить, рамка — выделить несколько. Тяните узлы; двойной клик по линии — новый узел; Alt+клик по узлу — удалить его.'));
@@ -167,6 +174,37 @@ function renderToolOptions() {
     c.addEventListener('change', () => { ui.alignToRoad = c.checked; saveLocal(); });
     box.append(h('label', { class: 'row check' }, c, h('span', {}, 'Фасадом к ближайшей дороге')));
     box.append(hint(`Поворот без дороги: ${ui.placeRot}° (Q / E). Alt — ставить без выравнивания.`));
+  } else if (t === 'object') {
+    if (!ObjLib.loaded) {
+      box.append(hint('Библиотека ассетов не загружена: ' + (ObjLib.error || '…') + '. Откройте редактор через сервер из корня игры или загрузите файл каталога.'),
+        h('div', { class: 'btns' }, btn('Библиотека ассетов…', () => $('#libInput').click())));
+      return;
+    }
+    // палитра: ассеты по категориям, значок — сам рисунок ассета
+    const cats = {};
+    for (const id of ObjLib.ids()) (cats[ObjLib.get(id).category || 'Разное'] ||= []).push(id);
+    for (const [cat, ids] of Object.entries(cats)) {
+      box.append(h('div', { class: 'subhead' }, cat));
+      const grid = h('div', { class: 'asset-grid' });
+      for (const id of ids) {
+        const a = ObjLib.get(id), b = h('button', { class: 'asset' + (ui.objAsset === id ? ' active' : ''), type: 'button', title: `${a.name} (${id})`,
+          onclick: () => { ui.objAsset = id; saveLocal(); renderToolOptions(); } });
+        b.innerHTML = assetIcon(id, 30);
+        b.append(h('span', {}, a.name));
+        grid.append(b);
+      }
+      box.append(grid);
+    }
+    const c = h('input', { type: 'checkbox', checked: ui.alignToRoad });
+    c.addEventListener('change', () => { ui.alignToRoad = c.checked; saveLocal(); });
+    box.append(h('label', { class: 'row check' }, c, h('span', {}, 'У бордюра ближайшей дороги, лицом к ней')));
+    box.append(uiNum('От края дороги, м', () => ui.objCurb, v => ui.objCurb = v, 0.1));
+    box.append(hint(`Поворот без дороги: ${ui.placeRot}° (Q / E). Alt — ставить без выравнивания.`));
+    box.append(h('div', { class: 'subhead' }, 'Вдоль выделенных дорог'));
+    box.append(uiNum('Шаг, м', () => ui.objStep, v => ui.objStep = Math.max(2, v), 5));
+    box.append(s('Стороны', { both: 'обе (вразбежку)', right: 'справа по ходу точек', left: 'слева по ходу точек' }, () => ui.objSides, v => ui.objSides = v));
+    box.append(h('div', { class: 'btns' }, btn('Расставить вдоль дорог', placeAlongSelectedRoads, 'primary')));
+    box.append(hint('Выделите дороги инструментом «Выбор» (Shift — несколько), затем нажмите кнопку. Точки на проезжей части других дорог и внутри зданий пропускаются.'));
   } else if (t === 'district') {
     box.append(row('Цвет', (() => { const c = h('input', { type: 'color', value: ui.districtColor }); c.addEventListener('input', () => { ui.districtColor = c.value; saveLocal(); }); return c; })()));
     box.append(hint('Обведите район. Районы — оверлей: не мешают выбирать объекты под ними, выбираются за границу или подпись.'));
@@ -175,7 +213,7 @@ function renderToolOptions() {
   }
 }
 
-const LAYER_NAMES = { districts: 'Районы (оверлей)', labels: 'Подписи', buildings: 'Здания', roads: 'Дороги', terrain: 'Рельеф', grid: 'Сетка', underlay: 'Подложка' };
+const LAYER_NAMES = { districts: 'Районы (оверлей)', labels: 'Подписи', objects: 'Объекты', buildings: 'Здания', roads: 'Дороги', terrain: 'Рельеф', grid: 'Сетка', underlay: 'Подложка' };
 
 function renderLayers() {
   const box = $('#layers');
@@ -188,6 +226,7 @@ function renderLayers() {
     let count = '';
     if (k === 'roads') count = App.doc.roads.length; else if (k === 'terrain') count = App.doc.terrain.length;
     else if (k === 'buildings') count = App.doc.buildings.length; else if (k === 'districts') count = App.doc.districts.length;
+    else if (k === 'objects') count = App.doc.objects.length;
     else if (k === 'underlay') count = (App.doc.meta.underlays || []).length;
     box.append(h('div', { class: 'layer-row' + (st.visible ? '' : ' hidden') }, eye, h('span', { class: 'lname' }, name), h('span', { class: 'cnt' }, count), lock));
     if (k === 'underlay') {
@@ -243,6 +282,7 @@ function updateHint() {
     terrain: App.drawing ? 'Клик — точка · Enter — завершить · Backspace — убрать точку · Esc — отмена' : 'Клик — начать контур',
     district: App.drawing ? 'Клик — точка · клик по первой точке / Enter — замкнуть · Esc — отмена' : 'Клик — начать границу района',
     building: 'Клик — поставить здание · Q/E — поворот · Alt — без выравнивания по дороге',
+    object: 'Клик — поставить объект · Q/E — поворот · Alt — без выравнивания по дороге',
     pan: 'Тяните карту · колесо — масштаб',
   };
   $('#stHint').textContent = m[App.ui.tool] || '';
@@ -262,7 +302,7 @@ function renderProps() {
   if (App.sel.length > 1) { title.textContent = `Выбрано объектов: ${App.sel.length}`; return multiPanel(P); }
   const it = App.find(App.sel[0]);
   if (!it) { App.sel = []; return renderProps(); }
-  ({ road: roadPanel, terrain: terrainPanel, building: buildingPanel, district: districtPanel, btype: typePanel, underlay: underlayPanel })[it.kind](P, it.obj, title);
+  ({ road: roadPanel, terrain: terrainPanel, building: buildingPanel, object: objectPanel, district: districtPanel, btype: typePanel, underlay: underlayPanel })[it.kind](P, it.obj, title);
 }
 
 function mapPanel(P) {
@@ -277,14 +317,18 @@ function mapPanel(P) {
     info('Объектов рельефа', d.terrain.length),
     info('Зданий / типов', `${d.buildings.length} / ${d.buildingTypes.length}`),
     info('Районов', d.districts.length),
+    info('Объектов', d.objects.length),
     info('Формат', `citymap v${d.version} · м, x→ y↓`),
     h('div', { class: 'btns' }, btn('Новая карта', cmdNew), btn('Демо-город', cmdDemo), btn('Проверить формат', cmdValidate)),
     sub('Карта по картинке'),
     h('p', { class: 'hint' }, 'Создайте новую карту, добавьте подложку, откалибруйте масштаб по известному расстоянию и подгоните размер карты. Потом обводите дороги, кварталы и воду инструментами.'),
     h('div', { class: 'btns' }, btn('＋ Подложка…', () => cmdAddUnderlay())),
+    sub('Библиотека ассетов объектов'),
+    info('Источник', ObjLib.loaded ? `${ObjLib.source} · ${ObjLib.ids().length} шт.` : (ObjLib.error || 'не загружена')),
+    h('div', { class: 'btns' }, btn('Загрузить файл библиотеки…', () => $('#libInput').click())),
     sub('Горячие клавиши'),
     h('div', { class: 'keys' },
-      ...[['V R T B D H', 'инструменты'], ['Колесо / ПКМ / пробел', 'масштаб и сдвиг'], ['F', 'вписать карту'], ['G', 'привязка к сетке'],
+      ...[['V R T B O D H', 'инструменты'], ['Колесо / ПКМ / пробел', 'масштаб и сдвиг'], ['F', 'вписать карту'], ['G', 'привязка к сетке'],
         ['Ctrl+Z / Ctrl+Shift+Z', 'отмена / повтор'], ['Ctrl+D', 'дублировать'], ['Ctrl+A', 'выделить всё'], ['Del', 'удалить объект / узел'],
         ['Q / E (+Shift)', 'поворот на 15° (1°)'], ['Стрелки (+Shift)', 'сдвиг на шаг сетки'], ['Ctrl+S', 'сохранить JSON']]
         .map(([k, v]) => h('div', {}, h('kbd', {}, k), ' ', v))),
@@ -295,7 +339,7 @@ function multiPanel(P) {
   const items = App.sel.map(id => App.find(id)).filter(Boolean);
   const by = {};
   items.forEach(it => by[it.kind] = (by[it.kind] || 0) + 1);
-  const names = { road: 'Дорог', terrain: 'Рельефа', building: 'Зданий', district: 'Районов', btype: 'Типов' };
+  const names = { road: 'Дорог', terrain: 'Рельефа', building: 'Зданий', object: 'Объектов', district: 'Районов', btype: 'Типов' };
   for (const [k, n] of Object.entries(by)) P.append(info(names[k], n));
   const bs = items.filter(it => it.kind === 'building');
   if (bs.length && bs.length === items.length) {
@@ -434,6 +478,30 @@ function buildingPanel(P, b, title) {
       toast(`Создан тип «${nt.name}», здание переведено на него`);
     })));
   P.append(propsEditor(b, 'Свойства экземпляра', t && t.props));
+  P.append(h('div', { class: 'btns' }, btn('Дублировать', duplicateSelection), btn('Удалить', deleteSelection, 'danger')));
+}
+
+// Объект-ассет: ассет, положение, сводка поведения из библиотеки и переопределения (props с путями light.color, breakable.hp…)
+function objectPanel(P, o, title) {
+  const a = ObjLib.get(o.asset), e = effectiveAsset(o);
+  title.textContent = 'Объект';
+  const ids = Object.fromEntries(ObjLib.ids().map(id => [id, ObjLib.get(id).name || id]));
+  if (!a) ids[o.asset] = o.asset + ' (нет в библиотеке)';
+  P.append(
+    select('Ассет', ids, () => o.asset, v => o.asset = v, { after: renderProps }),
+    num('X', () => o.x, v => o.x = round2(v), { step: 0.5 }),
+    num('Y', () => o.y, v => o.y = round2(v), { step: 0.5 }),
+    num('Поворот, °', () => o.rot, v => o.rot = normRot(v), { step: 15 }),
+  );
+  if (e) {
+    const L = e.light, B = e.breakable, C = e.collider;
+    P.append(sub('Поведение (из ассета с переопределениями)'),
+      info('Твёрдый', C ? (C.shape === 'circle' ? `круг ⌀ ${round2(C.r_m * 2)} м` : `${C.size_m.join(' × ')} м`) : 'нет — проходимый'),
+      info('Разрушаемый', B ? `прочность ${B.hp}` + (B.car_kmh != null ? `, машина сносит с ${B.car_kmh} км/ч` : '') + (B.respawn_s ? `, восстановится через ${B.respawn_s} с` : '') : 'нет'),
+      info('Свет', L ? `${L.radius_m} м, ` + (L.on_from != null ? `с ${L.on_from} до ${L.on_to} ч` : 'когда темно') + (L.flicker ? `, мигает ${Math.round(L.flicker * 100)}%` : '') : 'нет'));
+  }
+  P.append(h('p', { class: 'hint' }, 'Переопределить поле ассета у этого объекта — ✎ у серой строки (или ключ вида light.color, breakable.hp, colors.pole). Значение false у раздела убирает его: light = false — фонарь без света, breakable = false — неразрушаемый.'));
+  P.append(propsEditor(o, 'Переопределения и свойства', a ? assetScalars(a) : null));
   P.append(h('div', { class: 'btns' }, btn('Дублировать', duplicateSelection), btn('Удалить', deleteSelection, 'danger')));
 }
 

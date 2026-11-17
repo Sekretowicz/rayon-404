@@ -59,6 +59,7 @@ function update(){
   }
   // несколько проходов: растолкнутая машина может въехать в третью
   for(let it=0;it<4;it++){let any=false;for(const[a,b]of cpairs){const s=carSep(a,b);if(s){carPush(a,b,s);any=true;}}if(!any)break;}
+  updObjectContacts();                              // фонари и прочие объекты карты: снести на скорости или упереться (objects.js)
   if(player.car){player.x=player.car.x;player.y=player.car.y;}
   // люди
   for(const p of peds)updPed(p,k);
@@ -119,7 +120,7 @@ function update(){
   for(const p of parts){p.x+=p.vx*k;p.y+=p.vy*k;p.vx*=Math.pow(.93,k);p.vy*=Math.pow(.93,k);p.life-=dt;}
   parts=parts.filter(p=>p.life>0);
   for(const f of floats){f.y-=.7*k;f.life-=dt;}floats=floats.filter(f=>f.life>0);
-  popT-=dt;if(popT<=0){population();popT=.5;
+  popT-=dt;if(popT<=0){population();updObjects();popT=.5;
     const q=nearest(player.x,player.y),e=EDGES[q.e];streetName=q.d<e.hw+SW+UM(30)?e.name:streetName&&q.d<e.hw+SW+UM(120)?streetName:'';}
   toastT-=dt;carNameT-=dt;starCD=Math.max(0,starCD-dt);hurtFlash=Math.max(0,hurtFlash-dt);shake*=Math.pow(.85,k);
   // камера

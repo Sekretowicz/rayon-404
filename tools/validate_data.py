@@ -23,7 +23,7 @@ except ImportError:
     sys.exit("Нужен пакет jsonschema: python -m pip install jsonschema")
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-FILES = ["vehicles", "weapons", "law", "factions", "peds", "traffic", "pickups", "fire", "daytime", "camera", "jobs", "metro"]
+FILES = ["vehicles", "weapons", "law", "factions", "peds", "traffic", "pickups", "fire", "daytime", "camera", "jobs", "metro", "objects"]
 
 
 def load_registry(schemas_dir):
@@ -145,6 +145,36 @@ def cross_refs(d):
     w = d["pickups"].get("ammo_box", {}).get("weapon")
     if w not in d["weapons"].get("weapons", {}):
         err.append(f"pickups.json › ammo_box: нет оружия «{w}»")
+    err += object_refs(d["objects"].get("objects", {}))
+    return err
+
+
+def object_refs(assets):
+    """Ассеты объектов: цвета $имя есть в colors; объекты карт citymaps/*.citymap.json ссылаются на существующие ассеты."""
+    err = []
+    for aid, a in assets.items():
+        names = set(a.get("colors", {}))
+        lists = [("draw", a.get("draw", []))]
+        if isinstance(a.get("breakable"), dict):
+            lists.append(("breakable › draw", a["breakable"].get("draw", [])))
+        for where, shapes in lists:
+            for i, sh in enumerate(shapes):
+                for k in ("fill", "stroke"):
+                    v = sh.get(k)
+                    if isinstance(v, str) and v.startswith("$") and v[1:] not in names:
+                        err.append(f"objects.json › {aid} › {where}[{i}] › {k}: нет цвета «{v[1:]}» в colors")
+    maps_dir = Path(__file__).resolve().parent.parent / "citymaps"
+    for path in sorted(maps_dir.glob("*.citymap.json")):
+        try:
+            objs = json.loads(path.read_text(encoding="utf-8")).get("objects") or []
+        except (OSError, ValueError):
+            continue                                    # формат карты проверяет tools/validate.py
+        bad = {}
+        for o in objs:
+            if o.get("asset") not in assets:
+                bad.setdefault(o.get("asset"), []).append(o.get("id"))
+        for a, ids in bad.items():
+            err.append(f"citymaps/{path.name}: нет ассета «{a}» в objects.json (объекты: {', '.join(map(str, ids[:5]))}{' …' if len(ids) > 5 else ''})")
     return err
 
 

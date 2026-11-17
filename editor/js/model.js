@@ -73,7 +73,7 @@ function newDoc() {
     meta: { name: 'Новый город', width: 1200, height: 800, gridSize: 5, crs: Object.assign({}, CRS), underlays: [] },
     propDefs: [],
     buildingTypes: defaultBuildingTypes(),
-    roads: [], terrain: [], buildings: [], districts: [],
+    roads: [], terrain: [], buildings: [], districts: [], objects: [],
   };
 }
 
@@ -100,6 +100,11 @@ function makeDistrict(points, name, color) {
 
 function makeBuilding(typeId, x, y, rot = 0) {
   return { id: uid('b'), typeId, x: round2(x), y: round2(y), rot: normRot(rot), overrides: {}, props: {} };
+}
+
+// Объект-ассет (фонарь, столбик…): ассет из библиотеки (js/assets.js), точка и поворот; −y ассета — его «лицо»
+function makeObject(asset, x, y, rot = 0) {
+  return { id: uid('o'), asset, x: round2(x), y: round2(y), rot: normRot(rot), props: {} };
 }
 
 // Эффективные параметры экземпляра = прототип + переопределения
@@ -155,7 +160,7 @@ function demoDoc() {
   d.terrain.push(makeTerrain('plaza', P([[440, 160], [540, 160], [540, 230], [440, 230]]), { name: 'Площадь Ленина', smooth: false }));
 
   // Дороги (общие узлы = перекрёстки)
-  road([[0, 300], [200, 300], [300, 300], [420, 300], [560, 300], [700, 360], [820, 360], [1200, 360]], 'avenue', 'пр. Мира', { radius: 60 });
+  const mira = road([[0, 300], [200, 300], [300, 300], [420, 300], [560, 300], [700, 360], [820, 360], [1200, 360]], 'avenue', 'пр. Мира', { radius: 60 });
   road([[420, 40], [420, 140], [420, 300], [420, 460], [420, 780]], 'street', 'ул. Центральная');
   road([[200, 40], [200, 140], [200, 300]], 'street', 'ул. Западная');
   road([[60, 140], [200, 140], [300, 140], [420, 140], [760, 140], [820, 220], [820, 360]], 'street', 'ул. Северная', { radius: 30 });
@@ -173,6 +178,9 @@ function demoDoc() {
   B('bt_khrush', 490, 381); B('bt_khrush', 600, 381); B('bt_khrush', 490, 441, 180); B('bt_khrush', 600, 441, 180);
   for (let y = 650; y <= 750; y += 25) { B('bt_house', 437, y, 270); B('bt_house', 403, y, 90); }
   d.buildings[d.buildings.length - 1].overrides = { color: '#d98f7a', floors: 1 }; // пример переопределения
+
+  // Объекты: фонари вдоль проспекта (ассеты — библиотека js/assets.js)
+  d.objects.push(...objectsAlongRoad(d, mira, 'street_lamp', { step: 35 }));
 
   // Районы
   d.districts.push(makeDistrict(P([[180, 20], [790, 20], [790, 330], [700, 330], [700, 500], [180, 500]]), 'Центр', '#e0603a'));

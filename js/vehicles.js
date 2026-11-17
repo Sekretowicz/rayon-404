@@ -188,6 +188,7 @@ function explode(c){
   if(c.troops+c.cab>0){for(let i=0;i<c.troops+c.cab;i++){const p=mkPed(c.x+(R()-.5)*50,c.y+(R()-.5)*40);Object.assign(p,{unit:'army',dead:true,shirt:UNITS.army.shirt,a:R()*7});peds.push(p);}c.troops=c.cab=0;}   // кабина и солдаты в кузове
   for(const o of cars)if(o!==c&&!o.dead){const d=Math.hypot(o.x-c.x,o.y-c.y)||1;if(d<95){damageCar(o,70,byPl);o.vx+=(o.x-c.x)/d*5;o.vy+=(o.y-c.y)/d*5;}}
   for(const p of peds)if(!p.dead&&Math.hypot(p.x-c.x,p.y-c.y)<95)killPed(p,byPl,(p.x-c.x)*.1,(p.y-c.y)*.1);
+  objectsBlast(c.x,c.y,95,byPl);                  // фонари и прочее разрушаемое рядом (objects.js)
   fireFromExplosion(c,byPl);                      // остаются очаги огня — на пожар приедут пожарные
   if(player.car===c)hurtPlayer(999);
   else if(!player.car){const d=Math.hypot(player.x-c.x,player.y-c.y);if(d<95)hurtPlayer(80*(1-d/95)+20);}
