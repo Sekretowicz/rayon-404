@@ -10,7 +10,7 @@ along — расставить ассет вдоль автомобильных 
 clamp(width/2, 2.4, 9) м) с шагом --step м, на --offset м от края проезжей части внутрь тротуара, «лицом»
 (−y ассета) к дороге. --sides: both — с двух сторон вразбежку, right / left — по ходу точек дороги,
 auto (по умолчанию) — с двух сторон на дорогах шире --wide м (12), иначе справа. Пропускает точки на проезжей
-части других дорог, на пешеходных дорожках, внутри домов и ближе --gap м (6) к уже стоящим объектам.
+части других дорог, на поперечных пешеходных дорожках (переходы), внутри домов и ближе --gap м (6) к уже стоящим объектам.
 Без --near — по всей карте (тысячи объектов: подумайте дважды).
 
 Один объект по id — tools/mapedit.py (set / move / rm), поиск — tools/mapq.py butovo find asset=street_lamp.
@@ -28,7 +28,7 @@ from _textedit import DATA, GAME, ROOT, read, write
 CAR_PRESETS = ("highway", "avenue", "street", "lane")   # как в игре (js/world/roads.js): остальное — пешеходное
 NOCAR = {"parking_aisle", "driveway", "drive-through"}
 HALF_MIN, HALF_MAX = 2.4, 9.0                           # полуширина проезжей части в игре, м карты (UM(16), UM(60) / PXM)
-FOOT_HALF = 1.0                                         # запас вокруг пешеходных дорожек, м
+FOOT_HALF = 0.3                                         # запас вокруг пешеходных дорожек, м: только чтобы не встать прямо на дорожку (вдоль проспектов в OSM тротуар — отдельная дорожка)
 
 
 def map_path(arg):
@@ -118,13 +118,17 @@ def build_index(doc, presets):
     return segs, foot, blds, objs
 
 
-def free_spot(x, y, road, idx, gap, off):
+def free_spot(x, y, road, idx, gap, off, ang=None):
     segs, foot, blds, objs = idx
     for (r, half, ax, ay, bx, by) in segs.near(x, y, HALF_MAX + 2):
         if r is not road and seg_dist(x, y, ax, ay, bx, by) < half + max(off, 1.5):
             return False
     for (r, half, ax, ay, bx, by) in foot.near(x, y, 6):
-        if seg_dist(x, y, ax, ay, bx, by) < half:
+        # дорожка вдоль дороги (тротуар отдельной линией, как часто в OSM) не мешает — столб тонкий, люди обходят;
+        # поперёк (переход, пересечение) — пропускаем точку
+        L = math.hypot(bx - ax, by - ay)
+        along_road = ang is not None and L > 0 and abs((bx - ax) * math.cos(ang) + (by - ay) * math.sin(ang)) / L > 0.85
+        if not along_road and seg_dist(x, y, ax, ay, bx, by) < half:
             return False
     for (b, t, rad) in blds.near(x, y, 2):
         if math.hypot(x - b["x"], y - b["y"]) < rad + 0.5 and in_building(b, t, x, y):
@@ -185,7 +189,7 @@ def along(doc, asset, near, step, sides, presets, off, wide, gap):
                     continue
                 if not (0 <= x <= doc["meta"]["width"] and 0 <= y <= doc["meta"]["height"]):
                     continue
-                if not free_spot(x, y, r, idx, gap, off):
+                if not free_spot(x, y, r, idx, gap, off, ang):
                     continue
                 rot = (math.degrees(ang) + (180 if side < 0 else 0)) % 360
                 o = {"id": new_id(), "asset": asset, "x": round(x, 2), "y": round(y, 2), "rot": round(rot, 2) % 360, "props": {}}
