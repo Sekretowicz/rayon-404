@@ -5,6 +5,8 @@
       "color": "#c58aff", "vehicle": "gang",
       "outfits": ["#4a1f6e", "#2a1238", "#3b1a52"], "bandana": "#8e3fd6",
       "crew": { "min": 2, "extra_chance": 0.4 }, "bail_at_health": 0.8, "car_spawn_chance": 0.025,
+      "morale": { "losses": 2, "retreat_chance": 0.55, "retreat_below_health": 0.35, "retreat_time": 6, "run_speed": 2.3, "radius": 450 },
+      "street_group": { "size": [2, 4], "hassle_radius": 34, "hassle_time": 2.5 },
       "shooter": {
         "health": 70, "damage": 8, "car_damage": 4, "fire_interval": 1.1, "range": 250, "spread": 0.12,
         "reaction": 0.7, "walk_speed": 2, "calm_distance": 900, "alert_radius": 450
@@ -15,6 +17,8 @@
       "outfits": ["#1b1c20", "#24262b", "#2c2a33", "#3a3d44"],
       "weapon": "rifle",
       "crew": { "min": 1, "extra_chance": 0.5 }, "bail_at_health": 0.7, "car_spawn_chance": 0.015,
+      "morale": { "losses": 3, "retreat_chance": 0.3, "retreat_below_health": 0.2, "retreat_time": 5, "run_speed": 2.1, "radius": 500 },
+      "street_group": { "size": [2, 3], "hassle_radius": 30, "hassle_time": 4 },
       "shooter": {
         "health": 85, "damage": 10, "car_damage": 5, "fire_interval": 1.25, "range": 280, "spread": 0.08,
         "reaction": 0.6, "walk_speed": 1.8, "calm_distance": 1000, "alert_radius": 500
@@ -23,6 +27,7 @@
   },
   "bandits": {
     "crew_per_car": 3, "max_cars": 4, "return_to_car_time": 30, "perk_level": 12, "perk_max_armor": 150,
+    "morale": { "losses": 2, "retreat_chance": 0.45, "retreat_below_health": 0.3, "retreat_time": 6, "run_speed": 2.2, "radius": 450 },
     "vehicles": ["sedan", "sport", "van", "sedan", "taxi"],
     "heavy_weapons": [
       { "min_level": 7, "weapon": "rifle", "chance": 0.12 },

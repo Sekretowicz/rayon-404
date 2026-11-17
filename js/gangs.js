@@ -15,12 +15,42 @@ function updGang(p,k){                               // злой бандит: �
   p.flash=Math.max(0,p.flash-dt);p.cd-=dt;p.up=p.z>0||onFootBridge(p.x,p.y);
   const tx=player.car?player.car.x:player.x,ty=player.car?player.car.y:player.y,d=Math.hypot(tx-p.x,ty-p.y);
   if(state!=='play'||d>G.calm){p.angry=false;p.aim=false;p.e=-1;return;}
+  if(retreatStep(p,k,G,'gang',tx,ty,d))return;
   if(d<G.range&&rayClear(p.x,p.y,tx,ty)){
     if(!p.aim){p.aim=true;p.cd=Math.max(p.cd,G.react*.6);}
     p.a=Math.atan2(ty-p.y,tx-p.x);
     if(d>G.range*.7)copStep(p,tx,ty,.9,k);else if(d<70)copStep(p,2*p.x-tx,2*p.y-ty,1.2,k);
     if(p.cd<=0)npcShoot(p,tx,ty,G,'gang',.6);
   }else{p.aim=false;copStep(p,tx,ty,G.speed,k);}
+}
+// ---------- БОЕВОЙ ДУХ (factions.json › morale) ----------
+// игрок кладёт своих рядом — после losses потерь каждая следующая даёт шанс retreat_chance отступить; тяжело ранен — одна такая проверка.
+// «Черепа» и бандиты патруля ломаются быстрее, мафия держится дольше
+const moraleOf=p=>p.bandit?VIG.morale:p.gang?FAC[p.fac||'skull'].morale:null;
+function moraleLoss(dead){const M=moraleOf(dead);if(!M)return;
+  for(const q of peds){if(q===dead||q.dead||!(dead.bandit?q.bandit:q.gang&&(q.fac||'skull')===(dead.fac||'skull')))continue;
+    if(Math.hypot(q.x-dead.x,q.y-dead.y)>M.radius)continue;
+    q.losses=(q.losses||0)+1;if(q.losses>=M.losses&&!(q.retreat>0)&&R()<M.chance)startRetreat(q,M);}
+}
+function startRetreat(p,M){p.retreat=M.time*(.8+R()*.4);p.aim=false;p.backT=0;p.det=0;}
+// отступает: бежит от игрока, изредка оборачивается и стреляет через плечо. Отбежал — банда остывает, бандит патруля снова в бой.
+// false — не отступает (обычный бой)
+function retreatStep(p,k,S,by,tx,ty,d){
+  const M=moraleOf(p);if(!M)return false;
+  if(!(p.retreat>0)){if(!p.lowChk&&p.hp<S.hp*M.below){p.lowChk=true;if(R()<M.chance)startRetreat(p,M);}if(!(p.retreat>0))return false;}
+  p.retreat-=dt;
+  if(p.retreat<=0){p.aim=false;if(p.gang&&d>S.range*.8){p.angry=false;p.e=-1;return true;}return false;}
+  if(p.backT>0){p.backT-=dt;p.a=Math.atan2(ty-p.y,tx-p.x);if(p.backT<=0)p.aim=false;return true;}   // обернулся и стоит, пока стреляет
+  if(p.cd<=0&&d<S.range*.75&&rayClear(p.x,p.y,tx,ty)){p.aim=true;p.a=Math.atan2(ty-p.y,tx-p.x);npcShoot(p,tx,ty,S,by,.8);p.cd=Math.max(p.cd,S.rate*2.5);p.backT=.35;return true;}
+  p.aim=false;copStep(p,2*p.x-tx,2*p.y-ty,M.run,k);
+  return true;
+}
+// банда на тротуаре — кучкой, сразу болтает (traffic.json › street_gangs, factions.json › street_group); e,s,side — место на пешеходном графе
+function spawnStreetGang(x,y,fac,e,s,side){
+  const G=FAC[fac].group,n=G.min+(R()*(G.max-G.min+1)|0),a0=R()*7,list=[];
+  for(let i=0;i<n;i++){const a=a0+i*2*PI/n,qx=x+Math.cos(a)*9,qy=y+Math.sin(a)*9,ok=!solidCircle(qx,qy,5);
+    const p=mkGang(ok?qx:x+(R()-.5)*4,ok?qy:y+(R()-.5)*4,false,fac);Object.assign(p,{e,s,side,dir:R()<.5?1:-1});p.a=a+PI;peds.push(p);list.push(p);}
+  if(n>1)startChat(list,Infinity);
 }
 function updGangCars(){                              // побили тачку — выскакивают
   for(const c of cars)if(c.gang&&c.crew>0&&!c.dead&&(c.burnT>0||c.hp<c.spec.hp*FAC[c.fac||'skull'].bailAt))

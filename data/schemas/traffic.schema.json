@@ -26,7 +26,7 @@
     "street_gangs": {
       "type": "object", "required": ["chance", "factions"],
       "properties": {
-        "chance": { "$ref": "common.schema.json#/$defs/chance", "description": "Доля бандитов среди новых пешеходов" },
+        "chance": { "$ref": "common.schema.json#/$defs/chance", "description": "Шанс, что вместо нового прохожего появится кучка банды (factions.json › gangs › street_group)" },
         "factions": { "$ref": "common.schema.json#/$defs/weights", "description": "id банды → вес" }
       },
       "additionalProperties": false

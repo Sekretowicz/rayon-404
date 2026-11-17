@@ -525,4 +525,25 @@
     <s id="train_to">Train to {st} — doors open</s>
     <s id="depot">Depot</s>
   </metro>
+  <peds>
+    <!-- реплики людей на улице (js/peds.js): банда огрызается и нападает, прохожие косятся на игрока -->
+    <list id="hassle">
+      <s>“What do you want?”</s>
+      <s>“Keep walking, pal”</s>
+      <s>“What block you from?”</s>
+      <s>“Got a problem?”</s>
+      <s>“Move along”</s>
+    </list>
+    <list id="attack">
+      <s>“You asked for it!”</s>
+      <s>“Get him!”</s>
+      <s>“Wrong street, buddy”</s>
+    </list>
+    <list id="stare">
+      <s>“Can we help you?”</s>
+      <s>“We’re talking here”</s>
+      <s>“Let’s go…”</s>
+      <s>“Weird guy”</s>
+    </list>
+  </peds>
 </locale>

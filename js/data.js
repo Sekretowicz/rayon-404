@@ -215,10 +215,14 @@ for(const id of STATION_TYPES)dcheck(UNITS[id],'law.json › parked_at_station: 
 // «Черепа» ездят по городу на спорткарах; внутри 2–3 бандита с пистолетами. Пока не трогаешь — не трогают.
 // стрельнул по ним, протаранил, полез в их тачку, задел своих — выскакивают и палят; убежал далеко — успокаиваются.
 // мафия: в костюмах и шляпах, стреляют реже, но точнее и больнее, держатся дальше. Механика общая, параметры свои.
+// боевой дух (factions.json › morale): после потерь или ранения бандит может отступить (js/gangs.js, moraleLoss / retreatStep)
+function morale(m,where){m=m||{};const o={losses:m.losses,chance:m.retreat_chance,below:m.retreat_below_health,time:m.retreat_time,run:m.run_speed,radius:U(m.radius)};
+  nums(o,Object.keys(o),where+' › morale');return o;}
 const FAC={};
 for(const[id,g]of Object.entries(DATA.factions.gangs)){const w='factions.json › gangs › '+id;dcheck(SPECS[g.vehicle],w+': нет машины «'+g.vehicle+'» в vehicles.json');
   FAC[id]={st:shooter(g.shooter||{},w,true),car:g.vehicle,name:t('gangs.'+id),col:g.color||'#ffffff',outfits:colorsOf(g.outfits,w+' › outfits'),
-    crew:g.crew||{min:2,extra_chance:0},bailAt:g.bail_at_health??.8,spawnChance:g.car_spawn_chance??0,gun:g.weapon||'pistol'};
+    crew:g.crew||{min:2,extra_chance:0},bailAt:g.bail_at_health??.8,spawnChance:g.car_spawn_chance??0,gun:g.weapon||'pistol',morale:morale(g.morale,w)};
+  {const sg=g.street_group||{},sz=sg.size||[2,3];FAC[id].group={min:sz[0],max:Math.max(sz[0],sz[1]),hassle:U(sg.hassle_radius),hassleT:sg.hassle_time};nums(FAC[id].group,['min','max','hassle','hassleT'],w+' › street_group');}   // кучка на тротуаре
   if(SPECS[g.vehicle])dcheck(FAC[id].crew.min+(FAC[id].crew.extra_chance>0)<=SPECS[g.vehicle].seats,w+' › crew: не помещается в «'+g.vehicle+'» ('+SPECS[g.vehicle].seats+' мест)');
   dcheck(isGun(FAC[id].gun),w+' › weapon: нет огнестрельного оружия «'+FAC[id].gun+'»');
   FAC[id].st.band=g.bandana||'#8e3fd6';}
@@ -228,7 +232,7 @@ const GANG=FAC.skull?FAC.skull.st:{};
 const BAN=DATA.factions.bandits;
 const VIG=Object.assign(shooter(BAN.shooter||{},'factions.json › bandits'),{crew:BAN.crew_per_car??3,maxCars:BAN.max_cars??4,back:BAN.return_to_car_time??30,vehicles:BAN.vehicles||['sedan']});
 for(const t of VIG.vehicles)dcheck(SPECS[t],'factions.json › bandits › vehicles: нет машины «'+t+'»');
-VIG.heavy=BAN.heavy_weapons||[];
+VIG.heavy=BAN.heavy_weapons||[];VIG.morale=morale(BAN.morale,'factions.json › bandits');
 VIG.perkL=BAN.perk_level??12;VIG.perkArmor=BAN.perk_max_armor??150;   // награда за патруль: максимум брони
 for(const h of VIG.heavy)dcheck(isGun(h.weapon),'factions.json › bandits › heavy_weapons: нет огнестрельного оружия «'+h.weapon+'»');
 // ствол бандита патруля на уровне L: чаще всего пистолет, на поздних уровнях иногда мощнее
@@ -237,6 +241,12 @@ function banditGun(L){for(const h of VIG.heavy)if(L>=h.min_level&&R()<h.chance)r
 const PEDS=DATA.peds,SHIRT=colorsOf(PEDS.shirts,'peds.json › shirts'),SKIN=colorsOf(PEDS.skins,'peds.json › skins');
 dcheck(Number.isFinite(PEDS.speed_scale)&&PEDS.speed_scale>0,'peds.json › speed_scale: нужно число больше 0');
 const FOOT=PEDS.speed_scale||1;                    // множитель скорости всех людей пешком (игрок, прохожие, копы, бандиты)
+// нрав прохожих (peds.json › temper): кто даёт сдачи, как бьёт, когда бросает драку (js/peds.js, updBrawler)
+const TEMPER=(()=>{const m=PEDS.temper||{},o={fight:m.fight_back_chance,fightArmed:m.fight_back_armed,join:m.join_friend_chance,dmg:m.punch_damage,rate:m.punch_interval,
+  reach:U(m.reach),speed:m.chase_speed,time:m.fight_time,giveUp:U(m.give_up_distance),fleeHp:m.flee_below_health};nums(o,Object.keys(o),'peds.json › temper');return o;})();
+// разговоры (peds.json › talk): кто, когда и сколько болтает (js/peds.js, tryChat / tickChat)
+const TALK=(()=>{const m=PEDS.talk||{},du=m.duration||[],tu=m.turn||[],o={chance:m.chance,r:U(m.radius),dur0:du[0],dur1:du[1],cd:m.cooldown,turn0:tu[0],turn1:tu[1],
+  pair:m.spawn_pair_chance,notice:U(m.notice_radius),noticeT:m.notice_time};nums(o,Object.keys(o),'peds.json › talk');return o;})();
 // ---------- КАМЕРА, АВТОПРИБЛИЖЕНИЕ И ПРИЦЕЛ (data/camera.json) ----------
 const CAMERA=(()=>{const C=DATA.camera,w='camera.json',A=C.auto_zoom||{},M=C.mouse_move||{};
   nums(A,['stand','walk','stand_delay_s','ease_s','car_slow','car_fast','car_fast_kmh','attacker_hold_s','attacker_margin','attacker_min_zoom'],w+' › auto_zoom');

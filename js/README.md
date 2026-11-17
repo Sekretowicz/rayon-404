@@ -27,7 +27,7 @@
 | `data.js` | таблицы из `data/*.json`: `SPECS`, `UNITS`, `WEAPONS`, `FAC`, `VIG`, `TRAFFIC`, `PICK` |
 | `state.js` | состояние игры, игрок, больницы (`HOSPITALS`, главная `HOSP`, `nearestHospital`)/участок/перекраска, `makeCar`, `mkPed`, `toast`, розыск |
 | `vehicles.js` | физика машин: мотор и автомат (`ptDrive` — передачи, обороты, тяга; `ptDrag` — воздух и качение; `ptAccelTime` — разгон для справочника), столкновения; маршруты и ИИ трафика |
-| `peds.js` | пешеходы, урон игроку; удар кулаком `punch()` — по людям, машинам и объектам карты (числа — `weapons.json › fist`) |
+| `peds.js` | пешеходы, урон игроку; удар кулаком `punch()` — по людям, машинам и объектам карты (числа — `weapons.json › fist`); нрав: ударенный прохожий убегает или, если смелый (`p.brave`), дерётся в ответ — `civHit`, `updBrawler` (`peds.json › temper`); разговоры: кружок `p.chat` с говорящим, смена реплик, реакция на игрока рядом — `tryChat`, `startChat`, `tickChat`, `updChatter` (`peds.json › talk`); руки и облачко рисует `drawPedArms` / `drawTalkBubble` в `render/world.js` |
 | `weapons.js` | стрельба игрока, пули, звуки: выстрелы, удары машин, рукопашная (`sfxPunch`, `sfxSwing`), сбитый человек (`sfxPedHit` / `pedHitSfx`) |
 | `engine.js` | звук моторов: синтез по оборотам и нагрузке из физики (`c.erpm`, `c.eload`), у каждой машины свой (`vehicles.json › engine`); игрок и ближайшие машины; «пик-пик» задним ходом у больших машин и танка (`updBeepers`, `vehicles.json › reverse_beep`) |
 | `water.js` | лафетный ствол пожарной машины: струя по курсору, тушение, напор |
@@ -45,7 +45,7 @@
 | `missions/patrol.js` | полицейский патруль (Tab) |
 | `missions/paramedic.js` | парамедик (Tab в скорой): пострадавшие на тротуарах, отвезти в любую больницу; скорые у больниц (`hospitalCars`) |
 | `missions/firefighter.js` | пожарный (Tab в пожарной): горящие машины и люди на вызове; общий для подработок `toggleJob`, `jobButton`, `jobVictimDied` |
-| `gangs.js` | «Черепа» и мафия |
+| `gangs.js` | «Черепа» и мафия; боевой дух (`moraleLoss`, `retreatStep` — отступление, и для бандитов патруля; `factions.json › morale`); кучка банды на тротуаре `spawnStreetGang` |
 | `population.js` | кого держать вокруг игрока, предметы, возрождение |
 | `input.js` | клавиатура, мышь, тач, кнопки, масштаб; режимы камеры (V): `camMode`, `camPreset()`, ручной `camManual()`; прицел на ПКМ: `mouseFacing()`, `walkLatch` — ходьба относительно курсора |
 | `update.js` | игровой шаг `update()`, камера; автоприближение (`autoZoomMul`, `attackerZoom`) |
