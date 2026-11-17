@@ -6,7 +6,7 @@
 // c.rpm — обороты винта 0..1, c.alt — высота 0..1, c.rot — угол винта, c.landing — идёт посадка, c.pad — точка посадки.
 // Сел игрок — винт раскручивается (spool_up_s), потом вертолёт набирает высоту (climb_s). Пока высота меньше lift_off,
 // он на земле: стоит и сталкивается с машинами. Выше — в воздухе: летит над домами, водой и машинами без столкновений,
-// рисуется поверх домов, чуть крупнее, а тень уезжает в ту же сторону, что тени мостов и деревьев (SHX, SHY в render/world.js).
+// рисуется поверх домов, чуть крупнее, а тень уезжает от солнца, как тени домов и деревьев (SUN в render/light.js).
 // F в воздухе — посадка: если под вертолётом нельзя сесть (дом, вода, машина), он сам перелетает на ближайшее
 // свободное место (до land_search_m) и садится; после касания игрок выходит, винт останавливается (spool_down_s).
 // Пушка под носом не поворачивается: ЛКМ / Пробел / кнопка ОГОНЬ — очередь прямо по курсу.
@@ -324,8 +324,8 @@ function heliBlades(c,R0,w,n){              // n лопастей со шлей�
 }
 function drawHeliCar(c,w,h){
   const alt=c.alt||0,sc=heliScale(c),dead=c.dead,body=dead?'#272523':c.col,dk=dead?'#1a1918':c.col2,lt=dead?'#2f2c2a':shade(c.col,.2),rpm=c.rpm||0;
-  // тень: на земле — чуть сбоку, с высотой уезжает по направлению теней мостов (мировой вектор → в оси вертолёта)
-  {const L=Math.hypot(SHX,SHY)||1,off=c.spec.heli?alt*c.spec.heli.shadow:0,wx=3+SHX/L*off,wy=4+SHY/L*off,ca=Math.cos(c.a),sa=Math.sin(c.a);
+  // тень: на земле — чуть сбоку, с высотой уезжает от солнца (render/light.js › SUN; мировой вектор → в оси вертолёта)
+  {const off=5+(c.spec.heli?alt*c.spec.heli.shadow:0),wx=SUN.dx*off,wy=SUN.dy*off,ca=Math.cos(c.a),sa=Math.sin(c.a);
     ctx.save();ctx.translate(wx*ca+wy*sa,-wx*sa+wy*ca);ctx.translate(HELI_OX,0);
     ctx.fillStyle='rgba(0,0,0,'+(.38-alt*.14)+')';heliShape();ctx.fill();
     if(rpm>.2){ctx.fillStyle='rgba(0,0,0,'+(.09*rpm)+')';ctx.beginPath();ctx.arc(0,0,HELI_R,0,7);ctx.fill();}

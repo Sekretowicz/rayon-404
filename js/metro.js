@@ -121,11 +121,19 @@ function metroLift(h,fn){const k=metroK(h);ctx.save();ctx.translate(cam.x,cam.y)
 const metroUp=(x,y,h)=>{const k=metroK(h);return[x+(x-cam.x)*k,y+(y-cam.y)*k];};
 function metroVis(L,Rr,Tp,B){const m=900;return METRO_GEO.chunks.filter(c=>c.x1>L-m&&c.x0<Rr+m&&c.y1>Tp-m&&c.y0<B+m);}
 function metroStVis(L,Rr,Tp,B){const m=1200;return METRO_GEO.stations.filter(S=>S.x>L-m&&S.x<Rr+m&&S.y>Tp-m&&S.y<B+m);}
-// тень эстакады на земле — под машинами и людьми
-function drawMetroShadow(L,Rr,Tp,B){if(!MLINE)return;const C=metroVis(L,Rr,Tp,B),SS=metroStVis(L,Rr,Tp,B);if(!C.length&&!SS.length)return;
-  const sl=Math.hypot(SHX,SHY)||1,off=METRO.h*PXM*.45;
-  ctx.save();ctx.translate(SHX/sl*off,SHY/sl*off);ctx.globalAlpha=.22;ctx.strokeStyle='#000';ctx.fillStyle='#000';ctx.lineWidth=METRO.deckW;ctx.lineJoin='round';
+// тень эстакады на земле под машинами и людьми — ночью и в сумерки (днём её рисует солнце: metroSunShadow в общем слое теней)
+function drawMetroShadow(L,Rr,Tp,B){if(!MLINE||SUN.k>=1)return;const C=metroVis(L,Rr,Tp,B),SS=metroStVis(L,Rr,Tp,B);if(!C.length&&!SS.length)return;
+  const off=METRO.h*PXM*.45;
+  ctx.save();ctx.translate(SUN.dx*off,SUN.dy*off);ctx.globalAlpha=.22*(1-SUN.k);ctx.strokeStyle='#000';ctx.fillStyle='#000';ctx.lineWidth=METRO.deckW;ctx.lineJoin='round';
   for(const c of C)ctx.stroke(c.mid);for(const S of SS)ctx.fill(S.deck);ctx.restore();}
+// солнечная тень эстакады и опор — в слой теней g (render/light.js › drawSunShadows), цвет уже задан
+function metroSunShadow(g,L,Rr,Tp,B){if(!MLINE)return;const C=metroVis(L,Rr,Tp,B),SS=metroStVis(L,Rr,Tp,B);if(!C.length&&!SS.length)return;
+  const H=METRO.h*PXM,ox=SUN.x*H,oy=SUN.y*H;
+  g.lineCap='butt';g.lineWidth=METRO.pillarW*1.4;g.beginPath();
+  for(const c of C)for(const[x,y,a]of c.pil){const w=METRO.deckW*.32,ca=Math.cos(a),sa=Math.sin(a);
+    for(const s of[-1,1]){const px=x-sa*w*s,py=y+ca*w*s;g.moveTo(px,py);g.lineTo(px+ox,py+oy);}}
+  g.stroke();
+  g.save();g.translate(ox,oy);g.lineJoin='round';g.lineWidth=METRO.deckW;for(const c of C)g.stroke(c.mid);for(const S of SS)g.fill(S.deck);g.restore();}
 function drawMetro(L,Rr,Tp,B){if(!MLINE)return;const C=metroVis(L,Rr,Tp,B),SS=metroStVis(L,Rr,Tp,B);
   const TV=trains.filter(tr=>{const p=metroAt(tr.s-tr.dir*MLINE.trainL/2,0);return p[0]>L-1500&&p[0]<Rr+1500&&p[1]>Tp-1500&&p[1]<B+1500;});
   if(!C.length&&!SS.length&&!TV.length)return;
@@ -179,8 +187,8 @@ function trainSecs(tr){const M=METRO,L=MLINE,out=[],ht=METRO_GEO.ht;
       f=metroAt(sf,metroSide(tr.dir,sf)*ht),b=metroAt(sb,metroSide(tr.dir,sb)*ht);
     out.push([(f[0]+b[0])/2,(f[1]+b[1])/2,Math.atan2(f[1]-b[1],f[0]-b[0]),M.secL]);}
   return out;}
-function drawTrainShadow(tr){const w=METRO.trainW;ctx.fillStyle='rgba(0,0,0,.25)';
-  for(const[x,y,a,l]of trainSecs(tr)){ctx.save();ctx.translate(x+.8*DATA_PXM,y+1*DATA_PXM);ctx.rotate(a);ctx.fillRect(-l/2,-w/2,l,w);ctx.restore();}}
+function drawTrainShadow(tr){const w=METRO.trainW,d=(1+Math.min(SUN.len,1.5)*SUN.k)*1.3*DATA_PXM;ctx.fillStyle='rgba(0,0,0,.25)';   // тень поезда на пути — по солнцу
+  for(const[x,y,a,l]of trainSecs(tr)){ctx.save();ctx.translate(x+SUN.dx*d,y+SUN.dy*d);ctx.rotate(a);ctx.fillRect(-l/2,-w/2,l,w);ctx.restore();}}
 function drawTrain(tr){const M=METRO,C=M.col,w=M.trainW,P=DATA_PXM,S=trainSecs(tr),n=S.length,night=NIGHT>.15;
   // гармошки между секциями
   ctx.strokeStyle='#2b2f33';ctx.lineWidth=w*.8;ctx.lineCap='butt';ctx.beginPath();

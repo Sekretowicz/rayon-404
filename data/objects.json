@@ -4,7 +4,7 @@
   "version": 1,
   "view": {
     "parallax_per_m": 0.006,
-    "shadow": { "dx": 0.22, "dy": 0.32, "alpha": 0.22 }
+    "shadow": { "alpha": 0.22 }
   },
   "objects": {
     "street_lamp": {

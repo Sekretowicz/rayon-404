@@ -7,7 +7,8 @@ function drawPed(p,shirt,skin,isPlayer){
   ctx.rotate(p.a);
   const sw=Math.sin(p.step)*4,lk=p.unit&&UNITS[p.unit]?UNITS[p.unit].look:p.unit;   // lk — чья форма (у бойцов джипа — армейская)
   ctx.fillStyle='#222';ctx.beginPath();ctx.ellipse(sw,-3.5,3.2,2,0,0,7);ctx.ellipse(-sw,3.5,3.2,2,0,0,7);ctx.fill();
-  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(2,2,6,8,0,0,7);ctx.fill();
+  {const[sx,sy]=shadowOff(DATA_PXM*1.75,p.a,2),d=Math.hypot(sx,sy)/PED_S;   // тень от солнца: вытянута от ног в сторону от него
+    ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(sx/PED_S/2,sy/PED_S/2,6+d/2,6.5,Math.atan2(sy,sx),0,7);ctx.fill();}
   ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,0,5,8,0,0,7);ctx.fill();
   if(lk==='swat'){ctx.fillStyle='#111317';ctx.fillRect(-3.5,-6,7,12);ctx.fillStyle='#3a3f47';ctx.fillRect(-3,-5,1.5,10);}   // бронежилет
   if(lk==='fbi'){ctx.fillStyle='#f2c21b';ctx.fillRect(-4.6,-3.5,1.6,7);}                                     // жёлтое FBI на спине
@@ -56,7 +57,7 @@ function drawFootBridges(L,Rr,Tp,B){
   ctx.strokeStyle='#bdb6a6';for(const r of R)for(const[w,p]of r.fbr){ctx.lineWidth=w;ctx.stroke(p);}       // настил
   ctx.lineJoin='miter';
 }
-const SHX=8*WS,SHY=10*WS;                             // смещение теней мостов (свет слева сверху)
+const SHX=8*WS,SHY=10*WS;                             // смещение теней мостов на воде (запечены в тайлы, поэтому не следуют за солнцем)
 function drawStatic(g,x0=0,y0=0,x1=W,y1=W){
   const R=regionsIn(x0,y0,x1,y1),full=(op,col)=>{g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation=op;g.fillStyle=col;g.fillRect(0,0,g.canvas.width,g.canvas.height);g.restore();};
   // 1) сначала одна вода на пустом холсте — тени мостов ложатся только на неё, не на сушу
@@ -175,12 +176,13 @@ function draw(){
   if(!player.car&&state!=='menu'&&!(state==='dead'))drawPed(player,'#f4f4f4','#c68642',true);
   if(state==='dead'&&!player.car)drawPed({x:player.x,y:player.y,a:player.a,dead:true},'#f4f4f4','#c68642');
   drawObjectsUp(L,Rr,Tp,B);                         // объекты карты: стойки и головы фонарей — над людьми и машинами
-  // деревья
+  // деревья (их список нужен и теням)
   let TV=trees;
   if(CM){TV=[];for(let i=Math.max(0,Math.floor((L-40)/CSP));i<=Math.min(NCH-1,Math.floor((Rr+40)/CSP));i++)for(let j=Math.max(0,Math.floor((Tp-40)/CSP));j<=Math.min(NCH-1,Math.floor((B+40)/CSP));j++)for(const t of chunkTrees(chunk(i,j)))TV.push(t);}
+  drawSunShadows(L,Rr,Tp,B,TV);                     // тени от солнца (render/light.js): дома, деревья, эстакада — на землю, машины и людей
   for(const t of TV){if(t.x<L-40||t.x>Rr+40||t.y<Tp-40||t.y>B+40)continue;
     const ox=(t.x-cam.x)*.05,oy=(t.y-cam.y)*.05;
-    ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(t.x+4,t.y+5,t.r,0,7);ctx.fill();
+    if(SUN.k<1){ctx.fillStyle=`rgba(0,0,0,${.25*(1-SUN.k)})`;ctx.beginPath();ctx.arc(t.x+SUN.dx*6,t.y+SUN.dy*6,t.r,0,7);ctx.fill();}   // ночью и в сумерки — тень под кроной, днём — солнечная
     ctx.fillStyle='#2d6b27';ctx.beginPath();ctx.arc(t.x+ox,t.y+oy,t.r,0,7);ctx.fill();
     ctx.fillStyle='#3f8a35';ctx.beginPath();ctx.arc(t.x+ox-t.r*.25,t.y+oy-t.r*.25,t.r*.55,0,7);ctx.fill();}
   // здания с псевдо-3D (повёрнутые прямоугольники); сквозь которые проходит эстакада метро (вестибюли, b.underMetro) —

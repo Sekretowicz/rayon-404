@@ -142,7 +142,7 @@ function shapePath(S){if(S.path)return S.path;const v=S.v,p=S.path=new Path2D();
 function drawShape(o,S,a,ox,oy,col){
   const m=DATA_PXM;
   if(S.kind==='pole'){const v=S.v,lx=o.x+Math.cos(a)*v[0]*m-Math.sin(a)*v[1]*m,ly=o.y+Math.sin(a)*v[0]*m+Math.cos(a)*v[1]*m,
-      p=OBJVIEW.par,k0=v[2]*p,k1=v[3]*p,sx=col?OBJVIEW.sdx*m:0,sy=col?OBJVIEW.sdy*m:0;
+      p=OBJVIEW.par,k0=v[2]*p,k1=v[3]*p,sx=col?SUN.x*m:0,sy=col?SUN.y*m:0;
     ctx.strokeStyle=col||S.stroke||'#555';ctx.lineWidth=S.lw*m;ctx.lineCap='round';ctx.beginPath();
     if(col){ctx.moveTo(lx+v[2]*sx,ly+v[2]*sy);ctx.lineTo(lx+v[3]*sx,ly+v[3]*sy);}
     else{ctx.moveTo(lx+(lx-cam.x)*k0,ly+(ly-cam.y)*k0);ctx.lineTo(lx+(lx-cam.x)*k1,ly+(ly-cam.y)*k1);}
@@ -160,7 +160,7 @@ function eachVisibleObj(L,Rr,Tp,B,fn){if(!MAPOBJ.length)return;const pad=120;
 // земля: тени поднятых фигур и всё, что лежит на земле; из draw() до машин
 function drawObjectsGround(L,Rr,Tp,B){
   eachVisibleObj(L,Rr,Tp,B,(o,list)=>{const a=objFrame(o);
-    if(o.def.shadow){ctx.globalAlpha=OBJVIEW.sa;for(const S of list)if(shapeUp(S)&&!S.glow)drawShape(o,S,a,S.h*OBJVIEW.sdx*DATA_PXM,S.h*OBJVIEW.sdy*DATA_PXM,'#000');ctx.globalAlpha=1;}
+    if(o.def.shadow&&SUN.k>0){ctx.globalAlpha=OBJVIEW.sa*SUN.k;for(const S of list)if(shapeUp(S)&&!S.glow)drawShape(o,S,a,S.h*SUN.x*DATA_PXM,S.h*SUN.y*DATA_PXM,'#000');ctx.globalAlpha=1;}   // тень от солнца (render/light.js › SUN)
     for(const S of list)if(!shapeUp(S)&&!S.glow)drawShape(o,S,a,0,0);});
 }
 // поднятое: стойки, головы фонарей; из draw() после людей, до деревьев и крыш

@@ -5,7 +5,12 @@
 // рисуется той же drawCar по SPECS — новая машина в data/vehicles.json появится здесь сама. Пока открыт — игра на паузе.
 // все машины в одном масштабе (видно, кто крупнее); клик/тап по карточке — другой цвет; колесо/тяни — прокрутка
 const GR={open:false,cars:null,scroll:0,t:0,drag:null};
-const GR_STATS=[[t('garage.speed'),s=>s.max,s=>t('garage.speed_value',{n:Math.round(s.max*60/(PXM/WS)*3.6)})],[t('garage.accel'),s=>s.acc,s=>''],[t('garage.turn'),s=>s.turn*s.steer**.25,s=>s.steer<.75?t('garage.heavy_steering'):''],
+// разгон — время 0→60 км/ч той же физикой, что в игре (ptAccelTime), считается один раз; у вертолёта мотора и разгона в этом смысле нет
+const grT60=s=>s.heli?null:s.t60!==undefined?s.t60:(s.t60=ptAccelTime(s,60*(PXM/WS)/DATA_PXM));   // 60 км/ч по спидометру этой карты
+const GR_STATS=[[t('garage.speed'),s=>s.max,s=>t('garage.speed_value',{n:Math.round(s.max*60/(PXM/WS)*3.6)})],
+  [t('garage.accel'),s=>grT60(s)?1/grT60(s):0,s=>grT60(s)?t('garage.accel_value',{n:grT60(s).toFixed(1)}):'—'],
+  [t('garage.engine'),s=>s.heli?0:s.engine.hp,s=>s.heli?'—':t('garage.engine_value',{hp:s.engine.hp,g:s.engine.gears})],
+  [t('garage.turn'),s=>s.turn*s.steer**.25,s=>s.steer<.75?t('garage.heavy_steering'):''],
   [t('garage.health'),s=>s.hp,s=>s.hp+''],[t('garage.mass'),s=>s.mass,s=>'×'+s.mass.toFixed(1)],[t('garage.seats'),s=>s.seats,s=>s.seats+'']];
 const grMax=GR_STATS.map(([,f])=>Math.max(...Object.values(SPECS).map(f)));
 function grLayout(){
@@ -51,7 +56,7 @@ function drawGarage(){
     GR_STATS.forEach(([lab,f,txt],j)=>{const ry=ay+L.carH+16+j*17,bx=x+82,bw=L.cw-82-92;
       ctx.textAlign='left';ctx.fillStyle='#c8ccd2';ctx.font='12px system-ui';ctx.fillText(lab,x+12,ry);
       ctx.fillStyle='rgba(255,255,255,.1)';ctx.fillRect(bx,ry-8,bw,7);
-      ctx.fillStyle=j===3?'#6dd58a':j===4?'#7fb4ff':'#ffd23a';ctx.fillRect(bx,ry-8,bw*f(s)/grMax[j],7);
+      ctx.fillStyle=j===4?'#6dd58a':j===5?'#7fb4ff':'#ffd23a';ctx.fillRect(bx,ry-8,bw*f(s)/grMax[j],7);
       ctx.textAlign='right';ctx.fillStyle='#8a9098';ctx.font='11px system-ui';ctx.fillText(txt(s),x+L.cw-10,ry);});
   });
   time=t0;ctx.restore();

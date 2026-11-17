@@ -301,6 +301,8 @@
     <s id="meters">{n} м</s>
     <s id="km">{n} км</s>
     <s id="shop_sign">ПОКРАСКА · РЕМОНТ</s>
+    <s id="car_speed">{g} · {n} км/ч</s>
+    <s id="gear_reverse">R</s>
   </hud>
 
   <!-- режим разработчика (js/dev.js) -->
@@ -373,6 +375,9 @@
     <s id="health">Прочность</s>
     <s id="mass">Масса</s>
     <s id="seats">Места</s>
+    <s id="accel_value">0–60 за {n} с</s>
+    <s id="engine">Мотор</s>
+    <s id="engine_value">{hp} л.с. · {g} ст.</s>
   </garage>
 
   <!-- улицы процедурного города (на реальной карте названия берутся из OpenStreetMap) -->

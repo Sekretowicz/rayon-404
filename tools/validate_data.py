@@ -48,6 +48,17 @@ def cross_refs(d):
     for vid, v in veh.items():
         if isinstance(v.get("colors"), str) and v["colors"] not in pal:
             err.append(f"vehicles.json › {vid}: нет палитры «{v['colors']}»")
+        hd = v.get("handling", {})
+        if "heli" in v:   # вертолёт летает по своей физике (js/heli.js): разгон и сопротивление — в handling
+            for k in ("accel", "coast"):
+                if k not in hd:
+                    err.append(f"vehicles.json › {vid} › handling: у вертолёта нужен «{k}»")
+        else:             # машину разгоняет мотор через автомат (js/vehicles.js, ptDrive)
+            if "engine" not in v:
+                err.append(f"vehicles.json › {vid}: нужен engine (мощность, момент, передачи)")
+            for k in ("accel", "coast"):
+                if k in hd:
+                    err.append(f"vehicles.json › {vid} › handling › {k}: только у вертолёта, машину разгоняет engine")
     jobs = d["jobs"]
     pm, ff = jobs.get("paramedic", {}), jobs.get("firefighter", {})
     if pm.get("vehicle") not in veh:

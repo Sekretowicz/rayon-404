@@ -23,13 +23,27 @@ const nums=(o,keys,where)=>{for(const k of keys)dcheck(Number.isFinite(o[k]),whe
 // стрелок (копы, банды, бандиты): поля файла → короткие внутренние имена
 function shooter(s,where,gang){const o={hp:s.health,dmg:s.damage,carDmg:s.car_damage,rate:s.fire_interval,range:U(s.range),spread:s.spread,react:s.reaction,speed:s.walk_speed};
   if(gang){o.calm=U(s.calm_distance);o.alert=U(s.alert_radius);}nums(o,Object.keys(o),where+' › shooter');return o;}
+// силовой агрегат (js/vehicles.js, ptDrive): общие правила — доли как есть, тяга в м/с², g → м/с²
+const PT=(()=>{const p=DATA.vehicles.powertrain||{},w='vehicles.json › powertrain',tg=p.traction_g||{},dn=p.downshift||[];
+  const o={eff:p.efficiency,topRpm:p.top_gear_rpm,gov:p.governor,spread:p.gear_spread,rev:p.reverse_ratio,tqIdle:p.torque_at_idle,tqPeak:p.torque_peak_at,
+    launch:p.launch_rpm,upLight:p.upshift_light,down0:dn[0],down1:dn[1],hold:p.shift_hold_s,ebrake:p.engine_brake,air:p.air_drag,roll:p.rolling,rollTracks:p.rolling_tracks};
+  nums(o,Object.keys(o),w);o.traction={};for(const k of['fwd','rwd','awd','tracks']){o.traction[k]=tg[k]*9.81;dcheck(Number.isFinite(o.traction[k]),w+' › traction_g: нет «'+k+'»');}
+  return o;})();
+// передаточные числа (об/мин мотора на 1 м/с) и сопротивление воздуха для машины s с мотором e
+function ptGearbox(s,e,v){
+  const vmax=v.max_speed_kmh/3.6,n=e.gears,top=PT.topRpm*e.max/vmax,step=Math.pow(1+PT.spread*(n-1),1/Math.max(1,n-1));
+  e.ratios=[];for(let i=0;i<n;i++)e.ratios.push(top*Math.pow(step,n-1-i));   // первая — самая короткая
+  e.vmax=vmax;e.kg=v.mass_kg;e.cd=PT.air*v.width_m*v.width_m;   // Н на (м/с)²
+  e.grip=PT.traction[e.drive];e.rollA=(e.drive==='tracks'?PT.rollTracks:PT.roll)*9.81;   // м/с²
+}
 // машины: длина/ширина — для коллизий и рисования, mass — в столкновениях (седан = 1); grip — гашение бокового скольжения
-// за кадр (меньше — цепче); coast — накат без газа (ближе к 1 — дольше катится); steer — как быстро руль доходит до упора (1 — мгновенно)
+// за кадр (меньше — цепче); steer — как быстро руль доходит до упора (1 — мгновенно). Разгоняет машину мотор (engine, ptDrive);
+// accel и coast — только у вертолёта
 const SPECS={};
 for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{},w='vehicles.json › '+id;
   const s=SPECS[id]={name:t('cars.'+id),role:t('car_roles.'+id),w:Math.round(v.length_m*DATA_PXM),h:Math.round(v.width_m*DATA_PXM),acc:h.accel,brake:h.brake,
-    max:v.max_speed_kmh/3.6*DATA_PXM/60,turn:h.turn,hp:v.health,seats:v.seats,mass:v.mass_kg/DATA_KG,grip:h.grip,coast:h.coast,steer:h.steer??1,tracks:!!h.tracks,fireOnly:!!v.fire_only_damage,colors:paintsOf(v.colors,w+' › colors'),bonus:v.steal_bonus||0};
-  nums(s,['w','h','acc','brake','max','turn','hp','seats','mass','grip','coast','steer'],w);
+    max:v.max_speed_kmh/3.6*DATA_PXM/60,turn:h.turn,hp:v.health,seats:v.seats,mass:v.mass_kg/DATA_KG,grip:h.grip,coast:h.coast,steer:h.steer??1,tracks:!!h.tracks,fireOnly:!!v.fire_only_damage,beep:!!v.reverse_beep,colors:paintsOf(v.colors,w+' › colors'),bonus:v.steal_bonus||0};
+  nums(s,['w','h','brake','max','turn','hp','seats','mass','grip','steer'],w);
   // такси (смена на Tab), непробиваемые шины, неон под днищем ([r,g,b] — для света ночью), в трафике только после N пассажиров (unlock)
   s.taxiJob=!!v.taxi_job;s.bpTires=!!v.bulletproof_tires;
   if(v.unlock){s.unlock={rides:v.unlock.taxi_rides};dcheck(Number.isInteger(s.unlock.rides)&&s.unlock.rides>=1,w+' › unlock › taxi_rides: нужно целое ≥ 1');}
@@ -39,9 +53,14 @@ for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{}
     for(const[k,o]of Object.entries(v.variants)){dcheck(o&&Number.isFinite(o.weight)&&o.weight>0,w+' › variants › '+k+': нужен weight > 0');
       s.variants[k]={open:!!(o&&o.open_top)};s.weights[k]=o&&o.weight>0?o.weight:1;}
     dcheck(Object.keys(s.variants).length>0,w+' › variants: пусто');}
-  const en=v.engine;   // звук мотора (js/engine.js); без записи — как у седана
-  s.engine=en?{idle:en.idle_rpm,max:en.max_rpm,cyl:en.cylinders,gears:en.gears,tone:en.tone,rough:en.rough,vol:en.volume}:{idle:750,max:6000,cyl:4,gears:5,tone:.8,rough:.15,vol:.8};
+  // мотор и автомат (разгон — ptDrive в js/vehicles.js, звук — js/engine.js); у вертолёта записи нет — звук как у седана, разгон свой (heli.js)
+  const en=v.engine;
+  s.engine=en?{idle:en.idle_rpm,max:en.max_rpm,hp:en.power_hp,nm:en.torque_nm,gears:en.gears,shift:en.shift_s,cyl:en.cylinders,tone:en.tone,rough:en.rough,vol:en.volume}
+    :{idle:750,max:6000,hp:120,nm:170,gears:4,shift:.45,cyl:4,tone:.8,rough:.15,vol:.8};
   nums(s.engine,Object.keys(s.engine),w+' › engine');dcheck(s.engine.max>s.engine.idle,w+' › engine: max_rpm должно быть больше idle_rpm');
+  s.engine.drive=en?en.drive:'fwd';s.engine.kw=s.engine.hp*.7355;   // л.с. → кВт для расчёта тяги
+  dcheck(s.engine.drive in PT.traction,w+' › engine › drive: fwd, rwd, awd или tracks');
+  if(v.heli)nums(s,['acc','coast'],w+' › handling');else ptGearbox(s,s.engine,v);
   const wc=v.water_cannon;   // лафетный ствол пожарной машины: метры → px, градусы → рад
   if(wc){s.water={range:wc.range_m*DATA_PXM,min:wc.min_range_m*DATA_PXM,arc:wc.arc_deg*PI/180,turn:wc.turn_speed,carPush:wc.car_push,pedPush:wc.ped_push,ext:wc.extinguish_s};
     nums(s.water,Object.keys(s.water),w+' › water_cannon');}
@@ -90,6 +109,8 @@ const DAYTIME=(()=>{const D=DATA.daytime,w='daytime.json',L=D.lights||{},rgb=(h,
   const lt=(k,r='radius_m')=>({r:(L[k]||{})[r]*DATA_PXM,col:L[k]&&L[k].color?rgb(L[k].color,'lights › '+k+' › color'):null});
   const o={dayMin:D.day_minutes,start:D.start_hour,amb,on:D.lights_on_below,
     head:{...lt('headlight','range_m'),spread:(L.headlight||{}).spread_deg*PI/180},tail:lt('taillight'),siren:lt('siren'),fire:lt('fire'),player:lt('player'),neon:lt('neon'),garage:L.garage?lt('garage'):null};   // garage — лампы автомастерской (необязательно)
+  {const S=D.sun||{};o.sun={rise:S.sunrise,set:S.sunset,elev:S.max_elevation_deg*PI/180,az0:S.sunrise_azimuth_deg*PI/180,fade:S.fade_deg*PI/180,maxLen:S.max_shadow,col:rgb(S.shadow_color,'sun › shadow_color')};
+    nums(o.sun,['rise','set','elev','az0','fade','maxLen'],w+' › sun');dcheck(o.sun.set>o.sun.rise,w+' › sun: закат раньше восхода');}
   nums(o,['dayMin','start','on'],w);for(const k of['head','tail','siren','fire','player','neon'])dcheck(Number.isFinite(o[k].r),w+' › lights › '+k+': нет радиуса');
   return o;})();
 // лёгкое метро (data/metro.json, js/metro.js): размеры эстакады и поезда — метры масштаба машин → px, скорости — px/с, ускорения — px/с²;
@@ -110,7 +131,9 @@ const METRO=(()=>{const M=DATA.metro,w='metro.json',V=M.viaduct,T=M.train,L=M.li
   return o;})();
 const OVERKILL=DATA.vehicles.instant_explode_overkill??.5;   // ниже −OVERKILL×макс. прочности машина взрывается сразу, без горения
 const ENGSND=(()=>{const e=DATA.vehicles.engine_sound||{},o={voices:e.voices??4,range:(e.range_m??70)*DATA_PXM,vol:e.volume??.35,traffic:e.traffic_volume??.45};   // звук моторов
-  nums(o,Object.keys(o),'vehicles.json › engine_sound');return o;})();
+  nums(o,Object.keys(o),'vehicles.json › engine_sound');
+  const b=e.reverse_beep||{};o.beep={hz:b.hz??1150,on:b.on_s??.45,off:b.off_s??.45,vol:b.volume??.5,voices:b.voices??3,range:(b.range_m??60)*DATA_PXM};   // «пик-пик» задним ходом
+  nums(o.beep,Object.keys(o.beep),'vehicles.json › engine_sound › reverse_beep');return o;})();
 const DELIVERY=DATA.vehicles.delivery_reward||{base:120,per_condition:150};
 // машина в воде (js/sink.js): км/ч → px за кадр, метры → px; доли и секунды — как есть
 const CARWATER=(()=>{const w=DATA.vehicles.water||{},o={max:w.max_speed_kmh/3.6*DATA_PXM/60,drag:w.drag,frac:w.sink_fraction,time:w.sink_time_s,shore:w.sink_shore_m*DATA_PXM};
@@ -222,7 +245,7 @@ dcheck(t.list('wanted.by_stars').length>MAXSTARS,'locales: в <wanted> › by_st
 // ---------- ОБЪЕКТЫ-АССЕТЫ КАРТЫ (data/objects.json, экземпляры — CityMap objects[], код — js/objects.js) ----------
 // Размеры ассета — метры масштаба машин → px (× DATA_PXM); скорость сноса — км/ч → px/кадр; цвета света — [r,g,b].
 // parseObjAsset(raw, где, ошибка) разбирает и ассет из каталога, и его копию с переопределениями экземпляра (props).
-const OBJVIEW=(()=>{const v=DATA.objects.view||{},s=v.shadow||{};return{par:v.parallax_per_m??.006,sdx:s.dx??.22,sdy:s.dy??.32,sa:s.alpha??.22};})();
+const OBJVIEW=(()=>{const v=DATA.objects.view||{},s=v.shadow||{};return{par:v.parallax_per_m??.006,sa:s.alpha??.22};})();
 function parseObjAsset(A,w,bad=dcheck){
   const m=DATA_PXM,rgb=h=>{const n=parseInt(String(h).slice(1),16)||0;return[n>>16&255,n>>8&255,n&255];};
   const cols=A.colors||{},paint=(v,k)=>{if(v==null)return null;if(v[0]==='$'){bad(cols[v.slice(1)],w+' › '+k+': нет цвета «'+v.slice(1)+'» в colors');return cols[v.slice(1)]||'#ff00ff';}

@@ -2,15 +2,17 @@
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 //
 // Как звучит мотор:
-//  - обороты считаются по скорости: скорость делится на передачи (engine.gears), в каждой передаче обороты растут
-//    от ~45% до max_rpm (на высшей — до 85%), при переключении падают — слышно «вжж… вжж…»; под газом обороты чуть выше, на месте газ — перегазовка;
+//  - обороты и нагрузку считает физика (ptDrive в js/vehicles.js: мотор, автомат, передачи) — c.erpm и c.eload:
+//    под газом обороты растут до точки переключения, автомат включает следующую — обороты падают, слышно «вжж… вжж…»;
+//    пока идёт переключение и при сброшенном газе нагрузки нет — звук тише и глуше; трогание — обороты гидротрансформатора;
 //  - основной тон — частота вспышек в цилиндрах: обороты/60 × цилиндры/2 (4 цилиндра на холостых ~25 Гц, спорткар на отсечке ~400 Гц);
 //  - звучит петля вспышек (engRattle), записанная на 60 Гц и проигрываемая быстрее/медленнее по оборотам: у каждого цилиндра
 //    своя сила, у каждой вспышки — случайный разброс силы и момента, щелчок клапанов/впрыска и редкие пропуски.
 //    Чем больше rough, тем сильнее разброс — отсюда тарахтение дизеля и бурление V8; у гладкого V12 петля почти ровная;
 //  - фильтр открывается под нагрузкой (tone — насколько ярко); гул коленвала на октаву ниже; шум выхлопа/впуска;
 //  - пока игрок в своей машине, чужие моторы молчат — звук не накладывается;
-//  - у гусениц (танк) — ещё лязг траков, растущий со скоростью.
+//  - у гусениц (танк) — ещё лязг траков, растущий со скоростью;
+//  - большие машины и танк (vehicles.json › reverse_beep) задним ходом пищат «пик-пик» (updBeepers, ниже).
 // Голосов немного (engine_sound.voices): машина игрока и ближайшие машины с водителем. Голос закреплён за машиной,
 // пока она среди ближайших, — иначе звук бы прыгал.
 'use strict';
@@ -65,14 +67,9 @@ function engSetCar(v,c){
   if(!v.src||v.src.buffer!==buf){if(v.src){try{v.src.stop();}catch(_){}v.src.disconnect();}
     v.src=AC.createBufferSource();v.src.buffer=buf;v.src.loop=true;v.src.connect(v.oscG);v.src.start(AC.currentTime,Math.random()*buf.duration);}
 }
-// обороты машины c (об/мин) и нагрузка 0…1 — по скорости, передаче и газу
+// обороты машины c (об/мин) и нагрузка 0…1 — из физики (ptDrive); s — доля максимальной скорости (лязг гусениц)
 function engState(c){
-  const e=c.spec.engine,ca=Math.cos(c.a),sa=Math.sin(c.a),fw=c.vx*ca+c.vy*sa,thr=c.thr||0;
-  const s=clamp(Math.abs(fw)/c.spec.max,0,1),pos=s*e.gears,g=Math.min(e.gears-1,Math.floor(pos)),loc=pos-g;
-  let fr=(g===0?loc:.45+.55*loc)*(g===e.gears-1?.85:1);   // доля от холостых до max_rpm внутри передачи; на высшей — не до отсечки
-  const load=thr!==0&&(Math.abs(fw)<.3||Math.sign(thr)===Math.sign(fw))?Math.abs(thr):0;   // тормоз — не нагрузка
-  if(s<.06&&load>0)fr=Math.max(fr,.3*load);            // газ на месте: перегазовка
-  return{rpm:e.idle+(e.max-e.idle)*clamp(fr*(.88+.12*load),0,1),load,s};
+  return{rpm:c.erpm||c.spec.engine.idle,load:c.eload||0,s:clamp(Math.abs(fwdOf(c))/c.spec.max,0,1)};
 }
 // каждый кадр: on — идёт игра (не меню, не пауза, не большая карта)
 function updEngines(on){
@@ -95,7 +92,7 @@ function updEngines(on){
   for(const v of ENG_V){
     if(!v.car){v.amp.gain.setTargetAtTime(0,now,.05);v.lfoG.gain.setTargetAtTime(0,now,.05);continue;}
     const c=v.car,e=c.spec.engine,st=engState(c),mine=c===player.car;
-    v.rpm+=(st.rpm-v.rpm)*Math.min(1,dt*(st.rpm>v.rpm?7:5));   // обороты не скачут мгновенно, переключение — быстрый спад
+    v.rpm+=(st.rpm-v.rpm)*Math.min(1,dt*(st.rpm>v.rpm?12:9));   // сглаживание поверх физики: переключение — быстрый, но не мгновенный спад
     const f=v.rpm/60*e.cyl/2,crank=v.rpm/60;
     const dist=mine?1:clamp(1-Math.hypot(c.x-player.x,c.y-player.y)/ENGSND.range,0,1)**1.5*ENGSND.traffic;
     const base=e.vol*dist*(.5+.5*st.load)*(.75+.25*(v.rpm-e.idle)/(e.max-e.idle));
@@ -108,6 +105,40 @@ function updEngines(on){
     v.nG.gain.setTargetAtTime((.08+.3*st.load)*(.25+e.rough)*e.tone+(tracks?1.4*st.s:0),now,.05);
     if(v.pan.pan)v.pan.pan.setTargetAtTime(mine?0:clamp((c.x-player.x)/(ENGSND.range*.6),-.8,.8),now,.05);
   }
+}
+// «Пик-пик» задним ходом: пищит машина с spec.beep, пока включена задняя (c.gear −1, ptDrive) и с водителем;
+// начинает, когда покатилась назад, и не замолкает, пока задняя включена (стоит на задней — тоже пищит, как в жизни).
+// Писки расписаны в AudioContext заранее (ровный ритм, не зависит от кадров); громкость — по расстоянию, слышно и из своей машины.
+const BEEP_V=[];               // голоса: {car, osc, g (писк вкл/выкл), amp (расстояние), pan, next — когда следующий писк}
+function beepVoice(){
+  const v={car:null,next:0},b=ENGSND.beep,now=AC.currentTime;
+  v.osc=AC.createOscillator();v.osc.type='square';v.osc.frequency.value=b.hz;
+  v.lp=AC.createBiquadFilter();v.lp.type='lowpass';v.lp.frequency.value=b.hz*2.5;   // мягче голого квадрата — как пищалка за решёткой
+  v.g=AC.createGain();v.g.gain.value=0;v.amp=AC.createGain();v.amp.gain.value=0;
+  v.pan=AC.createStereoPanner?AC.createStereoPanner():AC.createGain();
+  v.osc.connect(v.lp);v.lp.connect(v.g);v.g.connect(v.amp);v.amp.connect(v.pan);v.pan.connect(engBus());v.osc.start(now);
+  return v;
+}
+function beepStop(v,now){v.car=null;v.g.gain.cancelScheduledValues(now);v.g.gain.setTargetAtTime(0,now,.01);}
+// каждый кадр, после моторов (updEngines): on — как там
+function updBeepers(on){
+  if(!AC||!on||state==='menu'||document.hidden){if(AC)for(const v of BEEP_V)if(v.car)beepStop(v,AC.currentTime);return;}
+  const b=ENGSND.beep,now=AC.currentTime,R2=b.range*b.range,back=.3*DATA_PXM/60,cand=[];   // назад быстрее 0.3 м/с — «покатилась»
+  for(const c of cars){if(!c.spec.beep)continue;
+    const run=!c.dead&&(c.driver||c===player.car)&&c.gear<0;
+    c.beeping=run&&(c.beeping||fwdOf(c)<-back);if(!c.beeping)continue;
+    const d2=(c.x-player.x)**2+(c.y-player.y)**2;if(c===player.car||d2<R2)cand.push([c===player.car?-1:d2,c]);}
+  cand.sort((a,b)=>a[0]-b[0]);
+  const want=new Set(cand.slice(0,b.voices).map(x=>x[1]));
+  for(const v of BEEP_V)if(v.car&&!want.has(v.car))beepStop(v,now);
+  for(const c of want)if(!BEEP_V.some(v=>v.car===c)){
+    let v=BEEP_V.find(v=>!v.car);if(!v){if(BEEP_V.length>=b.voices)continue;v=beepVoice();BEEP_V.push(v);}
+    v.car=c;v.g.gain.cancelScheduledValues(now);v.g.gain.setValueAtTime(0,now);v.next=now+.02;}
+  for(const v of BEEP_V){if(!v.car)continue;const c=v.car,mine=c===player.car;
+    while(v.next<now+.25){v.g.gain.setTargetAtTime(1,v.next,.003);v.g.gain.setTargetAtTime(0,v.next+b.on,.004);v.next+=b.on+b.off;}
+    const dist=mine?1:clamp(1-Math.hypot(c.x-player.x,c.y-player.y)/b.range,0,1)**1.5;
+    v.amp.gain.setTargetAtTime(b.vol*dist,now,.03);
+    if(v.pan.pan)v.pan.pan.setTargetAtTime(mine?0:clamp((c.x-player.x)/(b.range*.6),-.8,.8),now,.05);}
 }
 // браузер разрешает звук только после действия игрока: на первом нажатии создаём AudioContext (audio() в weapons.js)
 for(const ev of['keydown','pointerdown'])addEventListener(ev,()=>{try{audio();}catch(_){}},{once:true,capture:true});
