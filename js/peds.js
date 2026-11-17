@@ -54,13 +54,26 @@ function hurtPlayer(d,src){
   player.hp-=d;
   if(player.hp<=0){player.hp=0;state='dead';stateT=3.2;shake=10;}
 }
+// удар кулаком: человек, иначе машина (вмятина, урон fist.car_damage), иначе объект карты (fist.object_damage, как пуля); мимо — «вжух»
 function punch(){
   player.punch=.22;
-  const fx=player.x+Math.cos(player.a)*12,fy=player.y+Math.sin(player.a)*12;
+  const F=WEAPONS.fist,ca=Math.cos(player.a),sa=Math.sin(player.a),fx=player.x+ca*12,fy=player.y+sa*12;
   for(const p of peds)if(!p.dead&&Math.hypot(p.x-fx,p.y-fy)<20){
-    p.hp-=34;const vx=Math.cos(player.a)*3,vy=Math.sin(player.a)*3;
-    moveCircle(p,vx*4,vy*4,4.5);addWanted(.25);
+    p.hp-=F.dmg;const vx=ca*3,vy=sa*3;
+    moveCircle(p,vx*4,vy*4,4.5);addWanted(.25);sfxPunch('body');
     if(p.hp<=0)killPed(p,true,vx,vy);else if(p.gang)gangAlert(p.x,p.y,p.fac);else if(p.soldier){wantedAtLeast(1);soldierAlarm(p);}else{p.flee=6;p.fx=player.x;p.fy=player.y;panic(p.x,p.y,140);}
     return;
   }
+  for(const c of cars){if(heliAir(c)||c.sink)continue;
+    const cc=Math.cos(c.a),cs=Math.sin(c.a),lx=(fx-c.x)*cc+(fy-c.y)*cs,ly=-(fx-c.x)*cs+(fy-c.y)*cc;
+    if(Math.abs(lx)>=c.spec.w/2+6||Math.abs(ly)>=c.spec.h/2+6)continue;
+    damageCar(c,F.carDmg,true);sfxPunch('car');puff(fx,fy,'#cfd6dc',3,1.5,.2,2);
+    const m=.6/Math.sqrt(c.spec.mass||1);c.vx+=ca*m;c.vy+=sa*m;                        // лёгкий толчок кузова
+    if(c.police&&(c.driver==='ai'||c.copsOut))wantedAtLeast(1);if(c.gang)gangAlert(c.x,c.y,c.fac);
+    return;
+  }
+  if(MAPOBJ.length){let hit=null;const m=OBJ_MAXR+8;
+    objsIn(fx-m,fy-m,fx+m,fy+m,o=>{if(objSolid(o)&&objHitPt(o,fx,fy,6)){hit=o;return false;}});
+    if(hit){sfxPunch('obj');puff(fx,fy,'#bdb6a8',3,1.5,.2,2);if(!hit.broken)shootObject(hit,F.objDmg,player.a,true);return;}}
+  sfxSwing();
 }

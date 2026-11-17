@@ -190,7 +190,7 @@ const RBLK=(()=>{const b=LAW.roadblocks;if(!b)return null;const w='law.json › 
 // разброс (рад), радиус, в котором выстрел слышат и пугаются, патроны в найденном стволе
 const WEAPONS={};
 for(const[id,g]of Object.entries(DATA.weapons.weapons)){
-  WEAPONS[id]=g.melee?{label:t('weapons.'+id),melee:true}:{label:t('weapons.'+id),dmg:g.damage,carDmg:g.car_damage,rate:g.fire_interval,clip:g.clip,reload:g.reload,range:U(g.range),spread:g.spread,noise:g.noise,start:g.pickup_ammo,drop:g.drop_ammo??g.clip,dropCrim:g.drop_ammo_criminal??Math.ceil((g.drop_ammo??g.clip)/2),auto:!!g.auto,
+  WEAPONS[id]=g.melee?{label:t('weapons.'+id),melee:true,dmg:g.damage??34,carDmg:g.car_damage??0,objDmg:g.object_damage??0}:{label:t('weapons.'+id),dmg:g.damage,carDmg:g.car_damage,rate:g.fire_interval,clip:g.clip,reload:g.reload,range:U(g.range),spread:g.spread,noise:g.noise,start:g.pickup_ammo,drop:g.drop_ammo??g.clip,dropCrim:g.drop_ammo_criminal??Math.ceil((g.drop_ammo??g.clip)/2),auto:!!g.auto,
     pellets:g.pellets||1,step:(g.pellet_step_deg||0)*PI/180,falloff:!!g.falloff,   // дробовик: веер из pellets дробин через step рад, урон падает до нуля к range
     npc:g.npc?{dmg:g.npc.damage_mult,burst:g.npc.burst||null,pause:g.npc.pause_mult||1}:null};
   if(!g.melee)nums(WEAPONS[id],['dmg','carDmg','rate','clip','reload','range','spread','noise','start'],'weapons.json › '+id);}

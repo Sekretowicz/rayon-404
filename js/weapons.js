@@ -116,6 +116,54 @@ function sfxCrash(vol=1,k=.5){
       noiseHit(t0+.03+R()*.25,.05+R()*.06,'bandpass',4500+R()*3500,4000,9,.12+R()*.15,out);
   }catch(_){}
 }
+// ---------- рукопашная и сбитые люди ----------
+// взмах кулаком мимо: короткий «вжух» воздуха
+function sfxSwing(vol=1){
+  try{audio();const t0=AC.currentTime+.005,out=AC.createGain();out.gain.value=vol;out.connect(AC.destination);
+    noiseHit(t0,.13,'bandpass',600+R()*200,2400+R()*600,1.4,.22,out);
+  }catch(_){}
+}
+// удар кулаком: what — 'body' (по человеку: шлепок и глухой удар), 'car' (по кузову: гулкая жесть), 'obj' (по столбу: звонкий металл/бетон)
+function sfxPunch(what='body',vol=1){
+  try{audio();const t0=AC.currentTime+.005,out=crunchOut(vol);
+    noiseHit(t0,.1,'bandpass',700,1600,1,.25,out);                         // взмах перед ударом
+    const t1=t0+.035;
+    if(what==='body'){
+      noiseHit(t1,.035,'highpass',2600+R()*800,2600,.8,.75,out);          // шлепок по коже
+      toneHit(t1,.14,'sine',150+R()*30,48,1.1,out);                        // глухой удар в тело
+      noiseHit(t1,.09,'lowpass',900,180,.9,.9,out);                        // мясистый «тук»
+    }else if(what==='car'){
+      toneHit(t1,.22,'sine',95+R()*20,55,1,out);                           // вмятина: гулкий кузов
+      noiseHit(t1,.14,'bandpass',700+R()*300,420,4,.6,out);                // жесть дрожит
+      toneHit(t1,.12,'triangle',330+R()*60,210,.18,out);
+      noiseHit(t1,.03,'highpass',3000,3000,.8,.3,out);                     // костяшки по краске
+    }else{
+      toneHit(t1,.3,'triangle',520+R()*120,470,.3,out);                    // столб звенит
+      noiseHit(t1,.18,'bandpass',1500+R()*500,1200,10,.35,out);
+      toneHit(t1,.08,'sine',130,60,.7,out);                                // удар
+      noiseHit(t1,.04,'highpass',2800,2800,.8,.35,out);
+    }
+  }catch(_){}
+}
+// машина сбила человека: глухой удар тела о капот, хруст, тело катится по асфальту; k — сила 0…1
+function sfxPedHit(vol=1,k=.5){
+  try{audio();const t0=AC.currentTime+.005,out=crunchOut(vol*(.55+k*.45));
+    toneHit(t0,.2+k*.12,'sine',120+R()*25,38,1.3,out);                    // тело в капот
+    noiseHit(t0,.1,'lowpass',1400,200,.9,1.1,out);                          // мягкий удар
+    noiseHit(t0,.06,'bandpass',800+R()*300,500,3,.5,out);                  // капот прогнулся
+    if(k>.3)for(let i=0;i<3;i++)noiseHit(t0+.01+R()*.04,.025,'highpass',2200+R()*1500,2200,1.5,.25+k*.2,out);   // хруст
+    const t2=t0+.18+R()*.08;                                                // упал и катится
+    noiseHit(t2,.12,'lowpass',700,150,.8,.55,out);
+    toneHit(t2,.1,'sine',90,40,.5,out);
+    noiseHit(t2+.12,.25+k*.2,'bandpass',500,250,1.2,.18,out);
+  }catch(_){}
+}
+// сбитый машиной c человек в (x,y): громкость по расстоянию, не чаще раза в 0.12 с на машину
+function pedHitSfx(c,x,y){
+  const now=performance.now()/1000;if(now<(c.pedHitT||0))return;c.pedHitT=now+.12;
+  const sp=Math.hypot(c.vx,c.vy),k=clamp((sp-1.5)/8,0,1),vol=sfxVol(x,y,900,.05)*(c===player.car?1:.8);
+  if(sfxChannel('pedHit',c,vol,.08))sfxPedHit(vol,k);
+}
 // удар машины c в точке (x,y) с силой imp (порог урона 1.6): машина, трущаяся о стену, не трещит каждый кадр
 function carCrashSfx(c,x,y,imp){
   const now=performance.now()/1000;if(now<(c.crashT||0))return;c.crashT=now+.35;
