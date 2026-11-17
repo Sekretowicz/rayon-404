@@ -24,7 +24,7 @@ function spawnRoadPos(minD,maxD,cx=player.x,cy=player.y,away=0){
 }
 function spawnCar(minD,maxD,police,force,at){
   const p=at?spawnRoadPos(minD,maxD,at.x,at.y,at.away):spawnRoadPos(minD,maxD);if(!p)return null;
-  const type=force?force:police?lawType():pickWeighted(TRAFFIC.civilian_cars);
+  const type=force?force:police?lawType():pickWeighted(trafficWeights());
   const c=makeCar(type,p.x,p.y,p.a,'ai');c.e=p.e;c.dir=p.dir;buildCarPath(c,EDGES[p.e].lane[p.dir>0?0:1][p.i].s+36,false);c.routeOk=true;
   const sp=police?3.4:2.1;c.vx=Math.cos(c.a)*sp;c.vy=Math.sin(c.a)*sp;
   cars.push(c);return c;

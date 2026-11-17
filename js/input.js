@@ -29,7 +29,7 @@ function toggleMission(){
   if(vig)return toggleVig();
   if(jobActive())return toggleJob();
   const c=player.car;
-  if(c&&c.type==='taxi')return toggleTaxi();
+  if(isTaxiCar(c))return toggleTaxi();
   if(isPatrolCar(c))return toggleVig();
   if(isAmbulance(c)||isFireTruck(c))return toggleJob();
   toast(t('toast.no_mission'),'#ccc',1.6);

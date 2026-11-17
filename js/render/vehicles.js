@@ -466,6 +466,30 @@ function drawMafiaCar(c,w,h){   // машина мафии: тот же лиму
   ctx.fillStyle=shade(c.col2,.15);ctx.fillRect(-w/2+2.6,-1.4,1.4,2.8);                                         // золотой значок на крышке багажника
   if(c.gang&&c.crew>0){ctx.fillStyle='rgba(255,170,60,.55)';ctx.beginPath();ctx.arc(-w/2+20,h/2-5,.9,0,7);ctx.fill();}   // огонёк сигары за тонировкой — внутри сидят
 }
+// неон под днищем (vehicles.json › neon): два мягких слоя за кузовом, пульсирует; ночью ещё и светит на асфальт (carNightLights)
+function neonGlow(c,w,h){
+  if(c.dead||!c.spec.neon)return;
+  const p=.5+Math.sin(time*3.2)*.5;
+  ctx.fillStyle=c.spec.neon;
+  ctx.globalAlpha=.1+p*.07;rr(-w/2-6,-h/2-6,w+12,h+12,10);ctx.fill();
+  ctx.globalAlpha=.26+p*.14;rr(-w/2-2.5,-h/2-2.5,w+5,h+5,7);ctx.fill();
+  ctx.globalAlpha=1;
+}
+// такси люкс — награда за пассажиров: лимузин с золотым хромом, шашечки по бортам, световой короб с короной на крыше
+// (тусклый, когда занято), неон под днищем
+function drawTaxiLuxCar(c,w,h){
+  neonGlow(c,w,h);
+  drawLuxCar(c,w,h,{chrome:'#e3c56f',badge:'#ffe7a0'});
+  if(c.dead)return;
+  const hoodE=w/2-16,wsE=hoodE-5,roofE=-w/2+13,rwE=roofE-4,dk=lum(c.col)>.55?'#111114':'#f4f4f4';
+  const n=Math.floor((hoodE-rwE-2)/2.4),x0=rwE+1+(hoodE-rwE-2-n*2.4)/2;
+  for(let i=0;i<n;i++){ctx.fillStyle=i%2?c.col2:dk;ctx.fillRect(x0+i*2.4,-h/2+.1,2.4,1.3);ctx.fillRect(x0+i*2.4,h/2-1.4,2.4,1.3);}   // шашечки по бортам
+  const sx=roofE+(wsE-roofE)*.76,lit=!c.busy;
+  ctx.fillStyle='#1a1a1d';rr(sx-3.2,-6,6.4,12,1.2);ctx.fill();
+  ctx.fillStyle=lit?'#fff3a0':'#6b5d20';ctx.fillRect(sx-2.4,-5.2,4.8,10.4);
+  ctx.fillStyle=lit?'#c99a1e':'#3d3414';ctx.beginPath();                                        // корона
+  ctx.moveTo(sx-1.4,-2.6);ctx.lineTo(sx+1.6,-2.6);ctx.lineTo(sx+.4,-1.3);ctx.lineTo(sx+1.6,0);ctx.lineTo(sx+.4,1.3);ctx.lineTo(sx+1.6,2.6);ctx.lineTo(sx-1.4,2.6);ctx.fill();
+}
 // пожарная автоцистерна с лафетным стволом: кабина-«бескапотник» (крыша — вторичный цвет) с «01» и балкой мигалок,
 // цистерна с люком и мостиком, катушки рукавов на корме; ствол смотрит на c.nz (угол от «вперёд»), см. water.js
 function drawFireCar(c,w,h){
@@ -659,4 +683,4 @@ function drawRestomodCar(c,w,h){
   if(st){if(c.stTilt===undefined)c.stTilt=(Math.random()-.5)*.7;
     ctx.save();ctx.translate((hoodE+fx-3.4)/2+.2,0);ctx.rotate(PI/2+c.stTilt);ctx.drawImage(st,-5.8,-5.8,11.6,11.6);ctx.restore();}
 }
-const CAR_DRAW={sedan:drawSedanCar,restomod:drawRestomodCar,ambulance:drawAmbulanceCar,wagon:(c,w,h)=>drawSedanCar(c,w,h,{wagon:true}),coupe:drawCoupeCar,police:drawPoliceCar,taxi:drawTaxiCar,sport:drawSportCar,van:drawVanCar,swat:drawSwatCar,utility:drawUtilityCar,post:(c,w,h)=>drawVanCar(c,w,h,{post:true}),cash:(c,w,h)=>drawSwatCar(c,w,h,{cash:true}),fbi:drawFbiCar,army:drawArmyCar,jeep:drawJeepCar,offroad:(c,w,h)=>drawJeepCar(c,w,h,true),gang:drawGangCar,lux:drawLuxCar,mafia:drawMafiaCar,fire:drawFireCar,tank:drawTankCar,heli:drawHeliCar};
+const CAR_DRAW={sedan:drawSedanCar,restomod:drawRestomodCar,ambulance:drawAmbulanceCar,wagon:(c,w,h)=>drawSedanCar(c,w,h,{wagon:true}),coupe:drawCoupeCar,police:drawPoliceCar,taxi:drawTaxiCar,sport:drawSportCar,van:drawVanCar,swat:drawSwatCar,utility:drawUtilityCar,post:(c,w,h)=>drawVanCar(c,w,h,{post:true}),cash:(c,w,h)=>drawSwatCar(c,w,h,{cash:true}),fbi:drawFbiCar,army:drawArmyCar,jeep:drawJeepCar,offroad:(c,w,h)=>drawJeepCar(c,w,h,true),gang:drawGangCar,lux:drawLuxCar,mafia:drawMafiaCar,taxi_lux:drawTaxiLuxCar,fire:drawFireCar,tank:drawTankCar,heli:drawHeliCar};

@@ -50,7 +50,8 @@
 | `drawSportCar(c,w,h,{stripes:false})` | спорткар; без полос — основа бандитской машины |
 | `drawVanCar(c,w,h,{post:true})` | фургон; `post` — почтовый |
 | `drawSwatCar(c,w,h,{cash:true})` | броневик; `cash` — инкассатор |
-| `drawLuxCar(c,w,h,{chrome,badge,blackout,roof})` | лимузин; так сделан мафиозный |
+| `drawLuxCar(c,w,h,{chrome,badge,blackout,roof})` | лимузин; так сделаны мафиозный и такси люкс |
+| `neonGlow(c,w,h)` | неон под днищем цветом `vehicles.json › neon` — вызвать первым, до кузова (так сделано такси люкс); свет ночью добавляет `carNightLights` сам |
 | `drawJeepCar(c,w,h,civ)` | армейский / гражданский джип |
 | `deadShell(w,h,r)` | разбитый кузов |
 | `rectLights(w,h)`, `carLights(w,h)` | фары и фонари по углам |

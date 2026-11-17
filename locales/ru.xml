@@ -82,6 +82,7 @@
     <s id="heli">Ударный вертолёт</s>
     <s id="ambulance">Скорая помощь</s>
     <s id="restomod">Рестомод</s>
+    <s id="taxi_lux">Такси Люкс</s>
   </cars>
 
   <car_roles>
@@ -108,6 +109,7 @@
     <s id="heli">Армия · военная часть · F — посадка · ЛКМ — пушка</s>
     <s id="ambulance">Медики · миссии парамедика (Tab)</s>
     <s id="restomod">Гражданский · классика с наклейкой</s>
+    <s id="taxi_lux">Такси · люкс · смена на Tab</s>
   </car_roles>
 
   <weapons>
@@ -188,6 +190,7 @@
     <s id="repaint_cancelled">Покраска прервана — деньги вернули</s>
     <s id="repaint_drive_in">Мастерская: заезжай внутрь и остановись</s>
     <s id="repaint_refused">Мастерская: служебные машины не обслуживаем</s>
+    <s id="tires_held">Шины выдержали!</s>
   </toast>
 
   <taxi>
@@ -234,6 +237,8 @@
     <s id="drop_pin">Высадка</s>
     <s id="client_marker">КЛИЕНТ</s>
     <s id="client_pin">Клиент</s>
+    <s id="progress">пассажиров {n}/{m}</s>
+    <s id="unlocked">{n} пассажиров! Теперь по городу ездят «{car}»</s>
   </taxi>
 
   <patrol>

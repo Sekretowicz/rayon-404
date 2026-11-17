@@ -65,12 +65,15 @@ function resetRoadblocks(){cars=cars.filter(c=>!c.rb||c===player.car);peds=peds.
 function updRoadblocks(){
   if(!RBLK)return;
   const s=stars();
-  // шипы: пробивают шины всем, кто по ним проехал
+  // шипы: пробивают шины всем, кто по ним проехал (кроме гусениц и непробиваемых шин)
   for(const rb of roadblocks){const sp=rb.spikes;if(!sp)continue;
     for(const c of cars){if(c.flat||c.spec.tracks||c.dead||Math.hypot(c.vx,c.vy)<.6)continue;
       const dx=c.x-sp.x,dy=c.y-sp.y,al=dx*rb.tx+dy*rb.ty,ac=dx*-rb.ty+dy*rb.tx,da=c.a-Math.atan2(rb.ty,rb.tx);
       const ext=c.spec.w/2*Math.abs(Math.cos(da))+c.spec.h/2*Math.abs(Math.sin(da));
-      if(Math.abs(al)<ext+3&&Math.abs(ac)<sp.len){c.flat=true;puff(c.x,c.y,'#cfcfcf',8,3,.5,4);
+      if(Math.abs(al)<ext+3&&Math.abs(ac)<sp.len){
+        if(c.spec.bpTires){if(c.spiked!==rb){c.spiked=rb;puff(c.x,c.y,'#ffd27a',6,3,.35,2);   // непробиваемые шины (vehicles.json › bulletproof_tires): только искры
+          if(c===player.car)toast(t('toast.tires_held'),'#ffe27a',1.6);}continue;}
+        c.flat=true;puff(c.x,c.y,'#cfcfcf',8,3,.5,4);
         if(c===player.car){toast(t('toast.tires_popped'),'#ff8a3a',2);shake=Math.max(shake,6);}}}}
   for(const rb of roadblocks){
     if(rb.done)continue;

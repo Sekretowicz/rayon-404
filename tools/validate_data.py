@@ -106,6 +106,9 @@ def cross_refs(d):
     for t in d["traffic"].get("civilian_cars", {}):
         if t not in veh:
             err.append(f"traffic.json › civilian_cars: нет машины «{t}»")
+    for vid, v in veh.items():
+        if v.get("unlock") and not d["traffic"].get("civilian_cars", {}).get(vid):
+            err.append(f"vehicles.json › {vid} › unlock: машины нет в traffic.json › civilian_cars — открывать нечего")
     for f in d["traffic"].get("street_gangs", {}).get("factions", {}):
         if f not in gangs:
             err.append(f"traffic.json › street_gangs: нет банды «{f}»")
