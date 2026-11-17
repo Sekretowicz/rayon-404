@@ -31,10 +31,10 @@
       "handling": { "brake": 0.3, "turn": 0.05, "grip": 0.82, "steer": 1 }
     },
     "wagon": {
-      "length_m": 4.7, "width_m": 2.0, "mass_kg": 1350, "health": 105, "max_speed_kmh": 92, "seats": 4,
+      "length_m": 4.7, "width_m": 2.0, "mass_kg": 1280, "health": 100, "max_speed_kmh": 95, "seats": 4,
       "colors": "faded", "steal_bonus": 0,
-      "engine": { "idle_rpm": 700, "max_rpm": 5500, "power_hp": 150, "torque_nm": 240, "gears": 4, "drive": "fwd", "shift_s": 0.5, "cylinders": 4, "tone": 0.75, "rough": 0.18, "volume": 0.8 },
-      "handling": { "brake": 0.3, "turn": 0.048, "grip": 0.82, "steer": 1 }
+      "engine": { "idle_rpm": 750, "max_rpm": 6000, "power_hp": 120, "torque_nm": 170, "gears": 4, "drive": "fwd", "shift_s": 0.45, "cylinders": 4, "tone": 0.8, "rough": 0.15, "volume": 0.8 },
+      "handling": { "brake": 0.3, "turn": 0.05, "grip": 0.82, "steer": 1 }
     },
     "coupe": {
       "length_m": 4.3, "width_m": 2.0, "mass_kg": 1280, "health": 90, "max_speed_kmh": 118, "seats": 2,
