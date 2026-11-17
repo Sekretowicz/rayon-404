@@ -68,7 +68,6 @@ function punch(){
     const cc=Math.cos(c.a),cs=Math.sin(c.a),lx=(fx-c.x)*cc+(fy-c.y)*cs,ly=-(fx-c.x)*cs+(fy-c.y)*cc;
     if(Math.abs(lx)>=c.spec.w/2+6||Math.abs(ly)>=c.spec.h/2+6)continue;
     damageCar(c,F.carDmg,true);sfxPunch('car');puff(fx,fy,'#cfd6dc',3,1.5,.2,2);
-    const m=.6/Math.sqrt(c.spec.mass||1);c.vx+=ca*m;c.vy+=sa*m;                        // лёгкий толчок кузова
     if(c.police&&(c.driver==='ai'||c.copsOut))wantedAtLeast(1);if(c.gang)gangAlert(c.x,c.y,c.fac);
     return;
   }
