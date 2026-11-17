@@ -4,7 +4,7 @@
 // ---------- СТРЕЛЬБА ----------
 let tracers=[],items=[];                            // items: {x,y,kind:'gun'|'ammo'|'med'|'armor'|'star',gun,n} — ствол или коробка патронов на земле
 const mouse={x:0,y:0,t:-1e9};                       // курсор (экран) и время последнего движения
-const mouseAim=()=>!isCoarse()&&performance.now()-mouse.t<4000&&(!mouseMode()||mouse.alt||!!player.car);   // мышь недавно двигалась — целимся ею, иначе автонаведение; в режиме мыши пешком — только с ПКМ
+const mouseAim=()=>!isCoarse()&&performance.now()-mouse.t<4000;   // мышь недавно двигалась — целимся ею, иначе автонаведение
 const mouseWorld=()=>[cam.x+(mouse.x-VW/2)/cam.z,cam.y+(mouse.y-VH/2)/cam.z];
 const longGun=id=>id==='rifle'||id==='shotgun';      // держат обеими руками, дуло дальше
 const bulletWall=(x,y)=>maskAt(x,y)!==2&&solidPt(x,y);   // над водой пули летят

@@ -11,7 +11,6 @@
 // свободное место (до land_search_m) и садится; после касания игрок выходит, винт останавливается (spool_down_s).
 // Пушка под носом не поворачивается: ЛКМ / Пробел / кнопка ОГОНЬ — очередь прямо по курсу.
 // Q / E — крен: полёт боком влево / вправо, курс не меняется, корпус на рисунке наклоняется (c.bank −1..1).
-// Экспериментальный режим камеры (мыши, V): вертолёт поворачивается носом к курсору, A / D — крен, W / S — вперёд / назад.
 // Ракеты — альтернативный огонь (ПКМ / X / кнопка РАКЕТЫ): по очереди с левого и правого крыла, по курсу, рвутся о цель
 // или в конце пути (взрыв как у снаряда танка — blast). На подвесках heli.rockets.ammo (c.rk), пока не стреляешь — заряжаются.
 // Вертолёт годится и для патруля (Tab): isPatrolCar в missions/patrol.js.
@@ -59,7 +58,7 @@ function heliKey(c){
 function heliPhysics(c,thr,steer,k){
   const H=c.spec.heli,s=c.spec,pilot=c===player.car&&state==='play'&&!c.dead;
   c.alt=c.alt||0;c.rpm=c.rpm||0;c.rot=c.rot||0;
-  if(pilot&&!c.flown){c.flown=true;c.landing=false;toast(t(mouseMode()?'toast.heli_controls_mouse':'toast.heli_controls'),'#ffd23a',4);if(c.rpm<.05)sfxHeliStart();}
+  if(pilot&&!c.flown){c.flown=true;c.landing=false;toast(t('toast.heli_controls'),'#ffd23a',4);if(c.rpm<.05)sfxHeliStart();}
   if(!pilot)c.flown=false;
   // винт: раскручивается, пока игрок внутри; после посадки (и у брошенного) — выбег
   const spin=pilot&&!(c.landing&&c.alt<=0);
@@ -75,8 +74,7 @@ function heliPhysics(c,thr,steer,k){
     if(c.alt<=0&&c.landing){c.landing=false;c.pad=null;c.vx=c.vy=0;sfxHeliTouch();if(pilot)toggleCar();}   // коснулся — игрок выходит
   }else if(c.rpm>=.97)c.alt=Math.min(1,c.alt+dt/H.climb);
   const air=heliAir(c),ca=Math.cos(c.a),sa=Math.sin(c.a);
-  const mm=pilot&&mouseMode(),side=mm?steer:0;                                   // режим мыши: A / D — тоже крен (поворот — за курсором)
-  const roll=pilot&&air&&!c.landing?clamp((keys.KeyE?1:0)-(keys.KeyQ?1:0)+side,-1,1):0;   // Q — влево, E — вправо
+  const roll=pilot&&air&&!c.landing?clamp((keys.KeyE?1:0)-(keys.KeyQ?1:0),-1,1):0;   // Q — влево, E — вправо
   c.bank=(c.bank||0)+(roll-(c.bank||0))*Math.min(1,dt*5);                          // наклон корпуса догоняет крен
   if(air&&!c.dead){
     if(c.landing&&c.pad){                                                          // сам перелетает на место посадки
@@ -84,8 +82,6 @@ function heliPhysics(c,thr,steer,k){
       c.vx+=(dx/d*v-c.vx)*Math.min(1,.06*k);c.vy+=(dy/d*v-c.vy)*Math.min(1,.06*k);
       if(d<8){c.vx*=.5;c.vy*=.5;}}
     else if(pilot){
-      if(mm){const[wx,wy]=mouseWorld();                                           // режим мыши: нос — к курсору
-        if(Math.hypot(wx-c.x,wy-c.y)>40)steer=clamp(angDiff(Math.atan2(wy-c.y,wx-c.x),c.a)*3,-1,1);else steer=0;}
       c.st=(c.st||0)+(steer-(c.st||0))*Math.min(1,s.steer*k);                    // рысканье с инерцией
       c.a+=c.st*s.turn*k;
       let fw=c.vx*ca+c.vy*sa,lt=-c.vx*sa+c.vy*ca;

@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://gorodok.local/data/schemas/camera.schema.json",
-  "title": "Камера и режим управления мышью (data/camera.json)",
+  "title": "Камера и прицел (data/camera.json)",
   "type": "object",
-  "required": ["presets", "mouse_move", "auto_zoom"],
+  "required": ["presets", "mouse_move"],
   "properties": {
     "$schema": { "type": "string" },
     "presets": {
-      "description": "Режимы камеры по V: множитель масштаба (больше 1 — ближе). Четвёртый режим — экспериментальный (mouse_move, auto_zoom)",
+      "description": "Режимы камеры по V: множитель масштаба (больше 1 — ближе)",
       "type": "object",
       "required": ["near", "mid", "far"],
       "properties": {
@@ -18,29 +18,11 @@
       "additionalProperties": false
     },
     "mouse_move": {
-      "description": "Экспериментальный режим камеры (V): W — к курсору, S — от него, A/D — вбок",
+      "description": "Прицел на ПКМ: W — к курсору, S — от него, A/D — вбок",
       "type": "object",
       "required": ["dead_zone_px"],
       "properties": {
         "dead_zone_px": { "type": "number", "minimum": 0, "description": "курсор ближе к игроку (px экрана) — направление не меняется" }
-      },
-      "additionalProperties": false
-    },
-    "auto_zoom": {
-      "description": "Автоприближение в режиме мыши: множители к обычному масштабу (больше 1 — ближе)",
-      "type": "object",
-      "required": ["stand", "walk", "stand_delay_s", "ease_s", "car_slow", "car_fast", "car_fast_kmh", "attacker_hold_s", "attacker_margin", "attacker_min_zoom"],
-      "properties": {
-        "stand": { "type": "number", "exclusiveMinimum": 0, "description": "игрок стоит" },
-        "walk": { "type": "number", "exclusiveMinimum": 0, "description": "игрок идёт" },
-        "stand_delay_s": { "type": "number", "minimum": 0, "description": "сколько стоять, прежде чем камера начнёт приближаться" },
-        "ease_s": { "type": "number", "exclusiveMinimum": 0, "description": "плавность смены масштаба (постоянная времени, с)" },
-        "car_slow": { "type": "number", "exclusiveMinimum": 0, "description": "машина стоит" },
-        "car_fast": { "type": "number", "exclusiveMinimum": 0, "description": "машина едет car_fast_kmh и быстрее" },
-        "car_fast_kmh": { "type": "number", "exclusiveMinimum": 0 },
-        "attacker_hold_s": { "type": "number", "minimum": 0, "description": "сколько секунд после попадания камера показывает стрелка" },
-        "attacker_margin": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "доля полуэкрана, в которую вписывается стрелок" },
-        "attacker_min_zoom": { "type": "number", "exclusiveMinimum": 0, "description": "дальше этого масштаба камера ради стрелка не отдаляется" }
       },
       "additionalProperties": false
     }
