@@ -128,11 +128,11 @@
         },
         "engine": {
           "type": "object", "description": "Мотор и автоматическая коробка (разгон — js/vehicles.js, ptDrive) и его звук (синтез в js/engine.js: частота — обороты × цилиндры / 2). Обязателен у всех, кроме вертолёта",
-          "required": ["idle_rpm", "max_rpm", "power_kw", "torque_nm", "gears", "drive", "shift_s", "cylinders", "tone", "rough", "volume"],
+          "required": ["idle_rpm", "max_rpm", "power_hp", "torque_nm", "gears", "drive", "shift_s", "cylinders", "tone", "rough", "volume"],
           "properties": {
             "idle_rpm": { "type": "number", "exclusiveMinimum": 0, "description": "Холостые обороты, об/мин" },
             "max_rpm": { "type": "number", "exclusiveMinimum": 0, "description": "Обороты переключения при полном газе (отсечка — на 3% выше), об/мин (дизель ~3000–4000, спорткар 8000+)" },
-            "power_kw": { "type": "number", "exclusiveMinimum": 0, "description": "Наибольшая мощность, кВт (1 кВт ≈ 1.36 л.с.): потолок тяги на высоких оборотах" },
+            "power_hp": { "type": "number", "exclusiveMinimum": 0, "description": "Наибольшая мощность, л.с. (метрические, 1 л.с. = 0.7355 кВт): потолок тяги на высоких оборотах" },
             "torque_nm": { "type": "number", "exclusiveMinimum": 0, "description": "Наибольший крутящий момент, Н·м: тяга на средних оборотах; на холостых — доля powertrain.torque_at_idle" },
             "drive": { "enum": ["fwd", "rwd", "awd", "tracks"], "description": "Привод: передний, задний, полный, гусеницы — сколько тяги держат шины (powertrain.traction_g)" },
             "shift_s": { "type": "number", "minimum": 0, "description": "Сколько длится переключение вверх (тяги нет): старый автомат ~0.5, робот спорткара ~0.1" },

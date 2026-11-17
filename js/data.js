@@ -55,10 +55,11 @@ for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{}
     dcheck(Object.keys(s.variants).length>0,w+' › variants: пусто');}
   // мотор и автомат (разгон — ptDrive в js/vehicles.js, звук — js/engine.js); у вертолёта записи нет — звук как у седана, разгон свой (heli.js)
   const en=v.engine;
-  s.engine=en?{idle:en.idle_rpm,max:en.max_rpm,kw:en.power_kw,nm:en.torque_nm,gears:en.gears,shift:en.shift_s,cyl:en.cylinders,tone:en.tone,rough:en.rough,vol:en.volume}
-    :{idle:750,max:6000,kw:90,nm:170,gears:4,shift:.45,cyl:4,tone:.8,rough:.15,vol:.8};
+  s.engine=en?{idle:en.idle_rpm,max:en.max_rpm,hp:en.power_hp,nm:en.torque_nm,gears:en.gears,shift:en.shift_s,cyl:en.cylinders,tone:en.tone,rough:en.rough,vol:en.volume}
+    :{idle:750,max:6000,hp:120,nm:170,gears:4,shift:.45,cyl:4,tone:.8,rough:.15,vol:.8};
   nums(s.engine,Object.keys(s.engine),w+' › engine');dcheck(s.engine.max>s.engine.idle,w+' › engine: max_rpm должно быть больше idle_rpm');
-  s.engine.drive=en?en.drive:'fwd';dcheck(s.engine.drive in PT.traction,w+' › engine › drive: fwd, rwd, awd или tracks');
+  s.engine.drive=en?en.drive:'fwd';s.engine.kw=s.engine.hp*.7355;   // л.с. → кВт для расчёта тяги
+  dcheck(s.engine.drive in PT.traction,w+' › engine › drive: fwd, rwd, awd или tracks');
   if(v.heli)nums(s,['acc','coast'],w+' › handling');else ptGearbox(s,s.engine,v);
   const wc=v.water_cannon;   // лафетный ствол пожарной машины: метры → px, градусы → рад
   if(wc){s.water={range:wc.range_m*DATA_PXM,min:wc.min_range_m*DATA_PXM,arc:wc.arc_deg*PI/180,turn:wc.turn_speed,carPush:wc.car_push,pedPush:wc.ped_push,ext:wc.extinguish_s};
