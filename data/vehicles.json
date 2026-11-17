@@ -12,7 +12,8 @@
     "restomod": [["#7fc8b0", "#f1ead8"], ["#c8102e", "#f1ead8"], ["#7fb8d9", "#f2f0e6"], ["#e8b923", "#1a1a1d"], ["#1f5c3d", "#e8dcc0"], ["#f1ead8", "#7a1f2b"], ["#1a1a1d", "#c9ccd2"], ["#e67e22", "#f1ead8"], ["#5a3d8a", "#f1ead8"], ["#d98aa6", "#f2f0e6"]]
   },
   "instant_explode_overkill": 0.5,
-  "engine_sound": { "voices": 4, "range_m": 70, "volume": 0.18, "traffic_volume": 0.45 },
+  "engine_sound": { "voices": 4, "range_m": 70, "volume": 0.18, "traffic_volume": 0.45,
+    "reverse_beep": { "hz": 1150, "on_s": 0.45, "off_s": 0.45, "volume": 0.5, "voices": 3, "range_m": 60 } },
   "powertrain": {
     "efficiency": 0.85, "top_gear_rpm": 0.95, "governor": 0.04, "gear_spread": 0.66, "reverse_ratio": 1.1,
     "torque_at_idle": 0.65, "torque_peak_at": 0.35, "launch_rpm": 0.4,
@@ -82,7 +83,7 @@
     },
     "utility": {
       "length_m": 7, "width_m": 2.4, "mass_kg": 3400, "health": 220, "max_speed_kmh": 80, "seats": 4,
-      "colors": [["#ee7d1c", "#7d8288"], ["#f08a24", "#8a8f86"]], "steal_bonus": 60,
+      "colors": [["#ee7d1c", "#7d8288"], ["#f08a24", "#8a8f86"]], "steal_bonus": 60, "reverse_beep": true,
       "engine": { "idle_rpm": 600, "max_rpm": 2800, "power_hp": 165, "torque_nm": 650, "gears": 6, "drive": "rwd", "shift_s": 0.6, "cylinders": 6, "tone": 0.55, "rough": 0.45, "volume": 1.15 },
       "handling": { "brake": 0.18, "turn": 0.037, "grip": 0.86, "steer": 0.15 },
       "variants": { "flatbed": { "weight": 3 }, "dump": { "weight": 2 }, "garbage": { "weight": 3 }, "lift": { "weight": 2 } }
@@ -142,7 +143,7 @@
     },
     "army": {
       "length_m": 8.0, "width_m": 2.8, "mass_kg": 4200, "health": 320, "max_speed_kmh": 91, "seats": 8,
-      "colors": [["#55613a", "#3a3226"]], "steal_bonus": 250,
+      "colors": [["#55613a", "#3a3226"]], "steal_bonus": 250, "reverse_beep": true,
       "engine": { "idle_rpm": 600, "max_rpm": 3200, "power_hp": 220, "torque_nm": 850, "gears": 5, "drive": "awd", "shift_s": 0.6, "cylinders": 6, "tone": 0.5, "rough": 0.5, "volume": 1.2 },
       "handling": { "brake": 0.15, "turn": 0.034, "grip": 0.9, "steer": 0.1 }
     },
@@ -160,14 +161,14 @@
     },
     "fire": {
       "length_m": 7.5, "width_m": 2.5, "mass_kg": 3600, "health": 280, "max_speed_kmh": 90, "seats": 4,
-      "colors": [["#c8161d", "#f1f1ee"]], "steal_bonus": 200,
+      "colors": [["#c8161d", "#f1f1ee"]], "steal_bonus": 200, "reverse_beep": true,
       "engine": { "idle_rpm": 550, "max_rpm": 2500, "power_hp": 285, "torque_nm": 1200, "gears": 6, "drive": "rwd", "shift_s": 0.6, "cylinders": 6, "tone": 0.5, "rough": 0.4, "volume": 1.3 },
       "handling": { "brake": 0.17, "turn": 0.036, "grip": 0.89, "steer": 0.15 },
       "water_cannon": { "range_m": 18, "min_range_m": 4, "arc_deg": 140, "turn_speed": 4, "car_push": 0.012, "ped_push": 0.6, "extinguish_s": 1.2 }
     },
     "tank": {
       "length_m": 7.2, "width_m": 3.6, "mass_kg": 9600, "health": 600, "max_speed_kmh": 60, "seats": 4,
-      "colors": [["#5a6634", "#4c5730"]], "steal_bonus": 400, "fire_only_damage": true,
+      "colors": [["#5a6634", "#4c5730"]], "steal_bonus": 400, "fire_only_damage": true, "reverse_beep": true,
       "engine": { "idle_rpm": 500, "max_rpm": 2200, "power_hp": 680, "torque_nm": 3000, "gears": 4, "drive": "tracks", "shift_s": 0.6, "cylinders": 12, "tone": 0.45, "rough": 0.6, "volume": 1.5 },
       "handling": { "brake": 0.2, "turn": 0.032, "grip": 0.6, "steer": 0.4, "tracks": true },
       "cannon": { "range_m": 75, "min_range_m": 7, "reload_s": 1.6, "shell_speed_mps": 120, "blast_radius_m": 7,

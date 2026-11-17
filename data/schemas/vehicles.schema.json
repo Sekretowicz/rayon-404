@@ -20,7 +20,20 @@
         "voices": { "type": "integer", "minimum": 1, "description": "Сколько моторов звучит одновременно (вместе с машиной игрока)" },
         "range_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальше этого чужой мотор не слышно, м" },
         "volume": { "type": "number", "minimum": 0, "description": "Общая громкость моторов" },
-        "traffic_volume": { "type": "number", "minimum": 0, "description": "Чужие машины относительно своей" }
+        "traffic_volume": { "type": "number", "minimum": 0, "description": "Чужие машины относительно своей" },
+        "reverse_beep": {
+          "type": "object", "description": "«Пик-пик» задним ходом у машин с reverse_beep (js/engine.js): пищит, пока включена задняя и машина катится назад",
+          "required": ["hz", "on_s", "off_s", "volume", "voices", "range_m"],
+          "properties": {
+            "hz": { "type": "number", "exclusiveMinimum": 0, "description": "Высота писка, Гц" },
+            "on_s": { "type": "number", "exclusiveMinimum": 0, "description": "Длина писка, с" },
+            "off_s": { "type": "number", "exclusiveMinimum": 0, "description": "Пауза между писками, с" },
+            "volume": { "type": "number", "minimum": 0, "description": "Громкость (внутри общей громкости моторов)" },
+            "voices": { "type": "integer", "minimum": 1, "description": "Сколько машин пищит одновременно (ближайшие)" },
+            "range_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальше этого писк не слышно, м" }
+          },
+          "additionalProperties": false
+        }
       },
       "additionalProperties": false
     },
@@ -154,6 +167,7 @@
           "additionalProperties": false
         },
         "fire_only_damage": { "type": "boolean", "description": "Урон только от огня (очаги пожара); пули, взрывы и удары не берут (танк)" },
+        "reverse_beep": { "type": "boolean", "description": "Пищит «пик-пик» задним ходом (большие машины, танк); звук — engine_sound › reverse_beep" },
         "cannon": {
           "type": "object", "description": "Пушка танка: стреляет только игрок. Башня поворачивается к курсору, ЛКМ — выстрел туда (Пробел — с автонаведением); снаряд взрывается у курсора или о первое препятствие",
           "required": ["range_m", "min_range_m", "reload_s", "shell_speed_mps", "blast_radius_m", "car_damage", "player_damage", "push", "turret_speed"],

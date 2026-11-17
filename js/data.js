@@ -42,7 +42,7 @@ function ptGearbox(s,e,v){
 const SPECS={};
 for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{},w='vehicles.json › '+id;
   const s=SPECS[id]={name:t('cars.'+id),role:t('car_roles.'+id),w:Math.round(v.length_m*DATA_PXM),h:Math.round(v.width_m*DATA_PXM),acc:h.accel,brake:h.brake,
-    max:v.max_speed_kmh/3.6*DATA_PXM/60,turn:h.turn,hp:v.health,seats:v.seats,mass:v.mass_kg/DATA_KG,grip:h.grip,coast:h.coast,steer:h.steer??1,tracks:!!h.tracks,fireOnly:!!v.fire_only_damage,colors:paintsOf(v.colors,w+' › colors'),bonus:v.steal_bonus||0};
+    max:v.max_speed_kmh/3.6*DATA_PXM/60,turn:h.turn,hp:v.health,seats:v.seats,mass:v.mass_kg/DATA_KG,grip:h.grip,coast:h.coast,steer:h.steer??1,tracks:!!h.tracks,fireOnly:!!v.fire_only_damage,beep:!!v.reverse_beep,colors:paintsOf(v.colors,w+' › colors'),bonus:v.steal_bonus||0};
   nums(s,['w','h','brake','max','turn','hp','seats','mass','grip','steer'],w);
   // такси (смена на Tab), непробиваемые шины, неон под днищем ([r,g,b] — для света ночью), в трафике только после N пассажиров (unlock)
   s.taxiJob=!!v.taxi_job;s.bpTires=!!v.bulletproof_tires;
@@ -129,7 +129,9 @@ const METRO=(()=>{const M=DATA.metro,w='metro.json',V=M.viaduct,T=M.train,L=M.li
   return o;})();
 const OVERKILL=DATA.vehicles.instant_explode_overkill??.5;   // ниже −OVERKILL×макс. прочности машина взрывается сразу, без горения
 const ENGSND=(()=>{const e=DATA.vehicles.engine_sound||{},o={voices:e.voices??4,range:(e.range_m??70)*DATA_PXM,vol:e.volume??.35,traffic:e.traffic_volume??.45};   // звук моторов
-  nums(o,Object.keys(o),'vehicles.json › engine_sound');return o;})();
+  nums(o,Object.keys(o),'vehicles.json › engine_sound');
+  const b=e.reverse_beep||{};o.beep={hz:b.hz??1150,on:b.on_s??.45,off:b.off_s??.45,vol:b.volume??.5,voices:b.voices??3,range:(b.range_m??60)*DATA_PXM};   // «пик-пик» задним ходом
+  nums(o.beep,Object.keys(o.beep),'vehicles.json › engine_sound › reverse_beep');return o;})();
 const DELIVERY=DATA.vehicles.delivery_reward||{base:120,per_condition:150};
 // машина в воде (js/sink.js): км/ч → px за кадр, метры → px; доли и секунды — как есть
 const CARWATER=(()=>{const w=DATA.vehicles.water||{},o={max:w.max_speed_kmh/3.6*DATA_PXM/60,drag:w.drag,frac:w.sink_fraction,time:w.sink_time_s,shore:w.sink_shore_m*DATA_PXM};
