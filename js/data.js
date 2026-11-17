@@ -230,8 +230,8 @@ const FOOT=PEDS.speed_scale||1;                    // множитель ско�
 // ---------- КАМЕРА, АВТОПРИБЛИЖЕНИЕ И ПРИЦЕЛ (data/camera.json) ----------
 const CAMERA=(()=>{const C=DATA.camera,w='camera.json',A=C.auto_zoom||{},M=C.mouse_move||{};
   nums(A,['stand','walk','stand_delay_s','ease_s','car_slow','car_fast','car_fast_kmh','attacker_hold_s','attacker_margin','attacker_min_zoom'],w+' › auto_zoom');
-  nums(M,['dead_zone_px'],w+' › mouse_move');const P=C.presets||{};nums(P,['near','mid','far','manual'],w+' › presets');
-  return{presets:{near:P.near,mid:P.mid,far:P.far,manual:P.manual},dead:M.dead_zone_px,stand:A.stand,walk:A.walk,standDelay:A.stand_delay_s,ease:A.ease_s,carSlow:A.car_slow,carFast:A.car_fast,
+  nums(M,['dead_zone_px'],w+' › mouse_move');const P=C.presets||{},L=C.zoom_limits||{};nums(L,['min','max'],w+' › zoom_limits');nums(P,['near','mid','far','manual'],w+' › presets');
+  return{presets:{near:P.near,mid:P.mid,far:P.far,manual:P.manual},zoomMin:L.min,zoomMax:L.max,dead:M.dead_zone_px,stand:A.stand,walk:A.walk,standDelay:A.stand_delay_s,ease:A.ease_s,carSlow:A.car_slow,carFast:A.car_fast,
     carFastV:A.car_fast_kmh/3.6*DATA_PXM/60,hitHold:A.attacker_hold_s,hitMargin:A.attacker_margin,hitMinZ:A.attacker_min_zoom};})();
 const TRAFFIC=DATA.traffic;
 for(const t in TRAFFIC.civilian_cars)dcheck(SPECS[t],'traffic.json › civilian_cars: нет машины «'+t+'»');

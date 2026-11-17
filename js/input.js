@@ -35,8 +35,8 @@ function toggleMission(){
 }
 // масштаб: +/−, Ctrl+колесо (и щипок на тачпаде), на тач-экране — щипок двумя пальцами (запоминается);
 // просто колесо — только в ручном режиме камеры
-let zoomMul=1;try{zoomMul=clamp(+localStorage.getItem('r404zoom')||1,.45,2.5);}catch(_){}
-function setZoom(m){zoomMul=clamp(m,.45,2.5);try{localStorage.setItem('r404zoom',zoomMul);}catch(_){}}
+let zoomMul=1;try{zoomMul=clamp(+localStorage.getItem('r404zoom')||1,CAMERA.zoomMin,CAMERA.zoomMax);}catch(_){}   // пределы — data/camera.json › zoom_limits
+function setZoom(m){zoomMul=clamp(m,CAMERA.zoomMin,CAMERA.zoomMax);try{localStorage.setItem('r404zoom',zoomMul);}catch(_){}}
 // режимы камеры (V, по кругу, запоминается): близко / средне / далеко — масштаб из data/camera.json › presets, поверх него
 // автоприближение (update.js); ручной — масштаб колесом, без автоприближения
 const CAM_MODES=['near','mid','far','manual'];
