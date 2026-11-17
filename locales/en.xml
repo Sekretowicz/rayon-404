@@ -190,6 +190,7 @@
     <s id="metro_doom">Mind the doors. Next stop: «The Unknown»</s>
     <s id="box_manual">Manual: E — gear up, Q — down, S — brake (B — automatic)</s>
     <s id="box_auto">Automatic (B — manual)</s>
+    <s id="owner_back">The owner wants the car back!</s>
   </toast>
 
   <taxi>

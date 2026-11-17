@@ -29,10 +29,8 @@ function pedNext(p){
 }
 function updPed(p,k){
   if(p.dead){p.x+=p.vx*k;p.y+=p.vy*k;p.vx*=Math.pow(.88,k);p.vy*=Math.pow(.88,k);p.dt+=dt;return;}
-  if(p.lie){                                        // выкинули из машины (player.js, ejectDriver): кувырок по асфальту, лежит, потом убегает
-    if(p.tumble>0){p.tumble-=dt;moveCircle(p,p.vx*k,p.vy*k,4.5);p.vx*=Math.pow(.9,k);p.vy*=Math.pow(.9,k);p.a+=p.spin*dt*Math.max(0,p.tumble/BOARD.tumble);}
-    else if((p.down-=dt)<=0){p.lie=false;p.vx=p.vy=0;}
-    return;}
+  if(p.lie){tumbleTick(p,k,4.5);return;}           // выкинули из машины (player.js, ejectDriver): кувырок по асфальту, лежит, потом встаёт
+  if(p.reclaim){updReclaim(p,k);return;}            // хозяин с характером возвращается за машиной
   if(p.fare){p.up=false;return;}
   if(p.patient){updPatient(p,k);return;}
   if(p.cop){updCop(p,k);return;}
@@ -131,6 +129,17 @@ function civHit(p){                                  // игрок ударил 
   const ch=p.chat;leaveChat(p);panic(p.x,p.y,140,true);
   if(boldVs(p)&&!player.car&&p.hp>PEDS.health*TEMPER.fleeHp)startBrawl(p);else scare(p);
   if(ch)for(const q of ch.m)if(q!==p&&!q.dead&&!q.gang&&!(q.fight>0)&&(playerArmed()?boldVs(q):R()<TEMPER.join))startBrawl(q);   // собеседник вступается
+}
+// хозяин угнанной машины (player.js, ejectDriver) бежит к двери водителя и, пока машина стоит, тянет игрока наружу;
+// вытащил — драка. Игрок вышел сам — сразу драка; уехал далеко — плюнул и идёт по своим делам
+function updReclaim(p,k){
+  const c=p.reclaim;p.up=p.z>0||onFootBridge(p.x,p.y);
+  if(state!=='play'||c.dead||!cars.includes(c)){p.reclaim=null;p.e=-1;return;}
+  if(player.car!==c){p.reclaim=null;p.tug=0;if(!player.car&&Math.hypot(player.x-p.x,player.y-p.y)<TEMPER.giveUp)startBrawl(p);else p.e=-1;return;}
+  if(Math.hypot(c.x-p.x,c.y-p.y)>TEMPER.giveUp){p.reclaim=null;p.e=-1;return;}
+  if(!runToDoor(p,c,TEMPER.speed,k)||Math.hypot(c.vx,c.vy)>1.2){p.tug=0;return;}
+  const s=grabSide(p,c);p.tug=(p.tug||0)+dt;c.doorS=s;c.door=Math.max(c.door||0,Math.min(1,p.tug/BOARD.open));p.gest=1;
+  if(p.tug>=TEMPER.reclaimPull){throwOut(s);p.reclaim=null;p.tug=0;startBrawl(p);toast(t('toast.owner_back'),'#ff8a3a',2);}
 }
 function updBrawler(p,k){                            // дерётся с игроком: подходит вплотную и бьёт кулаком
   const T=TEMPER;p.fight-=dt;p.cd-=dt;p.punch=Math.max(0,p.punch-dt);p.up=p.z>0||onFootBridge(p.x,p.y);

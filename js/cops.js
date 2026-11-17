@@ -73,14 +73,16 @@ function updCop(p,k){
   const tx=player.car?player.car.x:player.x,ty=player.car?player.car.y:player.y,d=Math.hypot(tx-p.x,ty-p.y);
   // не стреляют, а идут задерживать: на одной звезде — всегда; на двух — если игрок пешком рядом и убрал оружие; с трёх — стреляют
   const arrest=stars()<2||(stars()===2&&!player.car&&player.gun==='fist'&&d<COP.range*.5);
-  if(arrest){p.aim=false;if(d>16)copStep(p,tx,ty,Math.max(COP.speed,2.3),k);else p.a=Math.atan2(ty-p.y,tx-p.x);return;}   // бегом к игроку, вплотную — задержание
+  if(arrest){p.aim=false;   // бегом к игроку, вплотную — задержание; игрок в машине — к двери водителя, вытащить (player.js)
+    if(player.car&&hasDoor(player.car))runToDoor(p,player.car,Math.max(COP.speed,2.3),k);
+    else if(d>16)copStep(p,tx,ty,Math.max(COP.speed,2.3),k);else p.a=Math.atan2(ty-p.y,tx-p.x);return;}
   const see=d<COP.range&&rayClear(p.x,p.y,tx,ty);
   if(see){
     if(!p.aim){p.aim=true;p.cd=Math.max(p.cd,COP.react*.6);}         // заметил — пауза на прицеливание
     p.a=Math.atan2(ty-p.y,tx-p.x);
     const wp=WEAPONS[p.gun]||WEAPONS.pistol,rr=wp.falloff?Math.min(COP.range,wp.range):COP.range;   // с дробовиком — подбегает ближе
     const grab=player.car&&Math.hypot(player.car.vx,player.car.vy)<1.2&&(!p.post||Math.hypot(tx-p.post.x,ty-p.post.y)<RBLK.post);   // машина игрока встала — подходят вплотную вытащить водителя
-    if(grab){if(d>player.car.spec.w/2+12)copStep(p,tx,ty,COP.speed,k);}
+    if(grab){if(hasDoor(player.car))runToDoor(p,player.car,COP.speed,k);else if(d>player.car.spec.w/2+12)copStep(p,tx,ty,COP.speed,k);}   // к двери водителя
     else if(p.post){if(Math.hypot(p.x-p.post.x,p.y-p.post.y)>6)copStep(p,p.post.x,p.post.y,1.2,k);}   // на блокпосту — стреляет из-за своей машины, не наступает
     else if(d>rr*(wp.falloff?.3:.65))copStep(p,tx,ty,wp.falloff?1.7:.9,k);  // подходит, не опуская ствол
     if(p.cd<=0&&d<rr*(wp.falloff?.55:.9))npcShoot(p,tx,ty,COP,true,.5);

@@ -246,12 +246,13 @@ dcheck(Number.isFinite(PEDS.speed_scale)&&PEDS.speed_scale>0,'peds.json › spee
 const FOOT=PEDS.speed_scale||1;                    // множитель скорости всех людей пешком (игрок, прохожие, копы, бандиты)
 // нрав прохожих (peds.json › temper): кто даёт сдачи, как бьёт, когда бросает драку (js/peds.js, updBrawler)
 const TEMPER=(()=>{const m=PEDS.temper||{},o={fight:m.fight_back_chance,fightArmed:m.fight_back_armed,join:m.join_friend_chance,dmg:m.punch_damage,rate:m.punch_interval,
-  reach:U(m.reach),speed:m.chase_speed,time:m.fight_time,giveUp:U(m.give_up_distance),fleeHp:m.flee_below_health};nums(o,Object.keys(o),'peds.json › temper');return o;})();
+  reach:U(m.reach),speed:m.chase_speed,time:m.fight_time,giveUp:U(m.give_up_distance),fleeHp:m.flee_below_health,
+  reclaim:m.reclaim_chance,reclaimPull:m.reclaim_pull_time};nums(o,Object.keys(o),'peds.json › temper');return o;})();
 // тела людей (peds.json › body): радиус, в котором люди расталкиваются, и какая доля сдвига достаётся игроку (js/peds.js, bumpPeds)
 const BODY=(()=>{const m=PEDS.body||{},o={r:U(m.radius),player:m.player_share};nums(o,Object.keys(o),'peds.json › body');return o;})();
 // посадка в машину с анимацией (peds.json › board): подбежать к двери, открыть, выдернуть водителя, сесть (js/player.js, jackTick)
 const BOARD=(()=>{const m=PEDS.board||{},o={reach:m.reach_time,reachSpeed:U(m.reach_speed),open:m.door_open_time,pull:m.pull_time,enter:m.enter_time,close:m.door_close_time,
-  stand:U(m.stand_off),lean:U(m.lean),throwV:U(m.throw_speed),tumble:m.tumble_time,lie:m.lie_time,doorX:m.door_front,doorLen:m.door_length,doorAng:m.door_angle_deg*PI/180};
+  stand:U(m.stand_off),lean:U(m.lean),grab:U(m.grab_distance),giveSide:m.other_door_after,throwV:U(m.throw_speed),tumble:m.tumble_time,lie:m.lie_time,doorX:m.door_front,doorLen:m.door_length,doorAng:m.door_angle_deg*PI/180};
   nums(o,Object.keys(o),'peds.json › board');return o;})();
 // разговоры (peds.json › talk): кто, когда и сколько болтает (js/peds.js, tryChat / tickChat)
 const TALK=(()=>{const m=PEDS.talk||{},du=m.duration||[],tu=m.turn||[],o={chance:m.chance,r:U(m.radius),dur0:du[0],dur1:du[1],cd:m.cooldown,turn0:tu[0],turn1:tu[1],

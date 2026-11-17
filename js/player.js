@@ -5,7 +5,7 @@
 function toggleCar(){
   if(state!=='play')return;
   if(metroUse())return;                              // у станции метро, на платформе или в поезде — F для метро (metro.js)
-  if(JACK)return;                                   // уже садимся
+  if(JACK||player.lie)return;                       // уже садимся или лежим, выкинутые из машины
   if(!player.car&&player.z>0)return;                // наверху (настил, переход — world/levels.js) машин нет
   if(player.car){
     if(player.car.spec.heli&&heliKey(player.car))return;   // вертолёт в воздухе: F — посадка, выход — после касания
@@ -13,14 +13,14 @@ function toggleCar(){
     // руль слева — выходим в левую дверь (s=1: слева по ходу), справа — только если слева стена.
     // На ходу выпрыгиваем сразу, а брошенная машина катится дальше накатом, без ручника (c.coast, update.js)
     for(const s of[1,-1]){const ex=c.x+sa*(c.spec.h/2+12)*s,ey=c.y-ca*(c.spec.h/2+12)*s;
-      if(!solidCircle(ex,ey,7)){player.x=ex;player.y=ey;player.a=c.a;c.driver=null;c.coast=true;player.car=null;if(!c.spec.heli&&!c.spec.cannon&&!c.spec.tracks){c.door=1;c.doorS=s;}return;}}
+      if(!solidCircle(ex,ey,7)){player.x=ex;player.y=ey;player.a=c.a;c.driver=null;c.coast=true;player.car=null;if(hasDoor(c)){c.door=1;c.doorS=s;}return;}}
     toast(t('toast.cant_exit'),'#ccc',1);return;
   }
   let best=null,bd=62;
   for(const c of cars){if(c.dead||c.sink)continue;const d=Math.hypot(c.x-player.x,c.y-player.y);if(d<bd){bd=d;best=c;}}
   if(!best){toast(t('toast.no_car'),'#ccc',1);return;}
   if(best.crew>0){if(best.gang)gangAlert(best.x,best.y,best.fac);else vigBail(best);}   // бандиты не сдают тачку — выскакивают и стреляют
-  else if(!best.spec.heli&&!best.spec.cannon&&!best.spec.tracks){   // обычная машина — через дверь, с анимацией (jackTick)
+  else if(hasDoor(best)){                            // обычная машина — через дверь, с анимацией (jackTick)
     const free=[1,-1].filter(s=>{const[x,y]=doorPt(best,s,BOARD.stand);return !solidCircle(x,y,5);}),   // к ближней свободной двери
       dd=s=>{const[x,y]=doorPt(best,s,BOARD.stand);return Math.hypot(x-player.x,y-player.y);},side=free.sort((a,b)=>dd(a)-dd(b))[0];
     if(side){if(best.driver==='ai')best.jacked=true;best.doorS=side;
@@ -70,9 +70,49 @@ function ejectDriver(c,s){
   if(c.type==='army'){c.cab=Math.max(0,c.cab-1);deployCops(c,c.troops+c.cab);}   // водитель бежит, напарник и кузов — в бой
   if(stars()<1)addWanted(c.police?1.6:.5);     // уже в розыске — за угон звёзд не добавляем
   const v=BOARD.throwV,bk=(R()-.3)*v*.5;      // вылетает вбок от борта, чуть вдоль кузова
-  p.vx=sa*s*v+ca*bk;p.vy=-ca*s*v+sa*bk;p.a=Math.atan2(p.vy,p.vx);p.spin=(R()<.5?-1:1)*(8+R()*5);
+  p.tvx=sa*s*v+ca*bk;p.tvy=-ca*s*v+sa*bk;p.a=Math.atan2(p.tvy,p.tvx);p.spin=(R()<.5?-1:1)*(8+R()*5);
   p.tumble=BOARD.tumble;p.down=BOARD.lie;p.lie=true;
-  p.flee=6;p.fx=player.x;p.fy=player.y;peds.push(p);c.driver=null;
+  // с характером (peds.json › temper › reclaim_chance): встаёт, выкидывает игрока из машины и лезет в драку (peds.js, updReclaim)
+  if(!c.police&&c.type!=='army'&&R()<(playerArmed()?TEMPER.fightArmed:TEMPER.reclaim))p.reclaim=c;
+  else{p.flee=6;p.fx=player.x;p.fy=player.y;}
+  peds.push(p);c.driver=null;
+}
+// у машины есть дверь водителя с анимацией (вертолёт, танк и гусеницы — без неё)
+function hasDoor(c){return !c.spec.heli&&!c.spec.cannon&&!c.spec.tracks;}
+// с какой стороны вытаскивать водителя из машины c: со стороны руля (слева), если там не стена
+function driverDoor(c){const[x,y]=doorPt(c,1,BOARD.stand);return solidCircle(x,y,5)?-1:1;}
+// путь к двери s машины c для p: с другого борта — вдоль своего борта за ближний бампер, оттуда за угол, а не в бок кузова
+function doorRoute(c,s,p){
+  const ca=Math.cos(c.a),sa=Math.sin(c.a),rx=p.x-c.x,ry=p.y-c.y,al=rx*ca+ry*sa,sd=(rx*sa-ry*ca)*s,[dx,dy]=doorPt(c,s,BOARD.stand);
+  if(sd>c.spec.h/2-2)return[dx,dy];                 // уже на стороне двери
+  const f=(al<0?-1:1)*(c.spec.w/2+9),o=(Math.abs(al)<c.spec.w/2+1?sd:c.spec.h/2+10)*s;   // у бампера — сразу за угол
+  return[c.x+ca*f+sa*o,c.y+sa*f-ca*o];}
+// с какой стороны p тянет водителя: со стороны руля, а если долго не может к ней пробиться (машины стоят вплотную) — через ближнюю
+function grabSide(p,c){const s=driverDoor(c);if(p.grabC!==c){p.grabC=c;p.grabS=s;p.grabT=0;}
+  if(p.grabS===s&&p.grabT>BOARD.giveSide){const o=-s,[x,y]=doorPt(c,o,BOARD.stand);if(!solidCircle(x,y,5))p.grabS=o;}
+  return p.grabS;}
+// p (коп, хозяин машины) бежит к двери машины c; true — уже стоит у неё
+function runToDoor(p,c,sp,k){
+  const s=grabSide(p,c),[dx,dy]=doorPt(c,s,BOARD.stand);
+  if(Math.hypot(dx-p.x,dy-p.y)<BOARD.grab){p.a=Math.atan2(c.y-p.y,c.x-p.x);return true;}
+  const[wx,wy]=doorRoute(c,s,p),dw=Math.hypot(wx-p.x,wy-p.y);
+  // не приближается (упёрся в соседнюю машину, его отталкивают) — шаг в сторону, как в copStep
+  if(dw>(p.rtdD??1e9)-.05*k){p.rtdT=(p.rtdT||0)+dt;p.grabT+=dt;if(p.rtdT>.4&&!(p.det>0)){p.det=.7;p.da=(R()<.5?1:-1)*PI/2;p.rtdT=0;}}else p.rtdT=0;
+  p.rtdD=dw;copStep(p,wx,wy,Math.min(sp,dw/(FOOT*k||1)),k);return false;}
+// игрока выкидывают из его машины через дверь s (коп при задержании, хозяин угнанной машины): кувырок, лежит, встаёт
+function throwOut(s){
+  const c=player.car;if(!c)return;
+  let[x,y]=doorPt(c,s,2);if(solidCircle(x,y,5)){s=-s;[x,y]=doorPt(c,s,2);}
+  c.driver=null;c.coast=true;c.door=1;c.doorS=s;player.car=null;player.x=x;player.y=y;
+  const ca=Math.cos(c.a),sa=Math.sin(c.a),v=BOARD.throwV;
+  player.tvx=sa*s*v;player.tvy=-ca*s*v;player.a=Math.atan2(player.tvy,player.tvx);player.spin=(R()<.5?-1:1)*(8+R()*5);
+  player.tumble=BOARD.tumble;player.down=BOARD.lie;player.lie=true;shake=Math.max(shake,4);sfxPunch('body');
+}
+// выкинутый из машины (игрок или прохожий): кувыркается по инерции, лежит, встаёт
+function tumbleTick(o,k,r){
+  if(o.tumble>0){o.tumble-=dt;moveCircle(o,o.tvx*k,o.tvy*k,r,o===player);o.tvx*=Math.pow(.9,k);o.tvy*=Math.pow(.9,k);
+    o.a+=o.spin*dt*Math.max(0,o.tumble/BOARD.tumble);}
+  else if((o.down-=dt)<=0)o.lie=false;
 }
 function boardCar(best){
   best.driver='player';best.coast=false;player.car=best;best.routeOk=false;best.st=0;best.station=null;best.hospCar=null;carName=best.spec.name;carNameT=2.2;

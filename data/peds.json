@@ -7,12 +7,13 @@
   "temper": {
     "fight_back_chance": 0.2, "fight_back_armed": 0.04, "join_friend_chance": 0.5,
     "punch_damage": 4, "punch_interval": 0.85, "reach": 15, "chase_speed": 1.9,
-    "fight_time": 10, "give_up_distance": 260, "flee_below_health": 0.2
+    "fight_time": 10, "give_up_distance": 260, "flee_below_health": 0.2,
+    "reclaim_chance": 0.2, "reclaim_pull_time": 0.9
   },
   "body": { "radius": 3.5, "player_share": 0.3 },
   "board": {
     "reach_time": 0.45, "reach_speed": 140, "door_open_time": 0.18, "pull_time": 0.35, "enter_time": 0.25, "door_close_time": 0.25,
-    "stand_off": 4, "lean": 3, "throw_speed": 2.4, "tumble_time": 0.5, "lie_time": 0.7,
+    "stand_off": 4, "lean": 3, "grab_distance": 5, "other_door_after": 1.5, "throw_speed": 2.4, "tumble_time": 0.5, "lie_time": 0.7,
     "door_front": 0.16, "door_length": 0.27, "door_angle_deg": 65
   },
   "talk": {

@@ -25,7 +25,8 @@ function update(){
   if(state==='dead'||state==='busted'){stateT-=dt;if(stateT<=0){if(state==='dead'){money=Math.max(0,money-100);respawn(nearestHospital(player.x,player.y));toast(t('toast.hospital'),'#ff6b6b');}else{const armed=Object.keys(player.weapons).length>0;player.weapons={};player.gun='fist';player.rl=0;   // при задержании ствол изымают
     money=Math.floor(money*.7);respawn(COPS);toast(t(armed?'toast.released_armed':'toast.released'),'#7fb4ff');}}}
   let pc=null;
-  if(JACK)jackTick();                               // садится в машину — без управления (player.js)
+  if(player.lie)tumbleTick(player,k,5);             // выкинули из машины — кувыркается и лежит (player.js, throwOut)
+  else if(JACK)jackTick();                          // садится в машину — без управления (player.js)
   else if(state==='play')pc=controlPlayer(k);
   if(!player.car)levelTick(player,dt);              // эскалатор везёт (world/levels.js)
   for(const p of peds)if(p.lv&&!p.dead)levelTick(p,dt);
@@ -107,10 +108,14 @@ function update(){
       // задержание только двумя способами: 1) игрок пешком, без оружия, 1–2 звезды, коп рядом (пеший или в машине);
       // 2) игрок в машине почти стоит, а у машины — пеший коп. Иначе полоски нет
       const dP=o=>sameLevel(o,player)?Math.hypot(o.x-player.x,o.y-player.y):1e9;   // задерживают только на том же уровне (world/levels.js)
-      if(player.car)near=!heliAir(player.car)&&pspd<1.2&&foot.some(p=>dP(p)<player.car.spec.w/2+22);
+      const pcD=player.car&&hasDoor(player.car)?player.car:null;let ds=1;
+      if(pcD){const g=foot.find(p=>{if(p.grabC!==pcD||!sameLevel(p,player))return false;const d=doorPt(pcD,p.grabS,BOARD.stand);return Math.hypot(p.x-d[0],p.y-d[1])<BOARD.grab*1.5;});   // коп у двери тянет игрока наружу
+        near=pspd<1.2&&!!g;if(g)ds=g.grabS;}
+      else if(player.car)near=!heliAir(player.car)&&pspd<1.2&&foot.some(p=>dP(p)<player.car.spec.w/2+22);
       else near=stars()<=2&&player.gun==='fist'&&(foot.some(p=>dP(p)<26)||cops.some(c=>dP(c)<62&&Math.abs(fwdOf(c))<2.6));
       if(near&&!METRO_P)bustT+=dt;else bustT=0;     // в метро не задержать
-      if(bustT>(player.car?2.6:1.4)){state='busted';stateT=3;bustT=0;if(player.car){player.car.driver=null;}}
+      if(near&&pcD){pcD.doorS=ds;pcD.door=Math.max(pcD.door||0,Math.min(1,bustT/BOARD.open));}   // дверь открыта, пока тянут
+      if(bustT>(player.car?2.6:1.4)){if(pcD)throwOut(ds);state='busted';stateT=3;bustT=0;if(player.car){player.car.driver=null;}}   // вытащили — кувырок и задержание
     }else{calm=0;bustT=0;}
   }
   if(state==='play'){updTaxi();updVig();updPara();updFF();}
