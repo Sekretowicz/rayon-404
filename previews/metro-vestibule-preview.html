@@ -39,13 +39,13 @@ const VEST={
   cham:[8,6],                // скос углов у входного торца: [вдоль, поперёк]
   wall:.6,                   // толщина стен
   door:8,                    // ширина входного проёма в скошенном торце
-  top:{w:3.2},               // проём в ровном торце — выход на платформу (= ширина платформы)
-  esc:{top:1.2,bot:14,lane:1.5,stair:0},   // эскалаторы: от u=top (верх, у ровного торца) до u=bot (низ); ширина одной ленты
+  top:{w:4.8},               // проём в ровном торце — выход на платформу (= ширина платформы)
+  esc:{top:1.2,bot:14,lane:2.2,stair:0},   // эскалаторы: от u=top (верх, у ровного торца) до u=bot (низ); ширина одной ленты
   landing:3,                 // площадка у низа эскалатора
   turn:{u:38,n:6,pitch:1.3,wide:2.2},      // линия турникетов: где, сколько, шаг, широкий проход (для багажа) у стены
   machines:{u:[44,53],n:4},  // автоматы вдоль обеих стен
   kassa:{u:[45,51],d:3},     // касса у стены (v > 0)
-  cols:[[22,-5],[22,5],[30,-5],[30,5]],     // колонны в зале
+  cols:[[22,-6],[22,6],[30,-6],[30,6]],     // колонны в зале
   h:8,                       // высота платформы (эстакады) над землёй
   colors:{roof:'#b9c0c6',roofEdge:'#8a939b',wall:'#56616c',floor:'#cfc9bc',tile:'rgba(110,100,85,.22)',line:'#8fb3e8'}
 };
@@ -66,7 +66,7 @@ function drawVestFloor(V,night){const P=vestOutline(V),C=V.colors;
   ctx.save();poly(P);ctx.clip();ctx.strokeStyle=C.tile;ctx.lineWidth=.05;ctx.beginPath();
   for(let u=0;u<=V.L;u+=2){ctx.moveTo(u,-V.W);ctx.lineTo(u,V.W);}for(let v=-V.W;v<=V.W;v+=2){ctx.moveTo(0,v);ctx.lineTo(V.L,v);}ctx.stroke();
   // тёмная гранитная дорожка от входа к эскалаторам
-  ctx.fillStyle='rgba(60,55,50,.18)';ctx.fillRect(V.esc.bot,-3.4,V.L-V.esc.bot,6.8);
+  ctx.fillStyle='rgba(60,55,50,.18)';ctx.fillRect(V.esc.bot,-V.esc.lane-1.2,V.L-V.esc.bot,2*V.esc.lane+2.4);
   // полоса цвета линии вдоль стен
   ctx.fillStyle=C.line;ctx.globalAlpha=.55;ctx.fillRect(0,-V.W/2+V.wall,V.L-V.cham[0],.35);ctx.fillRect(0,V.W/2-V.wall-.35,V.L-V.cham[0],.35);ctx.globalAlpha=1;
   ctx.restore();
@@ -151,11 +151,11 @@ function stepPeople(dt){for(let i=ppl.length-1;i>=0;i--){const o=ppl[i];let a=o.
   o.u=a[0]+(b[0]-a[0])*o.f;o.v=a[1]+(b[1]-a[1])*o.f;o.h=a[2]+(b[2]-a[2])*o.f;o.a=Math.atan2(b[1]-a[1],b[0]-a[0]);}}
 function drawPerson(o){const p=lift(o.u,o.v,o.h+1.2);ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(o.a);ctx.fillStyle=o.c;ctx.beginPath();ctx.ellipse(0,0,.32,.5,0,0,7);ctx.fill();ctx.fillStyle='#c68642';ctx.beginPath();ctx.arc(.05,0,.2,0,7);ctx.fill();ctx.restore();}
 // эстакада: пути и платформа слева от ровного торца, пути проходят над крышей дальше
-function drawDeck(alpha){ctx.globalAlpha=alpha;const h=VEST.h,dw=8,pw=VEST.top.w;
+function drawDeck(alpha){ctx.globalAlpha=alpha;const h=VEST.h,pw=VEST.top.w,tc=pw/2+2.1,dw=2*tc+3.4;   // пути — на одном расстоянии по всей линии, платформа между ними
   const band=(u0,u1,v0,v1,z,col)=>{const A=lift(u0,v0,z),B=lift(u1,v0,z),C=lift(u1,v1,z),D=lift(u0,v1,z);ctx.fillStyle=col;quad4(A,B,C,D);ctx.fill();};
   band(-60,VEST.L+20,-dw/2,dw/2,h-.8,'#5b5f64');band(-60,VEST.L+20,-dw/2,dw/2,h,'#8e9296');
   band(-48,0,-pw/2-.2,pw/2+.2,h,'#cfccc4');band(-48,0,-pw/2,-pw/2+.25,h+.01,'#e8bf2e');band(-48,0,pw/2-.25,pw/2,h+.01,'#e8bf2e');   // платформа
-  for(const s of[-1,1]){const c=s*(pw/2+1.9);band(-60,VEST.L+20,c-1.4,c+1.4,h+.02,'#6a625a');band(-60,VEST.L+20,c-.75,c-.6,h+.03,'#c4c9ce');band(-60,VEST.L+20,c+.6,c+.75,h+.03,'#c4c9ce');}
+  for(const s of[-1,1]){const c=s*tc;band(-60,VEST.L+20,c-1.4,c+1.4,h+.02,'#6a625a');band(-60,VEST.L+20,c-.75,c-.6,h+.03,'#c4c9ce');band(-60,VEST.L+20,c+.6,c+.75,h+.03,'#c4c9ce');}
   band(-44,-3,-pw/2-.5,pw/2+.5,h+4.5,'rgba(206,222,236,.6)');   // навес платформы
   ctx.globalAlpha=1;}
 function frame(){time+=1/60;if(peopleOn&&Math.random()<.04&&ppl.length<14)spawn();stepPeople(1/60);
