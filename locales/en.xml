@@ -9,7 +9,7 @@
       <b>Phone:</b> drag your finger across the screen to walk or steer — the car goes where you drag. Buttons on the right: <b>ENTER/EXIT</b> and <b>PUNCH/HANDBRAKE</b>.<br/>
       <b>Keyboard:</b> WASD or arrows, <b>E</b> — enter/exit, <b>Space</b> — punch/handbrake (also punch with <b>LMB</b>, towards the cursor). <b>V</b> — camera: near / medium / far / experimental mouse mode: hold <b>RMB</b> to aim — face the cursor, <b>W</b> — toward it, <b>S</b> — away, <b>A</b>/<b>D</b> — strafe, and that heading stays after you release; the camera zooms by itself.<br/>
       <b>Zoom:</b> mouse wheel or <b>+</b>/<b>−</b>, on a phone — pinch with two fingers. <b>Shift</b> — on foot, the wheel switches weapons / zooms again.<br/>
-      <b>Gearbox</b> (experimental): <b>B</b> in a car — automatic / manual. In manual <b>Shift</b> — gear up, <b>Z</b> — down (R ← N ← 1 → 2…), <b>W</b> — throttle, <b>S</b> — brake only.<br/>
+      <b>Gearbox</b> (experimental): <b>B</b> in a car — automatic / manual. In manual <b>E</b> — gear up, <b>Q</b> — down (R ← N ← 1 → 2…), <b>W</b> — throttle, <b>S</b> — brake only; leave the car — <b>F</b> or <b>Enter</b>.<br/>
       <b>G</b> — car guide (on a phone — the «CARS» button on the big map).<br/>
       <b>Map:</b> <b>M</b> or tap the minimap. Click the map to set a waypoint.<br/>
       <b>Developer mode</b> (turn it on below): <b>`</b> or the <b>DEV</b> button at the top — god mode, wanted level, weapons, cars, teleport.<br/><br/>
@@ -184,7 +184,7 @@
     <s id="repaint_refused">Paint shop: no service vehicles here</s>
     <s id="tires_held">Tires held!</s>
     <s id="repaint_free">Car's in mint condition — repaint is on the house</s>
-    <s id="box_manual">Manual: Shift — gear up, Z — down, S — brake (B — automatic)</s>
+    <s id="box_manual">Manual: E — gear up, Q — down, S — brake, exit — F (B — automatic)</s>
     <s id="box_auto">Automatic (B — manual)</s>
   </toast>
 

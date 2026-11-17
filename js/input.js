@@ -15,12 +15,13 @@ addEventListener('keydown',e=>{keys[e.code]=true;
   if(e.code==='Minus'||e.code==='NumpadSubtract')setZoom(zoomMul/1.15);
   if(e.code==='KeyV'&&!e.repeat&&state==='play')setCamMode((camMode+1)%CAM_MODES.length);
   const inHeli=!!heliCar();                       // в вертолёте Q / E — крен (heli.js), а не оружие и не выход
+  const manIn=state==='play'&&player.car&&manualBox&&!inHeli;   // механика (vehicles.js): Q / E — передачи, выйти — F / Enter
+  if(manIn&&(e.code==='KeyQ'||e.code==='KeyE')){if(!e.repeat)shiftGear(e.code==='KeyE'?1:-1);e.preventDefault();return;}
   if(e.code==='KeyE'&&!inHeli||e.code==='KeyF'||e.code==='Enter'){if(!e.repeat)toggleCar();e.preventDefault();}
   if(e.code==='Tab'){if(!e.repeat)toggleMission();e.preventDefault();}
   if(e.code==='Space'){if(!e.repeat)actPress=true;e.preventDefault();}
   if(!e.repeat){if(e.code==='KeyQ'){if(!inHeli)switchWeapon();}else if(/^Digit[1-9]$/.test(e.code)){const id=GUN_ORDER[+e.code[5]-1];if(id)switchWeapon(id);}else if(e.code==='KeyR')startReload();   // цифры — оружие по порядку weapons.json
     else if(state==='play'&&player.car&&e.code==='KeyB')toggleGearbox();   // коробка: автомат ⇄ механика (vehicles.js)
-    else if(state==='play'&&player.car&&manualBox&&(e.code==='ShiftLeft'||e.code==='ShiftRight'||e.code==='KeyZ'))shiftGear(e.code==='KeyZ'?-1:1);
     else if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&state==='play')setWheelGun(!wheelGun);}
   if(e.code.startsWith('Arrow'))e.preventDefault();});
 addEventListener('keyup',e=>{keys[e.code]=false;});

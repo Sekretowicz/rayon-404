@@ -25,7 +25,7 @@
 | `world/paths.js` | готовые пути для отрисовки, обрезка по границе карты, миникарта |
 | `data.js` | таблицы из `data/*.json`: `SPECS`, `UNITS`, `WEAPONS`, `FAC`, `VIG`, `TRAFFIC`, `PICK` |
 | `state.js` | состояние игры, игрок, больницы (`HOSPITALS`, главная `HOSP`, `nearestHospital`)/участок/перекраска, `makeCar`, `mkPed`, `toast`, розыск |
-| `vehicles.js` | физика машин: мотор и автомат (`ptDrive` — передачи, обороты, тяга; `ptDrag` — воздух и качение; `ptAccelTime` — разгон для справочника; механика игрока — `manualBox`, `toggleGearbox` (B), `shiftGear` (Shift / Z)), столкновения; маршруты и ИИ трафика |
+| `vehicles.js` | физика машин: мотор и автомат (`ptDrive` — передачи, обороты, тяга; `ptDrag` — воздух и качение; `ptAccelTime` — разгон для справочника; механика игрока — `manualBox`, `toggleGearbox` (B), `shiftGear` (E / Q)), столкновения; маршруты и ИИ трафика |
 | `peds.js` | пешеходы, удар, урон игроку |
 | `weapons.js` | стрельба игрока, пули, звук выстрела |
 | `engine.js` | звук моторов: синтез по оборотам и нагрузке из физики (`c.erpm`, `c.eload`), у каждой машины свой (`vehicles.json › engine`); игрок и ближайшие машины |
