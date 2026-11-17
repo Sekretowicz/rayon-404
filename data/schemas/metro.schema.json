@@ -3,7 +3,7 @@
   "$id": "https://gorodok.local/data/schemas/metro.schema.json",
   "title": "Лёгкое метро на эстакаде (data/metro.json)",
   "type": "object",
-  "required": ["lines", "viaduct", "train", "ride", "sound", "lights"],
+  "required": ["lines", "viaduct", "train", "vestibule", "ride", "sound", "lights"],
   "properties": {
     "$schema": { "type": "string" },
     "lines": {
@@ -78,6 +78,22 @@
         "stripe": { "$ref": "common.schema.json#/$defs/color", "description": "Полоса вдоль борта" },
         "roof": { "$ref": "common.schema.json#/$defs/color" },
         "front": { "$ref": "common.schema.json#/$defs/color", "description": "Лобовое стекло и маска кабины" }
+      },
+      "additionalProperties": false
+    },
+    "vestibule": {
+      "description": "Вестибюли станций (дома OSM building=transportation / train_station на оси): полые, с дверями, турникетами, эскалаторами до платформы и пассажирами. Метры — масштаба машин",
+      "type": "object",
+      "required": ["wall_m", "escalator_run_m", "escalator_width_m", "escalator_speed_mps", "turnstile_offset_m", "npc_max", "npc_spawn_s", "npc_alight"],
+      "properties": {
+        "wall_m": { "type": "number", "exclusiveMinimum": 0, "description": "Толщина стен" },
+        "escalator_run_m": { "type": "number", "exclusiveMinimum": 0, "description": "Длина эскалатора по горизонтали (подъём — высота эстакады)" },
+        "escalator_width_m": { "type": "number", "exclusiveMinimum": 0, "description": "Ширина пары эскалаторов (вверх и вниз) — уже платформы" },
+        "escalator_speed_mps": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость эскалатора по горизонтали, м/с" },
+        "turnstile_offset_m": { "type": "number", "exclusiveMinimum": 0, "description": "Линия турникетов — на столько от площадки у низа эскалатора" },
+        "npc_max": { "type": "integer", "minimum": 0, "description": "Пассажиров на станцию одновременно (в вестибюле, на эскалаторе, на платформе)" },
+        "npc_spawn_s": { "$ref": "common.schema.json#/$defs/pair", "description": "Через сколько секунд [от, до] с улицы заходит следующий пассажир" },
+        "npc_alight": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "minItems": 2, "maxItems": 2, "description": "Сколько пассажиров [от, до] выходит из поезда на станции" }
       },
       "additionalProperties": false
     },

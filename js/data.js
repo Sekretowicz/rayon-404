@@ -126,6 +126,9 @@ const METRO=(()=>{const M=DATA.metro,w='metro.json',V=M.viaduct,T=M.train,L=M.li
     plat:{r:L.platform.radius_m*px,col:rgb(L.platform.color,'lights › platform › color'),step:L.platform.step_m*px},lines:M.lines};
   const so=M.sound||{};o.snd={range:so.range_m*px,vol:so.volume,voices:so.voices,joint:so.rail_joint_m*px,whine:so.whine};   // звук: метры → px
   nums(o.snd,Object.keys(o.snd),w+' › sound');
+  const ve=M.vestibule||{};o.vest={wall:ve.wall_m*px,run:ve.escalator_run_m*px,escW:ve.escalator_width_m*px,speed:ve.escalator_speed_mps*px,
+    ts:ve.turnstile_offset_m*px,npcMax:ve.npc_max,npcSpawn:ve.npc_spawn_s||[2,6],npcAlight:ve.npc_alight||[0,3]};   // вестибюли: метры → px, скорость — px/с
+  nums(o.vest,['wall','run','escW','speed','ts','npcMax'],w+' › vestibule');
   const ri=M.ride||{};o.ride={fare:ri.fare,enter:ri.enter_distance_m*px,dodge:ri.fare_dodge_wanted,walk:ri.walk_speed,ghost:ri.ghost_ride_s,scream:ri.scream_s};   // поездка игрока
   nums(o.ride,Object.keys(o.ride),w+' › ride');
   nums(o,['h','deckW','track','pillarStep','pillarW','platL','platW','canopyH','xover','fade','secs','secL','trainW','vmax','acc','dec','dwell','rev','headway'],w);

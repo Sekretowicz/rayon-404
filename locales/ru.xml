@@ -299,6 +299,8 @@
     <s id="metro_board_touch">Кнопка СЕСТЬ — сесть в поезд</s>
     <s id="metro_ride_keys">На станции E — выйти</s>
     <s id="metro_ride_touch">На станции кнопка СЕСТЬ — выйти</s>
+    <s id="metro_hall_keys">Эскалатор — к поездам</s>
+    <s id="metro_hall_touch">Эскалатор — к поездам</s>
   </hints>
 
   <hud>

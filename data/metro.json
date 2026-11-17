@@ -48,6 +48,16 @@
     "roof": "#a9b1b8",
     "front": "#33414f"
   },
+  "vestibule": {
+    "wall_m": 0.6,
+    "escalator_run_m": 16,
+    "escalator_width_m": 2.6,
+    "escalator_speed_mps": 3.2,
+    "turnstile_offset_m": 7,
+    "npc_max": 12,
+    "npc_spawn_s": [2, 6],
+    "npc_alight": [0, 3]
+  },
   "ride": {
     "fare": 5,
     "enter_distance_m": 6,

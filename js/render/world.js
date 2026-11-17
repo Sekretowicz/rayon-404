@@ -148,6 +148,7 @@ function draw(){
   drawSpikes(L,Rr,Tp,B);
   drawShopFloor(L,Rr,Tp,B);                         // пол и подъезд автомастерской (repaint.js)
   drawMetroShadow(L,Rr,Tp,B);                       // тень эстакады метро — на земле, под машинами
+  drawMetroFloors(L,Rr,Tp,B);                       // вестибюли метро изнутри, эскалаторы, пассажиры внизу (видно, когда крыша тает)
   // маркеры
   if(mission)drawMarker(mission.x,mission.y,'#2ee66b',t('hud.marker_deliver'));
   if(waypoint)drawMarker(waypoint.x,waypoint.y,'#c45cff',t('hud.marker_waypoint'));
@@ -208,7 +209,7 @@ function draw(){
     if(b.hw>22&&b.hh>18){const ax=-b.hw+8+b.ac*(b.hw*2-38);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(ax,-b.hh+9,22,16);ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(ax+2,-b.hh+11,18,4);}
     ctx.restore();if(b.hosp!==undefined)hospRoof(b,ox,oy);
   };
-  for(const b of buildings)if(b.underMetro)drawBld(b);
+  for(const b of buildings)if(b.underMetro){if(!b.vest)drawBld(b);else if(b.vest.roofA>.02){ctx.globalAlpha=b.vest.roofA;drawBld(b);ctx.globalAlpha=1;}}   // вестибюль: крыша тает, когда игрок внутри
   drawMetro(L,Rr,Tp,B);                             // эстакада метро с поездами (metro.js) — над людьми и деревьями
   for(const b of buildings)if(!b.underMetro)drawBld(b);
   if(taxi&&taxi.stage==='ride'&&taxi.bld){const b=taxi.bld,kk=.075*b.hgt,ox=(b.cx-cam.x)*kk,oy=(b.cy-cam.y)*kk;   // дом назначения — жёлтый контур крыши

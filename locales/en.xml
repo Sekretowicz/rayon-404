@@ -291,6 +291,8 @@
     <s id="metro_board_touch">ENTER button — board the train</s>
     <s id="metro_ride_keys">At a station, E — get off</s>
     <s id="metro_ride_touch">At a station, ENTER button — get off</s>
+    <s id="metro_hall_keys">Escalator — to the trains</s>
+    <s id="metro_hall_touch">Escalator — to the trains</s>
   </hints>
 
   <hud>
