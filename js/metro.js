@@ -138,10 +138,16 @@ const METRO_GEO=(()=>{const L=MLINE;if(!L)return null;const M=METRO,ht=L.ht0,rai
     for(const e of S.ents)if(e.v===v){const far=e.ut>e.ub?v.s1+3*P:v.s0-3*P;
       for(const sv of[-1,1])for(let u=e.ub;(far-u)*Math.sign(far-e.ub)>0;u+=Math.sign(far-e.ub)*40){const u2=Math.abs(far-u)<40?far:u+Math.sign(far-e.ub)*40,
         p=metroAt(S.s+u,sv*V.escW/2),q=metroAt(S.s+u2,sv*V.escW/2);segs.push({x1:p[0],y1:p[1],x2:q[0],y2:q[1],m:1.5});}}
-    b.hollow={segs,gaps};b.vest={st:S.idx,v,roofA:1};}
-  // небольшие постройки прямо перед входом (в OSM — навес над ним, carport и т. п.) — проходимый полупрозрачный навес
+    // отрезки стен для каркаса (drawVestShell): рёбра контура, а у ребра со входом — два куска по бокам проёма
+    const walls=[];
+    for(let i=0;i<b.pts.length;i++){const p=b.pts[i],q=b.pts[(i+1)%b.pts.length],L=Math.hypot(q[0]-p[0],q[1]-p[1])||1;let cuts=[];
+      for(const d of S.doors)if(d.v===v){const tt=((d.x-p[0])*(q[0]-p[0])+(d.y-p[1])*(q[1]-p[1]))/L;if(tt>-M.door[0]/2&&tt<L+M.door[0]/2&&segD(d.x,d.y,{x1:p[0],y1:p[1],x2:q[0],y2:q[1]})<6)cuts.push([tt-M.door[0]/2,tt+M.door[0]/2]);}
+      let t0=0;cuts.sort((a,b)=>a[0]-b[0]);for(const[c0,c1]of cuts){if(c0>t0)walls.push([p[0]+(q[0]-p[0])*t0/L,p[1]+(q[1]-p[1])*t0/L,p[0]+(q[0]-p[0])*c0/L,p[1]+(q[1]-p[1])*c0/L]);t0=Math.max(t0,c1);}
+      if(t0<L)walls.push([p[0]+(q[0]-p[0])*t0/L,p[1]+(q[1]-p[1])*t0/L,q[0],q[1]]);}
+    b.hollow={segs,gaps};b.vest={st:S.idx,v,roofA:1,walls};}
+  // небольшие постройки прямо перед входом (в OSM — навес над ним, carport и т. п.) убираем: вход — сразу в здание
   for(const S of stations)for(const d of S.doors)for(let k=0;k<=12;k++)for(const w of[-.4,0,.4]){const x=d.x+d.nx*k*P-d.ny*w*M.door[0],y=d.y+d.ny*k*P+d.nx*w*M.door[0];
-    for(const b of buildings)if(!b.vest&&b.rad<20*PXM&&Math.abs(x-b.cx)<b.rad&&Math.abs(y-b.cy)<b.rad&&inPoly(b.pts,x,y)){b.hollow={segs:[],gaps:[]};b.vest={roofA:.45,canopy:true};b.underMetro=true;}}
+    for(const b of buildings)if(!b.vest&&b.rad<20*PXM&&Math.abs(x-b.cx)<b.rad&&Math.abs(y-b.cy)<b.rad&&inPoly(b.pts,x,y)){b.hollow={segs:[],gaps:[]};b.gone=true;}}
   CHUNKS.clear();   // маска столкновений у вестибюлей могла быть уже построена — перестроится с полыми домами
   return{chunks,xo,xr,stations,ht,pw,pout};})();
 
@@ -386,6 +392,20 @@ if(MLINE){for(let i=0;i<1500*4;i++)updateMetro(.25);metroFade=1;}
 function drawMetroFloors(L,Rr,Tp,B){if(!MLINE)return;const SS=metroStVis(L,Rr,Tp,B);if(!SS.length)return;const h=METRO.h;
   for(const S of SS){for(const v of S.vs)if(v.b.vest.roofA<.99)drawMetroHall(S,v);
     for(const o of METRO_NPC)if(o.st===S.idx&&o.h<=0)drawPed(o,o.shirt,o.skin);}}
+// каркас вестибюля — как у мастерской (repaint.js › drawShopShell): стены — полосы от низа до верха (псевдо-3D, как у домов),
+// с проёмом входа; крыша с «М» тает, пока игрок внутри (b.vest.roofA), тогда видны и внутренние грани стен; верх стен — всегда
+function drawVestShell(b){const V=b.vest,ra=V.roofA,kk=.075*b.hgt,ox=(b.cx-cam.x)*kk,oy=(b.cy-cam.y)*kk;
+  const strip=col=>{ctx.fillStyle=col;ctx.beginPath();for(const[ax,ay,cx,cy]of V.walls){let a=[ax,ay],c=[cx,cy];if((c[0]-a[0])*oy-(c[1]-a[1])*ox<0){const q=a;a=c;c=q;}
+    ctx.moveTo(a[0],a[1]);ctx.lineTo(c[0],c[1]);ctx.lineTo(c[0]+ox,c[1]+oy);ctx.lineTo(a[0]+ox,a[1]+oy);ctx.closePath();}ctx.fill('nonzero');};
+  strip(b.side);
+  if(ra<1){ctx.globalAlpha=1-ra;strip(shade(b.c,-.25));ctx.globalAlpha=1;}                              // внутренние грани
+  if(ra>0){ctx.globalAlpha=ra;ctx.save();ctx.translate(b.cx+ox,b.cy+oy);ctx.fillStyle=b.roof;ctx.fill(b.path);ctx.clip(b.path);   // крыша
+    const S=METRO_GEO.stations[V.st];ctx.rotate(S.ang);const R0=b.rad,P=DATA_PXM;
+    ctx.strokeStyle='rgba(0,0,0,.1)';ctx.lineWidth=1.5;ctx.beginPath();for(let q=-R0;q<R0;q+=6){ctx.moveTo(q,-R0);ctx.lineTo(q,R0);}ctx.stroke();   // профнастил
+    ctx.fillStyle='rgba(170,200,220,.5)';ctx.fillRect(-R0*.6,-1.2*P,R0*1.2,2.4*P);                         // световой фонарь вдоль оси
+    ctx.restore();metroBadge(b.cx+ox,b.cy+oy,1.6*DATA_PXM);ctx.globalAlpha=1;}
+  ctx.strokeStyle=b.edge;ctx.lineWidth=METRO.vest.wall*1.6;ctx.lineCap='round';ctx.beginPath();                // верх стен (проём — разрыв)
+  for(const[ax,ay,cx,cy]of V.walls){ctx.moveTo(ax+ox,ay+oy);ctx.lineTo(cx+ox,cy+oy);}ctx.stroke();ctx.lineCap='butt';}
 // зал вестибюля: гранитный пол плиткой, стены, проёмы дверей, автоматы у дверей, турникеты
 function drawMetroHall(S,v){const b=v.b,P=DATA_PXM,R0=b.rad,ca=Math.cos(S.ang),sa=Math.sin(S.ang);
   ctx.save();ctx.translate(b.cx,b.cy);ctx.fillStyle='#c4beb1';ctx.fill(b.path);ctx.clip(b.path);ctx.rotate(S.ang);
@@ -496,7 +516,6 @@ function drawMetroEntrance(e){const[eL,eW]=METRO.ent,k=metroK(METRO.entH),ox=(e.
 function drawMetroDoor(e){const P=DATA_PXM,[dW]=METRO.door,tx=-e.ny,ty=e.nx;   // t — вдоль стены
   const quad=(a0,a1,b0,b1)=>{ctx.beginPath();for(const[u,v]of[[a0,b0],[a1,b0],[a1,b1],[a0,b1]])ctx.lineTo(e.x+tx*u+e.nx*v,e.y+ty*u+e.ny*v);ctx.closePath();ctx.fill();};
   ctx.fillStyle='#9aa1a6';quad(-dW/2-.8*P,dW/2+.8*P,0,2.2*P);                                    // гранитная площадка перед входом
-  ctx.fillStyle='#c4beb1';quad(-dW/2,dW/2,-1.2*P,.1*P);                                          // проём: пол зала продолжается наружу
   ctx.fillStyle='rgba(150,200,235,.7)';for(let k=0;k<4;k++)quad(-dW/2+k*dW/4+.15*P,-dW/2+(k+1)*dW/4-.15*P,-.25*P,0);   // раздвижные стеклянные двери (открыты)
   ctx.fillStyle=MLINE.color;quad(-dW/2-.8*P,-dW/2-.3*P,-.6*P,.3*P);quad(dW/2+.3*P,dW/2+.8*P,-.6*P,.3*P);   // пилоны цвета линии
   metroBadge(e.x+tx*(dW/2+1.6*P)+e.nx*.8*P,e.y+ty*(dW/2+1.6*P)+e.ny*.8*P,.8*P);}   // «М» у входа

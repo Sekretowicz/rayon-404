@@ -209,9 +209,9 @@ function draw(){
     if(b.hw>22&&b.hh>18){const ax=-b.hw+8+b.ac*(b.hw*2-38);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(ax,-b.hh+9,22,16);ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(ax+2,-b.hh+11,18,4);}
     ctx.restore();if(b.hosp!==undefined)hospRoof(b,ox,oy);
   };
-  for(const b of buildings)if(b.underMetro){if(!b.vest)drawBld(b);else if(b.vest.roofA>.02){ctx.globalAlpha=b.vest.roofA;drawBld(b);ctx.globalAlpha=1;}}   // вестибюль: крыша тает, когда игрок внутри
+  for(const b of buildings)if(b.underMetro&&!b.gone){if(b.vest)drawVestShell(b);else drawBld(b);}   // вестибюль метро — свой каркас, как у мастерской (metro.js)
   drawMetro(L,Rr,Tp,B);                             // эстакада метро с поездами (metro.js) — над людьми и деревьями
-  for(const b of buildings)if(!b.underMetro)drawBld(b);
+  for(const b of buildings)if(!b.underMetro&&!b.gone)drawBld(b);   // gone — убранные постройки (навес перед входом в метро)
   if(taxi&&taxi.stage==='ride'&&taxi.bld){const b=taxi.bld,kk=.075*b.hgt,ox=(b.cx-cam.x)*kk,oy=(b.cy-cam.y)*kk;   // дом назначения — жёлтый контур крыши
     ctx.strokeStyle=`rgba(255,210,58,${.6+Math.sin(time*5)*.3})`;ctx.lineWidth=5;ctx.lineJoin='round';ctx.beginPath();
     b.pts.forEach((q,i)=>i?ctx.lineTo(q[0]+ox,q[1]+oy):ctx.moveTo(q[0]+ox,q[1]+oy));ctx.closePath();ctx.stroke();}
