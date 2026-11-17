@@ -12,7 +12,7 @@
       "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
       "additionalProperties": { "$ref": "#/$defs/paints" }
     },
-    "repaint_palette": { "$ref": "common.schema.json#/$defs/id", "description": "Палитра для перекраски в гараже" },
+    "repaint_palette": { "$ref": "common.schema.json#/$defs/id", "description": "Палитра для перекраски в гараже, если у модели всего одна окраска" },
     "instant_explode_overkill": { "type": "number", "minimum": 0, "description": "Две отметки урона: прочность 0 — машина загорается и взрывается через пару секунд; прочность ниже −(эта доля × макс. прочность) — взрывается сразу (добили горящую, мощный удар)" },
     "engine_sound": {
       "type": "object", "description": "Звук моторов (js/engine.js): пешком слышны ближайшие машины с водителем, в своей машине — только её мотор",

@@ -170,7 +170,6 @@
     <s id="released">Отпустили. Штраф 30%</s>
     <s id="released_armed">Отпустили. Штраф 30%, ствол изъяли</s>
     <s id="delivered">Тачку забрали: +${n}</s>
-    <s id="repaint_not_needed">Перекраска: тебя и так не ищут</s>
     <s id="repaint_cost">Мастерская: покраска и ремонт стоят ${n}</s>
     <s id="repainted">Свежая краска и ремонт — копы не узнают</s>
     <s id="waypoint_reached">Метка достигнута</s>
@@ -191,6 +190,7 @@
     <s id="repaint_drive_in">Мастерская: заезжай внутрь и остановись</s>
     <s id="repaint_refused">Мастерская: служебные машины не обслуживаем</s>
     <s id="tires_held">Шины выдержали!</s>
+    <s id="repaint_free">Машина целая — перекрасим бесплатно</s>
   </toast>
 
   <taxi>

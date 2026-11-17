@@ -2,7 +2,8 @@
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 // Мастерские SHOPS выбираются в world/buildings.js (там же стены и ворота для столкновений), числа — vehicles.json › repaint_shop.
 // Все типовые: код ниже работает с любой мастерской S из списка, новая добавляется только меткой на карте (props.service=repaint).
-// Заехал внутрь и встал — ворота закрываются, балка с распылителями ходит над машиной, цвет меняется, машина чинится, розыск снят.
+// Заехал внутрь и встал — ворота закрываются, балка с распылителями ходит над машиной, цвет меняется на другую окраску этой модели, машина чинится, розыск снят.
+// Красят всегда, даже без розыска; целая машина — бесплатно.
 // Пока игрок внутри, крыша тает (roof_alpha) — видно мастерскую.
 'use strict';
 const SHOPCFG=DATA.vehicles.repaint_shop||null;
@@ -51,13 +52,19 @@ function shopArrive(S,c){
   if(Math.hypot(c.vx,c.vy)>.5||c.sprayed)return;
   c.sprayed=true;
   if(shopRefuses(c.type)){toast(t('toast.repaint_refused'),'#ff6b6b',2);return;}
-  if(wanted<1&&c.hp>=c.spec.hp&&!c.flat){toast(t('toast.repaint_not_needed'),'#7fb4ff',1.6);return;}
-  if(money<cfg.cost){toast(t('toast.repaint_cost',{n:cfg.cost}),'#ff6b6b',1.8);return;}
-  money-=cfg.cost;addFloat(c.x,c.y-20,'-$'+cfg.cost,'#ff6b6b');
-  let to=paint(pickOne(REPAINT));for(let i=0;i<6&&to.col===c.col;i++)to=paint(pickOne(REPAINT));
-  S.job={c,t:0,x:c.x,y:c.y,a:c.a,from:{col:c.col,col2:c.col2},to,cost:cfg.cost,mist:'rgba('+hexRGB(to.col).join(',')+',.35)'};   // mist — облачка краски, полупрозрачные
-  toast(t('toast.repaint_working'),'#7fb4ff',cfg.work_s);
+  // красим всегда, даже без розыска; машина целая (ни царапины, шины на месте) — бесплатно
+  const cost=c.hp>=c.spec.hp&&!c.flat?0:cfg.cost;
+  if(money<cost){toast(t('toast.repaint_cost',{n:cost}),'#ff6b6b',1.8);return;}
+  if(cost){money-=cost;addFloat(c.x,c.y-20,'-$'+cost,'#ff6b6b');}
+  const to=shopNewPaint(c);
+  S.job={c,t:0,x:c.x,y:c.y,a:c.a,from:{col:c.col,col2:c.col2},to,cost,mist:'rgba('+hexRGB(to.col).join(',')+',.35)'};   // mist — облачка краски, полупрозрачные
+  toast(t(cost?'toast.repaint_working':'toast.repaint_free'),'#7fb4ff',cfg.work_s);
 }
+// новая окраска: случайная из окрасок этой модели (vehicles.json › colors), но не та, что сейчас;
+// у модели всего одна окраска — из общей палитры перекраски (repaint_palette)
+function shopNewPaint(c){
+  const other=a=>a.filter(p=>p[0]!==c.col||p[1]!==c.col2);
+  const own=other(c.spec.colors);return paint(pickOne(own.length?own:other(REPAINT).length?other(REPAINT):REPAINT));}
 // где балка с распылителями (u): без работы — у задней стены, в работе — ходит над машиной
 function shopGantryU(S){const back=-S.U+S.wt+6;
   if(!S.job)return back;const c=S.job.c;return S.bayU+Math.sin(S.job.t*3.2)*c.spec.w*.55;}

@@ -162,7 +162,6 @@
     <s id="released">Released. 30% fine</s>
     <s id="released_armed">Released. 30% fine, gun confiscated</s>
     <s id="delivered">Car delivered: +${n}</s>
-    <s id="repaint_not_needed">Paint shop: nobody is looking for you anyway</s>
     <s id="repaint_cost">Paint &amp; repair costs ${n}</s>
     <s id="repainted">Fresh paint, engine fixed — the cops won't recognize you</s>
     <s id="waypoint_reached">Waypoint reached</s>
@@ -183,6 +182,7 @@
     <s id="repaint_drive_in">Paint shop: drive inside and stop</s>
     <s id="repaint_refused">Paint shop: no service vehicles here</s>
     <s id="tires_held">Tires held!</s>
+    <s id="repaint_free">Car's in mint condition — repaint is on the house</s>
   </toast>
 
   <taxi>
