@@ -22,6 +22,7 @@
 | `world/roads.js` | масштаб мира (`K`/`U()` — игровые дистанции, `WS`/`UM()` — размеры карты), процедурный город или реальная карта, граф улиц, полосы, пешеходный граф |
 | `world/buildings.js` | парки, дома вдоль улиц, дома реальной карты, автомастерские `SHOPS` (`makeShop`: полый дом, стены и ворота к дороге), `nearestShop` |
 | `world/collision.js` | маска твёрдых клеток по кускам, `solidAt`, `moveCircle`, деревья |
+| `world/levels.js` | уровни: настилы на высоте (`DECKS`, `addDeck`) и переходы между ними (`RAMPS`, `addRamp`: лестницы, эскалаторы), `levelAt` / `deckAt` / `rampAt`, высота людей `o.z` и опора `o.lv` (`levelSolid` и `levelSettle` для `moveCircle`, эскалатор везёт — `levelTick`), рисование на высоте `liftCtx` / `liftPt`, люди на настилах — `drawLevelPeds`; числа — `data/levels.json`, план — [`LEVELS.md`](LEVELS.md) |
 | `world/paths.js` | готовые пути для отрисовки, обрезка по границе карты, миникарта |
 | `data.js` | таблицы из `data/*.json`: `SPECS`, `UNITS`, `WEAPONS`, `FAC`, `VIG`, `TRAFFIC`, `PICK` |
 | `state.js` | состояние игры, игрок, больницы (`HOSPITALS`, главная `HOSP`, `nearestHospital`)/участок/перекраска, `makeCar`, `mkPed`, `toast`, розыск |

@@ -36,7 +36,7 @@ function updPed(p,k){
     p.flee-=dt;let ax=p.x-p.fx,ay=p.y-p.fy;const l=Math.hypot(ax,ay)||1;ax/=l;ay/=l;
     p.a=Math.atan2(ay,ax);const ox=p.x,oy=p.y;moveCircle(p,ax*2.1*FOOT*k,ay*2.1*FOOT*k,4.5);
     if(Math.abs(p.x-ox)+Math.abs(p.y-oy)<.5){p.fx=p.x+(R()-.5)*200;p.fy=p.y+(R()-.5)*200;}
-    p.step+=dt*14*FOOT;p.up=onFootBridge(p.x,p.y);if(p.flee<=0)p.e=-1;return;
+    p.step+=dt*14*FOOT;p.up=p.z>0||onFootBridge(p.x,p.y);if(p.flee<=0)p.e=-1;return;
   }
   if(p.e<0){initPedRoute(p);if(p.e<0)return;}
   const e=PEDGES[p.e],q=pointAt(e,p.s),o=p.side*pedOff(e),tx=q[0]-q[3]*o,ty=q[1]+q[2]*o;
@@ -44,7 +44,7 @@ function updPed(p,k){
   if(d<8){p.s+=p.dir*10;if(p.dir>0?p.s>=e.len-e.tb:p.s<=e.ta)pedNext(p);}
   if(d>.5){const sp=Math.min(.7*FOOT*k,d),ox=p.x,oy=p.y;moveCircle(p,dx/d*sp,dy/d*sp,4.5);p.a=Math.atan2(dy,dx);
     if(Math.abs(p.x-ox)+Math.abs(p.y-oy)<.05*k){p.stk+=dt;if(p.stk>1.5){p.stk=0;p.flee=.6;p.fx=p.x+(R()-.5)*50;p.fy=p.y+(R()-.5)*50;}}else p.stk=0;}
-  p.step+=dt*7*FOOT;p.up=onFootBridge(p.x,p.y);
+  p.step+=dt*7*FOOT;p.up=p.z>0||onFootBridge(p.x,p.y);
 }
 // src — кто попал (стрелок): камера в режиме мыши ненадолго отдаляется, чтобы его показать
 function hurtPlayer(d,src){

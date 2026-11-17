@@ -7,7 +7,7 @@ function dataFail(msg){const d=document.createElement('pre');d.style.cssText='po
 const DATA=await(async()=>{
   const req={vehicles:['palettes','vehicles'],weapons:['weapons'],law:['max_stars','star_cooldown','lose_star_after_s','seen_distance','cars_by_stars','foot_cap_by_stars','dispatch','default_unit','shooter','units'],
     factions:['gangs','bandits'],peds:['health','speed_scale','shirts','skins'],traffic:['civilian_cars','street_gangs'],pickups:['medkit','armor','ammo_box','star'],
-    fire:['fires','burning','swimming','dispatch'],daytime:['day_minutes','start_hour','ambient','lights_on_below','lights'],camera:['presets','zoom_limits','mouse_move','auto_zoom'],jobs:['paramedic','firefighter'],metro:['lines','viaduct','train','ride','sound','lights'],objects:['format','version','objects']};
+    fire:['fires','burning','swimming','dispatch'],daytime:['day_minutes','start_hour','ambient','lights_on_below','lights'],camera:['presets','zoom_limits','mouse_move','auto_zoom'],jobs:['paramedic','firefighter'],metro:['lines','viaduct','train','ride','sound','lights'],objects:['format','version','objects'],levels:['join_m','ramp_entry_m','edge_sight_m','ramp_speed_mps']};
   const out={},err=[];
   await Promise.all(Object.keys(req).map(async n=>{
     try{const r=await fetch('data/'+n+'.json',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);out[n]=await r.json();
@@ -84,6 +84,7 @@ const GAME_FILES=[
   'world/roads.js',
   'world/buildings.js',
   'world/collision.js',
+  'world/levels.js',
   'world/paths.js',
   'data.js',
   'state.js',

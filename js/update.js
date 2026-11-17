@@ -26,7 +26,9 @@ function update(){
     money=Math.floor(money*.7);respawn(COPS);toast(t(armed?'toast.released_armed':'toast.released'),'#7fb4ff');}}}
   let pc=null;
   if(state==='play')pc=controlPlayer(k);
-  player.up=!player.car&&onFootBridge(player.x,player.y);
+  if(!player.car)levelTick(player,dt);              // эскалатор везёт (world/levels.js)
+  for(const p of peds)if(p.lv&&!p.dead)levelTick(p,dt);
+  player.up=!player.car&&(player.z>0||onFootBridge(player.x,player.y));
   actPress=false;player.punch=Math.max(0,player.punch-dt);
   updWeapons();updWater();updTanks();updHelis();updFire();updSinking();updateMetro(dt);
 
