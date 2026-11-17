@@ -48,12 +48,14 @@ function metroSide(dir,s){const L=MLINE;if(dir>0)return 1;if(s>=L.x1)return 1;if
 
 // ---------- ВЕСТИБЮЛИ ----------
 // Вестибюль — дом OSM building=transportation / train_station, сквозь который проходит ось у станции. У большинства станций он
-// один, под платформой; у Скобелевской — два, по обе стороны улицы, а платформа — между ними. Вестибюль сквозной: вход —
-// широкий проём в скошенном (закруглённом) торце на оси линии, за ним автоматы и турникеты, а дальше пара эскалаторов
-// (вверх и вниз) поднимается вдоль оси прямо на платформу и выходит на неё открытым проёмом — без будок и нажатий.
-// У Скобелевской эскалатор выходит в крытую галерею между путями, ведущую на платформу (ext — на сколько платформа с галереей
-// длиннее, пути там тоже разведены). Конец (end) — вход одного вестибюля: sg — с какой стороны от середины станции, ur — торец,
-// d — внутрь (к платформе), ts — турникеты, land — площадка у низа эскалатора, ub / ut — низ и верх, top — где сходят наверху.
+// один; у Скобелевской — два, по обе стороны улицы, а платформа — между ними. Все пять — почти одна форма: ~57×20 м
+// (Бунинская аллея — 67 м), один торец ровный, другой скошенный («закруглённый»). Здание — только вестибюль и эскалаторы:
+// вход — широкий проём в скошенном торце на оси линии, за ним турникеты, дальше пара эскалаторов (вверх и вниз) поднимается
+// вдоль оси к ровному торцу, и там, на высоте эстакады, сразу начинается платформа (станция в data/metro.json стоит так,
+// что край платформы — у ровного торца). У Скобелевской между ровными торцами длиннее платформы — остаток с обеих сторон
+// крытая галерея между путями (ext). Конец (end) — вход одного вестибюля: sg — с какой стороны от середины станции,
+// ur — скошенный торец, uf — ровный, d — к платформе, ts — турникеты, land — площадка у низа эскалатора, ub / ut — низ и
+// верх эскалатора (ut = uf), top — где сходят наверху.
 // Нет вестибюля — будка на платформе и отдельный павильон, вход по E (hu, arr). Оси станции: u — вдоль оси, v — вбок, h — высота.
 const METRO_VEST=(()=>{if(!MLINE)return null;const M=METRO,V=M.vest,P=DATA_PXM,[hL]=M.hut;
   const cand=buildings.filter(b=>b.kind==='transportation'||b.kind==='train_station');
@@ -65,12 +67,14 @@ const METRO_VEST=(()=>{if(!MLINE)return null;const M=METRO,V=M.vest,P=DATA_PXM,[
       const loc=q=>[(q[0]-sx)*tx+(q[1]-sy)*ty,-(q[0]-sx)*ty+(q[1]-sy)*tx],diag=[0,0];
       for(let k=0;k<b.pts.length;k++){const A=loc(b.pts[k]),B=loc(b.pts[(k+1)%b.pts.length]),a=Math.abs(Math.atan2(B[1]-A[1],B[0]-A[0])),g=Math.min(a,PI-a);
         if(g>.3&&g<1.27)diag[(A[0]+B[0])/2>(s0+s1)/2?1:0]+=Math.hypot(B[0]-A[0],B[1]-A[1]);}
-      const r=diag[1]>=diag[0]?1:-1;let ur=r>0?s1:s0;
+      const r=diag[1]>=diag[0]?1:-1;let ur=r>0?s1:s0,uf=r>0?s0:s1;
       while(Math.abs(ur)<2600){const[x,y]=metroAt(S.s+ur+r*MDS,0);if(!inPoly(b.pts,x,y))break;ur+=r*MDS;}   // точная стена торца на оси
-      vs.push({b,s0,s1,r,ur});}
+      while(Math.abs(uf)<2600){const[x,y]=metroAt(S.s+uf-r*MDS,0);if(!inPoly(b.pts,x,y))break;uf-=r*MDS;}   // и прямого края
+      vs.push({b,s0,s1,r,ur,uf});}
     let ends;
-    if(vs.length)ends=vs.map(v=>{const d=-v.r,ts=v.ur+d*5*P,land=ts+d*4*P,ub=land+d*1.8*P,ut=ub+d*V.run;
-      return{sg:v.r,v,ur:v.ur,d,ts,land,ub,ut,top:ut+d*2.4*P,ext:Math.max(0,v.r*ub+2*P-M.platL/2)};});
+    // эскалатор кончается у прямого края здания (ut = uf, там уже высота платформы), низ — внутри, турникеты — между ним и входом
+    if(vs.length)ends=vs.map(v=>{const d=-v.r,ut=v.uf,ub=ut-d*V.run,land=ub-d*1.8*P,ts=land-d*V.ts;
+      return{sg:Math.sign(v.uf)||v.r,v,ur:v.ur,d,ts,land,ub,ut,top:ut+d*2.4*P,ext:Math.max(0,Math.abs(v.uf)-M.platL/2)};});
     else ends=[-1,1].map(sg=>{const hu=sg*(M.platL/2-hL/2-.5*P);return{sg,v:null,hu,arr:hu-sg*(hL/2+1.6*P),ext:0};});
     return{vs,ends};});})();
 // насколько платформа (с галереей) длиннее с той или другой стороны станции si
@@ -113,7 +117,7 @@ const METRO_GEO=(()=>{const L=MLINE;if(!L)return null;const M=METRO,ht=L.ht0,rai
       ents:VS.ends,vs:VS.vs,doors:[],gal:[],lo:a2-S.s,hi:b2-S.s};
     for(const sg of[-1,1]){o.edge.addPath(line(a2,b2,sg*(pw-.35*P)));o.stripe.addPath(line(a+3*P,b-3*P,sg*(cw-.3*P)));
       for(let s=a2+M.plat.step/2;s<b2;s+=M.plat.step)o.lamps.push(metroAt(s,sg*pw/2));}
-    for(const e of VS.ends)if(e.ext>0){const s0=S.s+e.sg*M.platL/2,s1=S.s+e.ub+e.sg*2*P;o.gal.push(quad(Math.min(s0,s1),Math.max(s0,s1),-pw*.85,pw*.85));}   // крыша галереи
+    for(const e of VS.ends)if(e.ext>0){const s0=S.s+e.sg*M.platL/2,s1=S.s+e.ut;o.gal.push(quad(Math.min(s0,s1),Math.max(s0,s1),-pw*.85,pw*.85));}   // крыша галереи
     // вход вестибюля — проём в скошенном торце на оси
     for(const e of VS.ends)if(e.v){const[x,y,ttx,tty]=metroAt(S.s+e.ur,0),nx=ttx*e.sg,ny=tty*e.sg;
       o.doors.push({v:e.v,x,y,nx,ny,ang:Math.atan2(tty,ttx),dx:x+nx*1.8*P,dy:y+ny*1.8*P,ou:e.ur+e.sg*1.8*P,ov:0,iu:e.ur-e.sg*1.8*P,iv:0});}
@@ -134,7 +138,7 @@ const METRO_GEO=(()=>{const L=MLINE;if(!L)return null;const M=METRO,ht=L.ht0,rai
   for(const S of stations)for(const v of S.vs){const b=v.b,segs=[],gaps=[];
     for(let i=0;i<b.pts.length;i++){const p=b.pts[i],q=b.pts[(i+1)%b.pts.length];segs.push({x1:p[0],y1:p[1],x2:q[0],y2:q[1],m:V.wall/2});}
     for(const d of S.doors)if(d.v===v)gaps.push({x:d.x,y:d.y,r:M.door[0]/2});
-    for(const e of S.ents)if(e.v===v){const far=e.ut>e.ub?v.s1+3*P:v.s0-3*P;
+    for(const e of S.ents)if(e.v===v){const far=e.ut;   // перила эскалатора — от низа до прямого края здания
       for(const sv of[-1,1])for(let u=e.ub;(far-u)*Math.sign(far-e.ub)>0;u+=Math.sign(far-e.ub)*40){const u2=Math.abs(far-u)<40?far:u+Math.sign(far-e.ub)*40,
         p=metroAt(S.s+u,sv*V.escW/2),q=metroAt(S.s+u2,sv*V.escW/2);segs.push({x1:p[0],y1:p[1],x2:q[0],y2:q[1],m:1.5});}}
     // отрезки стен для каркаса (drawVestShell): рёбра контура, а у ребра со входом — два куска по бокам проёма
