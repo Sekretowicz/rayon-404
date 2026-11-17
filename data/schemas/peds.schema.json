@@ -44,7 +44,7 @@
         "reach_speed": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость подбегания к двери, px/с" },
         "door_open_time": { "type": "number", "exclusiveMinimum": 0 },
         "pull_time": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько выдёргивает водителя" },
-        "enter_time": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько садится: уходит через проём под кузов" },
+        "enter_time": { "type": "number", "exclusiveMinimum": 0, "description": "Самое меньшее, сколько садится: от двери через салон на место водителя (дальше — со скоростью reach_speed)" },
         "door_close_time": { "type": "number", "exclusiveMinimum": 0, "description": "Дверь закрывается сама (и после выхода)" },
         "stand_off": { "type": "number", "description": "Где стоит игрок: на столько от борта" },
         "lean": { "type": "number", "minimum": 0, "description": "Насколько откидывается назад, вытаскивая водителя" },

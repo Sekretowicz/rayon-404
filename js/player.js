@@ -21,16 +21,18 @@ function toggleCar(){
   if(!best){toast(t('toast.no_car'),'#ccc',1);return;}
   if(best.crew>0){if(best.gang)gangAlert(best.x,best.y,best.fac);else vigBail(best);}   // бандиты не сдают тачку — выскакивают и стреляют
   else if(!best.spec.heli&&!best.spec.cannon&&!best.spec.tracks){   // обычная машина — через дверь, с анимацией (jackTick)
-    const side=[1,-1].find(s=>{const[x,y]=doorPt(best,s,BOARD.stand);return !solidCircle(x,y,5);});
-    if(side){if(best.driver==='ai')best.jacked=true;const[dx,dy]=doorPt(best,side,BOARD.stand);
-      JACK={c:best,s:side,ph:'reach',t:0,x0:player.x,y0:player.y,T:clamp(Math.hypot(dx-player.x,dy-player.y)/BOARD.reachSpeed,.05,BOARD.reach)};return;}
+    const free=[1,-1].filter(s=>{const[x,y]=doorPt(best,s,BOARD.stand);return !solidCircle(x,y,5);}),   // к ближней свободной двери
+      dd=s=>{const[x,y]=doorPt(best,s,BOARD.stand);return Math.hypot(x-player.x,y-player.y);},side=free.sort((a,b)=>dd(a)-dd(b))[0];
+    if(side){if(best.driver==='ai')best.jacked=true;best.doorS=side;
+      JACK={c:best,s:side,ph:'reach',t:0,x0:player.x,y0:player.y,T:clamp(dd(side)/BOARD.reachSpeed,.05,BOARD.reach)};return;}
   }
   if(best.driver==='ai')ejectDriver(best,1);
   boardCar(best);
 }
 // ---------- ПОСАДКА С АНИМАЦИЕЙ (peds.json › board) ----------
-// JACK — игрок садится: reach — подбегает к двери, open — открывает её, pull — выдёргивает водителя (если есть),
-// in — садится: в полный рост уходит через проём под кузов. Пока идёт посадка, игрок не управляется (update.js), машину с водителем держим на месте (c.jacked)
+// JACK — игрок садится через ближнюю свободную дверь: reach — подбегает (дверь открывается на подходе), open — ждёт, пока
+// откроется до конца, pull — выдёргивает водителя (если есть), in — без остановки уходит через проём под кузов на место водителя.
+// Пока идёт посадка, игрок не управляется (update.js), машину с водителем держим на месте (c.jacked)
 let JACK=null;
 // точка у двери водителя: s=1 — левый борт (руль слева), -1 — правый; out — насколько от борта
 function doorPt(c,s,out){const ca=Math.cos(c.a),sa=Math.sin(c.a),f=c.spec.w*(BOARD.doorX-BOARD.doorLen*.8),o=(c.spec.h/2+out)*s;
@@ -41,19 +43,20 @@ function jackStop(){if(JACK)JACK.c.jacked=false;JACK=null;}
 function jackTick(){
   const J=JACK,c=J.c;
   if(c.dead||c.sink||state!=='play'||player.car||METRO_P||player.hp<=0||!cars.includes(c)){jackStop();return;}
-  J.t+=dt;const go=ph=>{J.ph=ph;J.t=0;},face=c.a+PI/2*J.s;
+  J.t+=dt;const go=ph=>{J.ph=ph;J.t=0;};
   const[dx,dy]=doorPt(c,J.s,BOARD.stand);
-  if(J.ph==='reach'){const u=Math.min(1,J.t/J.T),e=u*u*(3-2*u);
-    player.x=J.x0+(dx-J.x0)*e;player.y=J.y0+(dy-J.y0)*e;player.step+=dt*12*FOOT;
+  if(J.ph==='reach'){const u=Math.min(1,J.t/J.T);   // бежит ровно, без остановки; дверь начинает открываться на подходе
+    player.x=J.x0+(dx-J.x0)*u;player.y=J.y0+(dy-J.y0)*u;player.step+=dt*12*FOOT;
     if(Math.hypot(dx-J.x0,dy-J.y0)>2)player.a=Math.atan2(dy-J.y0,dx-J.x0);
-    if(u>=1){go('open');c.doorS=J.s;}return;}
-  player.a=face;
-  if(J.ph==='open'){player.x=dx;player.y=dy;c.door=Math.min(1,J.t/BOARD.open);
-    if(J.t>=BOARD.open){if(c.driver==='ai'){ejectDriver(c,J.s);go('pull');}else go('in');}return;}
+    c.door=Math.max(c.door||0,1-(J.T-J.t)/BOARD.open);
+    if(u>=1){J.x0=dx;J.y0=dy;go(c.driver==='ai'?'open':'in');}return;}
+  c.door=Math.min(1,(c.door||0)+dt/BOARD.open);
+  if(J.ph==='open'){player.x=dx;player.y=dy;player.a=c.a+PI/2*J.s;   // водителя тянем, когда дверь открыта до конца
+    if(c.door>=1){ejectDriver(c,J.s);go('pull');}return;}
   if(J.ph==='pull'){const u=Math.min(1,J.t/BOARD.pull),b=Math.sin(u*PI)*BOARD.lean;   // откидывается назад, вытаскивая водителя
-    const[lx,ly]=doorPt(c,J.s,BOARD.stand+b);player.x=lx;player.y=ly;if(u>=1)go('in');return;}
-  if(J.ph==='in'){const u=Math.min(1,J.t/BOARD.enter),[sx,sy]=doorPt(c,J.s,-c.spec.h/4);
-    player.x=dx+(sx-dx)*u;player.y=dy+(sy-dy)*u;player.step+=dt*8*FOOT;   // рисуется под кузовом — уходит под крышу (render/world.js)
+    const[lx,ly]=doorPt(c,J.s,BOARD.stand+b);player.x=lx;player.y=ly;player.a=c.a+PI/2*J.s;if(u>=1){J.x0=dx;J.y0=dy;go('in');}return;}
+  if(J.ph==='in'){const[sx,sy]=doorPt(c,1,-c.spec.h/4),T=Math.max(BOARD.enter,Math.hypot(sx-J.x0,sy-J.y0)/BOARD.reachSpeed),u=Math.min(1,J.t/T);   // на место водителя (слева), через салон — и с правой двери
+    player.x=J.x0+(sx-J.x0)*u;player.y=J.y0+(sy-J.y0)*u;player.step+=dt*12*FOOT;player.a=Math.atan2(sy-J.y0,sx-J.x0);   // рисуется под кузовом (render/world.js)
     if(u>=1){JACK=null;c.jacked=false;boardCar(c);}}
 }
 // водитель-ИИ (и пассажиры) покидают машину: водителя выкидывают из двери стороны s — он кувыркается, лежит и убегает
