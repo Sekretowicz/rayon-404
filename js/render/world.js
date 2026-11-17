@@ -83,6 +83,9 @@ function drawStatic(g,x0=0,y0=0,x1=W,y1=W){
   const roads=(M,dash,ave,rail)=>{
     if(rail){g.strokeStyle='#4d5054';for(const r of R)for(const[hw,p]of r[M]){g.lineWidth=2*(hw+SW)+10*WS;g.stroke(p);}}   // мосты: кант-перила
     g.strokeStyle='#a3a6a9';for(const r of R)for(const[hw,p]of r[M]){g.lineWidth=2*(hw+SW);g.stroke(p);}
+    if(M==='roads'&&YARD_DRV){   // дворовые проезды: поверх тротуаров улиц (съезд пересекает тротуар), под бордюром и асфальтом улиц
+      g.strokeStyle=YARD_DRV.curb;for(const r of R)for(const[hw,p]of r.drv){g.lineWidth=2*(hw+YARD_DRV.sw);g.stroke(p);}
+      g.strokeStyle=YARD_DRV.asphalt;for(const r of R)for(const[hw,p]of r.drv){g.lineWidth=2*hw;g.stroke(p);}}
     g.strokeStyle='#76797d';for(const r of R)for(const[hw,p]of r[M]){g.lineWidth=2*hw+4*WS;g.stroke(p);}
     g.strokeStyle='#36393e';for(const r of R)for(const[hw,p]of r[M]){g.lineWidth=2*hw;g.stroke(p);}
     const cap=g.lineCap;g.lineCap='butt';g.strokeStyle='#d8d8c8';g.lineWidth=2.5*WS;g.setLineDash([18*WS,16*WS]);for(const r of R)g.stroke(r[dash]);g.setLineDash([]);
@@ -173,7 +176,7 @@ function draw(){
   drawFootBridges(L,Rr,Tp,B);                       // пешеходные мосты — над машинами, под людьми
   for(const p of peds)if(!p.dead&&p.x>L&&p.x<Rr&&p.y>Tp&&p.y<B){if(p.patient&&!p.walk){drawPatient(p);continue;}drawPed(p,p.shirt,p.skin);
     if(p.fare&&!(taxi&&taxi.walk)){const a=p.a-PI/2,w=Math.sin(time*9)*3;ctx.fillStyle=p.skin;ctx.beginPath();ctx.arc(p.x+Math.cos(p.a)*4+Math.cos(a)*(9+w),p.y+Math.sin(p.a)*4+Math.sin(a)*(9+w),3,0,7);ctx.fill();}}  // клиент машет рукой
-  if(!player.car&&state!=='menu'&&!(state==='dead'))drawPed(player,'#f4f4f4','#c68642',true);
+  if(!player.car&&!METRO_P&&state!=='menu'&&!(state==='dead'))drawPed(player,'#f4f4f4','#c68642',true);
   if(state==='dead'&&!player.car)drawPed({x:player.x,y:player.y,a:player.a,dead:true},'#f4f4f4','#c68642');
   drawObjectsUp(L,Rr,Tp,B);                         // объекты карты: стойки и головы фонарей — над людьми и машинами
   // деревья (их список нужен и теням)
@@ -224,6 +227,7 @@ function draw(){
   for(const f of floats){ctx.globalAlpha=clamp(f.life,0,1);ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.strokeText(f.txt,f.x,f.y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,f.y);}
   ctx.globalAlpha=1;
   drawHUD();
+  drawMetroScream();                                 // пасхалка метро: скример поверх всего (metro.js)
 }
 // больница (state.js › HOSPITALS): на крыше — белый круг с красным крестом, как вертолётная площадка
 function hospRoof(b,ox,oy){

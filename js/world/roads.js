@@ -42,6 +42,8 @@ function gridLines(th,S,o1,o2,A,hw,keep,names){let ni=0;
 // --- раскладка улиц ---
 let PERIM;
 const DROADS=[],FOOTS=[];                           // реальная карта: все проезды для отрисовки (и тупики) и пешеходные дорожки
+// дворовые проезды (data/traffic.json › yard_drives): узкий асфальт с бордюром вместо тротуаров, без разметки; трафик — по traffic
+const YARD_DRV=(()=>{const y=DATA.traffic.yard_drives;return y?{presets:new Set(y.presets),traffic:!!y.traffic,sw:(y.curb_m??.4)*PXM,asphalt:y.asphalt||'#46494d',curb:y.curb||'#6c6f72'}:null;})();
 if(CM){
   const mw=CM.meta.width*PXM,mh=CM.meta.height*PXM;PERIM=[[0,0],[mw,0],[mw,mh],[0,mh],[0,0]];
   const PR={highway:5,avenue:3,street:1,lane:0},NOCAR={parking_aisle:1,driveway:1,'drive-through':1};
@@ -53,8 +55,9 @@ if(CM){
     if(r.preset==='path'||r.preset==='alley'){FOOTS.push({pts,w:clamp(r.width*PXM*.6,10,UM(14)),br,arch});continue;}
     const pr=PR[r.preset];if(pr===undefined)continue;
     const hw=Math.round(clamp(r.width*PXM/2,UM(16),UM(60)));
-    DROADS.push({pts,hw,br});
-    if(NOCAR[p.service])continue;                    // парковки и заезды рисуем, но машины по ним не ездят
+    const yard=!!YARD_DRV&&YARD_DRV.presets.has(r.preset);
+    DROADS.push({pts,hw,br,yard,sw:yard?YARD_DRV.sw:SW});
+    if(NOCAR[p.service]||yard&&!YARD_DRV.traffic)continue;   // парковки, заезды, дворы рисуем, но трафик по ним не ездит
     polys.push({pts,hw,pr,br,name:r.name||'',ow:r.direction==='forward'?1:r.direction==='backward'?-1:0});
   }
   // пешеходный мост над проезжей частью (пересекает дорогу без общей точки) рисуется поверх машин;
@@ -218,13 +221,13 @@ function nodeClear(x,y){const cx=Math.floor(x/UM(200)),cy=Math.floor(y/UM(200));
 // (переходы footway=crossing делят точку с осью дороги). Процедурный город: тротуары графа машин.
 // У ребра-дорожки foot=true, человек идёт по оси; у дороги — по тротуару сбоку (pedOff).
 let PEDGES=EDGES,PNODES=NODES,PSEG=SEG,PSH=SH;
-const pedOff=e=>e.foot?0:e.hw+SW*.5;
+const pedOff=e=>e.foot?0:e.hw+(e.sw??SW)*.5;          // у дворового проезда — по краю, у бордюра
 if(CM){
-  const lines=FOOTS.map(f=>({pts:f.pts,hw:0,foot:true,br:f.br})).concat(DROADS.map(r=>({pts:r.pts,hw:r.hw,foot:false,br:r.br})));
+  const lines=FOOTS.map(f=>({pts:f.pts,hw:0,foot:true,br:f.br})).concat(DROADS.map(r=>({pts:r.pts,hw:r.hw,sw:r.sw,foot:false,br:r.br})));
   const G=topoGraph(lines,0);
   PNODES=G.NP.map((p,i)=>({x:p.x,y:p.y,edges:[],id:i}));
   PEDGES=G.raw.map((e,i)=>{const P=e.pts,cum=[0];for(let k=1;k<P.length;k++)cum.push(cum[k-1]+Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]));
-    return{id:i,a:e.a,b:e.b,pts:P,cum,len:cum[cum.length-1],hw:e.hw,foot:e.foot,br:e.br,ta:0,tb:0};});
+    return{id:i,a:e.a,b:e.b,pts:P,cum,len:cum[cum.length-1],hw:e.hw,sw:e.sw,foot:e.foot,br:e.br,ta:0,tb:0};});
   for(const e of PEDGES){PNODES[e.a].edges.push(e.id);PNODES[e.b].edges.push(e.id);}
   PSEG=[];PSH=new Map();
   for(const e of PEDGES)for(let k=0;k<e.pts.length-1;k++){const a=e.pts[k],b=e.pts[k+1],si=PSEG.length,m=pedOff(e)+6;

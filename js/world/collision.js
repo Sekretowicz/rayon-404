@@ -101,7 +101,8 @@ function maskAt(x,y){
 function solidAt(x,y){const m=maskAt(x,y);return m===1||m===2;}
 // объекты-ассеты карты (js/objects.js грузится позже и вешает сюда свои проверки): solid(x,y) — твёрдый объект в точке,
 // ray(x0,y0,dx,dy,range) — первый объект на луче пули {o, s}
-const OBJ_HOOK={solid:null,ray:null};
+// any(x,y,r) — есть ли объект (любой, и проходимый) ближе r: деревья не растут на скамейках и клумбах
+const OBJ_HOOK={solid:null,ray:null,any:null};
 // для людей: у стен — точная проверка по контуру дома; swim — вода проходима (игрок плывёт); объекты-ассеты тоже твёрдые
 function solidPt(x,y,swim){
   if(x<0||y<0||x>=W||y>=W)return true;const m=maskAt(x,y);
@@ -118,7 +119,7 @@ function chunkTrees(c){
   const T=c.trees=[],it=CHI.get(ckey(c.i,c.j))||{},x0=c.i*CSP,y0=c.j*CSP;
   let s=Math.imul(ckey(c.i,c.j)+1,2654435761)>>>0;const rnd=()=>{s=(s+0x6D2B79F5)>>>0;let t=Math.imul(s^s>>>15,1|s);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296;};
   const free=(x,y)=>x>=x0&&y>=y0&&x<x0+CSP&&y<y0+CSP&&c.m[(((y/RES)|0)-c.cy0)*CSC+((x/RES)|0)-c.cx0]===0;
-  const ok=(x,y,r)=>free(x,y)&&free(x+r*.7,y)&&free(x-r*.7,y)&&free(x,y+r*.7)&&free(x,y-r*.7);
+  const ok=(x,y,r)=>free(x,y)&&free(x+r*.7,y)&&free(x-r*.7,y)&&free(x,y+r*.7)&&free(x,y-r*.7)&&!(OBJ_HOOK.any&&OBJ_HOOK.any(x,y,r*.8));
   const sow=(list,per)=>{if(!list)return;const n=Math.round(CSP*CSP/(per*PXM*PXM));
     for(let k=0;k<n;k++){const x=x0+rnd()*CSP,y=y0+rnd()*CSP,r=UM(15+rnd()*11);if(ok(x,y,r)&&list.some(P=>inPoly(P,x,y)))T.push({x,y,r});}};
   sow(it.forest,70);sow(it.park,450);

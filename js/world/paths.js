@@ -9,7 +9,7 @@ for(const p of parks){PARKP.moveTo(p.x+p.r,p.y);PARKP.arc(p.x,p.y,p.r,0,2*PI);}
 const polyPath=(T2,P)=>{P.forEach((p,i)=>i?T2.lineTo(p[0],p[1]):T2.moveTo(p[0],p[1]));};
 const RGS=4096,REG=new Map();
 function regs(x0,y0,x1,y1,fn){for(let i=Math.floor(x0/RGS);i<=Math.floor(x1/RGS);i++)for(let j=Math.floor(y0/RGS);j<=Math.floor(y1/RGS);j++){
-  const k=hkey(i,j);let r=REG.get(k);if(!r)REG.set(k,r={terr:{},foot:new Map(),fbr:new Map(),river:new Map(),fbf:new Map(),roads:new Map(),rbr:new Map(),dash:new Path2D(),ave:new Path2D(),bdash:new Path2D(),bave:new Path2D(),zeb:new Path2D()});fn(r);}}
+  const k=hkey(i,j);let r=REG.get(k);if(!r)REG.set(k,r={terr:{},foot:new Map(),fbr:new Map(),river:new Map(),fbf:new Map(),roads:new Map(),drv:new Map(),rbr:new Map(),dash:new Path2D(),ave:new Path2D(),bdash:new Path2D(),bave:new Path2D(),zeb:new Path2D()});fn(r);}}
 function regionsIn(x0,y0,x1,y1){const R=[];for(let i=Math.floor(x0/RGS);i<=Math.floor(x1/RGS);i++)for(let j=Math.floor(y0/RGS);j<=Math.floor(y1/RGS);j++){const r=REG.get(hkey(i,j));if(r)R.push(r);}return R;}
 const bbOf=(P,m)=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1]);}return[x0-m,y0-m,x1+m,y1+m];};
 const pathIn=(M,k)=>{let p=M.get(k);if(!p)M.set(k,p=new Path2D());return p;};
@@ -17,7 +17,7 @@ for(const k in TERR)for(const P of TERR[k]){const[a,b,c,d]=bbOf(P,0);regs(a,b,c,
 for(const b of buildings){const[a,c,d,e]=bbOf(b.pts,0);regs(a,c,d,e,r=>{polyPath(r.bld||(r.bld=new Path2D()),b.pts);r.bld.closePath();});}   // дома одним путём на регион — для радара
 for(const f of FOOTS){const w=Math.round(f.br?Math.max(f.w,UM(12)):f.w),[a,b,c,d]=bbOf(f.pts,w);regs(a,b,c,d,r=>polyPath(pathIn(f.over?r.fbr:f.br?r.fbf:r.foot,w),f.pts));}
 for(const v of RIVERS){const w=Math.round(v.w),[a,b,c,d]=bbOf(v.pts,w);regs(a,b,c,d,r=>polyPath(pathIn(r.river,w),v.pts));}
-for(const q of CM?DROADS:EDGES){const[a,b,c,d]=bbOf(q.pts,q.hw+SW);regs(a,b,c,d,r=>polyPath(pathIn(q.br?r.rbr:r.roads,q.hw),q.pts));if(!CM)polyPath(ALLR,q.pts);}
+for(const q of CM?DROADS:EDGES){const[a,b,c,d]=bbOf(q.pts,q.hw+SW);regs(a,b,c,d,r=>polyPath(pathIn(q.yard?r.drv:q.br?r.rbr:r.roads,q.hw),q.pts));if(!CM)polyPath(ALLR,q.pts);}
 if(!CM){const Lb=[],Rb=[];for(let y=-UM(300);y<=W+UM(300);y+=UM(40)){Lb.push([riverX(y)-RHW,y]);Rb.push([riverX(y)+RHW,y]);}
   Lb.forEach((p,i)=>i?WATER.lineTo(p[0],p[1]):WATER.moveTo(p[0],p[1]));for(let i=Rb.length-1;i>=0;i--)WATER.lineTo(Rb[i][0],Rb[i][1]);WATER.closePath();
   for(const B of[Lb,Rb])B.forEach((p,i)=>i?BANKS.lineTo(p[0],p[1]):BANKS.moveTo(p[0],p[1]));}
@@ -69,6 +69,7 @@ function renderRadar(x0,y0){
   m.lineCap='round';m.lineJoin='round';m.strokeStyle='#2c5f80';for(const r of R)for(const[w,p]of r.river){m.lineWidth=Math.max(w,1.2/s);m.stroke(p);}
   m.fillStyle='#1f1f24';for(const r of R)if(r.bld)m.fill(r.bld);
   m.lineCap='butt';m.lineJoin='bevel';             // в пару пикселей скругления не видны, а считать их дорого
+  m.strokeStyle='#868a8e';for(const r of R)for(const[hw,p]of r.drv){m.lineWidth=Math.max(2*hw,1.2/s);m.stroke(p);}   // дворовые проезды — бледнее
   m.strokeStyle='#9a9da2';for(const r of R)for(const[hw,p]of r.roads){m.lineWidth=CM?Math.max(2*hw,1.6/s):UM(58);m.stroke(p);}
   if(typeof drawMetroRadar==='function')drawMetroRadar(m,s);   // линия метро (metro.js грузится позже — при первом рисовании её ещё нет)
   clipOutside(m,x0,y0,x0+RCW,y0+RCW);

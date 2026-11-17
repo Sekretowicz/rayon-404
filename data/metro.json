@@ -27,7 +27,11 @@
     "platform_width_m": 4.5,
     "canopy_height_m": 4.5,
     "crossover_length_m": 40,
-    "fade_alpha": 0.5
+    "fade_alpha": 0.5,
+    "entrance_size_m": [5, 3.6],
+    "entrance_height_m": 3.2,
+    "hut_size_m": [5, 3],
+    "door_size_m": [3.4, 2.2]
   },
   "train": {
     "sections": 3,
@@ -43,6 +47,14 @@
     "stripe": "#2f6fd6",
     "roof": "#a9b1b8",
     "front": "#33414f"
+  },
+  "ride": {
+    "fare": 5,
+    "enter_distance_m": 6,
+    "fare_dodge_wanted": 0.6,
+    "walk_speed": 1.6,
+    "ghost_ride_s": 4,
+    "scream_s": 1.6
   },
   "sound": {
     "range_m": 120,
