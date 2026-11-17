@@ -93,7 +93,7 @@ function drawStatic(g,x0=0,y0=0,x1=W,y1=W){
   if(R.some(r=>r.rbr.size)){g.lineCap='butt';roads('rbr','bdash','bave',true);}   // концы моста — встык с дорогой, без скруглений поверх неё
   g.lineCap='butt';g.strokeStyle='#8c8f93';g.lineWidth=3*WS;g.stroke(RAIL);
   g.lineJoin='miter';
-  clipOutside(g);
+  clipOutside(g,x0,y0,x1,y1);
 }
 // тайлы TPX×TPX экранных пикселей; уровень детализации lv — степень двойки под текущий масштаб
 const TPX=512,TMAX=56,tiles=new Map(),tilePool=[];let tClock=0;

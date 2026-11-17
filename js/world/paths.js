@@ -14,6 +14,7 @@ function regionsIn(x0,y0,x1,y1){const R=[];for(let i=Math.floor(x0/RGS);i<=Math.
 const bbOf=(P,m)=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1]);}return[x0-m,y0-m,x1+m,y1+m];};
 const pathIn=(M,k)=>{let p=M.get(k);if(!p)M.set(k,p=new Path2D());return p;};
 for(const k in TERR)for(const P of TERR[k]){const[a,b,c,d]=bbOf(P,0);regs(a,b,c,d,r=>{const T2=r.terr[k]||(r.terr[k]=new Path2D());polyPath(T2,P);T2.closePath();});}
+for(const b of buildings){const[a,c,d,e]=bbOf(b.pts,0);regs(a,c,d,e,r=>{polyPath(r.bld||(r.bld=new Path2D()),b.pts);r.bld.closePath();});}   // дома одним путём на регион — для радара
 for(const f of FOOTS){const w=Math.round(f.br?Math.max(f.w,UM(12)):f.w),[a,b,c,d]=bbOf(f.pts,w);regs(a,b,c,d,r=>polyPath(pathIn(f.over?r.fbr:f.br?r.fbf:r.foot,w),f.pts));}
 for(const v of RIVERS){const w=Math.round(v.w),[a,b,c,d]=bbOf(v.pts,w);regs(a,b,c,d,r=>polyPath(pathIn(r.river,w),v.pts));}
 for(const q of CM?DROADS:EDGES){const[a,b,c,d]=bbOf(q.pts,q.hw+SW);regs(a,b,c,d,r=>polyPath(pathIn(q.br?r.rbr:r.roads,q.hw),q.pts));if(!CM)polyPath(ALLR,q.pts);}
@@ -38,10 +39,19 @@ function zebra(Z,n){for(const id of n.edges){const e=EDGES[id];if(e.len-e.ta-e.t
   const L=7*WS,H=2.5*WS;for(let o=-e.hw+5*WS;o<=e.hw-5*WS;o+=9*WS){const cx=p[0]+nx*o,cy=p[1]+ny*o;Z.moveTo(cx+tx*L+nx*H,cy+ty*L+ny*H);Z.lineTo(cx-tx*L+nx*H,cy-ty*L+ny*H);Z.lineTo(cx-tx*L-nx*H,cy-ty*L-ny*H);Z.lineTo(cx+tx*L-nx*H,cy+ty*L-ny*H);Z.closePath();}}}
 for(const n of NODES)if(n.edges.length>=3){const m=n.r+UM(80);regs(n.x-m,n.y-m,n.x+m,n.y+m,r=>zebra(r.zeb,n));}
 
+function boundCovers(x0,y0,x1,y1){
+  const cx=(x0+x1)/2,cy=(y0+y1)/2,h=Math.hypot(x1-x0,y1-y0)/2;let d2=Infinity;   // h — радиус круга вокруг прямоугольника
+  for(const P of BOUND)for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[j],b=P[i],vx=b[0]-a[0],vy=b[1]-a[1],L=vx*vx+vy*vy;
+    const u=L?clamp(((cx-a[0])*vx+(cy-a[1])*vy)/L,0,1):0,dx=a[0]+vx*u-cx,dy=a[1]+vy*u-cy;d2=Math.min(d2,dx*dx+dy*dy);}
+  const d=Math.sqrt(d2);
+  return d+h<=BBUF||d>=h&&inBound(cx,cy);          // весь круг в полосе запаса или весь внутри границы
+}
 // всё дальше запаса от границы карты закрашиваем фоном (маска: граница залитая + обведённая на 2×запас)
-function clipOutside(g){
-  if(!BOUND.length)return;const c=g.canvas,T=g.getTransform(),bmask=clipOutside.mask||(clipOutside.mask=document.createElement('canvas'));  // холст-маска создаётся при первом вызове (радар рисуется ещё при загрузке)
-  if(bmask.width!==c.width||bmask.height!==c.height){bmask.width=c.width;bmask.height=c.height;}
+// x0…x1, y0…y1 — что рисуем (в координатах мира); если этот прямоугольник целиком внутри границы или целиком в полосе запаса,
+// обрезать нечего, и маску не строим: широкая обводка всей границы на каждом новом тайле давала рывки при езде
+function clipOutside(g,x0,y0,x1,y1){
+  if(!BOUND.length||x0!==undefined&&boundCovers(x0,y0,x1,y1))return;const c=g.canvas,T=g.getTransform(),MS=clipOutside.masks||(clipOutside.masks=new Map()),mk=c.width+'x'+c.height;   // холсты-маски создаются при первом вызове (радар рисуется ещё при загрузке)
+  let bmask=MS.get(mk);if(!bmask){bmask=document.createElement('canvas');bmask.width=c.width;bmask.height=c.height;MS.set(mk,bmask);}   // своя на каждый размер: тайлы и радар не пересоздают одну и ту же
   const m=bmask.getContext('2d');m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,c.width,c.height);m.setTransform(T);
   m.fillStyle='#000';m.fill(BPATH);m.strokeStyle='#000';m.lineWidth=2*BBUF;m.lineJoin='round';m.stroke(BPATH);
   g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.drawImage(bmask,0,0);
@@ -57,9 +67,10 @@ function renderRadar(x0,y0){
   const R=regionsIn(x0,y0,x0+RCW,y0+RCW);
   for(const[k,col]of[['park','#3d6e30'],['forest','#2c5527'],['lake','#2c5f80']]){m.fillStyle=col;for(const r of R)if(r.terr[k])m.fill(r.terr[k]);}
   m.lineCap='round';m.lineJoin='round';m.strokeStyle='#2c5f80';for(const r of R)for(const[w,p]of r.river){m.lineWidth=Math.max(w,1.2/s);m.stroke(p);}
-  m.fillStyle='#1f1f24';for(const b of buildings){if(b.cx+b.rad<x0||b.cx-b.rad>x0+RCW||b.cy+b.rad<y0||b.cy-b.rad>y0+RCW)continue;m.beginPath();b.pts.forEach((p,i)=>i?m.lineTo(p[0],p[1]):m.moveTo(p[0],p[1]));m.fill();}
+  m.fillStyle='#1f1f24';for(const r of R)if(r.bld)m.fill(r.bld);
+  m.lineCap='butt';m.lineJoin='bevel';             // в пару пикселей скругления не видны, а считать их дорого
   m.strokeStyle='#9a9da2';for(const r of R)for(const[hw,p]of r.roads){m.lineWidth=CM?Math.max(2*hw,1.6/s):UM(58);m.stroke(p);}
   if(typeof drawMetroRadar==='function')drawMetroRadar(m,s);   // линия метро (metro.js грузится позже — при первом рисовании её ещё нет)
-  clipOutside(m);
+  clipOutside(m,x0,y0,x0+RCW,y0+RCW);
 }
 renderRadar(0,0);
