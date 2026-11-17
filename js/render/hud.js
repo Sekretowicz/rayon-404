@@ -26,9 +26,10 @@ function drawHUD(){
   if(player.car){const c=player.car;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(14,hy,130,8);ctx.fillStyle=c.burnT>0?'#ff8a1a':'#4ea3ff';ctx.fillRect(16,hy+2,126*clamp(c.hp/c.spec.hp,0,1),4);
     if(c.spec.cannon&&!c.dead){const q=1-clamp((c.reload||0)/c.spec.cannon.reload,0,1);   // перезарядка пушки: полная полоска — можно стрелять
       ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(14,hy+10,130,6);ctx.fillStyle=q>=1?'#ffd23a':'#8a7a3a';ctx.fillRect(16,hy+11.5,126*q,3);}
-    if(c.gear&&!c.spec.heli){const e=c.spec.engine,hot=c.erpm>e.max*.97;   // передача автомата и скорость; у отсечки — красным
+    if(c.gear!=null&&!c.spec.heli){const e=c.spec.engine,hot=c.erpm>e.max*.97||time-(c.gearDeny??-9)<.35;   // передача и скорость; у отсечки и «не пускает» — красным
+      const gs=c.gear<0?t('hud.gear_reverse'):c.gear===0?t('hud.gear_neutral'):c.gear;
       ctx.textAlign='left';ctx.font='bold 12px system-ui';
-      outlined(t('hud.car_speed',{g:c.gear<0?t('hud.gear_reverse'):c.gear,n:Math.round(Math.hypot(c.vx,c.vy)*60/(PXM/WS)*3.6)}),150,hy+8,hot?'#ff6b6b':'#e6e6e6',3);}}
+      outlined(t('hud.car_speed',{g:manualBox?t('hud.gear_manual',{g:gs}):gs,n:Math.round(Math.hypot(c.vx,c.vy)*60/(PXM/WS)*3.6)}),150,hy+8,hot?'#ff6b6b':'#e6e6e6',3);}}
   if(streetName){ctx.font='bold 14px system-ui';outlined(streetName,14,126,'#e6e6e6',3);}
   if(taxi){ctx.font='900 15px system-ui';let s=t('taxi.hud'),col='#ffd23a';
     if(taxi.retry>0)s+=' · '+t('taxi.searching');

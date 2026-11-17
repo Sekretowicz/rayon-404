@@ -26,7 +26,7 @@
 | `world/paths.js` | готовые пути для отрисовки, обрезка по границе карты, миникарта |
 | `data.js` | таблицы из `data/*.json`: `SPECS`, `UNITS`, `WEAPONS`, `FAC`, `VIG`, `TRAFFIC`, `PICK` |
 | `state.js` | состояние игры, игрок, больницы (`HOSPITALS`, главная `HOSP`, `nearestHospital`)/участок/перекраска, `makeCar`, `mkPed`, `toast`, розыск |
-| `vehicles.js` | физика машин: мотор и автомат (`ptDrive` — передачи, обороты, тяга; `ptDrag` — воздух и качение; `ptAccelTime` — разгон для справочника), столкновения; маршруты и ИИ трафика |
+| `vehicles.js` | физика машин: мотор и автомат (`ptDrive` — передачи, обороты, тяга; `ptDrag` — воздух и качение; `ptAccelTime` — разгон для справочника; механика игрока — `manualBox`, `toggleGearbox` (B), `shiftGear` (E / Q)), столкновения; маршруты и ИИ трафика |
 | `peds.js` | пешеходы, урон игроку; удар кулаком `punch()` — по людям, машинам и объектам карты (числа — `weapons.json › fist`); нрав: ударенный прохожий убегает или, если смелый (`p.brave`), дерётся в ответ — `civHit`, `updBrawler` (`peds.json › temper`); разговоры: кружок `p.chat` с говорящим, смена реплик, реакция на игрока рядом — `tryChat`, `startChat`, `tickChat`, `updChatter` (`peds.json › talk`); руки и облачко рисует `drawPedArms` / `drawTalkBubble` в `render/world.js` |
 | `weapons.js` | стрельба игрока, пули, звуки: выстрелы, удары машин, рукопашная (`sfxPunch`, `sfxSwing`), сбитый человек (`sfxPedHit` / `pedHitSfx`) |
 | `engine.js` | звук моторов: синтез по оборотам и нагрузке из физики (`c.erpm`, `c.eload`), у каждой машины свой (`vehicles.json › engine`); игрок и ближайшие машины; «пик-пик» задним ходом у больших машин и танка (`updBeepers`, `vehicles.json › reverse_beep`) |

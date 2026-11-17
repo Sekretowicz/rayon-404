@@ -15,6 +15,9 @@ addEventListener('keydown',e=>{keys[e.code]=true;
   if(e.code==='Minus'||e.code==='NumpadSubtract')setZoom(zoomMul/1.15);
   if(e.code==='KeyV'&&!e.repeat&&state==='play')setCamMode((camMode+1)%CAM_MODES.length);
   const inHeli=!!heliCar();                       // в вертолёте Q / E — крен (heli.js), а не оружие
+  const manIn=state==='play'&&player.car&&manualBox&&!inHeli;   // механика (vehicles.js): E — передача вверх, Q — вниз (вместо смены оружия)
+  if(manIn&&(e.code==='KeyQ'||e.code==='KeyE')){if(!e.repeat)shiftGear(e.code==='KeyE'?1:-1);e.preventDefault();return;}
+  if(state==='play'&&player.car&&!inHeli&&e.code==='KeyB'&&!e.repeat)toggleGearbox();   // коробка: автомат ⇄ механика
   if(e.code==='KeyF'){if(!e.repeat)toggleCar();e.preventDefault();}   // сесть / выйти (машина, метро) — только F
   if(e.code==='Tab'){if(!e.repeat)toggleMission();e.preventDefault();}
   if(e.code==='Space'){if(!e.repeat)actPress=true;e.preventDefault();}

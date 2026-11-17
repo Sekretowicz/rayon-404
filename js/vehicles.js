@@ -71,16 +71,20 @@ function ptTorque(e,rpm){
   return rpm>e.max*1.03?0:Math.min(tq,e.kw*1000/(Math.max(rpm,1)*RPM_W));
 }
 // тяга мотора, м/с² вдоль кузова (+ вперёд); thr −1…1 — газ (минус — задний ход, тормоз решает carPhysics);
-// v — скорость вдоль кузова, м/с; run — мотор заведён (есть водитель). Пишет в машину передачу c.gear (−1 — задняя),
-// обороты c.erpm и нагрузку c.eload (0…1) — их слышно в js/engine.js и видно в HUD
-function ptDrive(c,thr,v,run,dts){
+// v — скорость вдоль кузова, м/с; run — мотор заведён (есть водитель); man — механика игрока: передачу выбирает он
+// (shiftGear), газ только 0…1, направление — по передаче. Пишет в машину передачу c.gear (−1 — задняя, 0 — нейтраль,
+// только в механике; null — мотор заглушен), обороты c.erpm и нагрузку c.eload (0…1) — их слышно в js/engine.js и видно в HUD
+function ptDrive(c,thr,v,run,dts,man){
   const e=c.spec.engine,span=e.max-e.idle,a=Math.abs(thr);
-  if(!run){c.gear=0;c.erpm=0;c.eload=0;c.shiftT=0;return 0;}
-  if(!c.gear){let g=1;while(g<e.gears&&v*e.ratios[g]>e.idle+span*PT.upLight)g++;c.gear=g;c.shiftT=0;c.since=9;}   // завели на ходу — сразу нужная
-  if(thr<0&&c.gear>0&&v<1.2)c.gear=-1;else if(thr>0&&c.gear<0&&v>-1.2)c.gear=1;   // R ⇄ D: только почти стоя
-  const rev=c.gear<0,vs=rev?-v:v;
+  if(!run){c.gear=null;c.erpm=0;c.eload=0;c.shiftT=0;return 0;}
+  if(c.gear==null){let g=1;while(g<e.gears&&v*e.ratios[g]>e.idle+span*PT.upLight)g++;c.gear=g;c.shiftT=0;c.since=9;}   // завели на ходу — сразу нужная
+  if(!man&&c.gear===0)c.gear=1;                     // из механики в автомат на нейтрали
+  if(!man){if(thr<0&&c.gear>0&&v<1.2)c.gear=-1;else if(thr>0&&c.gear<0&&v>-1.2)c.gear=1;}   // автомат: R ⇄ D только почти стоя
   c.shiftT=Math.max(0,(c.shiftT||0)-dts);c.since=(c.since||0)+dts;
-  if(!rev&&c.shiftT<=0&&c.since>PT.hold){
+  if(c.gear===0){                                    // нейтраль: колёса свободны, газ просто раскручивает мотор
+    const rpm=e.idle+span*.95*a;c.erpm=c.erpm?c.erpm+(rpm-c.erpm)*Math.min(1,dts*(rpm>c.erpm?6:3)):rpm;c.eload=a;return 0;}
+  const rev=c.gear<0,vs=rev?-v:v;
+  if(!man&&!rev&&c.shiftT<=0&&c.since>PT.hold){
     const wr=Math.max(0,vs*e.ratios[c.gear-1]),up=e.idle+span*(PT.upLight+(1-PT.upLight)*a*a),dn=e.idle+span*(PT.down0+(PT.down1-PT.down0)*a);
     if(c.gear<e.gears&&wr>=up){c.gear++;c.shiftT=e.shift;c.since=0;}
     else if(c.gear>1&&wr<dn&&vs*e.ratios[c.gear-2]<e.max*.9){c.gear--;c.shiftT=e.shift*.5;c.since=0;}   // вниз — если не перекрутит
@@ -102,6 +106,24 @@ function ptAccelTime(s,kmh){
   const c={spec:s},dts=1/60;let v=0;
   for(let i=0;i<60*40;i++){v+=ptDrive(c,1,v,true,dts)*dts;v=Math.max(0,v-ptDrag(s.engine,v)*dts);if(v*3.6>=kmh)return(i+1)*dts;}
   return null;
+}
+// ---------- МЕХАНИКА (эксперимент) ----------
+// B — коробка машины игрока: автомат ⇄ механика (запоминается в браузере). В механике E — передача вверх, Q — вниз (выйти — F / Enter):
+// R ← N ← 1 → 2 → …; W — газ, S — только тормоз (назад — включи R). Сцепление автоматическое: с места трогается на любой,
+// но на высокой — вяло. Вниз с перекрутом и в R на ходу коробка не пускает. ИИ всегда на автомате
+let manualBox=false;try{manualBox=localStorage.getItem('r404box')==='manual';}catch(_){}
+function toggleGearbox(){
+  manualBox=!manualBox;try{localStorage.setItem('r404box',manualBox?'manual':'auto');}catch(_){}
+  toast(t(manualBox?'toast.box_manual':'toast.box_auto'),'#ffd23a',3);
+}
+const isManual=c=>manualBox&&c===player.car&&!c.spec.heli&&!c.dead;
+function shiftGear(d){
+  const c=player.car;if(!c||!isManual(c)||c.gear==null)return;
+  const e=c.spec.engine,v=fwdOf(c)/MPS_PX,g=c.gear,ng=clamp(g+d,-1,e.gears);if(ng===g)return;
+  const deny=()=>{c.gearDeny=time;};                 // коробка не пускает — передача мигает красным в HUD
+  if(ng===-1&&v>1.2||g===-1&&v<-1.2)return deny();   // R на ходу вперёд, из R на ходу назад
+  if(ng>0&&v*e.ratios[ng-1]>e.max*1.03)return deny();   // перекрут
+  c.gear=ng;c.since=0;c.shiftT=ng===0?0:e.shift*(d>0?1:.5);
 }
 // выравнивание по улице (R в машине, data/vehicles.json › lane_assist): руль, который ведёт машину вдоль ближайшей
 // улицы под ней, или null — не на улице, слишком медленно или угол слишком большой (тогда это поворот, а не «миллиметраж»).
@@ -133,10 +155,12 @@ function carPhysics(c,thr,steer,hb,k){
   if(c.sink){thr=0;steer=0;}                       // тонет — не едет (sink.js)
   if(c===player.car){c.st=(c.st||0)+(steer-(c.st||0))*Math.min(1,s.steer*k);steer=c.st;}   // тяжёлый руль доворачивается не сразу
   let pthr=thr;                                    // газ, дошедший до мотора: пока жмём против хода — это тормоз
-  if(thr>0&&fw<-.2){fw+=s.brake*thr*k;pthr=0;}
+  const man=isManual(c);
+  if(man){pthr=Math.max(0,thr);if(thr<0)fw-=Math.sign(fw)*Math.min(Math.abs(fw),s.brake*(-thr)*k);}   // механика: S — только тормоз
+  else if(thr>0&&fw<-.2){fw+=s.brake*thr*k;pthr=0;}
   else if(thr<0&&fw>.2){fw-=s.brake*(-thr)*k;pthr=0;}
   const run=!c.dead&&!c.sink&&(c===player.car||!!c.driver);
-  fw+=ptDrive(c,pthr,fw/MPS_PX,run,k/60)*A_PX*k;
+  fw+=ptDrive(c,pthr,fw/MPS_PX,run,k/60,man)*A_PX*k;
   fw=Math.sign(fw)*Math.max(0,Math.abs(fw)-ptDrag(e,fw/MPS_PX)*A_PX*k);   // воздух и качение: до нуля, не назад
   fw=clamp(fw,-s.max*.45,c.flat&&!s.tracks?s.max*RBLK.flat:s.max);   // пробитые шипами шины (гусеницам шипы не страшны)
   if(hb)fw*=Math.pow(s.mass>2?.985:.965,k);       // ручник тяжёлую машину почти не тормозит

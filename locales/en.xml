@@ -9,6 +9,7 @@
       <b>Phone:</b> drag your finger across the screen to walk or steer — the car goes where you drag. Buttons on the right: <b>ENTER/EXIT</b> and <b>PUNCH/HANDBRAKE</b>.<br/>
       <b>Keyboard:</b> WASD or arrows, <b>F</b> — enter/exit, <b>Space</b> — punch/handbrake (also punch with <b>LMB</b>, towards the cursor). Hold <b>RMB</b> to aim: face the cursor, <b>W</b> — toward it, <b>S</b> — away, <b>A</b>/<b>D</b> — strafe. Release it — screen directions again. <b>V</b> — camera: near / medium / far (zooms in while you stand, out while you walk or drive) / manual (zoom with the wheel).<br/>
       <b>Zoom:</b> <b>+</b>/<b>−</b>, <b>Ctrl</b>+wheel, in the manual camera — just the wheel; on a phone — pinch with two fingers.<br/>
+      <b>Gearbox</b> (experimental): <b>B</b> in a car — automatic / manual. In manual <b>E</b> — gear up, <b>Q</b> — down (R ← N ← 1 → 2…), <b>W</b> — throttle, <b>S</b> — brake only.<br/>
       <b>G</b> — car guide (on a phone — the «CARS» button on the big map).<br/>
       <b>Map:</b> <b>M</b> or tap the minimap. Click the map to set a waypoint.<br/>
       <b>Developer mode</b> (turn it on below): <b>`</b> or the <b>DEV</b> button at the top — god mode, wanted level, weapons, cars, teleport.<br/><br/>
@@ -187,6 +188,8 @@
     <s id="cam_manual">Camera: manual — zoom with the wheel (V — next)</s>
     <s id="metro_depot">Told you — last stop! Well, if you insist — off to the depot…</s>
     <s id="metro_doom">Mind the doors. Next stop: «The Unknown»</s>
+    <s id="box_manual">Manual: E — gear up, Q — down, S — brake (B — automatic)</s>
+    <s id="box_auto">Automatic (B — manual)</s>
   </toast>
 
   <taxi>
@@ -313,6 +316,8 @@
     <s id="shop_sign">PAINT · REPAIR</s>
     <s id="car_speed">{g} · {n} km/h</s>
     <s id="gear_reverse">R</s>
+    <s id="gear_neutral">N</s>
+    <s id="gear_manual">M{g}</s>
   </hud>
 
   <!-- developer mode (js/dev.js) -->
