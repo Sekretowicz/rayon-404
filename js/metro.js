@@ -14,7 +14,7 @@
 const MDS=6;
 const MLINE=(()=>{
   if(!CM)return null;
-  const id=new URLSearchParams(location.search).get('map'),ln=id&&METRO.lines[id];if(!ln)return null;
+  const id=window.MAP_ID,ln=id&&METRO.lines[id];if(!ln)return null;
   // ось: метры карты → px, сглаживание углов (Чайкин, концы на месте), равномерная нарезка
   let P=ln.path.map(p=>[p[0]*PXM,p[1]*PXM]);
   for(let k=0;k<4;k++){const Q=[P[0]];for(let i=0;i+1<P.length;i++){const a=P[i],b=P[i+1];
@@ -31,7 +31,7 @@ const MLINE=(()=>{
   const gap=.6*DATA_PXM,trainL=M.secs*M.secL+(M.secs-1)*gap,term=st[st.length-1];
   // разводка путей у станций (HT) и съезд за конечной — ниже (metroBuildTrack), когда известны вестибюли и галереи
   const ht0=M.track/2,htSt=M.platW/2+M.trainW/2+.3*DATA_PXM;
-  return{id,name:ln.name,color:ln.color,X,Y,TX,TY,N,len,st,trainL,gap,ht0,htSt,HT:new Float32Array(N).fill(ht0),x0:len,x1:len,tail:len};})();
+  return{id,name:ln.name,color:ln.color,start:ln.start_station,X,Y,TX,TY,N,len,st,trainL,gap,ht0,htSt,HT:new Float32Array(N).fill(ht0),x0:len,x1:len,tail:len};})();
 // полурасстояние между путями в точке s
 function metroHt(s){const L=MLINE;return L.HT[clamp(Math.round(s/MDS),0,L.N-1)];}
 

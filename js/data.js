@@ -133,6 +133,7 @@ const METRO=(()=>{const M=DATA.metro,w='metro.json',V=M.viaduct,T=M.train,L=M.li
   nums(o.ride,Object.keys(o.ride),w+' › ride');
   nums(o,['h','deckW','track','pillarStep','pillarW','platL','platW','canopyH','xover','fade','secs','secL','trainW','vmax','acc','dec','dwell','rev','headway'],w);
   for(const[id,ln]of Object.entries(o.lines||{}))dcheck(Array.isArray(ln.path)&&ln.path.length>=2&&Array.isArray(ln.stations)&&ln.stations.length>=1,w+' › lines › '+id+': нужны path (≥ 2 точек) и stations');
+  for(const[id,ln]of Object.entries(o.lines||{}))dcheck(ln.start_station==null||ln.stations.some(q=>q.id===ln.start_station),w+' › lines › '+id+' › start_station: нет станции «'+ln.start_station+'»');
   return o;})();
 // уровни (data/levels.json, js/world/levels.js): высоты — метры как есть, длины — px, скорость — px/с
 const LVL=(()=>{const L=DATA.levels,o={join:L.join_m,entry:L.ramp_entry_m*DATA_PXM,sight:L.edge_sight_m*DATA_PXM,speed:L.ramp_speed_mps*DATA_PXM};

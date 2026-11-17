@@ -14,7 +14,8 @@
         { "id": "admirala_ushakova", "at": [4581, 1683] },
         { "id": "gorchakova", "at": [3847, 2069] },
         { "id": "buninskaya", "at": [2902, 2495] }
-      ]
+      ],
+      "start_station": "buninskaya"
     }
   },
   "viaduct": {

@@ -66,9 +66,9 @@ function pickRow(boxId,label,items){const box=document.getElementById(boxId);if(
 const goWith=(k,v)=>{const u=new URL(location.href);if(v==null)u.searchParams.delete(k);else u.searchParams.set(k,v);location.href=u.href;};
 const MAPS=await fetch('maps/maps.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status)))
   .then(j=>j.maps||[]).catch(e=>{console.warn('maps/maps.json: '+e.message);return[];});
-{const want=new URLSearchParams(location.search).get('map'),cur=window.CITYMAP&&want?want:(MAPS.find(m=>m.procedural)||{}).id;
+{const cur=window.CITYMAP?window.MAP_ID:(MAPS.find(m=>m.procedural)||{}).id;   // MAP_ID — index.html (без ?map — карта по умолчанию)
   pickRow('maps',t('menu.map'),MAPS.map(m=>({icon:m.icon,name:t('maps.'+m.id),note:I18N.cur.map.has('maps.'+m.id+'_note')||I18N.def.map.has('maps.'+m.id+'_note')?t('maps.'+m.id+'_note'):'',
-    on:m.id===cur,go:()=>goWith('map',m.procedural?null:m.id)})));}
+    on:m.id===cur,go:()=>goWith('map',m.id)})));}
 pickRow('langs',t('menu.language'),I18N.list.map(L=>({icon:L.flag,name:L.selfTitle,tip:L.title,on:L===I18N.cur,
   go:()=>{try{localStorage.setItem('r404lang',L.id);}catch(_){}goWith('lang',L.id);}})));
 // флаги-эмодзи: в Windows их нет в системном шрифте (видно буквы «RU»), поэтому подгружаем Noto Color Emoji
