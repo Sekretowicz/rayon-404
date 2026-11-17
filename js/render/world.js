@@ -227,6 +227,7 @@ function draw(){
   for(const f of floats){ctx.globalAlpha=clamp(f.life,0,1);ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.strokeText(f.txt,f.x,f.y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,f.y);}
   ctx.globalAlpha=1;
   drawHUD();
+  drawMetroScream();                                 // пасхалка метро: скример поверх всего (metro.js)
 }
 // больница (state.js › HOSPITALS): на крыше — белый круг с красным крестом, как вертолётная площадка
 function hospRoof(b,ox,oy){

@@ -187,7 +187,7 @@
     <s id="metro_dodge">Jumped the turnstile!</s>
     <s id="metro_board">Train to {st}</s>
     <s id="metro_doors">Doors are closed — get off at a station</s>
-    <s id="metro_last">Last stop. This train terminates here</s>
+    <s id="metro_last">Last stop. This train terminates here, please leave the train</s>
   </toast>
 
   <taxi>

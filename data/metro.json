@@ -30,7 +30,8 @@
     "fade_alpha": 0.5,
     "entrance_size_m": [5, 3.6],
     "entrance_height_m": 3.2,
-    "hut_size_m": [5, 3]
+    "hut_size_m": [5, 3],
+    "door_size_m": [3.4, 2.2]
   },
   "train": {
     "sections": 3,
@@ -51,7 +52,9 @@
     "fare": 5,
     "enter_distance_m": 6,
     "fare_dodge_wanted": 0.6,
-    "walk_speed": 1.6
+    "walk_speed": 1.6,
+    "ghost_ride_s": 4,
+    "scream_s": 1.6
   },
   "sound": {
     "range_m": 120,
