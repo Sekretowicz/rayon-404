@@ -70,9 +70,17 @@
     "scatter_rule": {
       "type": "object", "required": ["place"],
       "properties": {
-        "place": { "enum": ["path", "area", "building", "road"], "description": "path — вдоль пешеходных дорожек, area — внутри контуров рельефа, building — у стен зданий, road — на проезжей части" },
+        "place": { "enum": ["path", "area", "building", "road", "yard"], "description": "path — вдоль пешеходных дорожек, area — внутри контуров рельефа, building — у стен зданий, road — на проезжей части, yard — во дворах, найденных по домам in" },
         "asset": { "$ref": "common.schema.json#/$defs/id", "description": "Что ставить (у area можно вместо этого kit)" },
-        "in": { "$ref": "#/$defs/match_list", "description": "path / area — в каких контурах рельефа; building — какие здания" },
+        "in": { "$ref": "#/$defs/match_list", "description": "path / area — в каких контурах рельефа; building, yard — какие здания" },
+        "through": { "$ref": "#/$defs/match_list", "description": "yard: дороги, которые двор не разрывают (внутриквартальные проезды)" },
+        "grid_m": { "type": "number", "exclusiveMinimum": 0, "description": "yard: шаг сетки поиска, м" },
+        "ray_m": { "type": "number", "exclusiveMinimum": 0, "description": "yard: длина луча до стены двора, м" },
+        "open_m": { "type": "number", "minimum": 0, "description": "yard: до ближайшего дома или дороги не меньше, м" },
+        "enclosed": { "type": "integer", "minimum": 1, "maximum": 8, "description": "yard: сколько из 8 лучей должны упереться в дома in" },
+        "m2_per_kit": { "type": "number", "exclusiveMinimum": 0, "description": "yard: ещё набор на каждые столько м² двора" },
+        "max_kits": { "type": "integer", "minimum": 1, "description": "yard: не больше наборов на двор" },
+        "busy_if": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" }, "description": "yard: если во дворе уже есть объекты этих правил, предметы only_empty не ставятся" },
         "roads": { "$ref": "#/$defs/match_list", "description": "path / road — какие дороги" },
         "chance": { "$ref": "common.schema.json#/$defs/chance" },
         "quota": { "type": "number", "minimum": 0 },
@@ -89,7 +97,7 @@
         "max_per_area": { "type": "integer", "minimum": 0, "description": "area с asset: не больше в одном контуре" },
         "kit": {
           "type": "array", "minItems": 1,
-          "description": "area: набор на каждый контур (детская площадка: песочница, качели, скамейки по краю)",
+          "description": "area, yard: набор на каждый контур / двор (детская площадка: песочница, качели, скамейки по краю)",
           "items": {
             "type": "object", "required": ["asset"],
             "properties": {
@@ -97,7 +105,9 @@
               "n": { "type": "integer", "minimum": 1 },
               "chance": { "$ref": "common.schema.json#/$defs/chance" },
               "quota": { "type": "number", "minimum": 0 },
-              "edge": { "type": "boolean", "description": "У края контура лицом внутрь (скамейки), иначе — где-нибудь внутри" }
+              "edge": { "type": "boolean", "description": "У края контура лицом внутрь (скамейки), иначе — где-нибудь внутри" },
+              "only_empty": { "type": "boolean", "description": "yard: только если во дворе нет объектов правил busy_if" },
+              "face": { "enum": ["center", "random"], "description": "yard: лицом к середине двора (по умолчанию) или как попало" }
             },
             "additionalProperties": false
           }

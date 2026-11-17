@@ -334,6 +334,7 @@ class Scatter:
             self.polys.append(item)
             if matches(tr, cfg.get("avoid"), ("kind",)):
                 self.terr.add(min(xs), min(ys), max(xs), max(ys), item)
+                self.avoid.append(item)
         for o in doc.get("objects") or []:
             self.put_index(o, None, 1)
 
@@ -378,6 +379,113 @@ class Scatter:
     @staticmethod
     def inside_any(polys, x, y):
         return any(bb[0] <= x <= bb[2] and bb[1] <= y <= bb[3] and in_poly(P, x, y) for (_, P, bb) in polys)
+
+
+class Raster:
+    """Карта занятости клетками res м: 0 — пусто, 1 — дом из «своих» (жилой), 2 — другой дом, 3 — дорога с тротуаром, вода.
+    Дороги through (внутридворовые проезды) двор не разрывают — на них не ставит уже Scatter.free."""
+    def __init__(self, S, conds, res, through=None):
+        self.res = res
+        self.nx, self.ny = int(S.doc["meta"]["width"] / res) + 1, int(S.doc["meta"]["height"] / res) + 1
+        self.a = bytearray(self.nx * self.ny)
+        for (b, P) in S.buildings:
+            self.fill(P, 1 if matches(b, conds, ("typeId",)) else 2)
+        for (tr, P, bb) in S.avoid:
+            self.fill(P, 3)
+        for r in S.doc.get("roads") or []:
+            if r.get("preset") not in CAR_PRESETS or (through and matches(r, through, ("preset",))):
+                continue
+            half = scatter_half(r)
+            pts = r.get("points") or []
+            for a, b in zip(pts, pts[1:]):
+                self.stroke(a["x"], a["y"], b["x"], b["y"], half)
+
+    def fill(self, P, v):
+        res, ys = self.res, [p[1] for p in P]
+        for j in range(max(0, int(min(ys) / res)), min(self.ny - 1, int(max(ys) / res)) + 1):
+            y = (j + .5) * res
+            xs = sorted(P[i - 1][0] + (y - P[i - 1][1]) * (p[0] - P[i - 1][0]) / (p[1] - P[i - 1][1])
+                        for i, p in enumerate(P) if (P[i - 1][1] > y) != (p[1] > y))
+            for x0, x1 in zip(xs[0::2], xs[1::2]):
+                for i in range(max(0, int(x0 / res)), min(self.nx - 1, int(x1 / res)) + 1):
+                    k = j * self.nx + i
+                    if v == 3 or self.a[k] == 0 or (v == 1 and self.a[k] == 2):
+                        self.a[k] = v
+
+    def stroke(self, ax, ay, bx, by, half):
+        res = self.res
+        for j in range(max(0, int((min(ay, by) - half) / res)), min(self.ny - 1, int((max(ay, by) + half) / res)) + 1):
+            for i in range(max(0, int((min(ax, bx) - half) / res)), min(self.nx - 1, int((max(ax, bx) + half) / res)) + 1):
+                if seg_dist((i + .5) * res, (j + .5) * res, ax, ay, bx, by) < half:
+                    self.a[j * self.nx + i] = 3
+
+    def at(self, x, y):
+        i, j = int(x / self.res), int(y / self.res)
+        if not (0 <= i < self.nx and 0 <= j < self.ny):
+            return 3
+        return self.a[j * self.nx + i]
+
+
+DIRS8 = [(math.cos(k * math.pi / 4), math.sin(k * math.pi / 4)) for k in range(8)]
+
+
+def find_yards(S, R):
+    """Дворы: точки сетки grid_m на открытом месте (до ближайшего дома или дороги не меньше open_m), из которых
+    лучи длиной ray_m в enclosed из 8 сторон упираются в «свои» дома раньше дороги (другие дома лучи проходят насквозь:
+    школы и садики стоят посреди дворов). Связные куски — дворы.
+    Возвращает [(клетки [(x, y)], краевые клетки, центр)] крупнее min_area_m2."""
+    res, g = 5.0, R.get("grid_m", 10)
+    ras = Raster(S, R.get("in"), res, R.get("through"))
+    ray, need, open_m = R.get("ray_m", 60), R.get("enclosed", 5), R.get("open_m", 8)
+    ok = set()
+    gx, gy = int(S.doc["meta"]["width"] / g), int(S.doc["meta"]["height"] / g)
+    ring = [(c * open_m, s * open_m) for c, s in DIRS8] + [(c * open_m / 2, s * open_m / 2) for c, s in DIRS8]
+    for j in range(gy):
+        y = (j + .5) * g
+        for i in range(gx):
+            x = (i + .5) * g
+            if ras.at(x, y):
+                continue
+            if S.near and math.hypot(x - S.near[0], y - S.near[1]) > S.near[2] + ray:
+                continue
+            if any(ras.at(x + dx, y + dy) for dx, dy in ring):
+                continue
+            hits = 0
+            for k, (c, s) in enumerate(DIRS8):
+                d = open_m
+                while d <= ray:
+                    v = ras.at(x + c * d, y + s * d)
+                    if v and v != 2:                          # школа или садик посреди двора — луч идёт дальше
+                        hits += v == 1
+                        break
+                    d += res
+                if hits + (7 - k) < need:                    # уже не набрать
+                    break
+            if hits >= need:
+                ok.add((i, j))
+    yards, seen = [], set()
+    for start in sorted(ok, key=lambda c: (c[1], c[0])):
+        if start in seen:
+            continue
+        comp, stack = [], [start]
+        seen.add(start)
+        while stack:
+            c = stack.pop()
+            comp.append(c)
+            for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                n = (c[0] + d[0], c[1] + d[1])
+                if n in ok and n not in seen:
+                    seen.add(n)
+                    stack.append(n)
+        if len(comp) * g * g < R.get("min_area_m2", 600):
+            continue
+        cs = set(comp)
+        comp.sort()
+        edge = [c for c in comp if any((c[0] + d[0], c[1] + d[1]) not in cs for d in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+        pts = [((i + .5) * g, (j + .5) * g) for i, j in comp]
+        cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+        yards.append((pts, [((i + .5) * g, (j + .5) * g) for i, j in edge], (cx, cy)))
+    return yards
 
 
 def scatter_rule(S, rid, R, seed, new_id):
@@ -556,6 +664,31 @@ def scatter_rule(S, rid, R, seed, new_id):
                 if first:
                     companions(first)
                 break
+    elif place == "yard":
+        g = R.get("grid_m", 10)
+        busy = set(R.get("busy_if") or [])
+        yards = find_yards(S, R)
+        stat["yards"] = len(yards)
+        for pts, edge, (cx, cy) in yards:
+            rnd = random.Random(f"{seed}:{rid}:{round(cx)}:{round(cy)}")
+            area = len(pts) * g * g
+            kits = max(1, min(R.get("max_kits", 1), math.ceil(area / R.get("m2_per_kit", 1e12))))
+            taken = busy and any(o.get("props", {}).get("scatter") in busy or orule in busy
+                                 for p in pts for (o, ro, orule) in S.objs.near(p[0], p[1], g * .7)
+                                 if abs(o["x"] - p[0]) <= g / 2 and abs(o["y"] - p[1]) <= g / 2)
+            for _ in range(kits):
+                for it in R["kit"]:
+                    if it.get("only_empty") and taken:
+                        continue
+                    for _ in range(it.get("n", 1)):
+                        if rnd.random() >= it.get("chance", 1):
+                            continue
+                        for _ in range(20):
+                            px, py = rnd.choice(edge if it.get("edge") else pts)
+                            x, y = px + rnd.uniform(-g / 2, g / 2), py + rnd.uniform(-g / 2, g / 2)
+                            rot = face_rot(cx - x, cy - y) if it.get("face", "center") == "center" else rnd.uniform(0, 360)
+                            if put(it["asset"], x, y, rot, it.get("quota", 1), spacing):
+                                break
     return made, stat
 
 
@@ -588,6 +721,7 @@ def scatter(doc, catalog, cfg, only, near):
         for o in made:
             cnt[o["asset"]] = cnt.get(o["asset"], 0) + 1
         print(f"+ {rid:14} " + (", ".join(f"{a} × {c}" for a, c in cnt.items()) or "ничего")
+              + (f"   (дворов найдено: {stat['yards']})" if "yards" in stat else "")
               + (f"   (квота клеток не дала {stat['quota']})" if stat["quota"] else ""))
         total += made
     doc["objects"].extend(total)

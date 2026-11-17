@@ -169,8 +169,13 @@ def scatter_refs(doc):
                 err.append(f"{w}: нет ассета «{a}»")
         if r.get("place") == "area" and bool(r.get("asset")) == bool(r.get("kit")):
             err.append(f"{w}: у area нужен ровно один из asset и kit")
-        elif r.get("place") != "area" and (not r.get("asset") or "kit" in r):
-            err.append(f"{w}: нужен asset (kit — только у area)")
+        elif r.get("place") == "yard" and (not r.get("kit") or "asset" in r):
+            err.append(f"{w}: у yard нужен kit (без asset)")
+        elif r.get("place") not in ("area", "yard") and (not r.get("asset") or "kit" in r):
+            err.append(f"{w}: нужен asset (kit — только у area и yard)")
+        for b in r.get("busy_if", []):
+            if b not in doc["scatter"]["rules"]:
+                err.append(f"{w} › busy_if: нет правила «{b}»")
         if r.get("place") in ("path", "road") and not r.get("roads"):
             err.append(f"{w}: у {r.get('place')} нужен roads")
     return err
