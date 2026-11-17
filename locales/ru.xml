@@ -191,6 +191,11 @@
     <s id="repaint_refused">Мастерская: служебные машины не обслуживаем</s>
     <s id="tires_held">Шины выдержали!</s>
     <s id="repaint_free">Машина целая — перекрасим бесплатно</s>
+    <s id="metro_fare">Проезд: −${n}</s>
+    <s id="metro_dodge">Через турникет зайцем!</s>
+    <s id="metro_board">Поезд до «{st}»</s>
+    <s id="metro_doors">Двери закрыты — выйти можно на станции</s>
+    <s id="metro_last">Конечная. Поезд дальше не идёт</s>
   </toast>
 
   <taxi>
@@ -289,6 +294,14 @@
     <s id="ff_spray">Туши: ЛКМ — струя по курсору</s>
     <s id="ff_touch">Кнопка ПОЖАРНЫЙ — тушить пожары</s>
     <s id="ff_keys">Tab — смена пожарного</s>
+    <s id="metro_enter_keys">E — войти в метро</s>
+    <s id="metro_enter_touch">Кнопка СЕСТЬ — войти в метро</s>
+    <s id="metro_wait_keys">Ждите поезд · WASD — ходить · E — выйти в город</s>
+    <s id="metro_wait_touch">Ждите поезд · кнопка СЕСТЬ — выйти в город</s>
+    <s id="metro_board_keys">E — сесть в поезд</s>
+    <s id="metro_board_touch">Кнопка СЕСТЬ — сесть в поезд</s>
+    <s id="metro_ride_keys">На станции E — выйти</s>
+    <s id="metro_ride_touch">На станции кнопка СЕСТЬ — выйти</s>
   </hints>
 
   <hud>
@@ -511,5 +524,8 @@
     <s id="admirala_ushakova">Бульвар Адмирала Ушакова</s>
     <s id="gorchakova">Улица Горчакова</s>
     <s id="buninskaya">Бунинская аллея</s>
+    <s id="at">Станция «{st}»</s>
+    <s id="next">Следующая — «{st}»</s>
+    <s id="train_to">Поезд до «{st}» — двери открыты</s>
   </metro>
 </locale>

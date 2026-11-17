@@ -183,6 +183,11 @@
     <s id="repaint_refused">Paint shop: no service vehicles here</s>
     <s id="tires_held">Tires held!</s>
     <s id="repaint_free">Car's in mint condition — repaint is on the house</s>
+    <s id="metro_fare">Fare: −${n}</s>
+    <s id="metro_dodge">Jumped the turnstile!</s>
+    <s id="metro_board">Train to {st}</s>
+    <s id="metro_doors">Doors are closed — get off at a station</s>
+    <s id="metro_last">Last stop. This train terminates here</s>
   </toast>
 
   <taxi>
@@ -281,6 +286,14 @@
     <s id="ff_spray">Put it out: LMB sprays at the cursor</s>
     <s id="ff_touch">FIREFIGHTER button — put out fires</s>
     <s id="ff_keys">Tab — firefighter shift</s>
+    <s id="metro_enter_keys">E — enter the metro</s>
+    <s id="metro_enter_touch">ENTER button — enter the metro</s>
+    <s id="metro_wait_keys">Wait for a train · WASD — walk · E — back to the street</s>
+    <s id="metro_wait_touch">Wait for a train · ENTER button — back to the street</s>
+    <s id="metro_board_keys">E — board the train</s>
+    <s id="metro_board_touch">ENTER button — board the train</s>
+    <s id="metro_ride_keys">At a station, E — get off</s>
+    <s id="metro_ride_touch">At a station, ENTER button — get off</s>
   </hints>
 
   <hud>
@@ -502,5 +515,8 @@
     <s id="admirala_ushakova">Bulvar Admirala Ushakova</s>
     <s id="gorchakova">Ulitsa Gorchakova</s>
     <s id="buninskaya">Buninskaya Alleya</s>
+    <s id="at">Station: {st}</s>
+    <s id="next">Next: {st}</s>
+    <s id="train_to">Train to {st} — doors open</s>
   </metro>
 </locale>

@@ -102,7 +102,7 @@ function update(){
       const dP=o=>Math.hypot(o.x-player.x,o.y-player.y);
       if(player.car)near=!heliAir(player.car)&&pspd<1.2&&foot.some(p=>dP(p)<player.car.spec.w/2+22);
       else near=stars()<=2&&player.gun==='fist'&&(foot.some(p=>dP(p)<26)||cops.some(c=>dP(c)<62&&Math.abs(fwdOf(c))<2.6));
-      if(near)bustT+=dt;else bustT=0;
+      if(near&&!METRO_P)bustT+=dt;else bustT=0;     // в метро не задержать
       if(bustT>(player.car?2.6:1.4)){state='busted';stateT=3;bustT=0;if(player.car){player.car.driver=null;}}
     }else{calm=0;bustT=0;}
   }

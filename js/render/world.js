@@ -173,7 +173,7 @@ function draw(){
   drawFootBridges(L,Rr,Tp,B);                       // пешеходные мосты — над машинами, под людьми
   for(const p of peds)if(!p.dead&&p.x>L&&p.x<Rr&&p.y>Tp&&p.y<B){if(p.patient&&!p.walk){drawPatient(p);continue;}drawPed(p,p.shirt,p.skin);
     if(p.fare&&!(taxi&&taxi.walk)){const a=p.a-PI/2,w=Math.sin(time*9)*3;ctx.fillStyle=p.skin;ctx.beginPath();ctx.arc(p.x+Math.cos(p.a)*4+Math.cos(a)*(9+w),p.y+Math.sin(p.a)*4+Math.sin(a)*(9+w),3,0,7);ctx.fill();}}  // клиент машет рукой
-  if(!player.car&&state!=='menu'&&!(state==='dead'))drawPed(player,'#f4f4f4','#c68642',true);
+  if(!player.car&&!METRO_P&&state!=='menu'&&!(state==='dead'))drawPed(player,'#f4f4f4','#c68642',true);
   if(state==='dead'&&!player.car)drawPed({x:player.x,y:player.y,a:player.a,dead:true},'#f4f4f4','#c68642');
   drawObjectsUp(L,Rr,Tp,B);                         // объекты карты: стойки и головы фонарей — над людьми и машинами
   // деревья (их список нужен и теням)

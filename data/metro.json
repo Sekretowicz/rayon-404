@@ -44,6 +44,12 @@
     "roof": "#a9b1b8",
     "front": "#33414f"
   },
+  "ride": {
+    "fare": 5,
+    "enter_distance_m": 26,
+    "fare_dodge_wanted": 0.6,
+    "walk_speed": 1.6
+  },
   "sound": {
     "range_m": 120,
     "volume": 0.6,

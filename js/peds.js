@@ -48,7 +48,7 @@ function updPed(p,k){
 }
 // src — кто попал (стрелок): камера в режиме мыши ненадолго отдаляется, чтобы его показать
 function hurtPlayer(d,src){
-  if(state!=='play')return;if(src){player.hitBy=src;player.hitT=time;}
+  if(state!=='play'||METRO_P)return;               // в метро (на платформе, в поезде) не достатьif(src){player.hitBy=src;player.hitT=time;}
   if(DEV.god)return;hurtFlash=.35;
   if(player.armor>0&&d<999){const a=Math.min(player.armor,d*.8);player.armor-=a;d-=a;}   // бронежилет принимает 80% урона, пока не порвётся (взрыв в машине — не спасает)
   player.hp-=d;

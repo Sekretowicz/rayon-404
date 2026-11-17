@@ -126,6 +126,8 @@ const METRO=(()=>{const M=DATA.metro,w='metro.json',V=M.viaduct,T=M.train,L=M.li
     plat:{r:L.platform.radius_m*px,col:rgb(L.platform.color,'lights › platform › color'),step:L.platform.step_m*px},lines:M.lines};
   const so=M.sound||{};o.snd={range:so.range_m*px,vol:so.volume,voices:so.voices,joint:so.rail_joint_m*px,whine:so.whine};   // звук: метры → px
   nums(o.snd,Object.keys(o.snd),w+' › sound');
+  const ri=M.ride||{};o.ride={fare:ri.fare,enter:ri.enter_distance_m*px,dodge:ri.fare_dodge_wanted,walk:ri.walk_speed};   // поездка игрока
+  nums(o.ride,Object.keys(o.ride),w+' › ride');
   nums(o,['h','deckW','track','pillarStep','pillarW','platL','platW','canopyH','xover','fade','secs','secL','trainW','vmax','acc','dec','dwell','rev','headway'],w);
   for(const[id,ln]of Object.entries(o.lines||{}))dcheck(Array.isArray(ln.path)&&ln.path.length>=2&&Array.isArray(ln.stations)&&ln.stations.length>=1,w+' › lines › '+id+': нужны path (≥ 2 точек) и stations');
   return o;})();

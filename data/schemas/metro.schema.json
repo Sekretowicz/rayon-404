@@ -3,7 +3,7 @@
   "$id": "https://gorodok.local/data/schemas/metro.schema.json",
   "title": "Лёгкое метро на эстакаде (data/metro.json)",
   "type": "object",
-  "required": ["lines", "viaduct", "train", "sound", "lights"],
+  "required": ["lines", "viaduct", "train", "ride", "sound", "lights"],
   "properties": {
     "$schema": { "type": "string" },
     "lines": {
@@ -74,6 +74,18 @@
         "stripe": { "$ref": "common.schema.json#/$defs/color", "description": "Полоса вдоль борта" },
         "roof": { "$ref": "common.schema.json#/$defs/color" },
         "front": { "$ref": "common.schema.json#/$defs/color", "description": "Лобовое стекло и маска кабины" }
+      },
+      "additionalProperties": false
+    },
+    "ride": {
+      "description": "Поездка игрока: вход у станции (E), ожидание на платформе, посадка в поезд, выход на любой станции",
+      "type": "object",
+      "required": ["fare", "enter_distance_m", "fare_dodge_wanted", "walk_speed"],
+      "properties": {
+        "fare": { "type": "number", "minimum": 0, "description": "Цена проезда, $; нет денег — проходишь «зайцем»" },
+        "enter_distance_m": { "type": "number", "exclusiveMinimum": 0, "description": "Насколько далеко от оси станции (вбок, метры масштаба машин) можно войти в метро" },
+        "fare_dodge_wanted": { "type": "number", "minimum": 0, "description": "Сколько розыска за проход без оплаты (1 — звезда)" },
+        "walk_speed": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость ходьбы по платформе, px за кадр" }
       },
       "additionalProperties": false
     },
