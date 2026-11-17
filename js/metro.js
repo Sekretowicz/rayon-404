@@ -210,7 +210,7 @@ if(MLINE)for(const b of buildings){const{C,H}=METRO_HASH,cx=Math.floor(b.cx/C),c
 // станции по ходу (дальше тупик или край карты) просят выйти; кто остался — пасхалка: поезд увозит его во тьму
 // (ride.ghost_ride_s), свет мигает и гаснет, потом скример с черепом (ride.scream_s) и смерть. На первой станции оси
 // (Скобелевская) в поезд, уходящий в депо за край карты, можно и сесть — с язвительным «конечная!» и той же пасхалкой.
-// В поезде игрока не ранить и не задержать (player.x/y — середина поезда, по ней следит камера).
+// В поезде игрока не ранить и не задержать (player.x/y — у его двери в его вагоне, по ним следит камера).
 // Станция без вестибюля (павильон сбоку, будка на платформе): у двери павильона F — сразу на платформу, с неё без поезда F — назад.
 let METRO_P=null;
 // уровни метро: платформа (с галереями) — настил, у вестибюля кончается у верха эскалатора, у будки — у её стены
@@ -287,13 +287,14 @@ function metroTrainDoors(tr){const w=METRO.trainW,out=[];
 // путь через дверь: снаружи (на платформе) — в проёме — внутри вагона
 function metroDoorPath(D){const P=DATA_PXM,[x,y,nx,ny]=D;return{out:[x+nx*1.1*P,y+ny*1.1*P],door:[x,y],in:[x-nx*1.2*P,y-ny*1.2*P]};}
 // F на платформе: игрок идёт к ближайшей двери ближайшего вагона и заходит в неё
-function metroBoard(tr,d){let best=null,bd=1e18;
-  for(const D of metroTrainDoors(tr)){const q=Math.hypot(D[0]-player.x,D[1]-player.y);if(q<bd){bd=q;best=D;}}
-  const g=metroDoorPath(best);
-  METRO_P={mode:'board',tr,deck:d,path:[[player.x,player.y],g.out,g.door,g.in],i:0};}
-// выйти из поезда на платформу той станции, где он стоит: из средней двери своего (среднего) вагона на платформу
+// (P.door — номер этой двери: в её вагоне игрок едет и через неё же выходит)
+function metroBoard(tr,d){let best=0,bd=1e18;const D=metroTrainDoors(tr);
+  D.forEach((q,i)=>{const r=Math.hypot(q[0]-player.x,q[1]-player.y);if(r<bd){bd=r;best=i;}});
+  const g=metroDoorPath(D[best]);
+  METRO_P={mode:'board',tr,deck:d,door:best,path:[[player.x,player.y],g.out,g.door,g.in],i:0};}
+// выйти из поезда на платформу той станции, где он стоит: через ту же дверь своего вагона
 function metroAlight(tr){const st=tr.stops[tr.k-1],S=METRO_GEO.stations[st.st],d=S.deckLv,D=metroTrainDoors(tr),
-    Dm=D[Math.floor(METRO.secs/2)*3+1]||D[1],g=metroDoorPath(Dm),nx=Dm[2],ny=Dm[3],P=DATA_PXM;
+    Dm=D[METRO_P.door]||D[1],g=metroDoorPath(Dm),nx=Dm[2],ny=Dm[3],P=DATA_PXM;
   METRO_P={...METRO_P,mode:'alight',deck:d,path:[g.in,g.door,g.out,[g.out[0]+nx*1.4*P,g.out[1]+ny*1.4*P]],i:0};
   player.x=g.in[0];player.y=g.in[1];player.lv=d;player.z=d.z;}
 // шаг по пути P.path (мировые точки) скоростью ходьбы игрока; true — дошёл
@@ -320,7 +321,8 @@ function metroPassenger(){const P=METRO_P;
   if(P.warned&&!atLast){if(!P.doom)toast(t('toast.metro_doom'),'#ffb36b',3);P.doom=(P.doom||0)+dt;            // не вышел — поезд увозит дальше
     if(P.doom>=METRO.ride.ghost&&!P.scream){P.scream=1e-6;sfxScream();}}
   if(P.scream){P.scream+=dt;if(P.scream>=METRO.ride.scream){metroDie(P);return;}}
-  if(!gone){const S=trainSecs(tr)[Math.floor(METRO.secs/2)];player.x=S[0];player.y=S[1];player.a=S[2];}}
+  if(!gone){const D=metroTrainDoors(tr)[P.door]||metroTrainDoors(tr)[1],q=metroDoorPath(D).in;   // едет в своём вагоне, у своей двери
+    player.x=q[0];player.y=q[1];player.a=Math.atan2(D[2],-D[3]);}}
 // ---------- ЛЮДИ В МЕТРО ----------
 // У станций рядом с игроком (и у той, где он сам) ходят пассажиры: заходят с улицы в дверь вестибюля, проходят турникеты, едут
 // на эскалаторе наверх и ждут на платформе; подошёл поезд — идут к его дверям и садятся. Из каждого поезда на станции выходят
