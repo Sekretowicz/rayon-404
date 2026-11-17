@@ -63,6 +63,8 @@ function buildChunk(i,j){
     if(b.shop){const S=b.shop,x0=Math.max(cx0,Math.floor((b.cx-b.rad)/RES)),x1=Math.min(cx0+CSC-1,Math.ceil((b.cx+b.rad)/RES)),y0=Math.max(cy0,Math.floor((b.cy-b.rad)/RES)),y1=Math.min(cy0+CSC-1,Math.ceil((b.cy+b.rad)/RES));
       for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const[lx,ly]=shopLocal(S,cx*RES+2,cy*RES+2);if(Math.abs(lx)<b.hw&&Math.abs(ly)<b.hh)M8[(cy-cy0)*CSC+cx-cx0]=shopWallL(S,lx,ly)?1:4;}   // мастерская полая: стены и пол
       continue;}
+    if(b.hollow){const H=b.hollow;poly(b.pts,k=>{M8[k]=4;});                     // полый дом (вестибюль метро): пол, стены по отрезкам, проёмы дверей
+      for(const q of H.segs)line(q,q.m,k=>{M8[k]=1;});for(const g of H.gaps)line({x1:g.x,y1:g.y,x2:g.x,y2:g.y},g.r,k=>{M8[k]=4;});continue;}
     if(b.poly){poly(b.pts,k=>{M8[k]=1;});for(let a=0;a<b.pts.length;a++){const p=b.pts[a],q=b.pts[(a+1)%b.pts.length];line({x1:p[0],y1:p[1],x2:q[0],y2:q[1]},3,k=>{if(M8[k]===0)M8[k]=3;});}continue;}
     const x0=Math.max(cx0,Math.floor((b.cx-b.rad)/RES)),x1=Math.min(cx0+CSC-1,Math.ceil((b.cx+b.rad)/RES)),y0=Math.max(cy0,Math.floor((b.cy-b.rad)/RES)),y1=Math.min(cy0+CSC-1,Math.ceil((b.cy+b.rad)/RES));
     for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const dx=cx*RES+2-b.cx,dy=cy*RES+2-b.cy,lx=Math.abs(dx*b.ca+dy*b.sa),ly=Math.abs(-dx*b.sa+dy*b.ca),k=(cy-cy0)*CSC+cx-cx0;
@@ -97,6 +99,9 @@ function maskAt(x,y){
   let c=chLast;if(!c||c.i!==i||c.j!==j)c=chLast=chunk(i,j);else c.used=chTick;
   return c.m[(cy-c.cy0)*CSC+cx-c.cx0];
 }
+// полый дом с любым контуром (b.hollow — его задаёт metro.js для вестибюлей): {segs:[{x1,y1,x2,y2,m}] — стены и перила
+// полутолщиной m, gaps:[{x,y,r}] — проёмы}. Точка твёрдая, если ближе m к отрезку и не в проёме
+function hollowSolid(H,x,y){for(const g of H.gaps)if(Math.hypot(x-g.x,y-g.y)<g.r)return false;for(const q of H.segs)if(segD(x,y,q)<q.m)return true;return false;}
 // для машин: быстрая сетка
 function solidAt(x,y){const m=maskAt(x,y);return m===1||m===2;}
 // объекты-ассеты карты (js/objects.js грузится позже и вешает сюда свои проверки): solid(x,y) — твёрдый объект в точке,
@@ -110,7 +115,7 @@ function solidPt(x,y,swim){
   if(m===0||m===4)return false;if(m===2)return !swim;
   if(!CM&&Math.hypot(x-C.x,y-C.y)<UM(42))return true;
   const a=BH.get(hkey(Math.floor(x/BHC),Math.floor(y/BHC)));
-  if(a)for(const b of a){if(b.shop){const[lx,ly]=shopLocal(b.shop,x,y);if(shopWallL(b.shop,lx,ly))return true;continue;}const dx=x-b.cx,dy=y-b.cy;if(Math.abs(dx*b.ca+dy*b.sa)<b.hw&&Math.abs(-dx*b.sa+dy*b.ca)<b.hh&&(!b.poly||inPoly(b.pts,x,y)))return true;}
+  if(a)for(const b of a){if(b.hollow){if(hollowSolid(b.hollow,x,y))return true;continue;}if(b.shop){const[lx,ly]=shopLocal(b.shop,x,y);if(shopWallL(b.shop,lx,ly))return true;continue;}const dx=x-b.cx,dy=y-b.cy;if(Math.abs(dx*b.ca+dy*b.sa)<b.hw&&Math.abs(-dx*b.sa+dy*b.ca)<b.hh&&(!b.poly||inPoly(b.pts,x,y)))return true;}
   return false;
 }
 // деревья реальной карты — тоже по кускам, из своего зерна: после выгрузки куска вырастают те же самые

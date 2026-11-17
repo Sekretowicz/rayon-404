@@ -12,7 +12,7 @@ function bmClamp(){BM.z=clamp(BM.z,bmFit()*.9,bmMaxZ());BM.x=clamp(BM.x,0,BMX);B
 function buildOverview(){                          // один раз, при первом открытии: подробная картинка всего города
   const S=isCoarse()?2048:4096,c=document.createElement('canvas');c.width=c.height=S;
   const g=c.getContext('2d'),s=S/W;g.fillStyle='#22331f';g.fillRect(0,0,S,S);g.scale(s,s);drawStatic(g);
-  g.lineWidth=1/s;for(const b of buildings){g.beginPath();b.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=b.roof;g.fill();g.strokeStyle=b.edge;g.stroke();}
+  g.lineWidth=1/s;for(const b of buildings){if(b.gone)continue;g.beginPath();b.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=b.roof;g.fill();g.strokeStyle=b.edge;g.stroke();}
   BM.ov=c;BM.ovS=s;
   // подписи улиц: каждый участок делится на куски не длиннее BM_LABEL_SPAN, в середине каждого — подпись.
   // Сначала идут средние подписи участков (rank 0), потом остальные — чтобы длинные улицы не вытесняли короткие.
@@ -32,7 +32,7 @@ function bmTile(lv,tx,ty){
   const x0=tx*ws-2/lv,y0=ty*ws-2/lv,x1=(tx+1)*ws+2/lv,y1=(ty+1)*ws+2/lv;
   g.setTransform(lv,0,0,lv,1-tx*ws*lv,1-ty*ws*lv);drawStatic(g,x0,y0,x1,y1);
   g.lineWidth=1.2/lv;g.lineJoin='round';
-  for(const b of buildings){if(b.cx+b.rad<x0||b.cx-b.rad>x1||b.cy+b.rad<y0||b.cy-b.rad>y1)continue;
+  for(const b of buildings){if(b.gone||b.cx+b.rad<x0||b.cx-b.rad>x1||b.cy+b.rad<y0||b.cy-b.rad>y1)continue;
     g.beginPath();b.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=b.roof;g.fill();g.strokeStyle=b.edge;g.stroke();}
   const t={c,used:bmClock};BMT.set(lv+':'+tx+':'+ty,t);
   const tmax=Math.max(48,2*Math.ceil(cv.width/TPX+2)*Math.ceil(cv.height/TPX+2));

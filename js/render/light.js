@@ -54,7 +54,7 @@ function drawSunShadows(L,Rr,Tp,B,TV){
   const col=`rgb(${C.map(v=>Math.round(255-(255-v)*k)).join(',')})`;g.fillStyle=col;g.strokeStyle=col;
   // дома: прямоугольник обзора, расширенный против солнца на самую длинную тень
   g.beginPath();
-  for(const b of buildings){if(!b.pts)continue;const H=bldHeight(b),ox=SUN.x*H,oy=SUN.y*H,r=b.rad;
+  for(const b of buildings){if(!b.pts||b.gone)continue;const H=bldHeight(b),ox=SUN.x*H,oy=SUN.y*H,r=b.rad;
     if(Math.max(b.cx,b.cx+ox)+r<L||Math.min(b.cx,b.cx+ox)-r>Rr||Math.max(b.cy,b.cy+oy)+r<Tp||Math.min(b.cy,b.cy+oy)-r>B)continue;
     sweepPoly(g,b.pts,ox,oy);}
   g.fill('nonzero');
