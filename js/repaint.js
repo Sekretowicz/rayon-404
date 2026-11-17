@@ -2,7 +2,7 @@
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 // Мастерские SHOPS выбираются в world/buildings.js (там же стены и ворота для столкновений), числа — vehicles.json › repaint_shop.
 // Все типовые: код ниже работает с любой мастерской S из списка, новая добавляется только меткой на карте (props.service=repaint).
-// Заехал внутрь и встал — ворота закрываются, балка с распылителями ходит над машиной, цвет меняется на другую окраску этой модели, машина чинится, розыск снят.
+// Заехал внутрь и встал — ворота закрываются, балка с распылителями ходит над машиной, цвет меняется на случайную окраску этой модели, машина чинится, розыск снят.
 // Красят всегда, даже без розыска; целая машина — бесплатно.
 // Пока игрок внутри, крыша тает (roof_alpha) — видно мастерскую.
 'use strict';
@@ -60,11 +60,8 @@ function shopArrive(S,c){
   S.job={c,t:0,x:c.x,y:c.y,a:c.a,from:{col:c.col,col2:c.col2},to,cost,mist:'rgba('+hexRGB(to.col).join(',')+',.35)'};   // mist — облачка краски, полупрозрачные
   toast(t(cost?'toast.repaint_working':'toast.repaint_free'),'#7fb4ff',cfg.work_s);
 }
-// новая окраска: случайная из окрасок этой модели (vehicles.json › colors), но не та, что сейчас;
-// у модели всего одна окраска — из общей палитры перекраски (repaint_palette)
-function shopNewPaint(c){
-  const other=a=>a.filter(p=>p[0]!==c.col||p[1]!==c.col2);
-  const own=other(c.spec.colors);return paint(pickOne(own.length?own:other(REPAINT).length?other(REPAINT):REPAINT));}
+// новая окраска: случайная из окрасок этой модели (vehicles.json › colors); может выпасть и та же, что сейчас
+const shopNewPaint=c=>paint(pickOne(c.spec.colors));
 // где балка с распылителями (u): без работы — у задней стены, в работе — ходит над машиной
 function shopGantryU(S){const back=-S.U+S.wt+6;
   if(!S.job)return back;const c=S.job.c;return S.bayU+Math.sin(S.job.t*3.2)*c.spec.w*.55;}
