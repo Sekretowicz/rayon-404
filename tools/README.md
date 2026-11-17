@@ -10,7 +10,7 @@
 | `new.py` | машины, оружие, банды, отряды: `add` по образцу (`--from`), `set`, `get`, `list`, `rm` — с переводами и трафиком |
 | `i18n.py` | строки переводов: `get`, `group`, `find`, `set`, `rm`, `mv`, `missing` |
 | `mapq.py` | запросы к карте: сводка, объект по id, поиск по свойствам; `--near X Y R` — рядом с точкой (м), `--limit N` — сколько показать (0 — все) |
-| `objects.py` | объекты-ассеты на карте (`data/objects.json`): `list`, `along` — расставить вдоль дорог рядом с точкой, `clear`, `count` |
+| `objects.py` | объекты-ассеты на карте (`data/objects.json`): `list`, `along` — расставить вдоль дорог рядом с точкой, `scatter` / `unscatter` — мелочь по правилам `objects.json › scatter`, `clear`, `count` |
 | `mapedit.py` | правка карты по id: `set`, `unset`, `move`, `copy`, `add`, `rm`; игровая копия пересобирается сама |
 | `validate_data.py` | проверка `data` и `locales` (то же делает игра при запуске) |
 | `osm2citymap.py` | карта из OpenStreetMap → CityMap |
@@ -43,5 +43,7 @@ python tools/i18n.py set patrol.left --plural "one={n} бандит|few={n} ба
 python tools/mapq.py butovo find landuse=military
 python tools/mapedit.py butovo set d_236232502 props.landuse=military
 python tools/objects.py along butovo street_lamp --near 2859 1675 700 --presets street --step 30
+python tools/objects.py scatter butovo
+python tools/objects.py scatter butovo park_benches --near 2500 3200 400
 python tools/mapedit.py butovo set o_street_lamp_12 props.light.flicker=0.3
 ```

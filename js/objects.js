@@ -65,6 +65,8 @@ function objRay(x0,y0,dx,dy,range){if(!MAPOBJ.length)return null;
     if(s!=null&&s<=range&&(!best||s<best.s))best={o,s};});
   return best;}
 OBJ_HOOK.ray=objRay;
+// любой объект ближе r к точке — для деревьев (chunkTrees в collision.js): под кроной объект не видно
+OBJ_HOOK.any=(x,y,r)=>{let f=false;objsIn(x-r,y-r,x+r,y+r,o=>{if((o.x-x)**2+(o.y-y)**2<(r+o.vis*.3)**2){f=true;return false;}});return f;};
 // машины: снос разрушаемого объекта на скорости или упор и отскок, как от стены; вызывается из update() после столкновений машин
 function updObjectContacts(){
   if(!MAPOBJ.length)return;

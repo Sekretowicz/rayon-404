@@ -83,6 +83,9 @@ function drawStatic(g,x0=0,y0=0,x1=W,y1=W){
   const roads=(M,dash,ave,rail)=>{
     if(rail){g.strokeStyle='#4d5054';for(const r of R)for(const[hw,p]of r[M]){g.lineWidth=2*(hw+SW)+10*WS;g.stroke(p);}}   // мосты: кант-перила
     g.strokeStyle='#a3a6a9';for(const r of R)for(const[hw,p]of r[M]){g.lineWidth=2*(hw+SW);g.stroke(p);}
+    if(M==='roads'&&YARD_DRV){   // дворовые проезды: поверх тротуаров улиц (съезд пересекает тротуар), под бордюром и асфальтом улиц
+      g.strokeStyle=YARD_DRV.curb;for(const r of R)for(const[hw,p]of r.drv){g.lineWidth=2*(hw+YARD_DRV.sw);g.stroke(p);}
+      g.strokeStyle=YARD_DRV.asphalt;for(const r of R)for(const[hw,p]of r.drv){g.lineWidth=2*hw;g.stroke(p);}}
     g.strokeStyle='#76797d';for(const r of R)for(const[hw,p]of r[M]){g.lineWidth=2*hw+4*WS;g.stroke(p);}
     g.strokeStyle='#36393e';for(const r of R)for(const[hw,p]of r[M]){g.lineWidth=2*hw;g.stroke(p);}
     const cap=g.lineCap;g.lineCap='butt';g.strokeStyle='#d8d8c8';g.lineWidth=2.5*WS;g.setLineDash([18*WS,16*WS]);for(const r of R)g.stroke(r[dash]);g.setLineDash([]);
