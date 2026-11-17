@@ -33,15 +33,17 @@ function toggleMission(){
   if(isAmbulance(c)||isFireTruck(c))return toggleJob();
   toast(t('toast.no_mission'),'#ccc',1.6);
 }
-// масштаб: +/−, в машине — колесо, Ctrl+колесо (и щипок на тачпаде) — в любой момент, на тач-экране — щипок двумя пальцами (запоминается).
-// Колесо пешком пока ничего не делает
+// масштаб: +/−, Ctrl+колесо (и щипок на тачпаде), на тач-экране — щипок двумя пальцами (запоминается);
+// просто колесо — только в ручном режиме камеры
 let zoomMul=1;try{zoomMul=clamp(+localStorage.getItem('r404zoom')||1,.45,2.5);}catch(_){}
 function setZoom(m){zoomMul=clamp(m,.45,2.5);try{localStorage.setItem('r404zoom',zoomMul);}catch(_){}}
-// режимы камеры (V, по кругу, запоминается): близко / средне / далеко — множитель масштаба из data/camera.json › presets
-const CAM_MODES=['near','mid','far'];
-let camMode=1;try{const v=localStorage.getItem('r404cam');if(v!=null&&+v>=0&&+v<CAM_MODES.length)camMode=+v|0;}catch(_){}   // бывший 4-й режим (мыши) — снова «средне»
+// режимы камеры (V, по кругу, запоминается): близко / средне / далеко — масштаб из data/camera.json › presets, поверх него
+// автоприближение (update.js); ручной — масштаб колесом, без автоприближения
+const CAM_MODES=['near','mid','far','manual'];
+let camMode=1;try{const v=localStorage.getItem('r404cam');if(v!=null&&+v>=0&&+v<CAM_MODES.length)camMode=+v|0;}catch(_){}
+const camManual=()=>CAM_MODES[camMode]==='manual';
 function setCamMode(m){camMode=m;setZoom(1);   // ручная поправка колесом сбрасывается — режим даёт ровно свой масштаб
-  try{localStorage.setItem('r404cam',m);}catch(_){}toast(t(['toast.cam_near','toast.cam_mid','toast.cam_far'][m]),'#e6e6e6',2.6);}
+  try{localStorage.setItem('r404cam',m);}catch(_){}toast(t(['toast.cam_near','toast.cam_mid','toast.cam_far','toast.cam_manual'][m]),'#e6e6e6',2.6);}
 const camPreset=()=>CAMERA.presets[CAM_MODES[camMode]]??CAMERA.presets.mid;
 // Пешком WASD — по экрану. С зажатой ПКМ — прицеливание: взгляд за курсором, W — к курсору, S — от него, A/D — вбок поперёк
 // прицела; отпустил — снова по экрану. Смена ПКМ на ходу не дёргает: зажатые клавиши ведут по-старому до нового нажатия
@@ -53,7 +55,7 @@ function mouseFacing(fromCam){const dx=mouse.x-(fromCam?VW/2:VW/2+(player.x-cam.
   return Math.hypot(dx,dy)<CAMERA.dead?player.a:Math.atan2(dy,dx);}
 cv.addEventListener('wheel',e=>{e.preventDefault();if(GR.open){GR.scroll+=e.deltaY;grClamp();return;}if(BM.open){bmZoomAt(e.clientX,e.clientY,BM.z*Math.pow(1.0015,-e.deltaY));return;}
   const dy=e.deltaMode===1?e.deltaY*33:e.deltaMode===2?e.deltaY*VH:e.deltaY;   // строки/страницы → пиксели
-  if(e.ctrlKey||e.metaKey||player.car)setZoom(zoomMul*Math.pow(1.0015,-dy));},{passive:false});
+  if(e.ctrlKey||e.metaKey||camManual())setZoom(zoomMul*Math.pow(1.0015,-dy));},{passive:false});
 const ptrs=new Map();let pinch=null;
 const pinchDist=()=>{const[a,b]=[...ptrs.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1;};
 function cvDown(e){if(state==='menu')return;

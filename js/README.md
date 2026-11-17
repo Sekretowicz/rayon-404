@@ -46,8 +46,8 @@
 | `missions/firefighter.js` | пожарный (Tab в пожарной): горящие машины и люди на вызове; общий для подработок `toggleJob`, `jobButton`, `jobVictimDied` |
 | `gangs.js` | «Черепа» и мафия |
 | `population.js` | кого держать вокруг игрока, предметы, возрождение |
-| `input.js` | клавиатура, мышь, тач, кнопки, масштаб; режимы камеры (V): `camMode`, `camPreset()`; прицел на ПКМ: `mouseFacing()`, `walkLatch` — ходьба относительно курсора |
-| `update.js` | игровой шаг `update()`, камера |
+| `input.js` | клавиатура, мышь, тач, кнопки, масштаб; режимы камеры (V): `camMode`, `camPreset()`, ручной `camManual()`; прицел на ПКМ: `mouseFacing()`, `walkLatch` — ходьба относительно курсора |
+| `update.js` | игровой шаг `update()`, камера; автоприближение (`autoZoomMul`, `attackerZoom`) |
 | `render/vehicles.js` | рисование машин — шпаргалка: [`render/CARS.md`](render/CARS.md) |
 | `render/world.js` | люди, маркеры, тайлы карты, кадр `draw()` |
 | `render/light.js` | время суток: часы `CLOCK`, солнце `SUN` и слой теней (`drawSunShadows`, `shadowOff`, `sweepPoly`), тёмный фильтр на мир, источники света (`addLight`, `LIGHT_SOURCES`), фары и мигалки ночью, часы в HUD — см. «Свет» ниже |

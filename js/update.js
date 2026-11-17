@@ -2,6 +2,23 @@
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 'use strict';
 // ---------- ОБНОВЛЕНИЕ ----------
+// автоприближение в режимах «близко / средне / далеко» (data/camera.json, множитель к масштабу режима): стоим — ближе, идём — дальше, в машине — чем быстрее, тем дальше
+const AZ={z:1,still:0,px:0,py:0};
+function autoZoomMul(sp){
+  const C=CAMERA;let tgt;
+  if(player.car)tgt=heliCar()?1:C.carSlow+(C.carFast-C.carSlow)*Math.min(1,sp/C.carFastV);   // у вертолёта свой масштаб (heliZoom)
+  else{const mv=Math.hypot(player.x-AZ.px,player.y-AZ.py)>.3*dt*60;AZ.still=mv?0:AZ.still+dt;
+    tgt=AZ.still>C.standDelay?C.stand:C.walk;}
+  AZ.px=player.x;AZ.py=player.y;
+  AZ.z+=(tgt-AZ.z)*(1-Math.exp(-dt/C.ease));
+  return AZ.z;
+}
+// по игроку недавно попали издалека — масштаб, при котором стрелок виден на экране
+function attackerZoom(tz){
+  const h=player.hitBy,C=CAMERA;if(!h||time-player.hitT>C.hitHold)return tz;
+  const dx=Math.abs(h.x-cam.x),dy=Math.abs(h.y-cam.y),fit=Math.min(VW/2*C.hitMargin/(dx||1),VH/2*C.hitMargin/(dy||1));
+  return Math.min(tz,Math.max(C.hitMinZ,fit));
+}
 function update(){
   chTick++;devTick();
   const k=dt*60;time+=dt;tickClock(dt);
@@ -114,9 +131,10 @@ function update(){
   const look=player.car?18:0;
   const tx=player.x+(player.car?player.car.vx*look:0),ty=player.y+(player.car?player.car.vy*look:0);
   cam.x+=(tx-cam.x)*Math.min(1,.12*k);cam.y+=(ty-cam.y)*Math.min(1,.12*k);
-  const base=clamp(Math.min(VW,VH)/520,.62,1.25);
-  const tz=base*zoomMul*heliZoom()*camPreset()*(1-Math.min(.3,sp/22));
-  cam.z+=(tz-cam.z)*Math.min(1,.08*k);
+  const base=clamp(Math.min(VW,VH)/520,.62,1.25),auto=!camManual();   // ручной режим (колесо) — без автоприближения
+  let tz=base*zoomMul*heliZoom()*camPreset()*(auto?autoZoomMul(sp):1-Math.min(.3,sp/22));
+  if(auto)tz=attackerZoom(tz);
+  cam.z+=(tz-cam.z)*Math.min(1,(auto&&tz>cam.z?.03:.08)*k);   // с автоприближением приближается мягче, чем отдаляется
   // кнопки
   const lc=t(player.car?'buttons.exit':'buttons.enter'),la=t(tankCar()||heliCar()?'buttons.fire':player.car?'buttons.handbrake':player.gun==='fist'?'buttons.punch':'buttons.fire');
   if(bCar.textContent!==lc)bCar.textContent=lc;if(bAct.textContent!==la)bAct.textContent=la;
