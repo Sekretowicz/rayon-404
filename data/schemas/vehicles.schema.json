@@ -97,6 +97,19 @@
       },
       "additionalProperties": false
     },
+    "lane_assist": {
+      "type": "object", "description": "Выравнивание по улице (держишь R в машине): если курс отличается от направления дороги не больше max_angle_deg, руль сам доводит машину параллельно улице; A/D перебивают",
+      "required": ["max_angle_deg", "road_margin_m", "min_speed_kmh", "lookahead_m", "lookahead_s", "ease"],
+      "properties": {
+        "max_angle_deg": { "type": "number", "exclusiveMinimum": 0, "maximum": 90, "description": "Наибольшее отклонение от улицы (градусы), при котором выравнивание срабатывает" },
+        "road_margin_m": { "type": "number", "minimum": 0, "description": "Насколько центр машины может выйти за край проезжей части (м) — всё ещё «на улице»" },
+        "min_speed_kmh": { "type": "number", "minimum": 0, "description": "Медленнее — не выравнивает" },
+        "lookahead_m": { "type": "number", "exclusiveMinimum": 0, "description": "Руль целится в точку улицы впереди: базовое расстояние до неё (м); больше — плавнее на дугах, но срезает их" },
+        "lookahead_s": { "type": "number", "minimum": 0, "description": "Добавка к lookahead_m: столько секунд пути на текущей скорости" },
+        "ease": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Какую долю оставшегося угла руль стремится убрать за кадр (меньше — мягче, без перелёта); руль при этом не быстрее, чем от клавиш" }
+      },
+      "additionalProperties": false
+    },
     "vehicles": {
       "type": "object", "minProperties": 1,
       "propertyNames": { "$ref": "common.schema.json#/$defs/id" },

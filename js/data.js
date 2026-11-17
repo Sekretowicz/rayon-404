@@ -140,6 +140,9 @@ const DELIVERY=DATA.vehicles.delivery_reward||{base:120,per_condition:150};
 // машина в воде (js/sink.js): км/ч → px за кадр, метры → px; доли и секунды — как есть
 const CARWATER=(()=>{const w=DATA.vehicles.water||{},o={max:w.max_speed_kmh/3.6*DATA_PXM/60,drag:w.drag,frac:w.sink_fraction,time:w.sink_time_s,shore:w.sink_shore_m*DATA_PXM};
   nums(o,Object.keys(o),'vehicles.json › water');return o;})();
+// выравнивание по улице на R (vehicles.js › laneAssist)
+const LANE_AS=(()=>{const l=DATA.vehicles.lane_assist||{},o={max:l.max_angle_deg*PI/180,margin:l.road_margin_m*DATA_PXM,minV:l.min_speed_kmh/3.6*DATA_PXM/60,look:l.lookahead_m*DATA_PXM,lookS:l.lookahead_s,ease:l.ease};
+  nums(o,Object.keys(o),'vehicles.json › lane_assist');return o;})();
 // силовые структуры: кто едет в машине, сколько выходит, как одет, чем стреляет (gun; меткость и урон — общие, COP)
 const LAW=DATA.law,MAXSTARS=LAW.max_stars,MINOR_MAX=LAW.minor_max_stars;
 dcheck(Number.isInteger(MINOR_MAX)&&MINOR_MAX>=0&&MINOR_MAX<=MAXSTARS,'law.json › minor_max_stars: целое от 0 до max_stars');

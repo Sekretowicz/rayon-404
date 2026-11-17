@@ -103,6 +103,29 @@ function ptAccelTime(s,kmh){
   for(let i=0;i<60*40;i++){v+=ptDrive(c,1,v,true,dts)*dts;v=Math.max(0,v-ptDrag(s.engine,v)*dts);if(v*3.6>=kmh)return(i+1)*dts;}
   return null;
 }
+// выравнивание по улице (R в машине, data/vehicles.json › lane_assist): руль, который ведёт машину вдоль ближайшей
+// улицы под ней, или null — не на улице, слишком медленно или угол слишком большой (тогда это поворот, а не «миллиметраж»).
+// Цель — точка той же улицы на lookahead впереди по ходу, сдвинутая вбок так же, как машина сейчас: на прямой это
+// просто «параллельно улице», на плавной дуге руль заранее доворачивает вслед за ней и машина держит свою полосу
+function laneAssist(c,k){
+  const s=c.spec,fw=fwdOf(c);if(Math.abs(fw)<LANE_AS.minV)return null;
+  const ma=fw>0?c.a:c.a+PI;                        // куда машина едет (задним ходом — назад)
+  let seg=null,bd=0;
+  forSegsNear(c.x,c.y,g=>{if(segD(c.x,c.y,g)>g.hw+LANE_AS.margin)return;
+    const ga=Math.atan2(g.y2-g.y1,g.x2-g.x1),d1=angDiff(ga,ma),d2=angDiff(ga+PI,ma),d=Math.min(Math.abs(d1),Math.abs(d2));   // улица — в обе стороны
+    if(d<=LANE_AS.max&&(seg==null||d<bd)){seg=g;bd=d;}});   // на перекрёстке — та, что ближе к курсу
+  if(!seg)return null;
+  const e=EDGES[seg.e],L=seg.len||1,ux=(seg.x2-seg.x1)/L,uy=(seg.y2-seg.y1)/L,rx=c.x-seg.x1,ry=c.y-seg.y1;
+  const sc=seg.s0+clamp(rx*ux+ry*uy,0,L),off=-rx*uy+ry*ux;   // где машина вдоль улицы и насколько сбоку от оси
+  const dir=Math.cos(ma)*ux+Math.sin(ma)*uy>0?1:-1;          // едем по ходу улицы или против
+  const p=pointAt(e,clamp(sc+dir*(LANE_AS.look+Math.abs(fw)*60*LANE_AS.lookS),0,e.len));
+  const tx=p[0]-p[3]*off,ty=p[1]+p[2]*off;          // та же боковая полоса в точке впереди
+  if(Math.hypot(tx-c.x,ty-c.y)<1)return null;
+  const want=Math.atan2(ty-c.y,tx-c.x)+(fw>0?0:PI),d=angDiff(want,c.a);
+  // руль, который убрал бы ease-долю угла за кадр (как в carPhysics), не больше полного; задним ходом знак меняется сам (tf<0)
+  const tf=clamp(fw/3,-1,1),rate=s.turn*tf*k/(1+(s.mass-1)*.12*Math.abs(fw)/s.max);
+  return Math.abs(rate)<1e-6?null:clamp(d*LANE_AS.ease/rate,-1,1);
+}
 function carPhysics(c,thr,steer,hb,k){
   const s=c.spec,e=s.engine,ca=Math.cos(c.a),sa=Math.sin(c.a);
   let fw=c.vx*ca+c.vy*sa,lt=-c.vx*sa+c.vy*ca;

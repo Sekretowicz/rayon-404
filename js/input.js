@@ -116,6 +116,7 @@ function controlPlayer(k){
   if(player.car){
     const c=player.car;let thr=0,st=0;
     if(kb){thr=(up?1:0)-(dn?1:0);st=(rt?1:0)-(lf?1:0);}
+    if(keys.KeyR&&!lf&&!rt&&!c.spec.heli){const la=laneAssist(c,k);if(la!=null)st=la;}   // R — выровняться по улице (A/D перебивают)
     else if(jm>.25){const ta=Math.atan2(jy,jx),df=angDiff(ta,c.a),fw=fwdOf(c);
       if(Math.abs(df)<2.0||(fw>2.5&&Math.abs(df)<2.7)){thr=jm;st=clamp(df*2.5,-1,1);}
       else{thr=-jm;st=-clamp(angDiff(ta,c.a+PI)*2.5,-1,1);}}
