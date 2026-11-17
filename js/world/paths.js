@@ -25,8 +25,12 @@ function subPath(P2,e,s0,s1,off){const a=pointAt(e,s0);P2.moveTo(a[0]-a[3]*off,a
 for(const e of EDGES){
   const d0=e.ta+22*WS,d1=e.len-e.tb-22*WS,[a,b,c,d]=bbOf(e.pts,e.hw);
   const br=e.raw&&e.raw.br;                         // разметка моста рисуется вместе с ним, поверх дорог внизу
-  if(d1-d0>30)regs(a,b,c,d,r=>{const ds=br?r.bdash:r.dash,av=br?r.bave:r.ave;if(e.ow){if(e.hw>=UM(20))subPath(ds,e,d0,d1,0);}                 // одностороннее: только разделитель полос
-    else if(e.hw>=30*WS){subPath(av,e,d0,d1,-2*WS);subPath(av,e,d0,d1,2*WS);}else subPath(ds,e,d0,d1,0);});
+  // разметка: прерывистые между полосами одного направления (laneSetup в world/roads.js); у двусторонней — осевая:
+  // двойная сплошная на широкой, прерывистая на узкой; у односторонней в одну полосу — ничего
+  if(d1-d0>30)regs(a,b,c,d,r=>{const ds=br?r.bdash:r.dash,av=br?r.bave:r.ave;
+    if(e.ow){for(let j=1;j<e.nl;j++)subPath(ds,e,d0,d1,-e.hw+j*e.lw);}
+    else{if(e.nl>1||e.hw>=30*WS){subPath(av,e,d0,d1,-2*WS);subPath(av,e,d0,d1,2*WS);}else subPath(ds,e,d0,d1,0);
+      for(let j=1;j<e.nl;j++){subPath(ds,e,d0,d1,j*e.lw);subPath(ds,e,d0,d1,-j*e.lw);}}});
   if(CM)continue;
   // мосты: тень и перила там, где улица над водой
   let run=null;const n=Math.ceil(e.len/10);

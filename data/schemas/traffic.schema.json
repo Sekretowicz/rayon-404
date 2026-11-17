@@ -23,6 +23,16 @@
       },
       "additionalProperties": false
     },
+    "lanes": {
+      "type": "object",
+      "description": "Полосы движения реальной карты: число полос берётся из CityMap (roads[].lanes; у двусторонней дороги — пополам на каждое направление), ширина полосы — ширина проезжей части / число полос",
+      "properties": {
+        "min_width_m": { "type": "number", "exclusiveMinimum": 0, "description": "Самая узкая полоса, м карты: на узкой проезжей части полос меньше, чем в lanes" },
+        "change_m": { "type": "number", "minimum": 0, "description": "На каком отрезке до перекрёстка машина перестраивается в полосу поворота, м карты" },
+        "spread": { "$ref": "common.schema.json#/$defs/chance", "description": "Шанс, что машина, которая едет дальше прямо, перестроится на улице в случайную полосу" }
+      },
+      "additionalProperties": false
+    },
     "street_gangs": {
       "type": "object", "required": ["chance", "factions"],
       "properties": {

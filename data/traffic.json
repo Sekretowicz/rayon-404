@@ -3,5 +3,6 @@
   "civilian_cars": { "sedan": 48, "sport": 12, "van": 18, "police": 6, "taxi": 10, "lux": 6, "offroad": 8, "fire": 2, "utility": 3, "post": 5, "cash": 2, "coupe": 16, "wagon": 12, "ambulance": 2, "restomod": 9, "taxi_lux": 3 },
   "passengers": [40, 30, 18, 12],
   "yard_drives": { "presets": ["lane"], "traffic": false, "curb_m": 0.4, "asphalt": "#46494d", "curb": "#6c6f72" },
+  "lanes": { "min_width_m": 2.6, "change_m": 22, "spread": 0.3 },
   "street_gangs": { "chance": 0.025, "factions": { "skull": 65, "mafia": 35 } }
 }
