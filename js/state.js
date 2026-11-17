@@ -45,11 +45,13 @@ const paint=p=>({col:p[0],col2:p[1]});              // окраска: осно�
 // вариация (vehicles.json › variants): случайная по весам, vr — задать явно (витрина); open — открытый верх (видно, кто сидит)
 function makeCar(type,x,y,a,driver,vr){const s=SPECS[type],v=s.variants?(s.variants[vr]?vr:pickWeighted(s.weights)):null;
   return seatCrew({type,spec:s,variant:v,open:!!(v&&s.variants[v].open),x,y,a,vx:0,vy:0,...paint(pickOne(s.colors)),hp:s.hp,driver,police:isLaw(type),troops:type==='army'?Math.min(UNITS.army.crew,s.seats-UNITS.army.cab):0,cab:type==='army'?UNITS.army.cab:0,e:-1,dir:1,path:null,pi:0,tIdx:0,ns:0,ne:-1,ndir:1,turnAng:0,wx:x,wy:y,routeOk:false,chaseMode:false,stuck:0,rev:0,revN:0,gone:false,wait:0,ign:0,burnT:-1,dead:false,deadT:0});}
-// открытый верх: видно, кто сидит. drv — как выглядит водитель-ИИ, pax — пассажиры (переднее правое, заднее левое, заднее правое); не больше мест в машине (seats − 1)
+// кто сидит в машине: drv — как выглядит водитель-ИИ, pax — пассажиры (переднее правое, заднее левое, заднее правое…).
+// У гражданской машины с водителем-ИИ — случайное число пассажиров (traffic.json › passengers), не больше мест (seats − 1).
+// Видно их только в машине с открытым верхом; при угоне все выходят
 const HAIR=['#1a1a1a','#3b2a20','#5a3a22','#8a5a2b','#c9a24e','#e3d3a0','#7a7a7a','#a8402a'];
 const crewLook=()=>({shirt:SHIRT[R()*SHIRT.length|0],skin:SKIN[R()*SKIN.length|0],hair:HAIR[R()*HAIR.length|0]});
-function seatCrew(c){if(!c.open)return c;c.drv=crewLook();
-  const n=c.driver==='ai'?Math.min([0,0,1,1,1,2,3][R()*7|0],c.spec.seats-1):0;c.pax=Array.from({length:n},crewLook);return c;}
+function seatCrew(c){c.drv=crewLook();
+  const n=c.driver==='ai'&&!c.police?Math.min(+pickWeighted(PAX_W),c.spec.seats-1):0;c.pax=Array.from({length:n},crewLook);return c;}
 function mkPed(x,y){return{x,y,a:0,e:-1,s:0,side:1,dir:1,stk:0,hp:PEDS.health,dead:false,flee:0,fx:0,fy:0,vx:0,vy:0,step:R()*9,shirt:SHIRT[R()*SHIRT.length|0],skin:SKIN[R()*SKIN.length|0],dt:0};}
 function toast(m,c='#fff',t=2.4){toastMsg=m;toastCol=c;toastT=t;}
 function addFloat(x,y,txt,col){floats.push({x,y,txt,col,life:1.3});}

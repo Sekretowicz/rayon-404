@@ -11,6 +11,16 @@
     "star_cooldown": { "$ref": "common.schema.json#/$defs/byStars", "description": "Секунд после получения N-й звезды, пока следующая растёт медленнее" },
     "lose_star_after_s": { "$ref": "common.schema.json#/$defs/byStars", "description": "Сколько секунд силовики не должны видеть игрока, чтобы снять одну звезду (при 0…max звёздах)" },
     "seen_distance": { "type": "number", "exclusiveMinimum": 0, "description": "Силовик ближе этого (px до масштаба K) — игрок на виду, звёзды не спадают" },
+    "crew_out": {
+      "type": "object", "required": ["min_out_s", "chase_after_s", "redeploy_after_s"],
+      "description": "Когда экипаж выходит из машины и садится обратно (выходят, только если игрок пешком или его машина стоит)",
+      "properties": {
+        "min_out_s": { "type": "number", "minimum": 0, "description": "Сколько секунд вышедшие бойцы минимум остаются снаружи" },
+        "chase_after_s": { "type": "number", "minimum": 0, "description": "Сколько секунд игрок должен ехать, чтобы бойцы побежали обратно к своим машинам" },
+        "redeploy_after_s": { "type": "number", "minimum": 0, "description": "Пауза после посадки, прежде чем экипаж снова выйдет" }
+      },
+      "additionalProperties": false
+    },
     "cars_by_stars": { "$ref": "common.schema.json#/$defs/byStars", "description": "Сколько полицейских машин держать рядом" },
     "foot_cap_by_stars": { "$ref": "common.schema.json#/$defs/byStars", "description": "Максимум пеших бойцов" },
     "dispatch": {

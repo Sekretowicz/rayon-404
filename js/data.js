@@ -120,6 +120,9 @@ function lawType(rb){const s=stars(),r=R();
 const COP=shooter(LAW.shooter,'law.json');
 const SEEN_D=U(LAW.seen_distance);
 dcheck(Number.isFinite(SEEN_D)&&SEEN_D>0,'law.json › seen_distance: нужно число больше 0');
+// экипаж снаружи (law.json › crew_out): минимум секунд снаружи, сколько игрок должен ехать, чтобы все побежали к машинам, пауза до нового выхода
+const CREW_OUT=(()=>{const o=LAW.crew_out||{},r={min:o.min_out_s??4,chase:o.chase_after_s??1.2,again:o.redeploy_after_s??3};
+  nums(r,['min','chase','again'],'law.json › crew_out');return r;})();
 // блокпосты (law.json › roadblocks; нет поля — блокпостов нет). Дистанции — px до K, ширина дороги — метры
 const RBLK=(()=>{const b=LAW.roadblocks;if(!b)return null;const w='law.json › roadblocks';
   const pair=k=>{const v=b[k];dcheck(Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)&&v[0]<=v[1],w+' › '+k+': нужно [от, до]');return Array.isArray(v)?v:[1,1];};
@@ -186,6 +189,8 @@ const CAMERA=(()=>{const C=DATA.camera,w='camera.json',A=C.auto_zoom||{},M=C.mou
     carFastV:A.car_fast_kmh/3.6*DATA_PXM/60,hitHold:A.attacker_hold_s,hitMargin:A.attacker_margin,hitMinZ:A.attacker_min_zoom};})();
 const TRAFFIC=DATA.traffic;
 for(const t in TRAFFIC.civilian_cars)dcheck(SPECS[t],'traffic.json › civilian_cars: нет машины «'+t+'»');
+// сколько пассажиров у гражданской машины: веса для 0, 1, 2… (traffic.json › passengers)
+const PAX_W=Object.fromEntries((TRAFFIC.passengers||[1]).map((w,i)=>[i,w]));
 for(const f in TRAFFIC.street_gangs.factions)dcheck(FAC[f],'traffic.json › street_gangs: нет банды «'+f+'»');
 const PICK=DATA.pickups;
 dcheck(WEAPONS[PICK.ammo_box.weapon],'pickups.json › ammo_box: нет оружия «'+PICK.ammo_box.weapon+'»');

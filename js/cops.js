@@ -2,8 +2,11 @@
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 'use strict';
 // ---------- ПЕШИЕ КОПЫ ----------
-// игрок пешком и рядом — копы выходят из машины: с одной звезды бегут задерживать, с двух — стреляют на поражение
-// (с двух выходят и к игроку в машине); звёзды сбросились или на одной звезде игрок уехал — идут обратно и уезжают
+// копы выходят из машины, только если игрок пешком рядом или его машина стоит (просто врезаться в них мало):
+// с одной звезды бегут задерживать, с двух — стреляют на поражение. Каждый помнит свою машину и место (дверь).
+// Игрок уезжает (law.json › crew_out) — бегут к своим дверям, садятся и продолжают погоню; звёзды сбросились — уезжают.
+// После посадки — пауза, прежде чем выйти снова
+let copChaseT=0;                                    // сколько секунд подряд игрок едет (обновляет update())
 // сколько бойцов выходит из машины этого типа при текущих звёздах
 function crewOf(c){const u=UNITS[c.type]||UNITS.police;return Math.min(c.spec.seats,c.type==='army'?c.troops+c.cab:Array.isArray(u.crew)?u.crew[stars()]:u.crew);}   // не больше мест в машине
 function deployCops(c,n){
@@ -13,7 +16,7 @@ function deployCops(c,n){
   for(let i=0,lim=n*2;i<lim&&n>0;i++){   // по очереди с обоих бортов, вдоль машины от кабины к корме
     const sd=i%2?1:-1,along=c.spec.w/2-10-(i>>1)*12,x=c.x+ca*along-sa*(c.spec.h/2+10)*sd,y=c.y+sa*along+ca*(c.spec.h/2+10)*sd;
     if(solidCircle(x,y,7))continue;
-    const p=mkPed(x,y);Object.assign(p,{cop:true,unit:type,uni:type==='police',car:c,hp:u.hp,shirt:u.shirt,gun:dg||u.gun,cd:COP.react+R()*.6,aim:false,flash:0,det:0,da:0});dg=null;
+    const p=mkPed(x,y);Object.assign(p,{cop:true,unit:type,uni:type==='police',car:c,seat:{sd,along},out:0,hp:u.hp,shirt:u.shirt,gun:dg||u.gun,cd:COP.react+R()*.6,aim:false,flash:0,det:0,da:0});dg=null;
     if(type==='army'){if(c.troops>0)c.troops--;else c.cab--;}   // сначала кузов, потом кабина
     p.a=Math.atan2(player.y-y,player.x-x);peds.push(p);n--;}
 }
@@ -54,13 +57,19 @@ function copStep(p,tx,ty,sp,k){sp*=FOOT;
 function updCop(p,k){
   p.flash=Math.max(0,p.flash-dt);p.cd-=dt;p.up=onFootBridge(p.x,p.y);
   if(p.soldier&&soldierCalm(p)){soldierIdle(p,k);return;}   // солдат военной части не в бою — стоит у своих (army.js)
-  const c=p.car;
-  if(stars()<1||(stars()<2&&player.car&&Math.hypot(player.car.vx,player.car.vy)>2)||state!=='play'){p.aim=false;  // отбой: назад в свою машину (на 1 звезде — если игрок уехал)
-    if(!c||c.dead||c.driver||!cars.includes(c)){p.cop=false;p.e=-1;return;}   // машины нет — дальше просто прохожий
-    const d=Math.hypot(c.x-p.x,c.y-p.y);
-    if(d<c.spec.h/2+16){p.boarded=true;if(c.type==='army'){if(c.cab<UNITS.army.cab)c.cab++;else c.troops++;}if(!peds.some(q=>q!==p&&q.cop&&!q.dead&&!q.boarded&&q.car===c)){c.driver='ai';c.copsOut=false;c.routeOk=false;}}
-    else copStep(p,c.x,c.y,1.4,k);
-    return;}
+  const c=p.car;p.out=(p.out||0)+dt;
+  const calm=stars()<1||state!=='play',hasCar=c&&!c.dead&&!c.driver&&cars.includes(c);
+  // отбой — назад в машину; игрок уехал — тоже к машине, догонять (пеший пост блокпоста и солдаты части остаются)
+  if(calm||(hasCar&&!p.post&&p.out>=CREW_OUT.min&&copChaseT>=CREW_OUT.chase)){p.aim=false;
+    if(!hasCar){if(calm){p.cop=false;p.e=-1;return;}}   // машины нет: без розыска — просто прохожий, в розыске — воюет дальше пешком
+    else{const ca=Math.cos(c.a),sa=Math.sin(c.a),st=p.seat||{sd:-1,along:0},al=Math.min(st.along,c.spec.w/2-6),   // к своей двери
+        dx=c.x+ca*al-sa*(c.spec.h/2+8)*st.sd,dy=c.y+sa*al+ca*(c.spec.h/2+8)*st.sd;
+      if(Math.hypot(dx-p.x,dy-p.y)<12||Math.hypot(c.x-p.x,c.y-p.y)<c.spec.h/2+8){p.boarded=true;if(c.type==='army'){if(c.cab<UNITS.army.cab)c.cab++;else c.troops++;}
+        if(!peds.some(q=>q!==p&&q.cop&&!q.dead&&!q.boarded&&q.car===c)){c.driver='ai';c.copsOut=false;c.routeOk=false;c.redeploy=CREW_OUT.again;}}   // сели все живые — едут дальше
+      else{copStep(p,dx,dy,calm?1.4:2.3,k);
+        if(!calm&&stars()>=2&&player.car&&p.cd<=0){const tx=player.car.x,ty=player.car.y;   // на бегу огрызаются по уезжающей машине
+          if(Math.hypot(tx-p.x,ty-p.y)<COP.range&&rayClear(p.x,p.y,tx,ty)){p.a=Math.atan2(ty-p.y,tx-p.x);npcShoot(p,tx,ty,COP,true,.8);}}}
+      return;}}
   const tx=player.car?player.car.x:player.x,ty=player.car?player.car.y:player.y,d=Math.hypot(tx-p.x,ty-p.y);
   // не стреляют, а идут задерживать: на одной звезде — всегда; на двух — если игрок пешком рядом и убрал оружие; с трёх — стреляют
   const arrest=stars()<2||(stars()===2&&!player.car&&player.gun==='fist'&&d<COP.range*.5);
