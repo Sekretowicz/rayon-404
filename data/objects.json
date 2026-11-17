@@ -20,7 +20,6 @@
         "car_damage": 4,
         "car_slow": 0.8,
         "debris": ["#5a6068", "#d8d0b0", "#9aa0a8"],
-        "respawn_s": 300,
         "fall": "impact",
         "draw": [
           { "circle": [0, 0, 0.3], "fill": "$base" },
@@ -53,7 +52,6 @@
         "car_damage": 6,
         "car_slow": 0.7,
         "debris": ["#5a6068", "#d8d0b0", "#9aa0a8"],
-        "respawn_s": 300,
         "fall": "impact",
         "draw": [
           { "circle": [0, 0, 0.36], "fill": "$base" },

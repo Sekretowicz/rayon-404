@@ -93,7 +93,7 @@ function updObjectContacts(){
 // ---------- РАЗРУШЕНИЕ ----------
 function breakObject(o,ang,byPl){
   if(o.broken||!o.def.brk)return;const B=o.def.brk;
-  o.broken=true;o.hp=0;o.brokenT=time;o.fallA=B.impact&&ang!=null?ang:o.a;
+  o.broken=true;o.hp=0;o.brokenT=time;o.fallA=B.impact&&ang!=null?ang:o.a;if(B.respawn)OBJ_BROKEN.push(o);
   for(const col of B.debris)puff(o.cx,o.cy,col,5,3.2,.7,3);
   const vol=sfxVol(o.x,o.y,900,.05);if(sfxChannel('objBreak',o,vol,.15))sfxCrash(vol*.7,.35);
 }
@@ -107,11 +107,15 @@ function objectsBlast(x,y,r,byPl){
   objsIn(x-r,y-r,x+r,y+r,o=>{const B=o.def.brk;if(!B||!B.boom||o.broken)return;
     if(Math.hypot(o.cx-x,o.cy-y)<r)breakObject(o,Math.atan2(o.cy-y,o.cx-x),byPl);});
 }
-// восстановление сломанных (respawn_s), пока игрок не видит; из update() раз в полсекунды
+// восстановление, как в GTA: сломанный объект (breakable.respawn, по умолчанию да) становится целым,
+// как только его рисунок целиком ушёл за край экрана; из update() каждый кадр — перебираются только сломанные
+const OBJ_BROKEN=[];
 function updObjects(){
-  const far=Math.hypot(VW,VH)/Math.max(.2,cam.z)*.6+200;
-  for(const o of MAPOBJ)if(o.broken){const B=o.def.brk;
-    if(B.respawn>0&&time-o.brokenT>B.respawn&&Math.hypot(o.x-cam.x,o.y-cam.y)>far){o.broken=false;o.hp=B.hp;}}
+  if(!OBJ_BROKEN.length)return;
+  const hw=VW/2/cam.z+40,hh=VH/2/cam.z+40;            // половина экрана в мире + запас на тряску камеры
+  for(let i=OBJ_BROKEN.length-1;i>=0;i--){const o=OBJ_BROKEN[i];
+    if(!o.broken){OBJ_BROKEN.splice(i,1);continue;}
+    if(Math.abs(o.x-cam.x)>hw+o.vis||Math.abs(o.y-cam.y)>hh+o.vis){o.broken=false;o.hp=o.def.brk.hp;OBJ_BROKEN.splice(i,1);}}
 }
 
 // ---------- СВЕТ ----------

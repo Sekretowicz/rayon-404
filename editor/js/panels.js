@@ -497,7 +497,7 @@ function objectPanel(P, o, title) {
     const L = e.light, B = e.breakable, C = e.collider;
     P.append(sub('Поведение (из ассета с переопределениями)'),
       info('Твёрдый', C ? (C.shape === 'circle' ? `круг ⌀ ${round2(C.r_m * 2)} м` : `${C.size_m.join(' × ')} м`) : 'нет — проходимый'),
-      info('Разрушаемый', B ? `прочность ${B.hp}` + (B.car_kmh != null ? `, машина сносит с ${B.car_kmh} км/ч` : '') + (B.respawn_s ? `, восстановится через ${B.respawn_s} с` : '') : 'нет'),
+      info('Разрушаемый', B ? `прочность ${B.hp}` + (B.car_kmh != null ? `, машина сносит с ${B.car_kmh} км/ч` : '') + (B.respawn === false ? ', не восстанавливается' : ', восстанавливается за краем экрана') : 'нет'),
       info('Свет', L ? `${L.radius_m} м, ` + (L.on_from != null ? `с ${L.on_from} до ${L.on_to} ч` : 'когда темно') + (L.flicker ? `, мигает ${Math.round(L.flicker * 100)}%` : '') : 'нет'));
   }
   P.append(h('p', { class: 'hint' }, 'Переопределить поле ассета у этого объекта — ✎ у серой строки (или ключ вида light.color, breakable.hp, colors.pole). Значение false у раздела убирает его: light = false — фонарь без света, breakable = false — неразрушаемый.'));

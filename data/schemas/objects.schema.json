@@ -100,7 +100,7 @@
             "bullets": { "type": "boolean", "description": "Пули отнимают прочность (по умолчанию да)" },
             "explosions": { "type": "boolean", "description": "Взрыв рядом ломает (по умолчанию да)" },
             "debris": { "$ref": "common.schema.json#/$defs/colors", "description": "Цвета обломков" },
-            "respawn_s": { "type": "number", "minimum": 0, "description": "Через сколько секунд объект восстанавливается (когда не на экране); 0 или нет поля — не восстанавливается" },
+            "respawn": { "type": "boolean", "description": "Восстанавливается целиком, как только ушёл за край экрана (как в GTA). По умолчанию да; false — остаётся сломанным" },
             "solid": { "type": "boolean", "description": "Сломанный остаётся твёрдым (по умолчанию нет)" },
             "fall": { "enum": ["impact", "object"], "description": "Как повёрнут вид сломанного: impact — +x по направлению удара (столб падает от машины), object — как целый" },
             "draw": { "$ref": "#/$defs/shapes", "description": "Как выглядит сломанный. Нет поля — исчезает" }

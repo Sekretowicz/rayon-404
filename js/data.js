@@ -239,7 +239,7 @@ function parseObjAsset(A,w,bad=dcheck){
   const B=A.breakable;
   if(B){bad(B.hp>0,w+' › breakable › hp: нужно число больше 0');
     o.brk={hp:B.hp,carV:B.car_kmh==null?null:B.car_kmh/3.6*DATA_PXM/60,carDmg:B.car_damage||0,slow:B.car_slow??.8,bullets:B.bullets!==false,boom:B.explosions!==false,
-      debris:B.debris&&B.debris.length?B.debris:['#777777'],respawn:B.respawn_s||0,solid:!!B.solid,impact:B.fall!=='object',draw:B.draw?shapes(B.draw,'breakable › draw'):null};}
+      debris:B.debris&&B.debris.length?B.debris:['#777777'],respawn:B.respawn!==false,solid:!!B.solid,impact:B.fall!=='object',draw:B.draw?shapes(B.draw,'breakable › draw'):null};}
   const L=A.light;
   if(L){const at=Array.isArray(L.at_m)&&Array.isArray(L.at_m[0])?L.at_m:[L.at_m||[0,0]];
     bad(HEX.test(L.color||''),w+' › light › color: нужен цвет #rrggbb');bad(L.radius_m>0,w+' › light › radius_m: нужно число больше 0');
