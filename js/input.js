@@ -19,6 +19,8 @@ addEventListener('keydown',e=>{keys[e.code]=true;
   if(e.code==='Tab'){if(!e.repeat)toggleMission();e.preventDefault();}
   if(e.code==='Space'){if(!e.repeat)actPress=true;e.preventDefault();}
   if(!e.repeat){if(e.code==='KeyQ'){if(!inHeli)switchWeapon();}else if(/^Digit[1-9]$/.test(e.code)){const id=GUN_ORDER[+e.code[5]-1];if(id)switchWeapon(id);}else if(e.code==='KeyR')startReload();   // цифры — оружие по порядку weapons.json
+    else if(state==='play'&&player.car&&e.code==='KeyB')toggleGearbox();   // коробка: автомат ⇄ механика (vehicles.js)
+    else if(state==='play'&&player.car&&manualBox&&(e.code==='ShiftLeft'||e.code==='ShiftRight'||e.code==='KeyZ'))shiftGear(e.code==='KeyZ'?-1:1);
     else if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&state==='play')setWheelGun(!wheelGun);}
   if(e.code.startsWith('Arrow'))e.preventDefault();});
 addEventListener('keyup',e=>{keys[e.code]=false;});
