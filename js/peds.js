@@ -29,6 +29,10 @@ function pedNext(p){
 }
 function updPed(p,k){
   if(p.dead){p.x+=p.vx*k;p.y+=p.vy*k;p.vx*=Math.pow(.88,k);p.vy*=Math.pow(.88,k);p.dt+=dt;return;}
+  if(p.lie){                                        // выкинули из машины (player.js, ejectDriver): кувырок по асфальту, лежит, потом убегает
+    if(p.tumble>0){p.tumble-=dt;moveCircle(p,p.vx*k,p.vy*k,4.5);p.vx*=Math.pow(.9,k);p.vy*=Math.pow(.9,k);p.a+=p.spin*dt*Math.max(0,p.tumble/BOARD.tumble);}
+    else if((p.down-=dt)<=0){p.lie=false;p.vx=p.vy=0;}
+    return;}
   if(p.fare){p.up=false;return;}
   if(p.patient){updPatient(p,k);return;}
   if(p.cop){updCop(p,k);return;}
@@ -58,7 +62,7 @@ function updPed(p,k){
 function bumpPeds(){
   const D=BODY.r*2,G=new Map(),key=(gx,gy)=>(gx+32768)*65536+gy+32768;
   const L=[];for(const p of peds)if(!p.dead&&!p.fare&&!p.patient&&!p.boarded)L.push(p);
-  if(!player.car&&!METRO_P&&state==='play')L.push(player);
+  if(!player.car&&!METRO_P&&!JACK&&state==='play')L.push(player);   // садится в машину — его ведёт анимация (player.js)
   L.forEach((o,i)=>{const k=key(Math.floor(o.x/D),Math.floor(o.y/D));let c=G.get(k);if(!c)G.set(k,c=[]);c.push(i);});
   L.forEach((a,i)=>{const gx=Math.floor(a.x/D),gy=Math.floor(a.y/D);
     for(let ix=-1;ix<=1;ix++)for(let iy=-1;iy<=1;iy++)for(const j of G.get(key(gx+ix,gy+iy))||[]){

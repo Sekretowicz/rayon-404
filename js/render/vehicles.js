@@ -8,6 +8,7 @@ function drawCar(c){
   if(!c.spec.heli){const[sx,sy]=shadowOff(h*.55,c.a,3);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();   // тень от солнца (render/light.js); вертолёт рисует свою сам
     sweepPoly(ctx,[[-w/2+2,-h/2+1],[w/2-2,-h/2+1],[w/2-2,h/2-1],[-w/2+2,h/2-1]],sx,sy);ctx.fill('nonzero');}
   (CAR_DRAW[c.type]||drawSedanCar)(c,w,h);   // без особого вида — как седан
+  if(c.door>.02&&!c.dead)drawCarDoor(c,w,h);
   if(!c.dead&&!c.spec.heli&&isReversing(c)){if(c.type==='tank')reverseLights(w,h,3,h/2-7.3);else reverseLights(w,h);}
   ctx.restore();
   if(c.dead)return;
@@ -16,6 +17,16 @@ function drawCar(c){
   if(c.type==='ambulance'&&c.siren){const f=(time*8|0)%2===0;ctx.fillStyle=f?'rgba(60,110,255,.14)':'rgba(240,245,255,.07)';ctx.beginPath();ctx.arc(c.x,c.y,52,0,7);ctx.fill();}
   if(c.type==='utility'&&c.driver){ctx.fillStyle=(time*6|0)%2?'rgba(255,160,30,.05)':'rgba(255,160,30,.12)';ctx.beginPath();ctx.arc(c.x,c.y,50,0,7);ctx.fill();}
   if(c.police&&(SIREN_HALO.has(c.type)||!CAR_DRAW[c.type])&&(c.driver==='ai'||c.rb)&&stars()>0){const f=(time*8|0)%2===0;ctx.fillStyle=f?'rgba(255,40,40,.13)':'rgba(60,90,255,.13)';ctx.beginPath();ctx.arc(c.x,c.y,52,0,7);ctx.fill();}
+}
+// открытая дверь водителя (посадка и выход, player.js): тёмный проём в борту и откинутая на петле створка цвета кузова со стеклом.
+// Общая накладка поверх любого вида машины; c.doorS — борт (1 — левый, -y в осях машины), c.door — насколько открыта (0…1)
+function drawCarDoor(c,w,h){
+  const s=c.doorS||1,L=w*BOARD.doorLen,xh=w*BOARD.doorX,y0=-s*(h/2-.6),q=c.door*BOARD.doorAng,ex=xh-L*Math.cos(q),ey=y0-s*L*Math.sin(q);
+  ctx.fillStyle='rgba(18,18,22,'+(.9*Math.min(1,c.door*3))+')';ctx.fillRect(xh-L,s>0?-h/2+.3:h/2-2.1,L,1.8);   // проём
+  ctx.lineCap='round';ctx.strokeStyle=shade(c.col||'#888',-.25);ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(xh,y0);ctx.lineTo(ex,ey);ctx.stroke();
+  ctx.strokeStyle=c.col||'#888';ctx.lineWidth=1.7;ctx.stroke();
+  ctx.strokeStyle='rgba(150,190,220,.85)';ctx.lineWidth=.8;ctx.beginPath();   // стекло двери
+  ctx.moveTo(xh+(ex-xh)*.3,y0+(ey-y0)*.3);ctx.lineTo(xh+(ex-xh)*.85,y0+(ey-y0)*.85);ctx.stroke();ctx.lineCap='butt';
 }
 const SIREN_HALO=new Set(['police','swat','fbi']);   // у армии и танка мигалок нет — и ореола тоже
 // задний ход: за рулём кто-то есть, скорость вдоль кузова отрицательная (перед — +x); оттолкнутая пустая машина не светится

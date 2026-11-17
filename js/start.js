@@ -36,6 +36,7 @@ const PLACES=[
 // Пешком — на тротуар рядом с точкой, в машине — вместе с машиной на ближайшую дорогу.
 // Вокруг новой точки сразу появляются машины и люди, а всё, что осталось далеко позади, убирает population().
 function teleportTo(x,y){
+  jackStop();
   const c=player.car;
   if(c){const q=nearest(x,y);c.x=q.x;c.y=q.y;c.vx=c.vy=0;c.a=Math.atan2(q.ty,q.tx);player.x=c.x;player.y=c.y;}
   else{if(solidCircle(x,y,7)){const s=sidewalkNear(x,y);x=s.x;y=s.y;}player.x=x;player.y=y;player.swim=false;lvReset(player);}

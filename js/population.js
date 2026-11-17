@@ -40,6 +40,7 @@ function population(){
   for(let i=alive;i<38;i++)spawnPed(560,1200);
 }
 function respawn(pos){
+  jackStop();                                       // не досел в машину (player.js)
   if(taxi){taxiEnd(null);taxiStreak=0;}
   if(vig)vigEnd(null);
   if(para)paraEnd(null);

@@ -3,7 +3,7 @@
   "$id": "https://gorodok.local/data/schemas/peds.schema.json",
   "title": "Пешеходы (data/peds.json)",
   "type": "object",
-  "required": ["health", "speed_scale", "shirts", "skins", "temper", "body", "talk"],
+  "required": ["health", "speed_scale", "shirts", "skins", "temper", "body", "board", "talk"],
   "properties": {
     "$schema": { "type": "string" },
     "health": { "type": "number", "exclusiveMinimum": 0 },
@@ -33,6 +33,27 @@
       "properties": {
         "radius": { "type": "number", "exclusiveMinimum": 0, "description": "Радиус тела: двое ближе двух радиусов — расталкиваются" },
         "player_share": { "$ref": "common.schema.json#/$defs/chance", "description": "Какая доля сдвига достаётся игроку при столкновении с прохожим (остальное — прохожему; двое прохожих — поровну)" }
+      },
+      "additionalProperties": false
+    },
+    "board": {
+      "type": "object", "description": "Посадка в машину с анимацией (кроме вертолёта, танка и гусениц): игрок подбегает к двери водителя, открывает её, выдёргивает водителя (тот кувыркается, лежит и убегает) и садится. Дистанции — px до K, времена — секунды",
+      "required": ["reach_time", "reach_speed", "door_open_time", "pull_time", "enter_time", "door_close_time", "stand_off", "lean", "throw_speed", "tumble_time", "lie_time", "door_front", "door_length", "door_angle_deg"],
+      "properties": {
+        "reach_time": { "type": "number", "exclusiveMinimum": 0, "description": "Самое долгое, сколько игрок бежит к двери" },
+        "reach_speed": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость подбегания к двери, px/с" },
+        "door_open_time": { "type": "number", "exclusiveMinimum": 0 },
+        "pull_time": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько выдёргивает водителя" },
+        "enter_time": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько ныряет внутрь" },
+        "door_close_time": { "type": "number", "exclusiveMinimum": 0, "description": "Дверь закрывается сама (и после выхода)" },
+        "stand_off": { "type": "number", "description": "Где стоит игрок: на столько от борта" },
+        "lean": { "type": "number", "minimum": 0, "description": "Насколько откидывается назад, вытаскивая водителя" },
+        "throw_speed": { "type": "number", "minimum": 0, "description": "С какой скоростью водитель вылетает вбок, px за кадр" },
+        "tumble_time": { "type": "number", "minimum": 0, "description": "Сколько кувыркается" },
+        "lie_time": { "type": "number", "minimum": 0, "description": "Сколько лежит, прежде чем вскочить и убежать" },
+        "door_front": { "type": "number", "description": "Петля двери: доля длины машины от центра вперёд" },
+        "door_length": { "type": "number", "exclusiveMinimum": 0, "description": "Длина двери — доля длины машины" },
+        "door_angle_deg": { "type": "number", "exclusiveMinimum": 0, "maximum": 120, "description": "Насколько открывается дверь, градусов" }
       },
       "additionalProperties": false
     },

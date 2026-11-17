@@ -2,8 +2,9 @@
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 'use strict';
 function drawPed(p,shirt,skin,isPlayer){
-  ctx.save();ctx.translate(p.x,p.y);ctx.scale(PED_S,PED_S);
-  if(p.dead){ctx.rotate(p.a+1.2);ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,0,10,5.5,0,0,7);ctx.fill();ctx.fillStyle=skin;ctx.beginPath();ctx.arc(9,0,4,0,7);ctx.fill();ctx.restore();return;}
+  ctx.save();ctx.translate(p.x,p.y);ctx.scale(PED_S*(p.sc||1),PED_S*(p.sc||1));if(p.sc)ctx.globalAlpha*=Math.min(1,p.sc*1.6);   // sc — игрок ныряет в машину (player.js)
+  if(p.dead||p.lie){   // lie — выкинутый из машины водитель кувыркается и лежит (peds.js)
+ctx.rotate(p.a+1.2);ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,0,10,5.5,0,0,7);ctx.fill();ctx.fillStyle=skin;ctx.beginPath();ctx.arc(9,0,4,0,7);ctx.fill();ctx.restore();return;}
   ctx.rotate(p.a);
   const sw=Math.sin(p.step)*4,lk=p.unit&&UNITS[p.unit]?UNITS[p.unit].look:p.unit;   // lk — чья форма (у бойцов джипа — армейская)
   ctx.fillStyle='#222';ctx.beginPath();ctx.ellipse(sw,-3.5,3.2,2,0,0,7);ctx.ellipse(-sw,3.5,3.2,2,0,0,7);ctx.fill();

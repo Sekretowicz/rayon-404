@@ -25,7 +25,8 @@ function update(){
   if(state==='dead'||state==='busted'){stateT-=dt;if(stateT<=0){if(state==='dead'){money=Math.max(0,money-100);respawn(nearestHospital(player.x,player.y));toast(t('toast.hospital'),'#ff6b6b');}else{const armed=Object.keys(player.weapons).length>0;player.weapons={};player.gun='fist';player.rl=0;   // при задержании ствол изымают
     money=Math.floor(money*.7);respawn(COPS);toast(t(armed?'toast.released_armed':'toast.released'),'#7fb4ff');}}}
   let pc=null;
-  if(state==='play')pc=controlPlayer(k);
+  if(JACK)jackTick();                               // садится в машину — без управления (player.js)
+  else if(state==='play')pc=controlPlayer(k);
   if(!player.car)levelTick(player,dt);              // эскалатор везёт (world/levels.js)
   for(const p of peds)if(p.lv&&!p.dead)levelTick(p,dt);
   player.up=!player.car&&(player.z>0||onFootBridge(player.x,player.y));
@@ -36,10 +37,12 @@ function update(){
     let thr=0,st=0,hb=false;
     if(c.dead){c.deadT+=dt;}
     else if(c===player.car&&pc)[thr,st,hb]=pc;
+    else if(c.jacked)hb=true;                        // игрок открывает дверь и выдёргивает водителя (player.js)
     else if(c.driver==='ai')[thr,st,hb]=updAI(c);
     else if(c.coast&&Math.hypot(c.vx,c.vy)>.05)hb=false;   // брошенная на ходу катится сама (player.js), остановилась — на ручник
     else{hb=true;c.coast=false;}
     c.thr=thr;   // для звука мотора (engine.js)
+    if(c.door>0&&!(JACK&&JACK.c===c))c.door=Math.max(0,c.door-dt/BOARD.close);   // дверь закрывается сама
     if(c.spec.heli)heliPhysics(c,thr,st,k);else carPhysics(c,thr,st,hb,k);   // вертолёт — своя физика (heli.js)
     if(!c.dead){
       if(c.burnT>0){c.burnT-=dt;if(R()<.6)puff(c.x,c.y,R()<.5?'#ff7a1a':'#ffcf3a',1,1.5,.5,8);if(c.burnT<=0)explode(c);}
