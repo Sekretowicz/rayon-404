@@ -30,12 +30,14 @@ function toggleCar(){
 }
 // ---------- ПОСАДКА С АНИМАЦИЕЙ (peds.json › board) ----------
 // JACK — игрок садится: reach — подбегает к двери, open — открывает её, pull — выдёргивает водителя (если есть),
-// in — ныряет внутрь. Пока идёт посадка, игрок не управляется (update.js), машину с водителем держим на месте (c.jacked)
+// in — садится: в полный рост уходит через проём под кузов. Пока идёт посадка, игрок не управляется (update.js), машину с водителем держим на месте (c.jacked)
 let JACK=null;
 // точка у двери водителя: s=1 — левый борт (руль слева), -1 — правый; out — насколько от борта
 function doorPt(c,s,out){const ca=Math.cos(c.a),sa=Math.sin(c.a),f=c.spec.w*(BOARD.doorX-BOARD.doorLen*.8),o=(c.spec.h/2+out)*s;
   return[c.x+ca*f+sa*o,c.y+sa*f-ca*o];}
-function jackStop(){if(JACK){JACK.c.jacked=false;player.sc=0;}JACK=null;}
+// игрок уже садится в машину c (или в любую) — его рисуют до машины, и кузов его закрывает
+function jackIn(c){return !!JACK&&JACK.ph==='in'&&(!c||JACK.c===c);}
+function jackStop(){if(JACK)JACK.c.jacked=false;JACK=null;}
 function jackTick(){
   const J=JACK,c=J.c;
   if(c.dead||c.sink||state!=='play'||player.car||METRO_P||player.hp<=0||!cars.includes(c)){jackStop();return;}
@@ -51,8 +53,8 @@ function jackTick(){
   if(J.ph==='pull'){const u=Math.min(1,J.t/BOARD.pull),b=Math.sin(u*PI)*BOARD.lean;   // откидывается назад, вытаскивая водителя
     const[lx,ly]=doorPt(c,J.s,BOARD.stand+b);player.x=lx;player.y=ly;if(u>=1)go('in');return;}
   if(J.ph==='in'){const u=Math.min(1,J.t/BOARD.enter),[sx,sy]=doorPt(c,J.s,-c.spec.h/4);
-    player.x=dx+(sx-dx)*u;player.y=dy+(sy-dy)*u;player.sc=1-u*.6;
-    if(u>=1){JACK=null;c.jacked=false;player.sc=0;boardCar(c);}}
+    player.x=dx+(sx-dx)*u;player.y=dy+(sy-dy)*u;player.step+=dt*8*FOOT;   // рисуется под кузовом — уходит под крышу (render/world.js)
+    if(u>=1){JACK=null;c.jacked=false;boardCar(c);}}
 }
 // водитель-ИИ (и пассажиры) покидают машину: водителя выкидывают из двери стороны s — он кувыркается, лежит и убегает
 function ejectDriver(c,s){

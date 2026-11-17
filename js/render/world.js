@@ -2,7 +2,7 @@
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 'use strict';
 function drawPed(p,shirt,skin,isPlayer){
-  ctx.save();ctx.translate(p.x,p.y);ctx.scale(PED_S*(p.sc||1),PED_S*(p.sc||1));if(p.sc)ctx.globalAlpha*=Math.min(1,p.sc*1.6);   // sc — игрок ныряет в машину (player.js)
+  ctx.save();ctx.translate(p.x,p.y);ctx.scale(PED_S,PED_S);
   if(p.dead||p.lie){   // lie — выкинутый из машины водитель кувыркается и лежит (peds.js)
 ctx.rotate(p.a+1.2);ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,0,10,5.5,0,0,7);ctx.fill();ctx.fillStyle=skin;ctx.beginPath();ctx.arc(9,0,4,0,7);ctx.fill();ctx.restore();return;}
   ctx.rotate(p.a);
@@ -197,12 +197,12 @@ function draw(){
   drawTreesDown(L,Rr,Tp,B);                         // поваленные и падающие деревья (trees.js)
   for(const p of peds)if(p.dead&&!(p.z>0))drawPed(p,p.shirt,p.skin);
   drawHeliPad(L,Rr,Tp,B);
-  for(const c of cars)if(c.x>L-40&&c.x<Rr+40&&c.y>Tp-40&&c.y<B+40&&!heliAloft(c))(c.sink?drawSinkingCar(c):drawCar(c));   // взлетевший вертолёт — позже, поверх домов
+  for(const c of cars)if(c.x>L-40&&c.x<Rr+40&&c.y>Tp-40&&c.y<B+40&&!heliAloft(c)){if(jackIn(c))drawPed(player,'#f4f4f4','#c68642',true);(c.sink?drawSinkingCar(c):drawCar(c));}   // садящегося игрока — под кузов (player.js); взлетевший вертолёт — позже, поверх домов
   drawFootBridges(L,Rr,Tp,B);                       // пешеходные мосты — над машинами, под людьми
   for(const p of peds)if(!p.dead&&!(p.z>0)&&p.x>L&&p.x<Rr&&p.y>Tp&&p.y<B){   // кто выше земли — позже, на своём уровне
     if(p.patient&&!p.walk){drawPatient(p);continue;}drawPed(p,p.shirt,p.skin);
     if(p.fare&&!(taxi&&taxi.walk)){const a=p.a-PI/2,w=Math.sin(time*9)*3;ctx.fillStyle=p.skin;ctx.beginPath();ctx.arc(p.x+Math.cos(p.a)*4+Math.cos(a)*(9+w),p.y+Math.sin(p.a)*4+Math.sin(a)*(9+w),3,0,7);ctx.fill();}}  // клиент машет рукой
-  if(!player.car&&!metroHidden()&&!(player.z>0)&&state!=='menu'&&!(state==='dead'))drawPed(player,'#f4f4f4','#c68642',true);
+  if(!player.car&&!jackIn()&&!metroHidden()&&!(player.z>0)&&state!=='menu'&&!(state==='dead'))drawPed(player,'#f4f4f4','#c68642',true);
   if(state==='dead'&&!player.car)drawPed({x:player.x,y:player.y,a:player.a,dead:true},'#f4f4f4','#c68642');
   drawObjectsUp(L,Rr,Tp,B);                         // объекты карты: стойки и головы фонарей — над людьми и машинами
   // деревья (их список нужен и теням)
