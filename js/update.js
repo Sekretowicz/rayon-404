@@ -28,7 +28,7 @@ function update(){
   if(state==='play')pc=controlPlayer(k);
   player.up=!player.car&&onFootBridge(player.x,player.y);
   actPress=false;player.punch=Math.max(0,player.punch-dt);
-  updWeapons();updWater();updTanks();updHelis();updFire();updSinking();
+  updWeapons();updWater();updTanks();updHelis();updFire();updSinking();updateMetro(dt);
 
   for(const c of cars){
     let thr=0,st=0,hb=false;

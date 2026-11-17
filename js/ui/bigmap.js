@@ -102,6 +102,7 @@ function drawBigMap(){
     if(placed.length>60)break;}
   ctx.textBaseline='alphabetic';ctx.restore();
   ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;ctx.strokeRect(ox,oy,BMX*z,BMY*z);
+  drawMetroBig(ox,oy,z);                            // линия метро и станции
   // значки
   for(const h of HOSPITALS)bmPin(h.x,h.y,'#ff5a5a',t('map.hospital'));
   bmPin(COPS.x,COPS.y,'#7fb4ff',t('map.police'));

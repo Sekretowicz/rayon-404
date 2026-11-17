@@ -1,0 +1,59 @@
+{
+  "$schema": "schemas/metro.schema.json",
+  "lines": {
+    "butovo": {
+      "name": "butovo",
+      "color": "#8fb3e8",
+      "path": [
+        [6255, -160], [5960, 310], [5640, 800], [5480, 1160], [5410, 1280], [5345, 1313], [5323, 1324],
+        [4667, 1646], [4481, 1725], [4260, 1831], [4216, 1857], [3983, 1993], [3860, 2062], [3710, 2144],
+        [2999, 2453], [2697, 2586]
+      ],
+      "stations": [
+        { "id": "skobelevskaya", "at": [5323, 1324] },
+        { "id": "admirala_ushakova", "at": [4667, 1646] },
+        { "id": "gorchakova", "at": [4019, 1972] },
+        { "id": "buninskaya", "at": [2999, 2453] }
+      ]
+    }
+  },
+  "viaduct": {
+    "height_m": 8,
+    "deck_width_m": 12,
+    "track_spacing_m": 5,
+    "pillar_step_m": 28,
+    "pillar_size_m": 2.2,
+    "platform_length_m": 48,
+    "platform_width_m": 4.5,
+    "canopy_height_m": 4.5,
+    "crossover_length_m": 40,
+    "fade_alpha": 0.5
+  },
+  "train": {
+    "sections": 3,
+    "section_length_m": 13.5,
+    "width_m": 3.2,
+    "max_speed_kmh": 60,
+    "accel": 1.1,
+    "decel": 1.2,
+    "dwell_s": 14,
+    "reverse_s": 18,
+    "headway_s": 110,
+    "body": "#e9edf0",
+    "stripe": "#2f6fd6",
+    "roof": "#a9b1b8",
+    "front": "#33414f"
+  },
+  "sound": {
+    "range_m": 120,
+    "volume": 0.6,
+    "voices": 2,
+    "rail_joint_m": 25,
+    "whine": 0.35
+  },
+  "lights": {
+    "headlight": { "range_m": 26, "spread_deg": 22, "color": "#fff1c4" },
+    "window": { "radius_m": 4, "color": "#ffe6a8" },
+    "platform": { "radius_m": 9, "color": "#d8e4ff", "step_m": 16 }
+  }
+}

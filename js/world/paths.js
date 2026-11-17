@@ -59,6 +59,7 @@ function renderRadar(x0,y0){
   m.lineCap='round';m.lineJoin='round';m.strokeStyle='#2c5f80';for(const r of R)for(const[w,p]of r.river){m.lineWidth=Math.max(w,1.2/s);m.stroke(p);}
   m.fillStyle='#1f1f24';for(const b of buildings){if(b.cx+b.rad<x0||b.cx-b.rad>x0+RCW||b.cy+b.rad<y0||b.cy-b.rad>y0+RCW)continue;m.beginPath();b.pts.forEach((p,i)=>i?m.lineTo(p[0],p[1]):m.moveTo(p[0],p[1]));m.fill();}
   m.strokeStyle='#9a9da2';for(const r of R)for(const[hw,p]of r.roads){m.lineWidth=CM?Math.max(2*hw,1.6/s):UM(58);m.stroke(p);}
+  if(typeof drawMetroRadar==='function')drawMetroRadar(m,s);   // линия метро (metro.js грузится позже — при первом рисовании её ещё нет)
   clipOutside(m);
 }
 renderRadar(0,0);
