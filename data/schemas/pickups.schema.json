@@ -3,7 +3,7 @@
   "$id": "https://gorodok.local/data/schemas/pickups.schema.json",
   "title": "Предметы на тротуарах (data/pickups.json)",
   "type": "object",
-  "required": ["medkit", "armor", "ammo_box"],
+  "required": ["medkit", "armor", "ammo_box", "star"],
   "properties": {
     "$schema": { "type": "string" },
     "medkit": { "allOf": [{ "$ref": "#/$defs/spawn" }, { "required": ["heal"], "properties": { "heal": { "type": "number", "minimum": 0 } } }] },
@@ -13,7 +13,8 @@
         "required": ["weapon", "ammo"],
         "properties": { "weapon": { "$ref": "common.schema.json#/$defs/id" }, "ammo": { "type": "integer", "minimum": 1 } }
       }]
-    }
+    },
+    "star": { "$ref": "#/$defs/spawn", "description": "Звезда: снимает одну звезду розыска; подбирается, только когда он есть" }
   },
   "additionalProperties": false,
   "$defs": {

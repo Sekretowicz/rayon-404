@@ -140,6 +140,7 @@
     </list>
     <s id="lost">Оторвался!</s>
     <s id="losing">Копы теряют след…</s>
+    <s id="star_pickup">Минус звезда!</s>
   </wanted>
 
   <toast>

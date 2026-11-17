@@ -155,9 +155,10 @@ function draw(){
   for(const m of cash){ctx.save();ctx.translate(m.x,m.y);ctx.rotate(Math.sin(m.t*3)*.3);ctx.fillStyle='#2f9e4a';ctx.fillRect(-7,-4,14,8);ctx.fillStyle='#bff5c9';ctx.font='bold 8px system-ui';ctx.textAlign='center';ctx.fillText('$',0,3);ctx.restore();}
   for(const it of items){if(it.x<L||it.x>Rr||it.y<Tp||it.y>B)continue;
     ctx.save();ctx.translate(it.x,it.y);
-    const glow=it.kind==='med'?'255,70,90':it.kind==='armor'?'110,170,255':'255,210,58';
+    const glow=it.kind==='med'?'255,70,90':it.kind==='armor'?'110,170,255':it.kind==='star'?'255,240,140':'255,210,58';
     ctx.fillStyle=`rgba(${glow},${.18+Math.sin(time*4)*.08})`;ctx.beginPath();ctx.arc(0,0,it.kind==='ammo'?13:17,0,7);ctx.fill();   // подсветка
     if(it.kind==='med'){const b=Math.max(0,Math.sin(time*6))**8*.12;drawHeartIcon(ctx,.95,b);ctx.restore();continue;}   // сердце «бьётся»
+    if(it.kind==='star'){ctx.rotate(time*1.5);drawStarIcon(ctx,1+Math.sin(time*5)*.08);ctx.restore();continue;}   // звезда крутится
     ctx.rotate(Math.sin(time*2+it.x)*.25);
     if(it.kind==='armor')drawVestIcon(ctx,.95);
     else if(it.kind==='gun')drawGunIcon(ctx,it.gun,longGun(it.gun)?1:1.2);

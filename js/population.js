@@ -28,6 +28,8 @@ function population(){
     const r=spawnRoadPos(500,1300);if(r){const s=sidewalkNear(r.x,r.y);items.push({x:s.x,y:s.y,kind:'ammo',gun:AB.weapon,n:AB.ammo});}}
   for(const[kind,max,ch]of[['med',PICK.medkit.max_on_map,PICK.medkit.spawn_chance],['armor',PICK.armor.max_on_map,PICK.armor.spawn_chance]])   // аптечки и бронежилеты — случайно на тротуарах вокруг
     if(items.filter(it=>it.kind===kind).length<max&&R()<ch){const r=spawnRoadPos(450,1500);if(r){const s=sidewalkNear(r.x,r.y);items.push({x:s.x,y:s.y,kind,n:1});}}
+  const ST=PICK.star;if(items.filter(it=>it.kind==='star').length<ST.max_on_map&&R()<ST.spawn_chance){   // звёзды, снимающие розыск, — редко и подальше
+    const r=spawnRoadPos(700,1700);if(r){const s=sidewalkNear(r.x,r.y);items.push({x:s.x,y:s.y,kind:'star',n:1});}}
   const civ=cars.filter(c=>c.driver==='ai'&&!c.police&&!c.bandit&&!c.gang).length;
   for(const f of Object.keys(FAC))if(cars.filter(c=>c.gang&&c.crew>0&&(c.fac||'skull')===f).length<(CM?2:1)&&R()<FAC[f].spawnChance)spawnGangCar(f);   // банды иногда выезжают в город
   stationCars(false);

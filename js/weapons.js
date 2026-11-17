@@ -2,7 +2,7 @@
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 'use strict';
 // ---------- СТРЕЛЬБА ----------
-let tracers=[],items=[];                            // items: {x,y,kind:'gun'|'ammo',gun,n} — ствол или коробка патронов на земле
+let tracers=[],items=[];                            // items: {x,y,kind:'gun'|'ammo'|'med'|'armor'|'star',gun,n} — ствол или коробка патронов на земле
 const mouse={x:0,y:0,t:-1e9};                       // курсор (экран) и время последнего движения
 const mouseAim=()=>!isCoarse()&&performance.now()-mouse.t<4000;   // мышь недавно двигалась — целимся ею, иначе автонаведение
 const mouseWorld=()=>[cam.x+(mouse.x-VW/2)/cam.z,cam.y+(mouse.y-VH/2)/cam.z];
