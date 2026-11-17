@@ -11,6 +11,7 @@
     "star_cooldown": { "$ref": "common.schema.json#/$defs/byStars", "description": "Секунд после получения N-й звезды, пока следующая растёт медленнее" },
     "lose_star_after_s": { "$ref": "common.schema.json#/$defs/byStars", "description": "Сколько секунд силовики не должны видеть игрока, чтобы снять одну звезду (при 0…max звёздах)" },
     "seen_distance": { "type": "number", "exclusiveMinimum": 0, "description": "Силовик ближе этого (px до масштаба K) — игрок на виду, звёзды не спадают" },
+    "blame_window_s": { "type": "number", "minimum": 0, "description": "Машина взорвалась или огонь кого-то поджёг — виноват игрок, только если сам бил эту машину (или его взрыв оставил этот огонь) не раньше стольких секунд назад" },
     "crew_out": {
       "type": "object", "required": ["min_out_s", "chase_after_s", "redeploy_after_s"],
       "description": "Когда экипаж выходит из машины и садится обратно (выходят, только если игрок пешком или его машина стоит)",

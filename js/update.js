@@ -53,9 +53,11 @@ function update(){
   }
   for(const[a,b]of cpairs){
     const s=carSep(a,b);if(!s)continue;
+    const va=a.vx*s.nx+a.vy*s.ny,vb=-(b.vx*s.nx+b.vy*s.ny);   // кто с какой скоростью шёл навстречу (до удара)
+    const plHit=(a===player.car&&va>=vb)||(b===player.car&&vb>=va);   // игрок виноват, только если въехал сам, а не в него
     const ma=a.spec.mass,mb=b.spec.mass,mt=ma+mb,hit=carImpulse(a,b,s);   // лёгкую машину толкают, тяжёлую — почти нет
-    if(hit>1.6){damageCar(a,(hit-1.6)*20*mb/mt,b===player.car);damageCar(b,(hit-1.6)*20*ma/mt,a===player.car);puff(s.cx,s.cy,'#ffd27a',4,4,.3,3);carCrashSfx(a,s.cx,s.cy,hit);
-      if(a===player.car||b===player.car){shake=Math.min(12,hit*1.5);const o=a===player.car?b:a;if(o.police&&hit>2.8&&stars()<2)addWanted(.5);}}
+    if(hit>1.6){damageCar(a,(hit-1.6)*20*mb/mt,plHit&&b===player.car);damageCar(b,(hit-1.6)*20*ma/mt,plHit&&a===player.car);puff(s.cx,s.cy,'#ffd27a',4,4,.3,3);carCrashSfx(a,s.cx,s.cy,hit);
+      if(a===player.car||b===player.car){shake=Math.min(12,hit*1.5);const o=a===player.car?b:a;if(o.police&&plHit&&hit>2.8&&stars()<2)addWanted(.5);}}
   }
   // несколько проходов: растолкнутая машина может въехать в третью
   for(let it=0;it<4;it++){let any=false;for(const[a,b]of cpairs){const s=carSep(a,b);if(s){carPush(a,b,s);any=true;}}if(!any)break;}

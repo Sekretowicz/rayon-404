@@ -53,9 +53,11 @@ function carPush(a,b,s){
 }
 // fire — урон от огня; машину с fire_only_damage (танк) берёт только он
 // две отметки: прочность 0 — загорается (взрыв через burnT), ниже −OVERKILL×макс. — взрыв сразу (добили горящую)
-function damageCar(c,d,byPlayer=false,fire=false){if(DEV.god&&c===player.car)return;if(c.dead||c.spec.fireOnly&&!fire)return;if(byPlayer)c.byPlayer=true;c.hp-=d;
-  if(c.hp<=-c.spec.hp*OVERKILL){explode(c);return;}
-  if(c.hp<=0&&c.burnT<0){c.burnT=2.6;if(c===player.car)toast(t('toast.car_burning'),'#ff8a3a',2.2);}}
+// виноват игрок (c.byPlayer), только если сам бил машину не раньше BLAME_S с до возгорания или взрыва (data/law.json)
+function damageCar(c,d,byPlayer=false,fire=false){if(DEV.god&&c===player.car)return;if(c.dead||c.spec.fireOnly&&!fire)return;if(byPlayer)c.plHitT=time;c.hp-=d;
+  const blame=()=>{if(c.plHitT!==undefined&&time-c.plHitT<=BLAME_S)c.byPlayer=true;};
+  if(c.hp<=-c.spec.hp*OVERKILL){blame();explode(c);return;}
+  if(c.hp<=0&&c.burnT<0){blame();c.burnT=2.6;if(c===player.car)toast(t('toast.car_burning'),'#ff8a3a',2.2);}}
 function carPhysics(c,thr,steer,hb,k){
   const s=c.spec,ca=Math.cos(c.a),sa=Math.sin(c.a);
   let fw=c.vx*ca+c.vy*sa,lt=-c.vx*sa+c.vy*ca;

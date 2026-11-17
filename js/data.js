@@ -140,6 +140,8 @@ function lawType(rb){const s=stars(),r=R();
 const COP=shooter(LAW.shooter,'law.json');
 const SEEN_D=U(LAW.seen_distance);
 dcheck(Number.isFinite(SEEN_D)&&SEEN_D>0,'law.json › seen_distance: нужно число больше 0');
+const BLAME_S=LAW.blame_window_s??6;                 // сколько секунд урон от игрока делает его виновником взрыва / пожара
+dcheck(Number.isFinite(BLAME_S)&&BLAME_S>=0,'law.json › blame_window_s: нужно число не меньше 0');
 // экипаж снаружи (law.json › crew_out): минимум секунд снаружи, сколько игрок должен ехать, чтобы все побежали к машинам, пауза до нового выхода
 const CREW_OUT=(()=>{const o=LAW.crew_out||{},r={min:o.min_out_s??4,chase:o.chase_after_s??1.2,again:o.redeploy_after_s??3};
   nums(r,['min','chase','again'],'law.json › crew_out');return r;})();

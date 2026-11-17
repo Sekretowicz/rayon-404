@@ -46,8 +46,19 @@ function respawn(pos){
   if(ffj)ffEnd(null);
   if(player.car){player.car.driver=null;player.car=null;}
   player.x=pos.x;player.y=pos.y;player.hp=player.maxHp;player.armor=0;wanted=0;starCD=0;calm=0;bustT=0;
-  cars=cars.filter(c=>!(c.police&&c.driver==='ai'&&Math.hypot(c.x-pos.x,c.y-pos.y)<1500));
-  resetRoadblocks();peds=peds.filter(p=>!p.cop);tracers=[];
-  if(pos===COPS)stationCars(true);                  // выпустили из участка — машины у входа на месте
+  Object.assign(player,{burn:0,swim:false,up:false,punch:0});
+  resetWorld();
   state='play';cam.x=pos.x;cam.y=pos.y;
+}
+// больница или участок — мир с чистого листа: ни горящих машин, ни огня, ни снарядов, ни злых банд и солдат
+// из прошлой жизни (иначе машина, подбитая до смерти, взрывается после возрождения и даёт звёзды)
+function resetWorld(){
+  cars=[];peds=[];parts=[];decals=[];cash=[];floats=[];tracers=[];
+  items=items.filter(it=>it.home);
+  flames=[];fireSites=[];shells=[];heliShots=[];heliRockets=[];drops=[];
+  resetRoadblocks();copChaseT=0;shake=0;hurtFlash=0;
+  for(let i=0;i<20;i++)spawnCar(150,1300,false);
+  for(let i=0;i<38;i++)spawnPed(60,1100);
+  stationCars(true);hospitalCars(true);             // машины у участка и скорые у больниц на месте
+  population();
 }
