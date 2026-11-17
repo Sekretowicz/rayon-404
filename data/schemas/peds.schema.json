@@ -3,7 +3,7 @@
   "$id": "https://gorodok.local/data/schemas/peds.schema.json",
   "title": "Пешеходы (data/peds.json)",
   "type": "object",
-  "required": ["health", "speed_scale", "shirts", "skins", "temper", "talk"],
+  "required": ["health", "speed_scale", "shirts", "skins", "temper", "body", "talk"],
   "properties": {
     "$schema": { "type": "string" },
     "health": { "type": "number", "exclusiveMinimum": 0 },
@@ -24,6 +24,15 @@
         "fight_time": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд злится после последнего удара игрока" },
         "give_up_distance": { "type": "number", "minimum": 0, "description": "Игрок дальше — бросает драку" },
         "flee_below_health": { "$ref": "common.schema.json#/$defs/chance", "description": "Здоровья меньше этой доли — убегает" }
+      },
+      "additionalProperties": false
+    },
+    "body": {
+      "type": "object", "description": "Тела людей: прохожие, копы, бандиты и игрок пешком не проходят друг сквозь друга, а расталкиваются. Дистанции — px до K",
+      "required": ["radius", "player_share"],
+      "properties": {
+        "radius": { "type": "number", "exclusiveMinimum": 0, "description": "Радиус тела: двое ближе двух радиусов — расталкиваются" },
+        "player_share": { "$ref": "common.schema.json#/$defs/chance", "description": "Какая доля сдвига достаётся игроку при столкновении с прохожим (остальное — прохожему; двое прохожих — поровну)" }
       },
       "additionalProperties": false
     },

@@ -37,7 +37,8 @@ function update(){
     if(c.dead){c.deadT+=dt;}
     else if(c===player.car&&pc)[thr,st,hb]=pc;
     else if(c.driver==='ai')[thr,st,hb]=updAI(c);
-    else hb=true;
+    else if(c.coast&&Math.hypot(c.vx,c.vy)>.05)hb=false;   // брошенная на ходу катится сама (player.js), остановилась — на ручник
+    else{hb=true;c.coast=false;}
     c.thr=thr;   // для звука мотора (engine.js)
     if(c.spec.heli)heliPhysics(c,thr,st,k);else carPhysics(c,thr,st,hb,k);   // вертолёт — своя физика (heli.js)
     if(!c.dead){
@@ -68,6 +69,7 @@ function update(){
   // люди
   for(const p of peds)updPed(p,k);
   peds=peds.filter(p=>!p.boarded);                   // копы, севшие обратно в машину
+  bumpPeds();                                       // люди не проходят друг сквозь друга (peds.js)
   for(const c of cars){if(heliAir(c))continue;
     const sp=Math.hypot(c.vx,c.vy),ca=Math.cos(c.a),sa=Math.sin(c.a),hw=c.spec.w/2+4,hh=c.spec.h/2+4;
     const hit=(o)=>{const dx=o.x-c.x,dy=o.y-c.y,lx=dx*ca+dy*sa,ly=-dx*sa+dy*ca;if(Math.abs(lx)>=hw||Math.abs(ly)>=hh)return null;return[lx,ly];};

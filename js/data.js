@@ -244,6 +244,8 @@ const FOOT=PEDS.speed_scale||1;                    // множитель ско�
 // нрав прохожих (peds.json › temper): кто даёт сдачи, как бьёт, когда бросает драку (js/peds.js, updBrawler)
 const TEMPER=(()=>{const m=PEDS.temper||{},o={fight:m.fight_back_chance,fightArmed:m.fight_back_armed,join:m.join_friend_chance,dmg:m.punch_damage,rate:m.punch_interval,
   reach:U(m.reach),speed:m.chase_speed,time:m.fight_time,giveUp:U(m.give_up_distance),fleeHp:m.flee_below_health};nums(o,Object.keys(o),'peds.json › temper');return o;})();
+// тела людей (peds.json › body): радиус, в котором люди расталкиваются, и какая доля сдвига достаётся игроку (js/peds.js, bumpPeds)
+const BODY=(()=>{const m=PEDS.body||{},o={r:U(m.radius),player:m.player_share};nums(o,Object.keys(o),'peds.json › body');return o;})();
 // разговоры (peds.json › talk): кто, когда и сколько болтает (js/peds.js, tryChat / tickChat)
 const TALK=(()=>{const m=PEDS.talk||{},du=m.duration||[],tu=m.turn||[],o={chance:m.chance,r:U(m.radius),dur0:du[0],dur1:du[1],cd:m.cooldown,turn0:tu[0],turn1:tu[1],
   pair:m.spawn_pair_chance,notice:U(m.notice_radius),noticeT:m.notice_time};nums(o,Object.keys(o),'peds.json › talk');return o;})();

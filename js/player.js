@@ -9,8 +9,10 @@ function toggleCar(){
   if(player.car){
     if(player.car.spec.heli&&heliKey(player.car))return;   // вертолёт в воздухе: F — посадка, выход — после касания
     const c=player.car,ca=Math.cos(c.a),sa=Math.sin(c.a);
-    for(const s of[-1,1]){const ex=c.x+sa*(c.spec.h/2+12)*s,ey=c.y-ca*(c.spec.h/2+12)*s;
-      if(!solidCircle(ex,ey,7)){player.x=ex;player.y=ey;player.a=c.a;c.driver=null;player.car=null;return;}}
+    // руль слева — выходим в левую дверь (s=1: слева по ходу), справа — только если слева стена.
+    // На ходу выпрыгиваем сразу, а брошенная машина катится дальше накатом, без ручника (c.coast, update.js)
+    for(const s of[1,-1]){const ex=c.x+sa*(c.spec.h/2+12)*s,ey=c.y-ca*(c.spec.h/2+12)*s;
+      if(!solidCircle(ex,ey,7)){player.x=ex;player.y=ey;player.a=c.a;c.driver=null;c.coast=true;player.car=null;return;}}
     toast(t('toast.cant_exit'),'#ccc',1);return;
   }
   let best=null,bd=62;
@@ -28,7 +30,7 @@ function toggleCar(){
     if(stars()<1)addWanted(best.police?1.6:.5);     // уже в розыске — за угон звёзд не добавляем
     p.flee=6;p.fx=player.x;p.fy=player.y;peds.push(p);
   }
-  best.driver='player';player.car=best;best.routeOk=false;best.st=0;best.station=null;best.hospCar=null;carName=best.spec.name;carNameT=2.2;
+  best.driver='player';best.coast=false;player.car=best;best.routeOk=false;best.st=0;best.station=null;best.hospCar=null;carName=best.spec.name;carNameT=2.2;
   boardLoot(best);
   if(best.burnT>0)toast(t('toast.car_on_fire'),'#ff8a3a',1.5);
   else if(best.spec.cannon)toast(t('toast.tank_controls'),'#ffd23a',3.5);

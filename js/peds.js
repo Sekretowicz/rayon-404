@@ -52,6 +52,23 @@ function updPed(p,k){
     if(Math.abs(p.x-ox)+Math.abs(p.y-oy)<.05*k){p.stk+=dt;if(p.stk>1.5){p.stk=0;p.flee=.6;p.fx=p.x+(R()-.5)*50;p.fy=p.y+(R()-.5)*50;}}else p.stk=0;}
   p.step+=dt*7*FOOT;p.up=p.z>0||onFootBridge(p.x,p.y);
 }
+// столкновения людей между собой (peds.json › body): прохожие, копы, бандиты и игрок пешком расталкиваются,
+// а не проходят насквозь. Поиск соседей — сетка по клеткам в два радиуса; сдвиг — moveCircle, чтобы не загнать в стену.
+// Лежачих (мёртвые, пострадавшие для скорой) и сидящих в такси не трогаем; разные высоты (настил, мостик) не сталкиваются
+function bumpPeds(){
+  const D=BODY.r*2,G=new Map(),key=(gx,gy)=>(gx+32768)*65536+gy+32768;
+  const L=[];for(const p of peds)if(!p.dead&&!p.fare&&!p.patient&&!p.boarded)L.push(p);
+  if(!player.car&&!METRO_P&&state==='play')L.push(player);
+  L.forEach((o,i)=>{const k=key(Math.floor(o.x/D),Math.floor(o.y/D));let c=G.get(k);if(!c)G.set(k,c=[]);c.push(i);});
+  L.forEach((a,i)=>{const gx=Math.floor(a.x/D),gy=Math.floor(a.y/D);
+    for(let ix=-1;ix<=1;ix++)for(let iy=-1;iy<=1;iy++)for(const j of G.get(key(gx+ix,gy+iy))||[]){
+      if(j<=i)continue;const b=L[j];                // каждую пару — один раз; игрок последний, он всегда b
+      if(!!a.up!==!!b.up||Math.abs((a.z||0)-(b.z||0))>.8)continue;
+      let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=D)continue;
+      if(d<1e-3){const q=R()*2*PI;dx=Math.cos(q);dy=Math.sin(q);d=1;}
+      const o=D-d,ux=dx/d,uy=dy/d,sb=b===player?BODY.player:.5,sa=1-sb;   // игрок тяжелее: его сдвигает меньше
+      moveCircle(a,-ux*o*sa,-uy*o*sa,4.5);moveCircle(b,ux*o*sb,uy*o*sb,b===player?5:4.5,b===player&&player.swim);}});
+}
 // src — кто попал (стрелок): камера в режиме мыши ненадолго отдаляется, чтобы его показать
 function hurtPlayer(d,src){
   if(state!=='play'||METRO_P)return;               // в поезде метро не достать
