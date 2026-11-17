@@ -204,11 +204,14 @@ if(MLINE)for(const b of buildings){const{C,H}=METRO_HASH,cx=Math.floor(b.cx/C),c
 // Метро стоит на уровнях (world/levels.js): платформа станции — настил на высоте эстакады, эскалаторы вестибюля — переходы
 // (вверх — правая половина, +v; вниз — левая). Игрок ходит обычной ходьбой: с улицы в дверь вестибюля, через турникеты на
 // эскалатор — тот сам везёт на платформу (на эскалаторе вверх — плата за проезд; нет денег — «зайцем», за это немного розыска).
-// На платформе у открытых дверей поезда E — внутрь (METRO_P={mode:'ride', tr}), камера едет с поездом. На любой станции, пока
-// двери открыты, E — выход на платформу; в город — эскалатором вниз. На последней станции по ходу (дальше тупик или край карты)
-// просят выйти; кто остался — пасхалка: поезд увозит его во тьму (ride.ghost_ride_s), свет мигает и гаснет, потом скример
-// с черепом (ride.scream_s) и смерть. В поезде игрока не ранить и не задержать (player.x/y — середина поезда, по ней следит камера).
-// Станция без вестибюля (павильон сбоку, будка на платформе): у двери павильона E — сразу на платформу, с неё без поезда E — назад.
+// На платформе у открытых дверей поезда F — посадка: игрок сам идёт к ближайшей двери ближайшего вагона и заходит
+// (METRO_P={mode:'board'}, машинист ждёт), дальше поездка (mode 'ride'), камера едет с поездом. На любой станции, пока
+// двери открыты, F — выход: из двери своего вагона на платформу (mode 'alight'); в город — эскалатором вниз. На последней
+// станции по ходу (дальше тупик или край карты) просят выйти; кто остался — пасхалка: поезд увозит его во тьму
+// (ride.ghost_ride_s), свет мигает и гаснет, потом скример с черепом (ride.scream_s) и смерть. На первой станции оси
+// (Скобелевская) в поезд, уходящий в депо за край карты, можно и сесть — с язвительным «конечная!» и той же пасхалкой.
+// В поезде игрока не ранить и не задержать (player.x/y — середина поезда, по ней следит камера).
+// Станция без вестибюля (павильон сбоку, будка на платформе): у двери павильона F — сразу на платформу, с неё без поезда F — назад.
 let METRO_P=null;
 // уровни метро: платформа (с галереями) — настил, у вестибюля кончается у верха эскалатора, у будки — у её стены
 if(METRO_GEO){const M=METRO,V=M.vest,h=M.h,pw=METRO_GEO.pw,lane=V.escW/4,[hL]=M.hut,P2=q=>[q[0],q[1]];
@@ -250,22 +253,24 @@ let metroRamp=null;   // эскалатор, на котором игрок ст
 let metroFlash=0;     // затемнение экрана при «телепорте» с улицы на платформу и обратно (1 → 0)
 // последняя остановка по ходу: дальше тупик (вперёд) или край карты (обратно) — сюда не садятся, отсюда всех высаживают
 function metroLast(tr){return tr.dir>0?!!(tr.stops[tr.k]&&tr.stops[tr.k].rev):tr.k>=tr.stops.length;}
-// поезд, стоящий у станции i с открытыми дверями, в который можно сесть: если их два — тот, к чьему краю платформы ближе игрок
-function metroBoardable(i){const ok=trains.filter(tr=>{const st=tr.stops[tr.k-1];return tr.wait>1&&tr.doors>.5&&st&&st.dwell&&st.st===i&&!metroLast(tr);});
+// поезд дальше уходит в депо: стоит на последней станции хода «обратно» (за ней — край карты)
+const metroDepot=tr=>tr.dir<0&&metroLast(tr);
+// поезд, стоящий у станции i с открытыми дверями, в который можно сесть (и в депо — пасхалка): если их два — тот, к чьему краю платформы ближе игрок
+function metroBoardable(i){const ok=trains.filter(tr=>{const st=tr.stops[tr.k-1];return tr.wait>1&&tr.doors>.5&&st&&st.dwell&&st.st===i&&(!metroLast(tr)||metroDepot(tr));});
   if(ok.length<2)return ok[0]||null;const q=metroLocal(player.x,player.y),v=q?q.v:0;
   return ok.find(tr=>(tr.dir>0?1:-1)*v>0)||ok[0];}
-// куда идёт поезд: конечная по ходу
-const metroDest=tr=>MLINE.st[tr.dir>0?MLINE.st.length-1:0].id;
-// E (toggleCar): true — нажатие ушло метро
+// куда идёт поезд: конечная по ходу (ключ metro.*); из последней станции «обратно» — в депо
+const metroDest=tr=>metroDepot(tr)?'depot':MLINE.st[tr.dir>0?MLINE.st.length-1:0].id;
+// F (toggleCar): true — нажатие ушло метро
 function metroUse(){
   if(!MLINE||state!=='play')return false;const P=METRO_P;
-  if(P){const tr=P.tr,st=tr.stops[tr.k-1];   // в поезде
+  if(P){if(P.mode!=='ride')return true;const tr=P.tr,st=tr.stops[tr.k-1];   // в поезде (пока заходит или выходит — ждём)
     if(tr.wait>0&&tr.doors>.3&&st&&st.dwell)metroAlight(tr);else toast(t('toast.metro_doors'),'#ccc',1.2);
     return true;}
   if(player.car)return false;
   const d=metroDeck();
   if(d){const tr=metroBoardable(d.st);
-    if(tr){METRO_P={mode:'ride',tr};player.lv=null;player.z=METRO.h;toast(t('toast.metro_board',{st:t('metro.'+metroDest(tr))}),'#bcd3ff',2.5);return true;}
+    if(tr){metroBoard(tr,d);return true;}
     const S=METRO_GEO.stations[d.st];
     if(!S.vs.length){const q=metroLocal(player.x,player.y),e=S.ents[q&&q.s<S.s?0:1].pav;let x=e.dx,y=e.dy;   // станция без вестибюля — к двери павильона
       if(solidCircle(x,y,7)){const s=sidewalkNear(x,y);x=s.x;y=s.y;}
@@ -274,15 +279,45 @@ function metroUse(){
   const n=metroEntranceNear(player.x,player.y);if(!n)return false;metroPay();
   const S=METRO_GEO.stations[n.st],q=metroAt(S.s+n.e.arr,0);
   player.x=q[0];player.y=q[1];player.lv=S.deckLv;player.z=METRO.h;player.a=n.p.ang+(n.e.sg>0?PI:0);metroFlash=1;return true;}   // выходит из будки лицом к середине платформы
-// выйти из поезда на платформу той станции, где он стоит: у дверей, со стороны его пути
-function metroAlight(tr){const st=tr.stops[tr.k-1],S=METRO_GEO.stations[st.st],d=S.deckLv,h=MLINE.trainL/2,m=1.5*DATA_PXM,
-    q=metroAt(S.s+clamp(tr.s-tr.dir*h-S.s,d.lo+m,d.hi-m),(tr.dir>0?1:-1)*METRO_GEO.pw*.55);
-  METRO_P=null;player.x=q[0];player.y=q[1];player.lv=d;player.z=d.z;}
+// двери поезда (как рисует drawTrain: три на секцию, со стороны платформы): [x, y, nx, ny, секция] — n наружу, к платформе
+function metroTrainDoors(tr){const w=METRO.trainW,out=[];
+  trainSecs(tr).forEach(([x,y,a,l],i)=>{const ca=Math.cos(a),sa=Math.sin(a);
+    for(let k=0;k<3;k++){const lx=-l/2+l*(k+.5)/3;out.push([x+ca*lx+sa*w/2,y+sa*lx-ca*w/2,sa,-ca,i]);}});
+  return out;}
+// путь через дверь: снаружи (на платформе) — в проёме — внутри вагона
+function metroDoorPath(D){const P=DATA_PXM,[x,y,nx,ny]=D;return{out:[x+nx*1.1*P,y+ny*1.1*P],door:[x,y],in:[x-nx*1.2*P,y-ny*1.2*P]};}
+// F на платформе: игрок идёт к ближайшей двери ближайшего вагона и заходит в неё
+function metroBoard(tr,d){let best=null,bd=1e18;
+  for(const D of metroTrainDoors(tr)){const q=Math.hypot(D[0]-player.x,D[1]-player.y);if(q<bd){bd=q;best=D;}}
+  const g=metroDoorPath(best);
+  METRO_P={mode:'board',tr,deck:d,path:[[player.x,player.y],g.out,g.door,g.in],i:0};}
+// выйти из поезда на платформу той станции, где он стоит: из средней двери своего (среднего) вагона на платформу
+function metroAlight(tr){const st=tr.stops[tr.k-1],S=METRO_GEO.stations[st.st],d=S.deckLv,D=metroTrainDoors(tr),
+    Dm=D[Math.floor(METRO.secs/2)*3+1]||D[1],g=metroDoorPath(Dm),nx=Dm[2],ny=Dm[3],P=DATA_PXM;
+  METRO_P={...METRO_P,mode:'alight',deck:d,path:[g.in,g.door,g.out,[g.out[0]+nx*1.4*P,g.out[1]+ny*1.4*P]],i:0};
+  player.x=g.in[0];player.y=g.in[1];player.lv=d;player.z=d.z;}
+// шаг по пути P.path (мировые точки) скоростью ходьбы игрока; true — дошёл
+function metroStep(P,dt){let left=2.4*FOOT*60*dt;
+  while(P.i<P.path.length-1){const[ax,ay]=[player.x,player.y],[bx,by]=P.path[P.i+1],l=Math.hypot(bx-ax,by-ay);
+    if(l>.01)player.a=Math.atan2(by-ay,bx-ax);
+    if(l>left){player.x+=(bx-ax)*left/l;player.y+=(by-ay)*left/l;player.step+=dt*12*FOOT;return false;}
+    player.x=bx;player.y=by;left-=l;P.i++;}
+  return true;}
+// посадка / высадка идёт: машинист ждёт, двери не закрываются
+function metroDoorsWalk(P,dt){const tr=P.tr;if(trains.includes(tr)&&tr.wait>0)tr.wait=Math.max(tr.wait,1.2);
+  player.lv=P.deck;player.z=P.deck.z;if(!metroStep(P,dt))return;
+  if(P.mode==='alight'){METRO_P=null;return;}
+  P.mode='ride';player.lv=null;player.z=METRO.h;delete P.path;
+  if(metroDepot(tr)){const st=tr.stops[tr.k-1];P.warned=true;P.term=st.st;toast(t('toast.metro_depot'),'#ffb36b',3.5);}   // сел в депо — сам напросился
+  else toast(t('toast.metro_board',{st:t('metro.'+metroDest(tr))}),'#bcd3ff',2.5);}
+// виден ли игрок (в поезде — нет; пока заходит и выходит — да)
+const metroHidden=()=>!!METRO_P&&METRO_P.mode==='ride';
 // каждый кадр, пока игрок в поезде
 function metroPassenger(){const P=METRO_P;
+  if(P.mode!=='ride')return metroDoorsWalk(P,dt);
   const tr=P.tr,gone=!trains.includes(tr),st=tr.stops[tr.k-1],atLast=!gone&&tr.wait>0&&st&&st.dwell&&metroLast(tr);
   if(atLast&&!P.warned&&tr.doors>.8){P.warned=true;P.term=st.st;toast(t('toast.metro_last'),'#bcd3ff',3);}   // конечная: просят выйти
-  if(P.warned&&!atLast){P.doom=(P.doom||0)+dt;                                                                 // не вышел — поезд увозит дальше
+  if(P.warned&&!atLast){if(!P.doom)toast(t('toast.metro_doom'),'#ffb36b',3);P.doom=(P.doom||0)+dt;            // не вышел — поезд увозит дальше
     if(P.doom>=METRO.ride.ghost&&!P.scream){P.scream=1e-6;sfxScream();}}
   if(P.scream){P.scream+=dt;if(P.scream>=METRO.ride.scream){metroDie(P);return;}}
   if(!gone){const S=trainSecs(tr)[Math.floor(METRO.secs/2)];player.x=S[0];player.y=S[1];player.a=S[2];}}
@@ -357,9 +392,9 @@ function drawMetroScream(){const P=METRO_P;if(!P||!P.scream)return;const u=P.scr
   ctx.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<14;i++)ctx.fillRect(0,rnd()*VH,VW,1+rnd()*3);}   // рябь
 // подсказка внизу экрана (ключ hints.*) или ''
 function metroHint(){if(!MLINE||state!=='play')return'';const c=isCoarse()?'_touch':'_keys';
-  if(METRO_P)return'metro_ride'+c;
-  if(player.car)return'';const d=metroDeck();
-  if(d)return(metroBoardable(d.st)?'metro_board':METRO_GEO.stations[d.st].vs.length?'metro_platform':'metro_wait')+c;   // на платформе
+  if(METRO_P)return METRO_P.mode==='ride'?'metro_ride'+c:'';
+  if(player.car)return'';const d=metroDeck(),tb=d&&metroBoardable(d.st);
+  if(d)return(tb?metroDepot(tb)?'metro_depot':'metro_board':METRO_GEO.stations[d.st].vs.length?'metro_platform':'metro_wait')+c;   // на платформе
   if(player.lv)return'';if(metroEntranceNear(player.x,player.y))return'metro_enter'+c;
   for(const S of METRO_GEO.stations)for(const v of S.vs)if(v.b.vest.roofA<.5)return'metro_hall'+c;   // в вестибюле
   return'';}

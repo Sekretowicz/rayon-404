@@ -7,7 +7,7 @@
     <s id="subtitle">Grand theft budget edition. Budget: $0.</s>
     <s id="help">
       <b>Phone:</b> drag your finger across the screen to walk or steer — the car goes where you drag. Buttons on the right: <b>ENTER/EXIT</b> and <b>PUNCH/HANDBRAKE</b>.<br/>
-      <b>Keyboard:</b> WASD or arrows, <b>E</b> — enter/exit, <b>Space</b> — punch/handbrake (also punch with <b>LMB</b>, towards the cursor). Hold <b>RMB</b> to aim: face the cursor, <b>W</b> — toward it, <b>S</b> — away, <b>A</b>/<b>D</b> — strafe. Release it — screen directions again. <b>V</b> — camera: near / medium / far (zooms in while you stand, out while you walk or drive) / manual (zoom with the wheel).<br/>
+      <b>Keyboard:</b> WASD or arrows, <b>F</b> — enter/exit, <b>Space</b> — punch/handbrake (also punch with <b>LMB</b>, towards the cursor). Hold <b>RMB</b> to aim: face the cursor, <b>W</b> — toward it, <b>S</b> — away, <b>A</b>/<b>D</b> — strafe. Release it — screen directions again. <b>V</b> — camera: near / medium / far (zooms in while you stand, out while you walk or drive) / manual (zoom with the wheel).<br/>
       <b>Zoom:</b> <b>+</b>/<b>−</b>, <b>Ctrl</b>+wheel, in the manual camera — just the wheel; on a phone — pinch with two fingers.<br/>
       <b>G</b> — car guide (on a phone — the «CARS» button on the big map).<br/>
       <b>Map:</b> <b>M</b> or tap the minimap. Click the map to set a waypoint.<br/>
@@ -138,7 +138,7 @@
   </wanted>
 
   <toast>
-    <s id="intro">Walk up to a car and press ENTER (E)</s>
+    <s id="intro">Walk up to a car and press F</s>
     <s id="tires_popped">Tires blown!</s>
     <s id="tank_controls">Tank! LMB — fire at the cursor, Space — with auto-aim</s>
     <s id="tank_coming">They sent a tank after you!</s>
@@ -185,6 +185,8 @@
     <s id="metro_doors">Doors are closed — get off at a station</s>
     <s id="metro_last">Last stop. This train terminates here, please leave the train</s>
     <s id="cam_manual">Camera: manual — zoom with the wheel (V — next)</s>
+    <s id="metro_depot">Told you — last stop! Well, if you insist — off to the depot…</s>
+    <s id="metro_doom">Mind the doors. Next stop: «The Unknown»</s>
   </toast>
 
   <taxi>
@@ -283,18 +285,20 @@
     <s id="ff_spray">Put it out: LMB sprays at the cursor</s>
     <s id="ff_touch">FIREFIGHTER button — put out fires</s>
     <s id="ff_keys">Tab — firefighter shift</s>
-    <s id="metro_enter_keys">E — enter the metro</s>
+    <s id="metro_enter_keys">F — enter the metro</s>
     <s id="metro_enter_touch">ENTER button — enter the metro</s>
-    <s id="metro_wait_keys">Wait for a train · WASD — walk · E — back to the street</s>
+    <s id="metro_wait_keys">Wait for a train · WASD — walk · F — back to the street</s>
     <s id="metro_wait_touch">Wait for a train · ENTER button — back to the street</s>
-    <s id="metro_board_keys">E — board the train</s>
+    <s id="metro_board_keys">F — board the train</s>
     <s id="metro_board_touch">ENTER button — board the train</s>
-    <s id="metro_ride_keys">At a station, E — get off</s>
+    <s id="metro_ride_keys">At a station, F — get off</s>
     <s id="metro_ride_touch">At a station, ENTER button — get off</s>
     <s id="metro_hall_keys">Escalator — to the trains</s>
     <s id="metro_hall_touch">Escalator — to the trains</s>
     <s id="metro_platform_keys">Wait for a train · WASD — walk · to the street — down escalator</s>
     <s id="metro_platform_touch">Wait for a train · to the street — down escalator</s>
+    <s id="metro_depot_keys">F — board the train (it's going to the depot, by the way)</s>
+    <s id="metro_depot_touch">ENTER button — board the train (it's going to the depot, by the way)</s>
   </hints>
 
   <hud>
@@ -519,5 +523,6 @@
     <s id="at">Station: {st}</s>
     <s id="next">Next: {st}</s>
     <s id="train_to">Train to {st} — doors open</s>
+    <s id="depot">Depot</s>
   </metro>
 </locale>

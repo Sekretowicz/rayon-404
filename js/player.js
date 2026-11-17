@@ -4,7 +4,7 @@
 // ---------- ИГРОК: СЕСТЬ / ВЫЙТИ ----------
 function toggleCar(){
   if(state!=='play')return;
-  if(metroUse())return;                              // у станции метро, на платформе или в поезде — E для метро (metro.js)
+  if(metroUse())return;                              // у станции метро, на платформе или в поезде — F для метро (metro.js)
   if(!player.car&&player.z>0)return;                // наверху (настил, переход — world/levels.js) машин нет
   if(player.car){
     if(player.car.spec.heli&&heliKey(player.car))return;   // вертолёт в воздухе: F — посадка, выход — после касания

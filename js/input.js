@@ -14,8 +14,8 @@ addEventListener('keydown',e=>{keys[e.code]=true;
   if(e.code==='Equal'||e.code==='NumpadAdd')setZoom(zoomMul*1.15);
   if(e.code==='Minus'||e.code==='NumpadSubtract')setZoom(zoomMul/1.15);
   if(e.code==='KeyV'&&!e.repeat&&state==='play')setCamMode((camMode+1)%CAM_MODES.length);
-  const inHeli=!!heliCar();                       // в вертолёте Q / E — крен (heli.js), а не оружие и не выход
-  if(e.code==='KeyE'&&!inHeli||e.code==='KeyF'||e.code==='Enter'){if(!e.repeat)toggleCar();e.preventDefault();}
+  const inHeli=!!heliCar();                       // в вертолёте Q / E — крен (heli.js), а не оружие
+  if(e.code==='KeyF'){if(!e.repeat)toggleCar();e.preventDefault();}   // сесть / выйти (машина, метро) — только F
   if(e.code==='Tab'){if(!e.repeat)toggleMission();e.preventDefault();}
   if(e.code==='Space'){if(!e.repeat)actPress=true;e.preventDefault();}
   if(!e.repeat){if(e.code==='KeyQ'){if(!inHeli)switchWeapon();}else if(/^Digit[1-9]$/.test(e.code)){const id=GUN_ORDER[+e.code[5]-1];if(id)switchWeapon(id);}else if(e.code==='KeyR')startReload();}   // цифры — оружие по порядку weapons.json
