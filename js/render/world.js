@@ -183,11 +183,11 @@ function draw(){
     ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(t.x+4,t.y+5,t.r,0,7);ctx.fill();
     ctx.fillStyle='#2d6b27';ctx.beginPath();ctx.arc(t.x+ox,t.y+oy,t.r,0,7);ctx.fill();
     ctx.fillStyle='#3f8a35';ctx.beginPath();ctx.arc(t.x+ox-t.r*.25,t.y+oy-t.r*.25,t.r*.55,0,7);ctx.fill();}
-  drawMetro(L,Rr,Tp,B);                             // эстакада метро с поездами (metro.js) — над людьми и деревьями, под крышами домов
-  // здания с псевдо-3D (повёрнутые прямоугольники)
-  for(const b of buildings){
-    if(b.cx+b.rad<L-200||b.cx-b.rad>Rr+200||b.cy+b.rad<Tp-200||b.cy-b.rad>B+200)continue;
-    if(b.shop){drawShopShell(b);continue;}            // автомастерская: полая, крыша тает (repaint.js)
+  // здания с псевдо-3D (повёрнутые прямоугольники); сквозь которые проходит эстакада метро (вестибюли, b.underMetro) —
+  // до неё, чтобы путь и поезда были поверх крыши, остальные — после: эстакада под крышами домов
+  const drawBld=b=>{
+    if(b.cx+b.rad<L-200||b.cx-b.rad>Rr+200||b.cy+b.rad<Tp-200||b.cy-b.rad>B+200)return;
+    if(b.shop){drawShopShell(b);return;}            // автомастерская: полая, крыша тает (repaint.js)
     const kk=.075*b.hgt,ox=(b.cx-cam.x)*kk,oy=(b.cy-cam.y)*kk,P=b.pts;
     ctx.fillStyle=b.side;
     // стены: полоса вдоль каждого ребра (одним цветом, так что порядок не важен и вогнутые контуры тоже верны)
@@ -196,13 +196,16 @@ function draw(){
     ctx.fill('nonzero');
     if(b.poly){                                       // крыша по настоящему контуру: заливка + кант внутрь
       ctx.save();ctx.translate(b.cx+ox,b.cy+oy);ctx.fillStyle=b.roof;ctx.fill(b.path);ctx.clip(b.path);
-      ctx.strokeStyle=b.edge;ctx.lineWidth=10;ctx.lineJoin='round';ctx.stroke(b.path);ctx.restore();if(b.hosp!==undefined)hospRoof(b,ox,oy);continue;}
+      ctx.strokeStyle=b.edge;ctx.lineWidth=10;ctx.lineJoin='round';ctx.stroke(b.path);ctx.restore();if(b.hosp!==undefined)hospRoof(b,ox,oy);return;}
     ctx.save();ctx.translate(b.cx+ox,b.cy+oy);ctx.rotate(b.a);
     ctx.fillStyle=b.edge;ctx.fillRect(-b.hw,-b.hh,b.hw*2,b.hh*2);
     ctx.fillStyle=b.roof;ctx.fillRect(-b.hw+5,-b.hh+5,b.hw*2-10,b.hh*2-10);
     if(b.hw>22&&b.hh>18){const ax=-b.hw+8+b.ac*(b.hw*2-38);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(ax,-b.hh+9,22,16);ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(ax+2,-b.hh+11,18,4);}
     ctx.restore();if(b.hosp!==undefined)hospRoof(b,ox,oy);
-  }
+  };
+  for(const b of buildings)if(b.underMetro)drawBld(b);
+  drawMetro(L,Rr,Tp,B);                             // эстакада метро с поездами (metro.js) — над людьми и деревьями
+  for(const b of buildings)if(!b.underMetro)drawBld(b);
   if(taxi&&taxi.stage==='ride'&&taxi.bld){const b=taxi.bld,kk=.075*b.hgt,ox=(b.cx-cam.x)*kk,oy=(b.cy-cam.y)*kk;   // дом назначения — жёлтый контур крыши
     ctx.strokeStyle=`rgba(255,210,58,${.6+Math.sin(time*5)*.3})`;ctx.lineWidth=5;ctx.lineJoin='round';ctx.beginPath();
     b.pts.forEach((q,i)=>i?ctx.lineTo(q[0]+ox,q[1]+oy):ctx.moveTo(q[0]+ox,q[1]+oy));ctx.closePath();ctx.stroke();}

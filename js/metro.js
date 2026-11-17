@@ -107,6 +107,11 @@ const METRO_HASH=(()=>{const L=MLINE;if(!L)return null;const C=800,H=new Map();
 function metroNear(x,y){if(!METRO_HASH)return 1e18;const{C,H}=METRO_HASH,cx=Math.floor(x/C),cy=Math.floor(y/C);let bd=1e18;
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const a=H.get((cx+i)+':'+(cy+j));if(a)for(const n of a)bd=Math.min(bd,Math.hypot(MLINE.X[n]-x,MLINE.Y[n]-y));}
   return bd;}
+// здания, сквозь которые проходит ось (вестибюли станций): рисуются до эстакады (b.underMetro, render/world.js),
+// иначе их крыши закрыли бы путь и поезда
+if(MLINE)for(const b of buildings){const{C,H}=METRO_HASH,cx=Math.floor(b.cx/C),cy=Math.floor(b.cy/C);
+  for(let j=-1;j<=1&&!b.underMetro;j++)for(let i=-1;i<=1&&!b.underMetro;i++){const a=H.get((cx+i)+':'+(cy+j));
+    if(a)for(const n of a){const x=MLINE.X[n],y=MLINE.Y[n];if(Math.abs(x-b.cx)<b.rad&&Math.abs(y-b.cy)<b.rad&&inPoly(b.pts,x,y)){b.underMetro=true;break;}}}}
 // поезда уже ходят, когда игрок впервые видит линию: прогоняем расписание вперёд
 if(MLINE){for(let i=0;i<1500*4;i++)updateMetro(.25);metroFade=1;}
 
