@@ -217,8 +217,14 @@ SIDEWALK = 2.1                                          # тротуар у ка
 FOOT_DRAWN = 1.45                                       # полуширина нарисованной пешеходной дорожки, м карты (не уже — collision.js › UM(9))
 
 
+YARD = json.loads((DATA / "traffic.json").read_text(encoding="utf-8")).get("yard_drives") or {}
+
+
 def scatter_half(r):
-    """Полуширина полосы, на которую нельзя ставить: проезжая часть с тротуарами или пешеходная дорожка."""
+    """Полуширина полосы, на которую нельзя ставить: проезжая часть с тротуарами (у дворового проезда —
+    с бордюром, data/traffic.json › yard_drives) или пешеходная дорожка."""
+    if r.get("preset") in YARD.get("presets", ()):
+        return road_half(r) + YARD.get("curb_m", 0.4) + 0.3
     if r.get("preset") in CAR_PRESETS:
         return road_half(r) + SIDEWALK
     return max(r.get("width", 2) * 0.3, FOOT_DRAWN)
