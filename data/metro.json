@@ -11,9 +11,9 @@
       ],
       "stations": [
         { "id": "skobelevskaya", "at": [5331, 1369] },
-        { "id": "admirala_ushakova", "at": [4536, 1702] },
-        { "id": "gorchakova", "at": [3891, 2045] },
-        { "id": "buninskaya", "at": [2849, 2518] }
+        { "id": "admirala_ushakova", "at": [4581, 1683] },
+        { "id": "gorchakova", "at": [3847, 2069] },
+        { "id": "buninskaya", "at": [2902, 2495] }
       ]
     }
   },
