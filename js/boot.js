@@ -115,6 +115,7 @@ const GAME_FILES=[
   'render/world.js',
   'render/light.js',
   'objects.js',
+  'trees.js',
   'repaint.js',
   'render/hud.js',
   'ui/bigmap.js',

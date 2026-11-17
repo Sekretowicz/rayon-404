@@ -21,7 +21,7 @@
 | `core.js` | холст, размеры экрана, `clamp`, `R`, `shade`, `rr`, `isCoarse` |
 | `world/roads.js` | масштаб мира (`K`/`U()` — игровые дистанции, `WS`/`UM()` — размеры карты), процедурный город или реальная карта, граф улиц, полосы, пешеходный граф |
 | `world/buildings.js` | парки, дома вдоль улиц, дома реальной карты, автомастерские `SHOPS` (`makeShop`: полый дом, стены и ворота к дороге), `nearestShop` |
-| `world/collision.js` | маска твёрдых клеток по кускам, `solidAt`, `moveCircle`, деревья |
+| `world/collision.js` | маска твёрдых клеток по кускам, `solidAt`, `moveCircle`, где растут деревья (твёрдость и снос — `trees.js`) |
 | `world/levels.js` | уровни: настилы на высоте (`DECKS`, `addDeck`) и переходы между ними (`RAMPS`, `addRamp`: лестницы, эскалаторы), `levelAt` / `deckAt` / `rampAt`, высота людей `o.z` и опора `o.lv` (`levelSolid` и `levelSettle` для `moveCircle`, эскалатор везёт — `levelTick`), рисование на высоте `liftCtx` / `liftPt`, люди на настилах — `drawLevelPeds`; числа — `data/levels.json`, план — [`LEVELS.md`](LEVELS.md) |
 | `world/paths.js` | готовые пути для отрисовки, обрезка по границе карты, миникарта |
 | `data.js` | таблицы из `data/*.json`: `SPECS`, `UNITS`, `WEAPONS`, `FAC`, `VIG`, `TRAFFIC`, `PICK` |
@@ -53,6 +53,7 @@
 | `render/world.js` | люди, маркеры, тайлы карты, кадр `draw()` |
 | `render/light.js` | время суток: часы `CLOCK`, солнце `SUN` и слой теней (`drawSunShadows`, `shadowOff`, `sweepPoly`), тёмный фильтр на мир, источники света (`addLight`, `LIGHT_SOURCES`), фары и мигалки ночью, часы в HUD — см. «Свет» ниже |
 | `objects.js` | объекты-ассеты на карте (CityMap `objects[]`, каталог — `data/objects.json`): фонари, столбики…; сетка поиска, твёрдость для людей (`OBJ_HOOK` в `world/collision.js`), пули (`bulletRay`), снос машинами (`updObjectContacts`), взрывы (`objectsBlast`), восстановление, свет по часам, рисование в три слоя (земля, поднятое, плафоны поверх ночи) |
+| `trees.js` | деревья осязаемы и разрушаемы: дерево получает запись объекта (`treeInit`: ствол-коллайдер, прочность), `treesIn` — сетка поиска (на реальной карте — у каждого куска маски), и `objsIn` в `objects.js` перебирает деревья вместе с объектами — люди, пули, кулак, машины, взрывы и восстановление общие; падение, пень и поваленное дерево — `drawTreesDown`, треск и удар; числа — `objects.json › trees` |
 | `repaint.js` | автомастерские (перекраска и ремонт), все типовые: заезд внутрь, покраска с балкой-распылителем, прозрачная крыша и интерьер, свет ночью; дома и стены — `SHOPS` в `world/buildings.js` (`props.service=repaint` на карте) |
 | `render/hud.js` | интерфейс поверх игры |
 | `ui/bigmap.js` | большая карта (M) |

@@ -268,6 +268,13 @@ dcheck(t.list('wanted.by_stars').length>MAXSTARS,'locales: в <wanted> › by_st
 // Размеры ассета — метры масштаба машин → px (× DATA_PXM); скорость сноса — км/ч → px/кадр; цвета света — [r,g,b].
 // parseObjAsset(raw, где, ошибка) разбирает и ассет из каталога, и его копию с переопределениями экземпляра (props).
 const OBJVIEW=(()=>{const v=DATA.objects.view||{},s=v.shadow||{};return{par:v.parallax_per_m??.006,sa:s.alpha??.22};})();
+// деревья (objects.json › trees, код — js/trees.js): ствол — доля кроны; прочность и скорость сноса — для кроны ref_crown_m (м карты),
+// у дерева крупнее/мельче — пропорционально; скорость сноса — км/ч → px/кадр, как у объектов
+const TREEDEF=(()=>{const T=DATA.objects.trees||{},C=T.colors||{},w='objects.json › trees';
+  const o={trunk:T.trunk_ratio??.12,ref:T.ref_crown_m??3,hp:T.hp??300,carV:(T.car_kmh??45)/3.6*DATA_PXM/60,carDmg:T.car_damage??10,slow:T.car_slow??.55,
+    fall:T.fall_s??1.1,debris:T.debris&&T.debris.length?T.debris:['#2d6b27','#6b4a2b'],
+    col:{trunk:C.trunk||'#5b3d22',stump:C.stump||'#8a6440',crown:C.crown||'#2a6224',light:C.light||'#3a7e31'}};
+  nums(o,['trunk','ref','hp','carV','carDmg','slow','fall'],w);return o;})();
 function parseObjAsset(A,w,bad=dcheck){
   const m=DATA_PXM,rgb=h=>{const n=parseInt(String(h).slice(1),16)||0;return[n>>16&255,n>>8&255,n&255];};
   const cols=A.colors||{},paint=(v,k)=>{if(v==null)return null;if(v[0]==='$'){bad(cols[v.slice(1)],w+' › '+k+': нет цвета «'+v.slice(1)+'» в colors');return cols[v.slice(1)]||'#ff00ff';}
