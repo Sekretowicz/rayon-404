@@ -9,10 +9,8 @@
     "offroad": [["#b8b2a2", "#f1ede2"], ["#2f6fd6", "#f1ede2"], ["#c43a2b", "#1a1a1d"], ["#e8b923", "#1a1a1d"], ["#2b4a3a", "#d7c49a"], ["#14213d", "#c9ccd2"], ["#7a4a2a", "#e8dcc0"], ["#e6e6e6", "#2b2d33"], ["#5f6b70", "#e67e22"]],
     "coupe": [["#2f6fd6", "#1a1a1d"], ["#b9bec5", "#1a1a1d"], ["#7a1f2b", "#e8dcc0"], ["#e8b923", "#1a1a1d"], ["#1f6b45", "#e8dcc0"], ["#f2f0e6", "#14213d"], ["#14213d", "#c9ccd2"], ["#5f6b70", "#1a1a1d"],
               ["#c8102e", "#e8dcc0"], ["#f2f0e6", "#7a3b24"], ["#14213d", "#d7c49a"], ["#1a1a1d", "#b8202e"], ["#7fb8d9", "#f1ede2"], ["#b9bec5", "#6a1424"]],
-    "restomod": [["#7fc8b0", "#f1ead8"], ["#c8102e", "#f1ead8"], ["#7fb8d9", "#f2f0e6"], ["#e8b923", "#1a1a1d"], ["#1f5c3d", "#e8dcc0"], ["#f1ead8", "#7a1f2b"], ["#1a1a1d", "#c9ccd2"], ["#e67e22", "#f1ead8"], ["#5a3d8a", "#f1ead8"], ["#d98aa6", "#f2f0e6"]],
-    "repaint": [["#d23c3c", "#ffffff"], ["#2f6fd6", "#ffffff"], ["#e8b923", "#111111"], ["#2fa35a", "#f5f0dc"], ["#e6e6e6", "#d23c3c"], ["#333a44", "#e8b923"], ["#8e44ad", "#ffffff"], ["#e67e22", "#111111"], ["#16a2a8", "#ffffff"], ["#7f8c8d", "#2f6fd6"], ["#111111", "#e67e22"], ["#f5f0dc", "#2fa35a"]]
+    "restomod": [["#7fc8b0", "#f1ead8"], ["#c8102e", "#f1ead8"], ["#7fb8d9", "#f2f0e6"], ["#e8b923", "#1a1a1d"], ["#1f5c3d", "#e8dcc0"], ["#f1ead8", "#7a1f2b"], ["#1a1a1d", "#c9ccd2"], ["#e67e22", "#f1ead8"], ["#5a3d8a", "#f1ead8"], ["#d98aa6", "#f2f0e6"]]
   },
-  "repaint_palette": "repaint",
   "instant_explode_overkill": 0.5,
   "engine_sound": { "voices": 4, "range_m": 70, "volume": 0.18, "traffic_volume": 0.45 },
   "delivery_reward": { "base": 120, "per_condition": 150 },

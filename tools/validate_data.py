@@ -61,9 +61,6 @@ def cross_refs(d):
     for vid in ff.get("burning_cars", []):
         if vid not in veh:
             err.append(f"jobs.json › firefighter › burning_cars: нет машины «{vid}»")
-    rp = d["vehicles"].get("repaint_palette")
-    if rp is not None and rp not in pal:
-        err.append(f"vehicles.json › repaint_palette: нет палитры «{rp}»")
     for vid in (d["vehicles"].get("repaint_shop") or {}).get("refuse_vehicles", []):
         if vid not in veh:
             err.append(f"vehicles.json › repaint_shop › refuse_vehicles: нет машины «{vid}»")
