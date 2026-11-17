@@ -6,6 +6,17 @@
     "parallax_per_m": 0.006,
     "shadow": { "alpha": 0.22 }
   },
+  "trees": {
+    "trunk_ratio": 0.12,
+    "ref_crown_m": 3,
+    "hp": 300,
+    "car_kmh": 45,
+    "car_damage": 10,
+    "car_slow": 0.55,
+    "fall_s": 1.1,
+    "debris": ["#2d6b27", "#3f8a35", "#6b4a2b"],
+    "colors": { "trunk": "#5b3d22", "stump": "#8a6440", "crown": "#2a6224", "light": "#3a7e31" }
+  },
   "objects": {
     "street_lamp": {
       "name": "Фонарный столб",

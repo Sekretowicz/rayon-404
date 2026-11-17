@@ -79,9 +79,9 @@ function punch(){
     if(c.police&&(c.driver==='ai'||c.copsOut))wantedAtLeast(1);if(c.gang)gangAlert(c.x,c.y,c.fac);
     return;
   }
-  if(MAPOBJ.length){let hit=null;const m=OBJ_MAXR+8;
+  {let hit=null;const m=OBJ_MAXR+8;                // объекты карты и стволы деревьев (objects.js › objsIn)
     objsIn(fx-m,fy-m,fx+m,fy+m,o=>{if(objSolid(o)&&objHitPt(o,fx,fy,6)){hit=o;return false;}});
-    if(hit){sfxPunch('obj');puff(fx,fy,'#bdb6a8',3,1.5,.2,2);if(!hit.broken)shootObject(hit,F.objDmg,player.a,true);return;}}
+    if(hit){sfxPunch('obj');puff(fx,fy,hit.def.tree?TREEDEF.debris[TREEDEF.debris.length-1]:'#bdb6a8',3,1.5,.2,2);if(!hit.broken)shootObject(hit,F.objDmg,player.a,true);return;}}
   sfxSwing();
 }
 

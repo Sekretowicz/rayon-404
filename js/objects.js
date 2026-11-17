@@ -38,10 +38,13 @@ function addMapObject(src){
   MAPOBJ.push(o);const k=ogKey(Math.floor(o.x/OBJ_CELL),Math.floor(o.y/OBJ_CELL));let q=OBJGRID.get(k);if(!q)OBJGRID.set(k,q=[]);q.push(o);
   return o;}
 if(CM)for(const src of CM.objects||[])addMapObject(src);
-// все объекты в прямоугольнике (с запасом m)
-function objsIn(x0,y0,x1,y1,fn){
+// объекты карты в прямоугольнике; fn вернула false — перебор прерван (и сама функция вернёт false)
+function mapObjsIn(x0,y0,x1,y1,fn){if(!MAPOBJ.length)return;
   for(let i=Math.floor(x0/OBJ_CELL);i<=Math.floor(x1/OBJ_CELL);i++)for(let j=Math.floor(y0/OBJ_CELL);j<=Math.floor(y1/OBJ_CELL);j++){
-    const q=OBJGRID.get(ogKey(i,j));if(q)for(const o of q)if(fn(o)===false)return;}}
+    const q=OBJGRID.get(ogKey(i,j));if(q)for(const o of q)if(fn(o)===false)return false;}}
+// всё твёрдое и разрушаемое в прямоугольнике: объекты карты и деревья (у дерева тот же вид записи, js/trees.js › treeInit;
+// рисунка и света у него нет — дерево рисует render/world.js). Запас на радиус коллайдера — OBJ_MAXR, его поднимает и trees.js
+function objsIn(x0,y0,x1,y1,fn){if(mapObjsIn(x0,y0,x1,y1,fn)===false)return;if(typeof treesIn==='function')treesIn(x0,y0,x1,y1,fn);}
 
 // ---------- СТОЛКНОВЕНИЯ ----------
 const objSolid=o=>!!o.def.col&&(!o.broken||!!o.def.brk&&o.def.brk.solid);
@@ -49,11 +52,11 @@ function objHitPt(o,x,y,m=0){const C=o.def.col,dx=x-o.cx,dy=y-o.cy;
   if(!C.box)return dx*dx+dy*dy<(C.r+m)**2;
   return Math.abs(dx*o.ca+dy*o.sa)<C.hw+m&&Math.abs(-dx*o.sa+dy*o.ca)<C.hh+m;}
 // твёрдый объект в точке — для людей (solidPt в collision.js)
-function objSolidAt(x,y){if(!MAPOBJ.length)return null;let hit=null;const m=OBJ_MAXR;
+function objSolidAt(x,y){let hit=null;const m=OBJ_MAXR;
   objsIn(x-m,y-m,x+m,y+m,o=>{if(objSolid(o)&&objHitPt(o,x,y)){hit=o;return false;}});return hit;}
 OBJ_HOOK.solid=objSolidAt;
 // пуля по лучу (x0,y0)+(dx,dy)·s, s до range: ближайший твёрдый объект {o, s} или null — для bulletRay (weapons.js)
-function objRay(x0,y0,dx,dy,range){if(!MAPOBJ.length)return null;
+function objRay(x0,y0,dx,dy,range){
   const x1=x0+dx*range,y1=y0+dy*range,m=OBJ_MAXR;let best=null;
   objsIn(Math.min(x0,x1)-m,Math.min(y0,y1)-m,Math.max(x0,x1)+m,Math.max(y0,y1)+m,o=>{if(!objSolid(o))return;
     const C=o.def.col,px=x0-o.cx,py=y0-o.cy;let s=null;
@@ -66,10 +69,9 @@ function objRay(x0,y0,dx,dy,range){if(!MAPOBJ.length)return null;
   return best;}
 OBJ_HOOK.ray=objRay;
 // любой объект ближе r к точке — для деревьев (chunkTrees в collision.js): под кроной объект не видно
-OBJ_HOOK.any=(x,y,r)=>{let f=false;objsIn(x-r,y-r,x+r,y+r,o=>{if((o.x-x)**2+(o.y-y)**2<(r+o.vis*.3)**2){f=true;return false;}});return f;};
-// машины: снос разрушаемого объекта на скорости или упор и отскок, как от стены; вызывается из update() после столкновений машин
+OBJ_HOOK.any=(x,y,r)=>{let f=false;mapObjsIn(x-r,y-r,x+r,y+r,o=>{if((o.x-x)**2+(o.y-y)**2<(r+o.vis*.3)**2){f=true;return false;}});return f;};
+// машины: снос разрушаемого объекта (и дерева) на скорости или упор и отскок, как от стены; вызывается из update() после столкновений машин
 function updObjectContacts(){
-  if(!MAPOBJ.length)return;
   for(const c of cars){if(heliAir(c)||c.sink)continue;
     const rc=carRad(c)+OBJ_MAXR,hw=c.spec.w/2,hh=c.spec.h/2,cca=Math.cos(c.a),csa=Math.sin(c.a);
     objsIn(c.x-rc,c.y-rc,c.x+rc,c.y+rc,o=>{if(!objSolid(o))return;
@@ -97,7 +99,7 @@ function breakObject(o,ang,byPl){
   if(o.broken||!o.def.brk)return;const B=o.def.brk;
   o.broken=true;o.hp=0;o.brokenT=time;o.fallA=B.impact&&ang!=null?ang:o.a;if(B.respawn)OBJ_BROKEN.push(o);
   for(const col of B.debris)puff(o.cx,o.cy,col,5,3.2,.7,3);
-  const vol=sfxVol(o.x,o.y,900,.05);if(sfxChannel('objBreak',o,vol,.15))sfxCrash(vol*.7,.35);
+  const vol=sfxVol(o.x,o.y,900,.05);if(sfxChannel('objBreak',o,vol,.15)){if(o.def.tree)sfxTreeCrack(vol);else sfxCrash(vol*.7,.35);}
 }
 // урон пулей (из обработчиков выстрелов: cops.js); ang — направление полёта пули
 function shootObject(o,d,ang,byPl){
@@ -129,7 +131,7 @@ function objLit(o){const L=o.def.light;if(!L||o.broken)return false;
   return true;}
 LIGHT_SOURCES.push(()=>{if(!MAPOBJ.length)return;
   const m=ctx.getTransform(),pad=400,x0=(-m.e)/m.a-pad,y0=(-m.f)/m.d-pad,x1=(cv.width-m.e)/m.a+pad,y1=(cv.height-m.f)/m.d+pad;
-  objsIn(x0,y0,x1,y1,o=>{if(!objLit(o))return;const L=o.def.light;
+  mapObjsIn(x0,y0,x1,y1,o=>{if(!objLit(o))return;const L=o.def.light;
     for(const p of L.at)addLight(o.x+o.ca*p[0]-o.sa*p[1],o.y+o.sa*p[0]+o.ca*p[1],L.r,L.col,L.a);});});
 
 // ---------- РИСОВАНИЕ ----------
@@ -158,7 +160,7 @@ const objShapes=o=>o.broken?o.def.brk.draw:o.def.draw;
 const objFrame=o=>o.broken?o.fallA:o.a;
 const shapeUp=S=>S.kind==='pole'?S.v[3]>0:S.h>0;
 function eachVisibleObj(L,Rr,Tp,B,fn){if(!MAPOBJ.length)return;const pad=120;
-  objsIn(L-pad,Tp-pad,Rr+pad,B+pad,o=>{if(o.x+o.vis<L||o.x-o.vis>Rr||o.y+o.vis<Tp||o.y-o.vis>B)return;const S=objShapes(o);if(S)fn(o,S);});}
+  mapObjsIn(L-pad,Tp-pad,Rr+pad,B+pad,o=>{if(o.x+o.vis<L||o.x-o.vis>Rr||o.y+o.vis<Tp||o.y-o.vis>B)return;const S=objShapes(o);if(S)fn(o,S);});}
 // земля: тени поднятых фигур и всё, что лежит на земле; из draw() до машин
 function drawObjectsGround(L,Rr,Tp,B){
   eachVisibleObj(L,Rr,Tp,B,(o,list)=>{const a=objFrame(o);

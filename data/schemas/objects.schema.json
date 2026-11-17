@@ -23,6 +23,27 @@
       },
       "additionalProperties": false
     },
+    "trees": {
+      "type": "object",
+      "description": "Деревья карты (парки, леса, дворы — растут сами, это не экземпляры): твёрдый ствол, снос машиной, пули, взрывы. Ствол и прочность пропорциональны радиусу кроны",
+      "properties": {
+        "trunk_ratio": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Радиус ствола — доля радиуса кроны. Ствол не пускает людей, упирает машины, останавливает пули" },
+        "ref_crown_m": { "type": "number", "exclusiveMinimum": 0, "description": "Радиус кроны (м карты), для которого заданы hp и car_kmh; у крупного дерева они больше во столько же раз (в пределах 0.6…1.6)" },
+        "hp": { "type": "number", "exclusiveMinimum": 0, "description": "Прочность: пули отнимают урон оружия, кулак — weapons.json › fist.object_damage" },
+        "car_kmh": { "type": "number", "exclusiveMinimum": 0, "description": "С какой скорости седан валит дерево (тяжёлая машина — раньше, делится на √массы); медленнее — упирается, как в стену" },
+        "car_damage": { "type": "number", "minimum": 0, "description": "Урон машине, свалившей дерево" },
+        "car_slow": { "$ref": "common.schema.json#/$defs/chance", "description": "Множитель скорости машины, свалившей дерево" },
+        "fall_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд дерево падает" },
+        "debris": { "type": "array", "items": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }, "minItems": 1, "description": "Цвета листьев и щепок при падении" },
+        "colors": {
+          "type": "object",
+          "description": "Цвета поваленного дерева: ствол, пень, крона и её светлая сторона",
+          "properties": { "trunk": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }, "stump": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }, "crown": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }, "light": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" } },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
     "objects": {
       "type": "object",
       "description": "Ассеты по id. Id — то, что пишется в карте (objects[].asset)",

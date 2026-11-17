@@ -193,6 +193,7 @@ function draw(){
     else{ctx.fillStyle='#5b4a1f';ctx.fillRect(-7,-5,14,10);ctx.fillStyle='#d9b44a';for(let i=0;i<4;i++)ctx.fillRect(-5.5+i*3.2,-3,2,6);}
     ctx.restore();}
   drawObjectsGround(L,Rr,Tp,B);                     // объекты карты: тени и всё, что лежит на земле (objects.js)
+  drawTreesDown(L,Rr,Tp,B);                         // поваленные и падающие деревья (trees.js)
   for(const p of peds)if(p.dead&&!(p.z>0))drawPed(p,p.shirt,p.skin);
   drawHeliPad(L,Rr,Tp,B);
   for(const c of cars)if(c.x>L-40&&c.x<Rr+40&&c.y>Tp-40&&c.y<B+40&&!heliAloft(c))(c.sink?drawSinkingCar(c):drawCar(c));   // взлетевший вертолёт — позже, поверх домов
@@ -207,7 +208,7 @@ function draw(){
   let TV=trees;
   if(CM){TV=[];for(let i=Math.max(0,Math.floor((L-40)/CSP));i<=Math.min(NCH-1,Math.floor((Rr+40)/CSP));i++)for(let j=Math.max(0,Math.floor((Tp-40)/CSP));j<=Math.min(NCH-1,Math.floor((B+40)/CSP));j++)for(const t of chunkTrees(chunk(i,j)))TV.push(t);}
   drawSunShadows(L,Rr,Tp,B,TV);                     // тени от солнца (render/light.js): дома, деревья, эстакада — на землю, машины и людей
-  for(const t of TV){if(t.x<L-40||t.x>Rr+40||t.y<Tp-40||t.y>B+40)continue;
+  for(const t of TV){if(t.broken||t.x<L-40||t.x>Rr+40||t.y<Tp-40||t.y>B+40)continue;   // сломанное — drawTreesDown (trees.js)
     const ox=(t.x-cam.x)*.05,oy=(t.y-cam.y)*.05;
     if(SUN.k<1){ctx.fillStyle=`rgba(0,0,0,${.25*(1-SUN.k)})`;ctx.beginPath();ctx.arc(t.x+SUN.dx*6,t.y+SUN.dy*6,t.r,0,7);ctx.fill();}   // ночью и в сумерки — тень под кроной, днём — солнечная
     ctx.fillStyle='#2d6b27';ctx.beginPath();ctx.arc(t.x+ox,t.y+oy,t.r,0,7);ctx.fill();
