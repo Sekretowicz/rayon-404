@@ -7,16 +7,16 @@
     <s id="subtitle">Grand theft budget edition. Budget: $0.</s>
     <s id="help">
       <b>Phone:</b> drag your finger across the screen to walk or steer — the car goes where you drag. Buttons on the right: <b>ENTER/EXIT</b> and <b>PUNCH/HANDBRAKE</b>.<br/>
-      <b>Keyboard:</b> WASD or arrows, <b>E</b> — enter/exit, <b>Space</b> — punch/handbrake (also punch with <b>LMB</b>, towards the cursor). <b>V</b> — camera: near / medium / far / experimental mouse mode: hold <b>RMB</b> to aim — face the cursor, <b>W</b> — toward it, <b>S</b> — away, <b>A</b>/<b>D</b> — strafe, and that heading stays after you release; the camera zooms by itself.<br/>
-      <b>Zoom:</b> mouse wheel or <b>+</b>/<b>−</b>, on a phone — pinch with two fingers. <b>Shift</b> — on foot, the wheel switches weapons / zooms again.<br/>
-      <b>Gearbox</b> (experimental): <b>B</b> in a car — automatic / manual. In manual <b>E</b> — gear up, <b>Q</b> — down (R ← N ← 1 → 2…), <b>W</b> — throttle, <b>S</b> — brake only; leave the car — <b>F</b> or <b>Enter</b>.<br/>
+      <b>Keyboard:</b> WASD or arrows, <b>F</b> — enter/exit, <b>Space</b> — punch/handbrake (also punch with <b>LMB</b>, towards the cursor). Hold <b>RMB</b> to aim: face the cursor, <b>W</b> — toward it, <b>S</b> — away, <b>A</b>/<b>D</b> — strafe. Release it — screen directions again. <b>V</b> — camera: near / medium / far (zooms in while you stand, out while you walk or drive) / manual (zoom with the wheel).<br/>
+      <b>Zoom:</b> <b>+</b>/<b>−</b>, <b>Ctrl</b>+wheel, in the manual camera — just the wheel; on a phone — pinch with two fingers.<br/>
+      <b>Gearbox</b> (experimental): <b>B</b> in a car — automatic / manual. In manual <b>E</b> — gear up, <b>Q</b> — down (R ← N ← 1 → 2…), <b>W</b> — throttle, <b>S</b> — brake only.<br/>
       <b>G</b> — car guide (on a phone — the «CARS» button on the big map).<br/>
       <b>Map:</b> <b>M</b> or tap the minimap. Click the map to set a waypoint.<br/>
       <b>Developer mode</b> (turn it on below): <b>`</b> or the <b>DEV</b> button at the top — god mode, wanted level, weapons, cars, teleport.<br/><br/>
       🟩 Bring cars to the green marker for cash.<br/>
       🚕 Get into a yellow <b>taxi</b> and press <b>Tab</b> (on a phone — the <b>TAXI</b> button) to start a shift: pick up people waving at you and drive them to the address. Fast and without crashes — bigger tips.<br/>
       🚓 Steal a <b>police</b> car and press <b>Tab</b> (the <b>PATROL</b> button): bandits flee in a car — ram it until they jump out, then finish them. Each level adds one more bandit, and the reward grows: $50, $150, $300, $500…<br/>
-      🔫 There is a <b>pistol</b> near the hospital. Shooting: <b>LMB</b> — towards the cursor, <b>Space</b> or the <b>FIRE</b> button — with auto-aim. <b>1</b>–<b>4</b>, <b>Q</b> or the wheel (after <b>Shift</b>) — switch weapon (on a phone — the grey button above <b>FIRE</b> or tap the weapon under the minimap), <b>R</b> — reload. The <b>assault rifle</b> (carried by SWAT, FBI, army and mafia) keeps firing while you hold the button. Gunshots scare people and call the cops. The <b>shotgun</b> fires a fan of six pellets: deadly up close, almost harmless far away. Every police car has one, and a SWAT van has body armor; both are parked at the police station.<br/>
+      🔫 There is a <b>pistol</b> near the hospital. Shooting: <b>LMB</b> — towards the cursor, <b>Space</b> or the <b>FIRE</b> button — with auto-aim. <b>1</b>–<b>4</b>, <b>Q</b> — switch weapon (on a phone — the grey button above <b>FIRE</b> or tap the weapon under the minimap), <b>R</b> — reload. The <b>assault rifle</b> (carried by SWAT, FBI, army and mafia) keeps firing while you hold the button. Gunshots scare people and call the cops. The <b>shotgun</b> fires a fan of six pellets: deadly up close, almost harmless far away. Every police car has one, and a SWAT van has body armor; both are parked at the police station.<br/>
       ⭐ Make trouble and the cops come. If you are on foot and close, they get out and run to arrest you; from ⭐⭐ they <b>shoot to kill</b> — unless you put your weapon away and they are close: then they arrest you again. Shake them off or drive into the 🟦 <b>paint shop</b> ($100).<br/>
       🪖 At ⭐⭐⭐⭐⭐⭐ a <b>tank</b> sometimes shows up: only fire can hurt it, it rams and crushes, but never fires. Steal it — the turret follows the cursor, <b>LMB</b> fires the cannon (<b>Space</b> or <b>FIRE</b> — with auto-aim).<br/>
       <b>Busted</b> if, at ⭐–⭐⭐, a cop reaches you while you hold no weapon, or if your car stops and a cop on foot gets to it. Holding a weapon, or on foot at ⭐⭐⭐+, they don't arrest — they shoot.
@@ -139,7 +139,7 @@
   </wanted>
 
   <toast>
-    <s id="intro">Walk up to a car and press ENTER (E)</s>
+    <s id="intro">Walk up to a car and press F</s>
     <s id="tires_popped">Tires blown!</s>
     <s id="tank_controls">Tank! LMB — fire at the cursor, Space — with auto-aim</s>
     <s id="tank_coming">They sent a tank after you!</s>
@@ -153,8 +153,6 @@
     <s id="board_weapon">Found a {weapon} in the car (+{n} rounds)</s>
     <s id="board_armor">Found body armor in the van</s>
     <s id="picked_up_touch">Picked up: {weapon} · grey button or tap the weapon under the map — switch</s>
-    <s id="wheel_weapons">Wheel: switch weapon (Shift — back to zoom)</s>
-    <s id="wheel_zoom">Wheel: zoom</s>
     <s id="picked_up_keys">Picked up: {weapon} · LMB — fire, digits or Q — switch, R — reload</s>
     <s id="cant_exit">Can't get out here</s>
     <s id="no_car">No car nearby</s>
@@ -171,20 +169,26 @@
     <s id="heli_landing">Landing…</s>
     <s id="heli_moving">Can't land here — moving to a clear spot</s>
     <s id="heli_no_place">Nowhere to land — fly to an open area</s>
-    <s id="cam_mouse">Camera: experimental — RMB aims: face the cursor, W toward it, A/D strafe; auto zoom (V — next)</s>
     <s id="no_mission">Missions: taxi, police car, ambulance or fire engine (Tab)</s>
     <s id="cam_near">Camera: near (V — next)</s>
     <s id="cam_mid">Camera: medium (V — next)</s>
     <s id="cam_far">Camera: far (V — next)</s>
     <s id="heli_rockets_empty">Out of rockets — pods reloading</s>
-    <s id="heli_controls_mouse">Helicopter! Rotor spinning up… Nose follows the cursor, W/S — forward/back, A/D — roll, LMB — gun, RMB — rockets, Tab — patrol, F — land</s>
     <s id="repaint_working">Spraying… stay in the car</s>
     <s id="repaint_cancelled">Respray cancelled — money refunded</s>
     <s id="repaint_drive_in">Paint shop: drive inside and stop</s>
     <s id="repaint_refused">Paint shop: no service vehicles here</s>
     <s id="tires_held">Tires held!</s>
     <s id="repaint_free">Car's in mint condition — repaint is on the house</s>
-    <s id="box_manual">Manual: E — gear up, Q — down, S — brake, exit — F (B — automatic)</s>
+    <s id="metro_fare">Fare: −${n}</s>
+    <s id="metro_dodge">Jumped the turnstile!</s>
+    <s id="metro_board">Train to {st}</s>
+    <s id="metro_doors">Doors are closed — get off at a station</s>
+    <s id="metro_last">Last stop. This train terminates here, please leave the train</s>
+    <s id="cam_manual">Camera: manual — zoom with the wheel (V — next)</s>
+    <s id="metro_depot">Told you — last stop! Well, if you insist — off to the depot…</s>
+    <s id="metro_doom">Mind the doors. Next stop: «The Unknown»</s>
+    <s id="box_manual">Manual: E — gear up, Q — down, S — brake (B — automatic)</s>
     <s id="box_auto">Automatic (B — manual)</s>
   </toast>
 
@@ -284,6 +288,20 @@
     <s id="ff_spray">Put it out: LMB sprays at the cursor</s>
     <s id="ff_touch">FIREFIGHTER button — put out fires</s>
     <s id="ff_keys">Tab — firefighter shift</s>
+    <s id="metro_enter_keys">F — enter the metro</s>
+    <s id="metro_enter_touch">ENTER button — enter the metro</s>
+    <s id="metro_wait_keys">Wait for a train · WASD — walk · F — back to the street</s>
+    <s id="metro_wait_touch">Wait for a train · ENTER button — back to the street</s>
+    <s id="metro_board_keys">F — board the train</s>
+    <s id="metro_board_touch">ENTER button — board the train</s>
+    <s id="metro_ride_keys">At a station, F — get off</s>
+    <s id="metro_ride_touch">At a station, ENTER button — get off</s>
+    <s id="metro_hall_keys">Escalator — to the trains</s>
+    <s id="metro_hall_touch">Escalator — to the trains</s>
+    <s id="metro_platform_keys">Wait for a train · WASD — walk · to the street — down escalator</s>
+    <s id="metro_platform_touch">Wait for a train · to the street — down escalator</s>
+    <s id="metro_depot_keys">F — board the train (it's going to the depot, by the way)</s>
+    <s id="metro_depot_touch">ENTER button — board the train (it's going to the depot, by the way)</s>
   </hints>
 
   <hud>
@@ -507,5 +525,30 @@
     <s id="admirala_ushakova">Bulvar Admirala Ushakova</s>
     <s id="gorchakova">Ulitsa Gorchakova</s>
     <s id="buninskaya">Buninskaya Alleya</s>
+    <s id="at">Station: {st}</s>
+    <s id="next">Next: {st}</s>
+    <s id="train_to">Train to {st} — doors open</s>
+    <s id="depot">Depot</s>
   </metro>
+  <peds>
+    <!-- реплики людей на улице (js/peds.js): банда огрызается и нападает, прохожие косятся на игрока -->
+    <list id="hassle">
+      <s>“What do you want?”</s>
+      <s>“Keep walking, pal”</s>
+      <s>“What block you from?”</s>
+      <s>“Got a problem?”</s>
+      <s>“Move along”</s>
+    </list>
+    <list id="attack">
+      <s>“You asked for it!”</s>
+      <s>“Get him!”</s>
+      <s>“Wrong street, buddy”</s>
+    </list>
+    <list id="stare">
+      <s>“Can we help you?”</s>
+      <s>“We’re talking here”</s>
+      <s>“Let’s go…”</s>
+      <s>“Weird guy”</s>
+    </list>
+  </peds>
 </locale>

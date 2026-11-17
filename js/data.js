@@ -42,7 +42,7 @@ function ptGearbox(s,e,v){
 const SPECS={};
 for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{},w='vehicles.json › '+id;
   const s=SPECS[id]={name:t('cars.'+id),role:t('car_roles.'+id),w:Math.round(v.length_m*DATA_PXM),h:Math.round(v.width_m*DATA_PXM),acc:h.accel,brake:h.brake,
-    max:v.max_speed_kmh/3.6*DATA_PXM/60,turn:h.turn,hp:v.health,seats:v.seats,mass:v.mass_kg/DATA_KG,grip:h.grip,coast:h.coast,steer:h.steer??1,tracks:!!h.tracks,fireOnly:!!v.fire_only_damage,colors:paintsOf(v.colors,w+' › colors'),bonus:v.steal_bonus||0};
+    max:v.max_speed_kmh/3.6*DATA_PXM/60,turn:h.turn,hp:v.health,seats:v.seats,mass:v.mass_kg/DATA_KG,grip:h.grip,coast:h.coast,steer:h.steer??1,tracks:!!h.tracks,fireOnly:!!v.fire_only_damage,beep:!!v.reverse_beep,colors:paintsOf(v.colors,w+' › colors'),bonus:v.steal_bonus||0};
   nums(s,['w','h','brake','max','turn','hp','seats','mass','grip','steer'],w);
   // такси (смена на Tab), непробиваемые шины, неон под днищем ([r,g,b] — для света ночью), в трафике только после N пассажиров (unlock)
   s.taxiJob=!!v.taxi_job;s.bpTires=!!v.bulletproof_tires;
@@ -109,6 +109,8 @@ const DAYTIME=(()=>{const D=DATA.daytime,w='daytime.json',L=D.lights||{},rgb=(h,
   const lt=(k,r='radius_m')=>({r:(L[k]||{})[r]*DATA_PXM,col:L[k]&&L[k].color?rgb(L[k].color,'lights › '+k+' › color'):null});
   const o={dayMin:D.day_minutes,start:D.start_hour,amb,on:D.lights_on_below,
     head:{...lt('headlight','range_m'),spread:(L.headlight||{}).spread_deg*PI/180},tail:lt('taillight'),siren:lt('siren'),fire:lt('fire'),player:lt('player'),neon:lt('neon'),garage:L.garage?lt('garage'):null};   // garage — лампы автомастерской (необязательно)
+  {const S=D.sun||{};o.sun={rise:S.sunrise,set:S.sunset,elev:S.max_elevation_deg*PI/180,az0:S.sunrise_azimuth_deg*PI/180,fade:S.fade_deg*PI/180,maxLen:S.max_shadow,col:rgb(S.shadow_color,'sun › shadow_color')};
+    nums(o.sun,['rise','set','elev','az0','fade','maxLen'],w+' › sun');dcheck(o.sun.set>o.sun.rise,w+' › sun: закат раньше восхода');}
   nums(o,['dayMin','start','on'],w);for(const k of['head','tail','siren','fire','player','neon'])dcheck(Number.isFinite(o[k].r),w+' › lights › '+k+': нет радиуса');
   return o;})();
 // лёгкое метро (data/metro.json, js/metro.js): размеры эстакады и поезда — метры масштаба машин → px, скорости — px/с, ускорения — px/с²;
@@ -116,7 +118,7 @@ const DAYTIME=(()=>{const D=DATA.daytime,w='daytime.json',L=D.lights||{},rgb=(h,
 const METRO=(()=>{const M=DATA.metro,w='metro.json',V=M.viaduct,T=M.train,L=M.lights,px=DATA_PXM,
     rgb=(h,k)=>{dcheck(typeof h==='string'&&HEX.test(h),w+' › '+k+': нужен цвет #rrggbb');const n=parseInt(String(h).slice(1),16)||0;return[n>>16&255,n>>8&255,n&255];};
   const o={h:V.height_m,deckW:V.deck_width_m*px,track:V.track_spacing_m*px,pillarStep:V.pillar_step_m,pillarW:V.pillar_size_m*px,
-    platL:V.platform_length_m*px,platW:V.platform_width_m*px,canopyH:V.canopy_height_m,xover:V.crossover_length_m*px,fade:V.fade_alpha,
+    platL:V.platform_length_m*px,ent:(V.entrance_size_m||[5,3.6]).map(v=>v*px),entH:V.entrance_height_m,hut:(V.hut_size_m||[5,3]).map(v=>v*px),door:(V.door_size_m||[3.4,2.2]).map(v=>v*px),platW:V.platform_width_m*px,canopyH:V.canopy_height_m,xover:V.crossover_length_m*px,fade:V.fade_alpha,
     secs:T.sections,secL:T.section_length_m*px,trainW:T.width_m*px,vmax:T.max_speed_kmh/3.6*px,acc:T.accel*px,dec:T.decel*px,
     dwell:T.dwell_s,rev:T.reverse_s,headway:T.headway_s,col:{body:T.body,stripe:T.stripe,roof:T.roof,front:T.front},
     head:{r:L.headlight.range_m*px,spread:L.headlight.spread_deg*PI/180,col:rgb(L.headlight.color,'lights › headlight › color')},
@@ -124,16 +126,30 @@ const METRO=(()=>{const M=DATA.metro,w='metro.json',V=M.viaduct,T=M.train,L=M.li
     plat:{r:L.platform.radius_m*px,col:rgb(L.platform.color,'lights › platform › color'),step:L.platform.step_m*px},lines:M.lines};
   const so=M.sound||{};o.snd={range:so.range_m*px,vol:so.volume,voices:so.voices,joint:so.rail_joint_m*px,whine:so.whine};   // звук: метры → px
   nums(o.snd,Object.keys(o.snd),w+' › sound');
+  const ve=M.vestibule||{};o.vest={wall:ve.wall_m*px,run:ve.escalator_run_m*px,escW:ve.escalator_width_m*px,speed:ve.escalator_speed_mps*px,
+    ts:ve.turnstile_offset_m*px,npcMax:ve.npc_max,npcSpawn:ve.npc_spawn_s||[2,6],npcAlight:ve.npc_alight||[0,3]};   // вестибюли: метры → px, скорость — px/с
+  nums(o.vest,['wall','run','escW','speed','ts','npcMax'],w+' › vestibule');
+  const ri=M.ride||{};o.ride={fare:ri.fare,enter:ri.enter_distance_m*px,dodge:ri.fare_dodge_wanted,walk:ri.walk_speed,ghost:ri.ghost_ride_s,scream:ri.scream_s};   // поездка игрока
+  nums(o.ride,Object.keys(o.ride),w+' › ride');
   nums(o,['h','deckW','track','pillarStep','pillarW','platL','platW','canopyH','xover','fade','secs','secL','trainW','vmax','acc','dec','dwell','rev','headway'],w);
   for(const[id,ln]of Object.entries(o.lines||{}))dcheck(Array.isArray(ln.path)&&ln.path.length>=2&&Array.isArray(ln.stations)&&ln.stations.length>=1,w+' › lines › '+id+': нужны path (≥ 2 точек) и stations');
+  for(const[id,ln]of Object.entries(o.lines||{}))dcheck(ln.start_station==null||ln.stations.some(q=>q.id===ln.start_station),w+' › lines › '+id+' › start_station: нет станции «'+ln.start_station+'»');
   return o;})();
+// уровни (data/levels.json, js/world/levels.js): высоты — метры как есть, длины — px, скорость — px/с
+const LVL=(()=>{const L=DATA.levels,o={join:L.join_m,entry:L.ramp_entry_m*DATA_PXM,sight:L.edge_sight_m*DATA_PXM,speed:L.ramp_speed_mps*DATA_PXM};
+  nums(o,Object.keys(o),'levels.json');return o;})();
 const OVERKILL=DATA.vehicles.instant_explode_overkill??.5;   // ниже −OVERKILL×макс. прочности машина взрывается сразу, без горения
 const ENGSND=(()=>{const e=DATA.vehicles.engine_sound||{},o={voices:e.voices??4,range:(e.range_m??70)*DATA_PXM,vol:e.volume??.35,traffic:e.traffic_volume??.45};   // звук моторов
-  nums(o,Object.keys(o),'vehicles.json › engine_sound');return o;})();
+  nums(o,Object.keys(o),'vehicles.json › engine_sound');
+  const b=e.reverse_beep||{};o.beep={hz:b.hz??1150,on:b.on_s??.45,off:b.off_s??.45,vol:b.volume??.5,voices:b.voices??3,range:(b.range_m??60)*DATA_PXM};   // «пик-пик» задним ходом
+  nums(o.beep,Object.keys(o.beep),'vehicles.json › engine_sound › reverse_beep');return o;})();
 const DELIVERY=DATA.vehicles.delivery_reward||{base:120,per_condition:150};
 // машина в воде (js/sink.js): км/ч → px за кадр, метры → px; доли и секунды — как есть
 const CARWATER=(()=>{const w=DATA.vehicles.water||{},o={max:w.max_speed_kmh/3.6*DATA_PXM/60,drag:w.drag,frac:w.sink_fraction,time:w.sink_time_s,shore:w.sink_shore_m*DATA_PXM};
   nums(o,Object.keys(o),'vehicles.json › water');return o;})();
+// выравнивание по улице на R (vehicles.js › laneAssist)
+const LANE_AS=(()=>{const l=DATA.vehicles.lane_assist||{},o={max:l.max_angle_deg*PI/180,margin:l.road_margin_m*DATA_PXM,minV:l.min_speed_kmh/3.6*DATA_PXM/60,look:l.lookahead_m*DATA_PXM,lookS:l.lookahead_s,ease:l.ease};
+  nums(o,Object.keys(o),'vehicles.json › lane_assist');return o;})();
 // силовые структуры: кто едет в машине, сколько выходит, как одет, чем стреляет (gun; меткость и урон — общие, COP)
 const LAW=DATA.law,MAXSTARS=LAW.max_stars,MINOR_MAX=LAW.minor_max_stars;
 dcheck(Number.isInteger(MINOR_MAX)&&MINOR_MAX>=0&&MINOR_MAX<=MAXSTARS,'law.json › minor_max_stars: целое от 0 до max_stars');
@@ -174,7 +190,7 @@ const RBLK=(()=>{const b=LAW.roadblocks;if(!b)return null;const w='law.json › 
 // разброс (рад), радиус, в котором выстрел слышат и пугаются, патроны в найденном стволе
 const WEAPONS={};
 for(const[id,g]of Object.entries(DATA.weapons.weapons)){
-  WEAPONS[id]=g.melee?{label:t('weapons.'+id),melee:true}:{label:t('weapons.'+id),dmg:g.damage,carDmg:g.car_damage,rate:g.fire_interval,clip:g.clip,reload:g.reload,range:U(g.range),spread:g.spread,noise:g.noise,start:g.pickup_ammo,drop:g.drop_ammo??g.clip,dropCrim:g.drop_ammo_criminal??Math.ceil((g.drop_ammo??g.clip)/2),auto:!!g.auto,
+  WEAPONS[id]=g.melee?{label:t('weapons.'+id),melee:true,dmg:g.damage??34,carDmg:g.car_damage??0,objDmg:g.object_damage??0}:{label:t('weapons.'+id),dmg:g.damage,carDmg:g.car_damage,rate:g.fire_interval,clip:g.clip,reload:g.reload,range:U(g.range),spread:g.spread,noise:g.noise,start:g.pickup_ammo,drop:g.drop_ammo??g.clip,dropCrim:g.drop_ammo_criminal??Math.ceil((g.drop_ammo??g.clip)/2),auto:!!g.auto,
     pellets:g.pellets||1,step:(g.pellet_step_deg||0)*PI/180,falloff:!!g.falloff,   // дробовик: веер из pellets дробин через step рад, урон падает до нуля к range
     npc:g.npc?{dmg:g.npc.damage_mult,burst:g.npc.burst||null,pause:g.npc.pause_mult||1}:null};
   if(!g.melee)nums(WEAPONS[id],['dmg','carDmg','rate','clip','reload','range','spread','noise','start'],'weapons.json › '+id);}
@@ -199,10 +215,14 @@ for(const id of STATION_TYPES)dcheck(UNITS[id],'law.json › parked_at_station: 
 // «Черепа» ездят по городу на спорткарах; внутри 2–3 бандита с пистолетами. Пока не трогаешь — не трогают.
 // стрельнул по ним, протаранил, полез в их тачку, задел своих — выскакивают и палят; убежал далеко — успокаиваются.
 // мафия: в костюмах и шляпах, стреляют реже, но точнее и больнее, держатся дальше. Механика общая, параметры свои.
+// боевой дух (factions.json › morale): после потерь или ранения бандит может отступить (js/gangs.js, moraleLoss / retreatStep)
+function morale(m,where){m=m||{};const o={losses:m.losses,chance:m.retreat_chance,below:m.retreat_below_health,time:m.retreat_time,run:m.run_speed,radius:U(m.radius)};
+  nums(o,Object.keys(o),where+' › morale');return o;}
 const FAC={};
 for(const[id,g]of Object.entries(DATA.factions.gangs)){const w='factions.json › gangs › '+id;dcheck(SPECS[g.vehicle],w+': нет машины «'+g.vehicle+'» в vehicles.json');
   FAC[id]={st:shooter(g.shooter||{},w,true),car:g.vehicle,name:t('gangs.'+id),col:g.color||'#ffffff',outfits:colorsOf(g.outfits,w+' › outfits'),
-    crew:g.crew||{min:2,extra_chance:0},bailAt:g.bail_at_health??.8,spawnChance:g.car_spawn_chance??0,gun:g.weapon||'pistol'};
+    crew:g.crew||{min:2,extra_chance:0},bailAt:g.bail_at_health??.8,spawnChance:g.car_spawn_chance??0,gun:g.weapon||'pistol',morale:morale(g.morale,w)};
+  {const sg=g.street_group||{},sz=sg.size||[2,3];FAC[id].group={min:sz[0],max:Math.max(sz[0],sz[1]),hassle:U(sg.hassle_radius),hassleT:sg.hassle_time};nums(FAC[id].group,['min','max','hassle','hassleT'],w+' › street_group');}   // кучка на тротуаре
   if(SPECS[g.vehicle])dcheck(FAC[id].crew.min+(FAC[id].crew.extra_chance>0)<=SPECS[g.vehicle].seats,w+' › crew: не помещается в «'+g.vehicle+'» ('+SPECS[g.vehicle].seats+' мест)');
   dcheck(isGun(FAC[id].gun),w+' › weapon: нет огнестрельного оружия «'+FAC[id].gun+'»');
   FAC[id].st.band=g.bandana||'#8e3fd6';}
@@ -212,7 +232,7 @@ const GANG=FAC.skull?FAC.skull.st:{};
 const BAN=DATA.factions.bandits;
 const VIG=Object.assign(shooter(BAN.shooter||{},'factions.json › bandits'),{crew:BAN.crew_per_car??3,maxCars:BAN.max_cars??4,back:BAN.return_to_car_time??30,vehicles:BAN.vehicles||['sedan']});
 for(const t of VIG.vehicles)dcheck(SPECS[t],'factions.json › bandits › vehicles: нет машины «'+t+'»');
-VIG.heavy=BAN.heavy_weapons||[];
+VIG.heavy=BAN.heavy_weapons||[];VIG.morale=morale(BAN.morale,'factions.json › bandits');
 VIG.perkL=BAN.perk_level??12;VIG.perkArmor=BAN.perk_max_armor??150;   // награда за патруль: максимум брони
 for(const h of VIG.heavy)dcheck(isGun(h.weapon),'factions.json › bandits › heavy_weapons: нет огнестрельного оружия «'+h.weapon+'»');
 // ствол бандита патруля на уровне L: чаще всего пистолет, на поздних уровнях иногда мощнее
@@ -221,11 +241,17 @@ function banditGun(L){for(const h of VIG.heavy)if(L>=h.min_level&&R()<h.chance)r
 const PEDS=DATA.peds,SHIRT=colorsOf(PEDS.shirts,'peds.json › shirts'),SKIN=colorsOf(PEDS.skins,'peds.json › skins');
 dcheck(Number.isFinite(PEDS.speed_scale)&&PEDS.speed_scale>0,'peds.json › speed_scale: нужно число больше 0');
 const FOOT=PEDS.speed_scale||1;                    // множитель скорости всех людей пешком (игрок, прохожие, копы, бандиты)
-// ---------- КАМЕРА И РЕЖИМ МЫШИ (data/camera.json) ----------
+// нрав прохожих (peds.json › temper): кто даёт сдачи, как бьёт, когда бросает драку (js/peds.js, updBrawler)
+const TEMPER=(()=>{const m=PEDS.temper||{},o={fight:m.fight_back_chance,fightArmed:m.fight_back_armed,join:m.join_friend_chance,dmg:m.punch_damage,rate:m.punch_interval,
+  reach:U(m.reach),speed:m.chase_speed,time:m.fight_time,giveUp:U(m.give_up_distance),fleeHp:m.flee_below_health};nums(o,Object.keys(o),'peds.json › temper');return o;})();
+// разговоры (peds.json › talk): кто, когда и сколько болтает (js/peds.js, tryChat / tickChat)
+const TALK=(()=>{const m=PEDS.talk||{},du=m.duration||[],tu=m.turn||[],o={chance:m.chance,r:U(m.radius),dur0:du[0],dur1:du[1],cd:m.cooldown,turn0:tu[0],turn1:tu[1],
+  pair:m.spawn_pair_chance,notice:U(m.notice_radius),noticeT:m.notice_time};nums(o,Object.keys(o),'peds.json › talk');return o;})();
+// ---------- КАМЕРА, АВТОПРИБЛИЖЕНИЕ И ПРИЦЕЛ (data/camera.json) ----------
 const CAMERA=(()=>{const C=DATA.camera,w='camera.json',A=C.auto_zoom||{},M=C.mouse_move||{};
   nums(A,['stand','walk','stand_delay_s','ease_s','car_slow','car_fast','car_fast_kmh','attacker_hold_s','attacker_margin','attacker_min_zoom'],w+' › auto_zoom');
-  nums(M,['dead_zone_px'],w+' › mouse_move');const P=C.presets||{};nums(P,['near','mid','far'],w+' › presets');
-  return{presets:{near:P.near,mid:P.mid,far:P.far},dead:M.dead_zone_px,stand:A.stand,walk:A.walk,standDelay:A.stand_delay_s,ease:A.ease_s,carSlow:A.car_slow,carFast:A.car_fast,
+  nums(M,['dead_zone_px'],w+' › mouse_move');const P=C.presets||{},L=C.zoom_limits||{};nums(L,['min','max'],w+' › zoom_limits');nums(P,['near','mid','far','manual'],w+' › presets');
+  return{presets:{near:P.near,mid:P.mid,far:P.far,manual:P.manual},zoomMin:L.min,zoomMax:L.max,dead:M.dead_zone_px,stand:A.stand,walk:A.walk,standDelay:A.stand_delay_s,ease:A.ease_s,carSlow:A.car_slow,carFast:A.car_fast,
     carFastV:A.car_fast_kmh/3.6*DATA_PXM/60,hitHold:A.attacker_hold_s,hitMargin:A.attacker_margin,hitMinZ:A.attacker_min_zoom};})();
 const TRAFFIC=DATA.traffic;
 for(const t in TRAFFIC.civilian_cars)dcheck(SPECS[t],'traffic.json › civilian_cars: нет машины «'+t+'»');
@@ -241,7 +267,14 @@ dcheck(t.list('wanted.by_stars').length>MAXSTARS,'locales: в <wanted> › by_st
 // ---------- ОБЪЕКТЫ-АССЕТЫ КАРТЫ (data/objects.json, экземпляры — CityMap objects[], код — js/objects.js) ----------
 // Размеры ассета — метры масштаба машин → px (× DATA_PXM); скорость сноса — км/ч → px/кадр; цвета света — [r,g,b].
 // parseObjAsset(raw, где, ошибка) разбирает и ассет из каталога, и его копию с переопределениями экземпляра (props).
-const OBJVIEW=(()=>{const v=DATA.objects.view||{},s=v.shadow||{};return{par:v.parallax_per_m??.006,sdx:s.dx??.22,sdy:s.dy??.32,sa:s.alpha??.22};})();
+const OBJVIEW=(()=>{const v=DATA.objects.view||{},s=v.shadow||{};return{par:v.parallax_per_m??.006,sa:s.alpha??.22};})();
+// деревья (objects.json › trees, код — js/trees.js): ствол — доля кроны; прочность и скорость сноса — для кроны ref_crown_m (м карты),
+// у дерева крупнее/мельче — пропорционально; скорость сноса — км/ч → px/кадр, как у объектов
+const TREEDEF=(()=>{const T=DATA.objects.trees||{},C=T.colors||{},w='objects.json › trees';
+  const o={trunk:T.trunk_ratio??.12,ref:T.ref_crown_m??3,hp:T.hp??300,carV:(T.car_kmh??45)/3.6*DATA_PXM/60,carDmg:T.car_damage??10,slow:T.car_slow??.55,
+    fall:T.fall_s??1.1,debris:T.debris&&T.debris.length?T.debris:['#2d6b27','#6b4a2b'],
+    col:{trunk:C.trunk||'#5b3d22',stump:C.stump||'#8a6440',crown:C.crown||'#2a6224',light:C.light||'#3a7e31'}};
+  nums(o,['trunk','ref','hp','carV','carDmg','slow','fall'],w);return o;})();
 function parseObjAsset(A,w,bad=dcheck){
   const m=DATA_PXM,rgb=h=>{const n=parseInt(String(h).slice(1),16)||0;return[n>>16&255,n>>8&255,n&255];};
   const cols=A.colors||{},paint=(v,k)=>{if(v==null)return null;if(v[0]==='$'){bad(cols[v.slice(1)],w+' › '+k+': нет цвета «'+v.slice(1)+'» в colors');return cols[v.slice(1)]||'#ff00ff';}

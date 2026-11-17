@@ -3,4 +3,5 @@
 <locales default="ru">
   <locale id="ru" file="ru.xml"/>
   <locale id="en" file="en.xml"/>
+  <locale id="kz" file="kz.xml"/>
 </locales>

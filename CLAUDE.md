@@ -8,7 +8,7 @@ Top-down игра в духе GTA. Без сборки и зависимосте
 `tools/` — утилиты, `previews/` — отдельные витрины машин.
 
 Запуск: `play.bat` / `python tools/play.py` (сервер + браузер), `python -m http.server` из корня или конфигурации `rayon404*` в `.claude/launch.json`;
-игра — `/`, `?dev=1` включает режим разработчика; редактор — `/editor/`.
+игра — `/` (без `?map` — Южное Бутово, `DEFAULT_MAP` в `index.html`; `?map=random` — процедурный город), `?dev=1` включает режим разработчика; редактор — `/editor/`.
 
 ## Не читать целиком
 
@@ -37,10 +37,11 @@ Top-down игра в духе GTA. Без сборки и зависимосте
 | особый вид машины | **сначала `js/render/CARS.md`** (оси, основы, помощники, витрина); новая `drawXxxCar` в `js/render/vehicles.js` + запись в `CAR_DRAW` (вид как у существующей — `new.py … --look fire`) |
 | поведение оружия, вид в руках, иконка | `js/weapons.js`, `js/render/world.js`, `drawGunIcon` в `js/cops.js` |
 | ИИ силовиков / выезд отряда | `js/cops.js`, `js/roadblocks.js`, `js/army.js`; `data/law.json › dispatch` |
-| банда | `js/gangs.js` |
+| банда (и её боевой дух, кучки на тротуаре) | `js/gangs.js`; числа — `data/factions.json › morale`, `street_group` |
+| нрав прохожих (убежать / дать сдачи), разговоры и жесты | `js/peds.js`, руки — `drawPedArms` в `js/render/world.js`; числа — `data/peds.json › temper`, `talk` |
 | миссии такси / патруля / парамедика / пожарного | `js/missions/*.js`; числа подработок — `data/jobs.json`; больницы — `HOSPITALS` в `js/state.js` |
-| объект на карте (фонарь, столбик…): вид, твёрдость, разрушаемость, свет | ассет — `data/objects.json` (формат — `data/README.md`, «Объекты-ассеты»), код не нужен; расставить — редактор (инструмент «Объект») или `python tools/objects.py along …`; поведение всех объектов — `js/objects.js` |
-| метро: трасса, станции, поезда | `data/metro.json` (ось и станции в метрах карты), рисование и расписание — `js/metro.js` |
+| объект на карте (фонарь, столбик…): вид, твёрдость, разрушаемость, свет | ассет — `data/objects.json` (формат — `data/README.md`, «Объекты-ассеты»), код не нужен; расставить — редактор (инструмент «Объект»), `python tools/objects.py along …` или правилом в `objects.json › scatter` + `objects.py scatter butovo`; поведение всех объектов — `js/objects.js` |
+| метро: трасса, станции, поезда, вестибюли | `data/metro.json` (ось и станции в метрах карты; вестибюли — дома OSM `transportation`/`train_station` на оси), рисование, расписание, эскалаторы, пассажиры — `js/metro.js` |
 | текст в игре | только `t('группа.id')`, строку — через `i18n.py set` |
 | новое поле в JSON | ещё схема `data/schemas/*.schema.json`, чтение в `js/data.js`, описание в `data/README.md` |
 | новый JS-файл | `GAME_FILES` в `js/boot.js` (порядок важен) + строка в `js/README.md` |

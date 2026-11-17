@@ -19,6 +19,56 @@ const LUM_MIN=Math.min(...DAYTIME.amb.map(p=>lumOf(p[1])));
 let AMB=[255,255,255],NIGHT=0;
 function updateAmbient(){AMB=ambientAt(CLOCK.h);NIGHT=clamp((DAYTIME.on-lumOf(AMB))/Math.max(.01,DAYTIME.on-LUM_MIN),0,1);}
 
+// ---------- СОЛНЦЕ И ТЕНИ ----------
+// Солнце идёт по небу вместе с часами (data/daytime.json › sun): восходит на северо-востоке, в полдень на юге, садится на северо-западе.
+// SUN.dx, SUN.dy — единичное направление тени в мире (на север — вверх, y < 0); SUN.len — длина тени в высотах предмета;
+// SUN.x, SUN.y — сдвиг тени на 1 px высоты (= направление × длина); SUN.el — высота солнца, рад; SUN.k — сила теней 0…1 (ночью 0).
+// Ночью направление и длина остаются последними дневными — по ним лежат короткие «контактные» тени машин и людей.
+const SUN={dx:-.5,dy:.87,len:.6,x:0,y:0,el:.6,k:0};
+function updateSun(){const S=DAYTIME.sun,q=(CLOCK.h-S.rise)/(S.set-S.rise);
+  if(q>0&&q<1){const el=S.elev*Math.sin(PI*q),az=S.az0+(2*PI-2*S.az0)*q;   // азимут от севера по часовой: az0 → юг (π) → 2π−az0
+    SUN.dx=-Math.sin(az);SUN.dy=Math.cos(az);SUN.el=el;SUN.len=Math.min(S.maxLen,1/Math.tan(Math.max(el,.01)));SUN.k=clamp(el/S.fade,0,1);}
+  else SUN.k=0;
+  SUN.x=SUN.dx*SUN.len;SUN.y=SUN.dy*SUN.len;}
+// сдвиг тени предмета высотой hpx (px мира) в его осях, повёрнутых на угол a: днём — от солнца, ночью — base px в ту же сторону
+function shadowOff(hpx,a=0,base=2){const k=SUN.k,x=SUN.x*hpx*k+SUN.dx*base,y=SUN.y*hpx*k+SUN.dy*base,ca=Math.cos(a),sa=Math.sin(a);
+  return[x*ca+y*sa,-x*sa+y*ca];}
+// тень многоугольника P ([[x,y]…]), поднятого на (ox, oy): полосы вдоль рёбер + сдвинутый контур — в текущий путь g.
+// Все части одной ориентации, так что заливка nonzero даёт объединение без дыр (и для вогнутых контуров). Основание не входит — его закрывает сам предмет.
+function sweepPoly(g,P,ox,oy){const n=P.length;let s=0;
+  for(let i=0;i<n;i++){let a=P[i],b=P[(i+1)%n];s+=a[0]*b[1]-b[0]*a[1];if((b[0]-a[0])*oy-(b[1]-a[1])*ox<0){const q=a;a=b;b=q;}
+    g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(b[0]+ox,b[1]+oy);g.lineTo(a[0]+ox,a[1]+oy);g.closePath();}
+  for(let i=0;i<n;i++){const p=P[s>=0?i:n-1-i];i?g.lineTo(p[0]+ox,p[1]+oy):g.moveTo(p[0]+ox,p[1]+oy);}g.closePath();}
+// высота дома в px мира: из этажности (hgt в buildings.js — .3 + 0,11 на этаж), ~3,2 м на этаж
+const bldHeight=b=>b.hpx??=Math.max(1,(b.hgt-.3)/.11)*3.2*PXM;
+// Слой теней: дома, деревья, эстакада метро и её опоры рисуются одним цветом в отдельный холст в половинном разрешении
+// (края выходят мягкими), а затем мир умножается на него — тени не темнеют там, где перекрываются. Вызывается из draw()
+// после машин и людей (они тоже оказываются в тени домов), но до деревьев, эстакады и крыш (они выше теней).
+const scv=document.createElement('canvas'),sctx=scv.getContext('2d');
+function drawSunShadows(L,Rr,Tp,B,TV){
+  updateSun();if(SUN.k<=0)return;
+  const m=ctx.getTransform(),W=cv.width,Hh=cv.height,lw=Math.ceil(W*LS),lh=Math.ceil(Hh*LS),g=sctx,C=DAYTIME.sun.col,k=SUN.k;
+  if(scv.width!==lw||scv.height!==lh){scv.width=lw;scv.height=lh;}
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';g.fillRect(0,0,lw,lh);
+  g.setTransform(m.a*LS,m.b*LS,m.c*LS,m.d*LS,m.e*LS,m.f*LS);
+  const col=`rgb(${C.map(v=>Math.round(255-(255-v)*k)).join(',')})`;g.fillStyle=col;g.strokeStyle=col;
+  // дома: прямоугольник обзора, расширенный против солнца на самую длинную тень
+  g.beginPath();
+  for(const b of buildings){if(!b.pts||b.gone)continue;const H=bldHeight(b),ox=SUN.x*H,oy=SUN.y*H,r=b.rad;
+    if(Math.max(b.cx,b.cx+ox)+r<L||Math.min(b.cx,b.cx+ox)-r>Rr||Math.max(b.cy,b.cy+oy)+r<Tp||Math.min(b.cy,b.cy+oy)-r>B)continue;
+    sweepPoly(g,b.pts,ox,oy);}
+  g.fill('nonzero');
+  // деревья: эллипс от подножия вдоль солнца — крона плюс ствол под ней, не отрываясь от дерева
+  const ang=Math.atan2(SUN.dy,SUN.dx),ca=Math.cos(ang),sa=Math.sin(ang);
+  g.beginPath();
+  for(const t of TV){if(t.broken)continue;const d=t.r*1.3*SUN.len,cx=t.x+ca*d*.55,cy=t.y+sa*d*.55,rx=d*.45+t.r*.95;
+    if(cx+rx<L||cx-rx>Rr||cy+rx<Tp||cy-rx>B)continue;
+    g.moveTo(cx+ca*rx,cy+sa*rx);g.ellipse(cx,cy,rx,t.r*.9,ang,0,2*PI);}
+  g.fill();
+  metroSunShadow(g,L,Rr,Tp,B);
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='multiply';ctx.drawImage(scv,0,0,W,Hh);ctx.restore();
+}
+
 // ---------- ИСТОЧНИКИ СВЕТА ----------
 // Свет копится в списке lights за кадр и сжигается в drawLighting(). Два способа добавить свет:
 //  1) прямо во время рисования: addLight(x, y, радиус, [r,g,b], яркость, направление, полуугол) — как фары в carNightLights;

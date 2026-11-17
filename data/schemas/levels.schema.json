@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gorodok.local/data/schemas/levels.schema.json",
+  "title": "Уровни: настилы на высоте и переходы между ними (data/levels.json, код — js/world/levels.js, план — js/LEVELS.md)",
+  "type": "object",
+  "required": ["join_m", "ramp_entry_m", "edge_sight_m", "ramp_speed_mps"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "join_m": { "type": "number", "exclusiveMinimum": 0, "description": "Стык уровней, м: с настила на переход (и обратно, и с земли) переходишь, если высоты на стыке различаются не больше этого" },
+    "ramp_entry_m": { "type": "number", "exclusiveMinimum": 0, "description": "Длина торца перехода, м: с земли на лестницу или эскалатор ступаешь только в пределах этой длины от конца" },
+    "edge_sight_m": { "type": "number", "minimum": 0, "description": "На будущее (выстрелы по уровням): человек на настиле виден снизу, если стоит ближе этого к открытому краю, м" },
+    "ramp_speed_mps": { "type": "number", "exclusiveMinimum": 0, "description": "На будущее (лестницы-ассеты): скорость эскалатора по умолчанию, м/с" }
+  },
+  "additionalProperties": false
+}

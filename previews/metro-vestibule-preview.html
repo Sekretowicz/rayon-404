@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Район 404 — вестибюль метро</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  body{margin:0;background:#15171b;color:#ddd;font:14px system-ui,sans-serif}
+  header{padding:12px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  button{background:#2a2e36;color:#eee;border:1px solid #444;border-radius:6px;padding:6px 12px;cursor:pointer}
+  button.on{background:#3b5bdb;border-color:#5c7cfa}
+  canvas{display:block;margin:0 auto;max-width:100%}
+  .note{opacity:.65;padding:0 16px 14px;max-width:1100px;margin:0 auto;line-height:1.45}
+</style></head><body>
+<header>
+  <b>Вестибюль метро — стандартный</b>
+  <button id="bRoof" class="on">Крыша</button>
+  <button id="bDeck" class="on">Эстакада</button>
+  <button id="bOsm">Контуры OSM</button>
+  <button id="bPeople" class="on">Пассажиры</button>
+  <button id="bNight">Ночь</button>
+  <button id="bZoom">Крупнее</button>
+</header>
+<canvas id="cv" width="1100" height="560"></canvas>
+<div class="note">
+  Один шаблон на все пять вестибюлей Бутовской линии. Справа — скошенный торец со входом, слева — ровный торец, за ним
+  платформа на эстакаде. Внутри: вход → автоматы, касса, киоск → турникеты во всю ширину → эскалаторы вверх и вниз с лестницей
+  посередине, по бокам — служебные помещения → проём в ровной стене на платформу. «Контуры OSM» — настоящие здания станций, совмещённые по ровному торцу.
+  Все размеры — в объекте <code>VEST</code> ниже (метры карты), его потом можно перенести в <code>data/metro.json</code>.
+</div>
+<script>
+// ===== хелперы как в игре (js/core.js) =====
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),PI=Math.PI;
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+let time=0;
+
+// ===== ШАБЛОН ВЕСТИБЮЛЯ (метры карты; потом — data/metro.json › vestibule) =====
+// Оси шаблона: u — вдоль линии метро, 0 — ровный торец (к платформе), L — скошенный торец (вход); v — поперёк, 0 — ось линии.
+// Эскалаторы: вверх — справа по ходу к платформе (v < 0 при взгляде от входа… здесь: lane +1), вниз — слева.
+const VEST={
+  L:57,W:20,                 // длина и ширина (средние по пяти зданиям: 57.6 × 20.7)
+  cham:[8,6],                // скос углов у входного торца: [вдоль, поперёк]
+  wall:.6,                   // толщина стен
+  door:8,                    // ширина входного проёма в скошенном торце
+  esc:{top:1.2,bot:19,lane:2.2,stair:2},   // эскалаторы: от u=top (верх, у ровного торца) до u=bot (низ); лента; лестница между лентами
+  landing:2.5,               // площадка у низа эскалатора
+  rooms:{u:[0,21]},          // служебные помещения по бокам от эскалаторов (от ровного торца до u)
+  turn:{u:30,pitch:1.15,wide:2.2},          // линия турникетов во всю ширину: где, шаг, широкий проход (для багажа и колясок) у стены
+  machines:{u:[32.5,43],n:6},// автоматы вдоль обеих стен свободной зоны
+  island:{u:[35,42]},        // островок автоматов посередине, спина к спине
+  kassa:{u:[44,48.8],d:2.6,win:3},         // касса у стены (v > 0), окон
+  cols:[[24.5,-5.5],[24.5,5.5],[40,-5.5],[40,5.5]],   // колонны
+  h:8,                       // высота платформы (эстакады) над землёй
+  colors:{roof:'#b9c0c6',roofEdge:'#8a939b',wall:'#56616c',floor:'#cfc9bc',tile:'rgba(110,100,85,.22)',line:'#8fb3e8',room:'#9aa0a6'}
+};
+// ширина блока эскалаторов (две ленты и лестница) — она же проём на платформу и ширина платформы
+const escBlock=V=>2*V.esc.lane+V.esc.stair;
+
+// контур: ровный торец слева (u=0), скос у входа справа
+function vestOutline(V=VEST){const{L,W}=V,[cu,cv_]=V.cham;return[[0,-W/2],[L-cu,-W/2],[L,-W/2+cv_],[L,W/2-cv_],[L-cu,W/2],[0,W/2]];}
+
+// ===== настоящие здания станций из OSM (метры; tools/mapq.py), совмещены: ровный торец при u=0, вход справа, по центру поперёк =====
+const OSM={"Скобелевская (В)": [[41.5, 10.9], [52.5, 4.5], [56.3, -0.8], [54.6, -2.2], [56.8, -9.2], [51.2, -10.8], [40.1, -10.7], [40.2, -9.6], [27.9, -9.3], [27.7, -10.9], [24.1, -10.6], [23.9, -9.2], [0.0, -8.6], [0.6, 10.9], [41.1, 9.6]],
+"Скобелевская (З)": [[42.3, 10.9], [41.6, 9.7], [0.3, 10.9], [0.0, -8.6], [40.9, -9.4], [41.8, -10.9], [51.5, -10.9], [57.4, -9.3], [55.4, -2.4], [57.4, -1.3], [48.4, 8.3]],
+"Бульвар Ушакова": [[51.8, 9.2], [51.8, 5.5], [54.8, 5.0], [55.9, 4.3], [57.2, 2.5], [57.6, -3.1], [55.3, -9.1], [0.0, -9.2], [0.0, -4.7], [5.1, -4.7], [5.2, 4.8], [0.1, 4.8], [0.2, 9.2]],
+"Горчакова": [[0.2, 9.0], [0.0, -9.9], [58.9, -9.9], [56.9, -3.2], [58.7, -1.6], [55.5, 2.6], [44.4, 9.9], [42.9, 8.8]],
+"Бунинская аллея": [[0.2, -2.2], [0.0, -8.6], [50.2, -9.5], [50.6, -10.9], [62.9, -10.4], [66.9, -8.8], [64.5, -2.6], [66.7, -1.3], [61.8, 4.9], [57.1, 8.3], [51.6, 10.9], [51.0, 9.7], [0.5, 10.9]]};
+
+// ===== РИСОВАНИЕ (переносится в js/metro.js) =====
+// Всё — в осях шаблона: вызывающий ставит transform так, что (u, v) в метрах → экран.
+function drawVestFloor(V,night){const P=vestOutline(V),C=V.colors,in_=V.W/2-V.wall,eb=escBlock(V)/2;
+  const box=(u0,v0,u1,v1,col)=>{ctx.fillStyle=col;ctx.fillRect(Math.min(u0,u1),Math.min(v0,v1),Math.abs(u1-u0),Math.abs(v1-v0));};
+  const txt=(t,u,v,sz,col,rot)=>{ctx.save();ctx.translate(u,v);if(rot)ctx.rotate(rot);ctx.fillStyle=col;ctx.font='bold '+sz+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,0,0);ctx.restore();};
+  ctx.fillStyle=C.floor;poly(P);ctx.fill();
+  ctx.save();poly(P);ctx.clip();ctx.strokeStyle=C.tile;ctx.lineWidth=.05;ctx.beginPath();
+  for(let u=0;u<=V.L;u+=2){ctx.moveTo(u,-V.W);ctx.lineTo(u,V.W);}for(let v=-V.W;v<=V.W;v+=2){ctx.moveTo(0,v);ctx.lineTo(V.L,v);}ctx.stroke();
+  ctx.fillStyle='rgba(60,55,50,.16)';ctx.fillRect(V.esc.bot,-eb,V.turn.u-V.esc.bot,2*eb);          // гранитная дорожка к эскалаторам
+  ctx.fillStyle=C.line;ctx.globalAlpha=.55;ctx.fillRect(V.rooms.u[1],-in_,V.L-V.cham[0]-V.rooms.u[1],.35);ctx.fillRect(V.rooms.u[1],in_-.35,V.L-V.cham[0]-V.rooms.u[1],.35);ctx.globalAlpha=1;
+  ctx.restore();
+  // служебные помещения по бокам от эскалаторов: стены, двери, подписи
+  for(const s of[-1,1]){const v0=s*(eb+.3),v1=s*in_,[u0,u1]=V.rooms.u;box(u0,v0,u1,v1,C.room);
+    ctx.strokeStyle=C.wall;ctx.lineWidth=.3;ctx.strokeRect(u0,Math.min(v0,v1),u1-u0,Math.abs(v1-v0));
+    for(const um of[7,14])box(um-.1,v0,um+.1,v1,C.wall);                                               // перегородки
+    box(u1-.05,s*(eb+1.2),u1+.05,s*(eb+2.4),'#e8bf2e');                                               // дверь в зал
+    txt(s>0?'ДЕЖУРНЫЙ':'СЛУЖЕБНОЕ',u1-3.5,(v0+v1)/2,.85,'rgba(40,46,52,.75)');
+    txt(s>0?'ВЕНТКАМЕРА':'ЭЛЕКТРОЩИТОВАЯ',10.5,(v0+v1)/2,.7,'rgba(40,46,52,.6)');txt(s>0?'КЛАДОВАЯ':'ТУАЛЕТ',3.5,(v0+v1)/2,.7,'rgba(40,46,52,.6)');}
+  // платная зона: скамейки у стен служебок, урны, табло «Выход к поездам»
+  for(const s of[-1,1]){box(V.rooms.u[1]+.6,s*(in_-.2),V.turn.u-1.5,s*(in_-.9),'#7a5a3a');box(V.turn.u-1.2,s*(in_-.2),V.turn.u-.6,s*(in_-.8),'#4b5258');}
+  box(V.esc.bot+V.landing+1,-.6,V.esc.bot+V.landing+1.6,.6,'#1d252d');txt('ПОЕЗДА',V.esc.bot+V.landing+1.3,0,.42,'#ffd23a',-PI/2);
+  // турникеты во всю ширину: стойки, стрелки (зелёные — вход, красные — выход), широкий проход у стены (v < 0)
+  {const T=V.turn,u=T.u,v0=-in_+T.wide,n=Math.floor((in_-v0)/T.pitch);
+    box(u-.15,-in_,u+.15,v0-.1,'#6d7680');box(u-.7,v0-.2,u+.7,v0,'#3b434a');                        // широкий проход: створка
+    ctx.fillStyle='#3b434a';for(let i=0;i<=n;i++){const v=v0+i*T.pitch;ctx.fillRect(u-.8,v-.12,1.6,.24);}
+    for(let i=0;i<n;i++){const v=v0+(i+.5)*T.pitch,inn=i%4!==3;ctx.fillStyle=inn?'#47e07a':'#e04848';ctx.beginPath();
+      if(inn){ctx.moveTo(u-.55,v);ctx.lineTo(u-.2,v-.22);ctx.lineTo(u-.2,v+.22);}else{ctx.moveTo(u+.55,v);ctx.lineTo(u+.2,v-.22);ctx.lineTo(u+.2,v+.22);}ctx.fill();
+      ctx.fillStyle='#d8dde1';ctx.fillRect(u+.45,v-.18,.25,.36);}                                      // считыватель карты
+    box(u-.15,v0+n*T.pitch,u+.15,in_,'#6d7680');}
+  // свободная зона: автоматы вдоль стен, островок автоматов, касса, киоск, кофе, справочная, схема
+  const mach=(u,v,face)=>{box(u-.55,v-.45,u+.55,v+.45,'#2e5f9e');box(u-.35,v+face*.25-.1,u+.35,v+face*.25+.1,'#a8e1ff');};
+  {const[m0,m1]=V.machines.u;for(const s of[-1,1])for(let i=0;i<V.machines.n;i++){const u=m0+(m1-m0)*(i+.5)/V.machines.n;mach(u,s*(in_-.5),-s);}}
+  {const[i0,i1]=V.island.u;box(i0-.2,-1.1,i1+.2,1.1,'#5d6870');for(let u=i0+.6;u<i1;u+=1.3){mach(u,-.5,-1);mach(u,.5,1);}}
+  {const[k0,k1]=V.kassa.u,v1=in_,v0=v1-V.kassa.d;box(k0,v0,k1,v1,'#7d5a3c');box(k0,v0,k1,v0+.25,'rgba(160,210,240,.85)');
+    for(let i=1;i<V.kassa.win;i++)box(k0+(k1-k0)*i/V.kassa.win-.05,v0,k0+(k1-k0)*i/V.kassa.win+.05,v0+.6,'#5a3f27');txt('КАССА',(k0+k1)/2,v0+1.4,.8,'#fff');}
+  box(45.4,-in_,48.8,-in_+2.4,'#c94f3d');box(45.4,-in_+2.15,48.8,-in_+2.4,'rgba(255,255,255,.6)');txt('ПРЕССА',47.1,-in_+1.1,.7,'#fff');      // киоск
+  box(43.6,-in_,45,-in_+.9,'#5a3a25');txt('☕',44.3,-in_+.45,.6,'#fff');                                                               // кофе
+  box(54.3,-1.2,55.5,1.2,'#26303a');box(54.35,-1.1,55.45,1.1,'rgba(143,179,232,.9)');txt('СХЕМА',54.9,0,.55,'#1d2630',-PI/2);         // схема линии
+  {ctx.fillStyle='#3a6ea5';ctx.beginPath();ctx.arc(51,-3.6,1.1,0,7);ctx.fill();txt('i',51,-3.6,1.2,'#fff');}                                  // справочная
+  // колонны
+  for(const[u,v]of V.cols){ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.arc(u+.2,v+.25,.62,0,7);ctx.fill();ctx.fillStyle='#e8e4dc';ctx.beginPath();ctx.arc(u,v,.6,0,7);ctx.fill();ctx.strokeStyle='#9a958c';ctx.lineWidth=.08;ctx.stroke();}
+  // площадка у низа эскалатора — рифлёная
+  box(V.esc.bot,-eb-.25,V.esc.bot+V.landing,eb+.25,'#b0b6bb');
+  if(night){const g=ctx.createRadialGradient(V.L*.5,0,1,V.L*.5,0,V.L*.6);g.addColorStop(0,'rgba(255,240,200,.25)');g.addColorStop(1,'rgba(255,240,200,0)');ctx.fillStyle=g;poly(P);ctx.fill();}
+}
+// эскалаторы: две ленты (вверх — v>0, вниз — v<0), поручни, бегущие ступени; поднимаются от bot к top
+function drawEscalators(V,lift){const E=V.esc,w=E.lane,st=E.stair/2,N=12;
+  const band=(v0,v1,c1,c2)=>{for(let i=0;i<N;i++){const k0=i/N,k1=(i+1)/N,u0=E.bot+(E.top-E.bot)*k0,u1=E.bot+(E.top-E.bot)*k1;
+    const A=lift(u0,v0,k0*V.h),B=lift(u1,v0,k1*V.h),C=lift(u1,v1,k1*V.h),D=lift(u0,v1,k0*V.h);ctx.fillStyle=c1;quad4(A,B,C,D);ctx.fill();
+    if(c2){const a=lift(u0,v0+.15,k0*V.h),b=lift(u1,v0+.15,k1*V.h),c=lift(u1,v1-.15,k1*V.h),d=lift(u0,v1-.15,k0*V.h);ctx.fillStyle=c2;quad4(a,b,c,d);ctx.fill();}}};
+  // лестница посередине — ступени без движения
+  band(-st,st,'#7d7f80','#a9a6a0');{const run=E.bot-E.top;ctx.strokeStyle='rgba(60,60,60,.6)';ctx.lineWidth=.06;ctx.beginPath();
+    for(let q=0;q<run;q+=.5){const k=q/run,u=E.bot+(E.top-E.bot)*k,p=lift(u,-st+.1,k*V.h),r=lift(u,st-.1,k*V.h);ctx.moveTo(p[0],p[1]);ctx.lineTo(r[0],r[1]);}ctx.stroke();}
+  for(const s of[1,-1]){const v0=s>0?st:-st-w,v1=s>0?st+w:-st;
+    band(v0-.12,v1+.12,'#4c555d','#8a939a');
+    // ступени бегут: вверх (s>0) — к top, вниз — к bot
+    const run=E.bot-E.top,sp=.42,off=(time*1.1)%sp;ctx.strokeStyle='rgba(40,46,52,.8)';ctx.lineWidth=.07;ctx.beginPath();
+    for(let q=0;q<run;q+=sp){const k=s>0?(q+off)/run:(q+sp-off)/run;if(k>1)continue;const u=E.bot+(E.top-E.bot)*k,p=lift(u,v0+.15,k*V.h),r=lift(u,v1-.15,k*V.h);ctx.moveTo(p[0],p[1]);ctx.lineTo(r[0],r[1]);}
+    ctx.stroke();
+    {const p=lift(E.bot-.9,(v0+v1)/2,.5);ctx.fillStyle=s>0?'#47e07a':'#e04848';ctx.beginPath();ctx.moveTo(p[0]-.45*s,p[1]);ctx.lineTo(p[0]+.25*s,p[1]-.35);ctx.lineTo(p[0]+.25*s,p[1]+.35);ctx.fill();}}
+  // поручни: края блока и между лентами и лестницей
+  for(const[v,col,lw]of[[-st-w-.12,'#151515',.2],[st+w+.12,'#151515',.2],[-st,'#c0c7cd',.16],[st,'#c0c7cd',.16]]){ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();
+    for(let i=0;i<=12;i++){const k=i/12,p=lift(E.bot+(E.top-E.bot)*k,v,k*V.h+.9);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);}ctx.stroke();}}
+// стены (псевдо-3D: полосы от низа до верха со сдвигом высоты) с проёмами: вход в скосе, выход на платформу в ровном торце
+function vestWalls(V){const P=vestOutline(V),segs=[];
+  for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];
+    if(a[0]===V.L&&b[0]===V.L){const d=V.door/2;if(a[1]<-d)segs.push([a,[V.L,-d]]);if(b[1]>d)segs.push([[V.L,d],b]);continue;}   // вход
+    if(a[0]===0&&b[0]===0){const d=escBlock(V)/2;if(a[1]>d)segs.push([a,[0,d]]);if(b[1]<-d)segs.push([[0,-d],b]);continue;}             // выход на платформу
+    segs.push([a,b]);}
+  return segs;}
+function drawVestShell(V,lift,roof){const C=V.colors,segs=vestWalls(V),P=vestOutline(V);
+  // стены: внешние полосы
+  ctx.fillStyle=C.wall;for(const[a,b]of segs){const A=lift(a[0],a[1],0),B=lift(b[0],b[1],0),Cc=lift(b[0],b[1],5),D=lift(a[0],a[1],5);quad4(A,B,Cc,D);ctx.fill();}
+  // стеклянные двери входа (открыты, сдвинуты к краям)
+  {const d=V.door/2;ctx.fillStyle='rgba(150,200,235,.75)';for(const s of[-1,1]){const A=lift(V.L-.1,s*d,0),B=lift(V.L-.1,s*(d-1.2),0),Cc=lift(V.L+.15,s*(d-1.2),0),D=lift(V.L+.15,s*d,0);quad4(A,B,Cc,D);ctx.fill();}}
+  // верх стен
+  ctx.strokeStyle=C.roofEdge;ctx.lineWidth=V.wall*1.6;ctx.lineCap='round';ctx.beginPath();for(const[a,b]of segs){const A=lift(a[0],a[1],5),B=lift(b[0],b[1],5);ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);}ctx.stroke();ctx.lineCap='butt';
+  if(roof>0){ctx.globalAlpha=roof;ctx.fillStyle=C.roof;ctx.beginPath();P.forEach((p,i)=>{const q=lift(p[0],p[1],5);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,.12)';ctx.lineWidth=.12;ctx.save();ctx.clip();ctx.beginPath();for(let u=0;u<V.L;u+=1.4){const a=lift(u,-V.W,5),b=lift(u,V.W,5);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);}ctx.stroke();ctx.restore();   // профнастил
+    // световой фонарь вдоль оси и козырёк над входом
+    {const a=lift(6,-1.6,5.05),b=lift(V.L-12,-1.6,5.05),c=lift(V.L-12,1.6,5.05),d=lift(6,1.6,5.05);ctx.fillStyle='rgba(170,200,220,.65)';quad4(a,b,c,d);ctx.fill();}
+    {const a=lift(V.L,-V.door/2-1,5.1),b=lift(V.L+2.2,-V.door/2-1,5.1),c=lift(V.L+2.2,V.door/2+1,5.1),d=lift(V.L,V.door/2+1,5.1);ctx.fillStyle='#e3e9ee';quad4(a,b,c,d);ctx.fill();
+      ctx.fillStyle=C.line;const e=lift(V.L+1.9,-V.door/2-1,5.1),f=lift(V.L+2.2,-V.door/2-1,5.1),g=lift(V.L+2.2,V.door/2+1,5.1),h=lift(V.L+1.9,V.door/2+1,5.1);quad4(e,f,g,h);ctx.fill();}
+    const m=lift(V.L-5,0,5.1);badge(m[0],m[1],1.6);
+    ctx.globalAlpha=1;}}
+function badge(x,y,r){ctx.fillStyle='#d9232e';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='900 '+(r*1.3)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('M',x,y+r*.08);ctx.textBaseline='alphabetic';}
+function poly(P){ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();}
+function quad4(A,B,C,D){ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.lineTo(C[0],C[1]);ctx.lineTo(D[0],D[1]);ctx.closePath();}
+
+// ===== витрина =====
+let roofOn=true,deckOn=true,osmOn=false,peopleOn=true,night=false,zoom=1;
+const CAM={u:24,v:0},PXM=15;   // как в игре: 15 px на метр карты; камера — где «смотрит» псевдо-3D
+const K=h=>.075*(.3+h*.11/2.8);  // параллакс высоты h метров — та же формула, что у домов и метро в игре
+let SC=1,OX=0,OY=0;
+function lift(u,v,h){const k=K(h);return[u+(u-CAM.u)*k,v+(v-CAM.v)*k];}
+// пассажиры: идут от входа к эскалатору и наверх, и обратно
+const ppl=[];function spawn(){const V=VEST,up=Math.random()<.6,lane=(up?1:-1)*(V.esc.stair/2+V.esc.lane/2),in_=V.W/2-V.wall,v0=-in_+V.turn.wide,
+    tv=v0+V.turn.pitch*(.5+Math.floor(Math.random()*Math.floor((in_-v0)/V.turn.pitch)));
+  const path=up?[[V.L+4,(Math.random()-.5)*4,0],[V.L-3,(Math.random()-.5)*5,0],[V.turn.u+1,tv,0],[V.turn.u-1,tv,0],[V.esc.bot+V.landing,lane,0],[V.esc.bot,lane,0],[V.esc.top,lane,V.h],[-6,(Math.random()-.5)*2,V.h]]
+                :[[-6,(Math.random()-.5)*2,V.h],[V.esc.top,lane,V.h],[V.esc.bot,lane,0],[V.esc.bot+V.landing,lane,0],[V.turn.u-1,tv,0],[V.turn.u+1,tv,0],[V.L-3,(Math.random()-.5)*5,0],[V.L+4,(Math.random()-.5)*4,0]];
+  ppl.push({path,i:0,f:0,c:['#d23c3c','#2f6fd6','#e8b923','#2fa35a','#8e44ad','#e67e22','#dfe6ea'][Math.random()*7|0],w:1.1+Math.random()*.4});}
+function stepPeople(dt){for(let i=ppl.length-1;i>=0;i--){const o=ppl[i];let a=o.path[o.i],b=o.path[o.i+1];const L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,sp=a[2]!==b[2]?1.1:o.w;
+  o.f+=sp*dt/L;if(o.f>=1){o.f=0;o.i++;if(o.i>=o.path.length-1){ppl.splice(i,1);continue;}a=o.path[o.i];b=o.path[o.i+1];}
+  o.u=a[0]+(b[0]-a[0])*o.f;o.v=a[1]+(b[1]-a[1])*o.f;o.h=a[2]+(b[2]-a[2])*o.f;o.a=Math.atan2(b[1]-a[1],b[0]-a[0]);}}
+function drawPerson(o){const p=lift(o.u,o.v,o.h+1.2);ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(o.a);ctx.fillStyle=o.c;ctx.beginPath();ctx.ellipse(0,0,.32,.5,0,0,7);ctx.fill();ctx.fillStyle='#c68642';ctx.beginPath();ctx.arc(.05,0,.2,0,7);ctx.fill();ctx.restore();}
+// эстакада: пути и платформа слева от ровного торца, пути проходят над крышей дальше
+function drawDeck(alpha){ctx.globalAlpha=alpha;const h=VEST.h,pw=escBlock(VEST),tc=pw/2+2.1,dw=2*tc+3.4;   // пути — на одном расстоянии по всей линии, платформа между ними
+  const band=(u0,u1,v0,v1,z,col)=>{const A=lift(u0,v0,z),B=lift(u1,v0,z),C=lift(u1,v1,z),D=lift(u0,v1,z);ctx.fillStyle=col;quad4(A,B,C,D);ctx.fill();};
+  band(-60,VEST.L+20,-dw/2,dw/2,h-.8,'#5b5f64');band(-60,VEST.L+20,-dw/2,dw/2,h,'#8e9296');
+  band(-48,0,-pw/2-.2,pw/2+.2,h,'#cfccc4');band(-48,0,-pw/2,-pw/2+.25,h+.01,'#e8bf2e');band(-48,0,pw/2-.25,pw/2,h+.01,'#e8bf2e');   // платформа
+  for(const s of[-1,1]){const c=s*tc;band(-60,VEST.L+20,c-1.4,c+1.4,h+.02,'#6a625a');band(-60,VEST.L+20,c-.75,c-.6,h+.03,'#c4c9ce');band(-60,VEST.L+20,c+.6,c+.75,h+.03,'#c4c9ce');}
+  band(-44,-3,-pw/2-.5,pw/2+.5,h+4.5,'rgba(206,222,236,.6)');   // навес платформы
+  ctx.globalAlpha=1;}
+function frame(){time+=1/60;if(peopleOn&&Math.random()<.04&&ppl.length<14)spawn();stepPeople(1/60);
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=night?'#1a2033':'#4a5444';ctx.fillRect(0,0,cv.width,cv.height);
+  SC=PXM*zoom;OX=cv.width/2-CAM.u*SC;OY=cv.height/2;ctx.setTransform(SC,0,0,SC,OX,OY);
+  // земля: дорожка к входу
+  ctx.fillStyle=night?'#2b2f3a':'#8f989f';ctx.fillRect(VEST.L,-VEST.door/2-1,6,VEST.door+2);
+  if(roofOn<1||!roofOn){drawVestFloor(VEST,night);}
+  if(osmOn){const cols=['#ff5a5a','#4d8dff','#2fe07a','#ffb02e','#d36bff'];let i=0;
+    for(const P of Object.values(OSM)){ctx.strokeStyle=cols[i++];ctx.lineWidth=.18;poly(P);ctx.stroke();}}
+  for(const o of ppl)if(o.h<.01)drawPerson(o);
+  drawEscalators(VEST,lift);
+  for(const o of ppl)if(o.h>=.01&&o.h<VEST.h-.01)drawPerson(o);
+  drawVestShell(VEST,lift,roofOn?1:0);
+  if(osmOn&&roofOn){const cols=['#ff5a5a','#4d8dff','#2fe07a','#ffb02e','#d36bff'];let i=0;
+    for(const P of Object.values(OSM)){ctx.strokeStyle=cols[i++];ctx.lineWidth=.18;poly(P);ctx.stroke();}}
+  if(deckOn)drawDeck(roofOn?1:.35);
+  for(const o of ppl)if(o.h>=VEST.h-.01)drawPerson(o);
+  if(night){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba(20,25,50,.35)';ctx.fillRect(0,0,cv.width,cv.height);}
+  // подписи
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.font='12px system-ui';ctx.textAlign='left';
+  ctx.fillText(VEST.L+' × '+VEST.W+' м  ·  эскалаторы '+(VEST.esc.bot-VEST.esc.top).toFixed(0)+' м, подъём '+VEST.h+' м',12,cv.height-12);
+  if(osmOn){let i=0;const cols=['#ff5a5a','#4d8dff','#2fe07a','#ffb02e','#d36bff'];for(const n of Object.keys(OSM)){ctx.fillStyle=cols[i];ctx.fillText('— '+n,12,18+i*16);i++;}}
+  requestAnimationFrame(frame);}
+const tg=(id,f)=>{const b=document.getElementById(id);b.onclick=()=>{b.classList.toggle('on',f());};};
+tg('bRoof',()=>roofOn=!roofOn);tg('bDeck',()=>deckOn=!deckOn);tg('bOsm',()=>osmOn=!osmOn);tg('bPeople',()=>{peopleOn=!peopleOn;if(!peopleOn)ppl.length=0;return peopleOn;});
+tg('bNight',()=>night=!night);tg('bZoom',()=>{zoom=zoom===1?1.6:1;return zoom!==1;});
+for(let i=0;i<300;i++){if(Math.random()<.04&&ppl.length<14)spawn();stepPeople(1/60);}
+frame();
+</script>
+</body></html>

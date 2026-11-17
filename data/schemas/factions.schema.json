@@ -11,7 +11,7 @@
       "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
       "additionalProperties": {
         "type": "object",
-        "required": ["color", "vehicle", "outfits", "crew", "bail_at_health", "car_spawn_chance", "shooter"],
+        "required": ["color", "vehicle", "outfits", "crew", "bail_at_health", "car_spawn_chance", "morale", "street_group", "shooter"],
         "properties": {
           "color": { "$ref": "common.schema.json#/$defs/color", "description": "Цвет сообщений о банде" },
           "vehicle": { "$ref": "common.schema.json#/$defs/id", "description": "id машины из vehicles.json" },
@@ -25,6 +25,17 @@
           },
           "bail_at_health": { "$ref": "common.schema.json#/$defs/chance", "description": "Выскакивают, когда прочность машины ниже этой доли" },
           "car_spawn_chance": { "$ref": "common.schema.json#/$defs/chance", "description": "Шанс за тик выпустить машину банды в город" },
+          "morale": { "$ref": "common.schema.json#/$defs/morale" },
+          "street_group": {
+            "type": "object", "required": ["size", "hassle_radius", "hassle_time"],
+            "description": "Банда на тротуаре (traffic.json › street_gangs) появляется кучкой и болтает между собой",
+            "properties": {
+              "size": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 2, "maxItems": 2, "description": "[от, до] человек в кучке" },
+              "hassle_radius": { "type": "number", "minimum": 0, "description": "Игрок пешком ближе этого (px до K) — замолкают и смотрят на него" },
+              "hassle_time": { "type": "number", "minimum": 0, "description": "Через столько секунд — «Чё надо?», ещё столько же — злятся" }
+            },
+            "additionalProperties": false
+          },
           "shooter": { "allOf": [{ "$ref": "common.schema.json#/$defs/shooter" }, { "required": ["calm_distance", "alert_radius"] }] }
         },
         "additionalProperties": false
@@ -32,7 +43,7 @@
     },
     "bandits": {
       "type": "object", "description": "Бандиты из полицейского патруля (Tab)",
-      "required": ["crew_per_car", "max_cars", "return_to_car_time", "vehicles", "shooter"],
+      "required": ["crew_per_car", "max_cars", "return_to_car_time", "vehicles", "morale", "shooter"],
       "properties": {
         "crew_per_car": { "type": "integer", "minimum": 1 },
         "max_cars": { "type": "integer", "minimum": 1 },
@@ -52,6 +63,7 @@
             "additionalProperties": false
           }
         },
+        "morale": { "$ref": "common.schema.json#/$defs/morale" },
         "shooter": { "$ref": "common.schema.json#/$defs/shooter" }
       },
       "additionalProperties": false

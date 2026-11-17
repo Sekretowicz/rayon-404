@@ -20,7 +20,20 @@
         "voices": { "type": "integer", "minimum": 1, "description": "Сколько моторов звучит одновременно (вместе с машиной игрока)" },
         "range_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальше этого чужой мотор не слышно, м" },
         "volume": { "type": "number", "minimum": 0, "description": "Общая громкость моторов" },
-        "traffic_volume": { "type": "number", "minimum": 0, "description": "Чужие машины относительно своей" }
+        "traffic_volume": { "type": "number", "minimum": 0, "description": "Чужие машины относительно своей" },
+        "reverse_beep": {
+          "type": "object", "description": "«Пик-пик» задним ходом у машин с reverse_beep (js/engine.js): пищит, пока включена задняя и машина катится назад",
+          "required": ["hz", "on_s", "off_s", "volume", "voices", "range_m"],
+          "properties": {
+            "hz": { "type": "number", "exclusiveMinimum": 0, "description": "Высота писка, Гц" },
+            "on_s": { "type": "number", "exclusiveMinimum": 0, "description": "Длина писка, с" },
+            "off_s": { "type": "number", "exclusiveMinimum": 0, "description": "Пауза между писками, с" },
+            "volume": { "type": "number", "minimum": 0, "description": "Громкость (внутри общей громкости моторов)" },
+            "voices": { "type": "integer", "minimum": 1, "description": "Сколько машин пищит одновременно (ближайшие)" },
+            "range_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальше этого писк не слышно, м" }
+          },
+          "additionalProperties": false
+        }
       },
       "additionalProperties": false
     },
@@ -81,6 +94,19 @@
         "sink_fraction": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Доля корпуса над водой (по 9 точкам: углы, середины сторон, центр), с которой машина начинает тонуть: игрока выкидывает, сесть нельзя" },
         "sink_shore_m": { "type": "number", "minimum": 0, "description": "Мелководье: ближе этого к берегу (м, от центра машины) машина вязнет, но не тонет — речку уже 2× этого можно переехать вброд" },
         "sink_time_s": { "type": "number", "exclusiveMinimum": 0, "description": "За сколько секунд машина уходит под воду и исчезает" }
+      },
+      "additionalProperties": false
+    },
+    "lane_assist": {
+      "type": "object", "description": "Выравнивание по улице (держишь R в машине): если курс отличается от направления дороги не больше max_angle_deg, руль сам доводит машину параллельно улице; A/D перебивают",
+      "required": ["max_angle_deg", "road_margin_m", "min_speed_kmh", "lookahead_m", "lookahead_s", "ease"],
+      "properties": {
+        "max_angle_deg": { "type": "number", "exclusiveMinimum": 0, "maximum": 90, "description": "Наибольшее отклонение от улицы (градусы), при котором выравнивание срабатывает" },
+        "road_margin_m": { "type": "number", "minimum": 0, "description": "Насколько центр машины может выйти за край проезжей части (м) — всё ещё «на улице»" },
+        "min_speed_kmh": { "type": "number", "minimum": 0, "description": "Медленнее — не выравнивает" },
+        "lookahead_m": { "type": "number", "exclusiveMinimum": 0, "description": "Руль целится в точку улицы впереди: базовое расстояние до неё (м); больше — плавнее на дугах, но срезает их" },
+        "lookahead_s": { "type": "number", "minimum": 0, "description": "Добавка к lookahead_m: столько секунд пути на текущей скорости" },
+        "ease": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Какую долю оставшегося угла руль стремится убрать за кадр (меньше — мягче, без перелёта); руль при этом не быстрее, чем от клавиш" }
       },
       "additionalProperties": false
     },
@@ -154,6 +180,7 @@
           "additionalProperties": false
         },
         "fire_only_damage": { "type": "boolean", "description": "Урон только от огня (очаги пожара); пули, взрывы и удары не берут (танк)" },
+        "reverse_beep": { "type": "boolean", "description": "Пищит «пик-пик» задним ходом (большие машины, танк); звук — engine_sound › reverse_beep" },
         "cannon": {
           "type": "object", "description": "Пушка танка: стреляет только игрок. Башня поворачивается к курсору, ЛКМ — выстрел туда (Пробел — с автонаведением); снаряд взрывается у курсора или о первое препятствие",
           "required": ["range_m", "min_range_m", "reload_s", "shell_speed_mps", "blast_radius_m", "car_damage", "player_damage", "push", "turret_speed"],

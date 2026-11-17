@@ -28,7 +28,7 @@ const shopSpot=S=>({...sidewalkNear(S.apron[0],S.apron[1]),x:S.apron[0],y:S.apro
 const GARAGE=SHOPS.length?shopSpot(SHOPS[0]):CM?sidewalkNear(clamp(HUB.x+8000*WS,0,MW),clamp(HUB.y-6000*WS,0,MH)):sidewalkNear(MW*.82,MH*.28);
 // ворота ближайшей мастерской к точке (стрелка в розыске, миникарта)
 const garageNear=(x,y)=>{const S=nearestShop(x,y);return S?{x:S.apron[0],y:S.apron[1]}:GARAGE;};
-const player={x:HOSP.x,y:HOSP.y,a:0,hp:100,maxHp:100,fireproof:false,armor:0,maxArmor:100,car:null,punch:0,step:0,
+const player={x:HOSP.x,y:HOSP.y,z:0,lv:null,a:0,hp:100,maxHp:100,fireproof:false,armor:0,maxArmor:100,car:null,punch:0,step:0,
   gun:'fist',weapons:{},cd:0,rl:0,flash:0};          // maxHp — растёт наградой парамедика, maxArmor — патруля, fireproof — пожарного; weapons: id -> {clip, ammo}; cd — пауза до выстрела, rl — перезарядка
 // стартовый пистолет лежит на тротуаре у больницы (появляется снова, если ствола у игрока нет)
 const GUNSPOT=(()=>{const e=EDGES[HOSP.e],s=clamp(HOSP.s+UM(50),e.ta+10,e.len-e.tb-10),p=pointAt(e,s),o=HOSP.side*(e.hw+SW*.5);return{x:p[0]-p[3]*o,y:p[1]+p[2]*o};})();
@@ -52,9 +52,9 @@ const HAIR=['#1a1a1a','#3b2a20','#5a3a22','#8a5a2b','#c9a24e','#e3d3a0','#7a7a7a
 const crewLook=()=>({shirt:SHIRT[R()*SHIRT.length|0],skin:SKIN[R()*SKIN.length|0],hair:HAIR[R()*HAIR.length|0]});
 function seatCrew(c){c.drv=crewLook();
   const n=c.driver==='ai'&&!c.police?Math.min(+pickWeighted(PAX_W),c.spec.seats-1):0;c.pax=Array.from({length:n},crewLook);return c;}
-function mkPed(x,y){return{x,y,a:0,e:-1,s:0,side:1,dir:1,stk:0,hp:PEDS.health,dead:false,flee:0,fx:0,fy:0,vx:0,vy:0,step:R()*9,shirt:SHIRT[R()*SHIRT.length|0],skin:SKIN[R()*SKIN.length|0],hair:HAIR[R()*HAIR.length|0],dt:0};}
+function mkPed(x,y){return{x,y,a:0,e:-1,s:0,side:1,dir:1,stk:0,hp:PEDS.health,dead:false,flee:0,fx:0,fy:0,vx:0,vy:0,step:R()*9,shirt:SHIRT[R()*SHIRT.length|0],skin:SKIN[R()*SKIN.length|0],hair:HAIR[R()*HAIR.length|0],dt:0,z:0,lv:null,brave:R(),talkCd:2+R()*8,gest:0,punch:0};}   // z, lv — высота и опора (world/levels.js); brave — смелость (peds.json › temper), talkCd — через сколько заговорит, gest — машет руками (0…1)
 function toast(m,c='#fff',t=2.4){toastMsg=m;toastCol=c;toastT=t;}
-function addFloat(x,y,txt,col){floats.push({x,y,txt,col,life:1.3});}
+function addFloat(x,y,txt,col,sz=16,life=1.3){floats.push({x,y,txt,col,life,sz});}   // sz — размер шрифта в px мира (реплики людей — мельче)
 function puff(x,y,col,n,spd,life,r){for(let i=0;i<n;i++)parts.push({x,y,vx:(R()-.5)*spd,vy:(R()-.5)*spd,life:life*(.6+R()*.6),ml:life,col,r:r*(.6+R()*.8)});}
 // звёзды по одной: чем выше розыск, тем больше надо натворить, и после новой звезды — пауза,
 // за которую следующая не загорится (прогресс копится, но упирается в потолок текущей звезды)

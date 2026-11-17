@@ -23,7 +23,7 @@ except ImportError:
     sys.exit("Нужен пакет jsonschema: python -m pip install jsonschema")
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-FILES = ["vehicles", "weapons", "law", "factions", "peds", "traffic", "pickups", "fire", "daytime", "camera", "jobs", "metro", "objects"]
+FILES = ["vehicles", "weapons", "law", "factions", "peds", "traffic", "pickups", "fire", "daytime", "camera", "jobs", "metro", "objects", "levels"]
 
 
 def load_registry(schemas_dir):
@@ -154,6 +154,30 @@ def cross_refs(d):
     if w not in d["weapons"].get("weapons", {}):
         err.append(f"pickups.json › ammo_box: нет оружия «{w}»")
     err += object_refs(d["objects"].get("objects", {}))
+    err += scatter_refs(d["objects"])
+    return err
+
+
+def scatter_refs(doc):
+    """Правила scatter (tools/objects.py scatter) ссылаются на существующие ассеты; у area — asset или kit."""
+    err, assets = [], doc.get("objects", {})
+    for rid, r in ((doc.get("scatter") or {}).get("rules") or {}).items():
+        w = f"objects.json › scatter › rules › {rid}"
+        used = [r.get("asset")] + [k.get("asset") for k in r.get("kit", [])] + [c.get("asset") for c in r.get("with", [])]
+        for a in used:
+            if a is not None and a not in assets:
+                err.append(f"{w}: нет ассета «{a}»")
+        if r.get("place") == "area" and bool(r.get("asset")) == bool(r.get("kit")):
+            err.append(f"{w}: у area нужен ровно один из asset и kit")
+        elif r.get("place") == "yard" and (not r.get("kit") or "asset" in r):
+            err.append(f"{w}: у yard нужен kit (без asset)")
+        elif r.get("place") not in ("area", "yard") and (not r.get("asset") or "kit" in r):
+            err.append(f"{w}: нужен asset (kit — только у area и yard)")
+        for b in r.get("busy_if", []):
+            if b not in doc["scatter"]["rules"]:
+                err.append(f"{w} › busy_if: нет правила «{b}»")
+        if r.get("place") in ("path", "road") and not r.get("roads"):
+            err.append(f"{w}: у {r.get('place')} нужен roads")
     return err
 
 

@@ -49,8 +49,11 @@ canvas{display:block;width:100vw;height:100vh}
 #credit{position:fixed;left:8px;bottom:4px;font-size:10px;color:rgba(255,255,255,.55);pointer-events:none;display:none}
 </style>
 <script>
-// ?map=имя — загрузить реальную карту rayon404/maps/имя.js (CityMap v2, см. tools/citymap2js.py) вместо процедурного города
-(function(){const m=new URLSearchParams(location.search).get('map');if(m&&m!=='random'&&/^[a-z0-9_-]+$/i.test(m))document.write('<script src="maps/'+m+'.js"><\/script>');})();
+// ?map=имя — загрузить реальную карту rayon404/maps/имя.js (CityMap v2, см. tools/citymap2js.py); ?map=random — процедурный город.
+// Без ?map — карта по умолчанию (DEFAULT_MAP). MAP_ID — выбранная карта (её читают boot.js и metro.js).
+const DEFAULT_MAP='butovo';
+window.MAP_ID=(function(){let m=new URLSearchParams(location.search).get('map')||DEFAULT_MAP;if(!/^[a-z0-9_-]+$/i.test(m))m='random';
+  if(m!=='random')document.write('<script src="maps/'+m+'.js"><\/script>');return m;})();
 </script>
 </head>
 <body>

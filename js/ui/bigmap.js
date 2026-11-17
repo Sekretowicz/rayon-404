@@ -12,12 +12,18 @@ function bmClamp(){BM.z=clamp(BM.z,bmFit()*.9,bmMaxZ());BM.x=clamp(BM.x,0,BMX);B
 function buildOverview(){                          // один раз, при первом открытии: подробная картинка всего города
   const S=isCoarse()?2048:4096,c=document.createElement('canvas');c.width=c.height=S;
   const g=c.getContext('2d'),s=S/W;g.fillStyle='#22331f';g.fillRect(0,0,S,S);g.scale(s,s);drawStatic(g);
-  g.lineWidth=1/s;for(const b of buildings){g.beginPath();b.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=b.roof;g.fill();g.strokeStyle=b.edge;g.stroke();}
+  g.lineWidth=1/s;for(const b of buildings){if(b.gone)continue;g.beginPath();b.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=b.roof;g.fill();g.strokeStyle=b.edge;g.stroke();}
   BM.ov=c;BM.ovS=s;
-  // подписи улиц: для каждого названия — самый длинный участок
-  const best=new Map();for(const e of EDGES)if(e.name&&e.len>UM(120)){const o=best.get(e.name);if(!o||e.len>o.len)best.set(e.name,e);}
-  BM.labels=[...best.values()].sort((a,b)=>b.len-a.len).map(e=>{const p=pointAt(e,e.len/2);let a=Math.atan2(p[3],p[2]);if(a>PI/2)a-=PI;if(a<-PI/2)a+=PI;return{name:e.name,x:p[0],y:p[1],a,len:e.len};});
+  // подписи улиц: каждый участок делится на куски не длиннее BM_LABEL_SPAN, в середине каждого — подпись.
+  // Сначала идут средние подписи участков (rank 0), потом остальные — чтобы длинные улицы не вытесняли короткие.
+  const L=[];
+  for(const e of EDGES){if(!e.name||e.len<=UM(120))continue;
+    const n=Math.ceil(e.len/UM(BM_LABEL_SPAN)),mid=(n-1)/2;
+    for(let i=0;i<n;i++){const p=pointAt(e,(i+.5)*e.len/n);let a=Math.atan2(p[3],p[2]);if(a>PI/2)a-=PI;if(a<-PI/2)a+=PI;
+      L.push({name:e.name,x:p[0],y:p[1],a,len:e.len,rank:Math.abs(i-mid)<1?0:1});}}
+  BM.labels=L.sort((a,b)=>a.rank-b.rank||b.len-a.len);
 }
+const BM_LABEL_SPAN=400,BM_LABEL_GAP=280;          // подпись — на каждые 400 м улицы; одинаковые названия — не ближе 280 px на экране
 // тайл большой карты: дороги, рельеф и плоские крыши домов в масштабе lv
 const BMT=new Map(),bmPool=[];let bmClock=0;
 function bmTile(lv,tx,ty){
@@ -26,7 +32,7 @@ function bmTile(lv,tx,ty){
   const x0=tx*ws-2/lv,y0=ty*ws-2/lv,x1=(tx+1)*ws+2/lv,y1=(ty+1)*ws+2/lv;
   g.setTransform(lv,0,0,lv,1-tx*ws*lv,1-ty*ws*lv);drawStatic(g,x0,y0,x1,y1);
   g.lineWidth=1.2/lv;g.lineJoin='round';
-  for(const b of buildings){if(b.cx+b.rad<x0||b.cx-b.rad>x1||b.cy+b.rad<y0||b.cy-b.rad>y1)continue;
+  for(const b of buildings){if(b.gone||b.cx+b.rad<x0||b.cx-b.rad>x1||b.cy+b.rad<y0||b.cy-b.rad>y1)continue;
     g.beginPath();b.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=b.roof;g.fill();g.strokeStyle=b.edge;g.stroke();}
   const t={c,used:bmClock};BMT.set(lv+':'+tx+':'+ty,t);
   const tmax=Math.max(48,2*Math.ceil(cv.width/TPX+2)*Math.ceil(cv.height/TPX+2));
@@ -97,9 +103,10 @@ function drawBigMap(){
   for(const l of BM.labels){const sx=ox+l.x*z,sy=oy+l.y*z;if(sx<-100||sy<-20||sx>VW+100||sy>VH+20)continue;
     const tw=ctx.measureText(l.name).width;if(tw>l.len*z*.9)continue;
     const hw=Math.abs(Math.cos(l.a))*tw/2+8,hh=Math.abs(Math.sin(l.a))*tw/2+8;
-    if(placed.some(r=>Math.abs(r.x-sx)<r.hw+hw&&Math.abs(r.y-sy)<r.hh+hh))continue;placed.push({x:sx,y:sy,hw,hh});
+    if(placed.some(r=>Math.abs(r.x-sx)<r.hw+hw&&Math.abs(r.y-sy)<r.hh+hh||r.name===l.name&&Math.hypot(r.x-sx,r.y-sy)<BM_LABEL_GAP))continue;
+    placed.push({x:sx,y:sy,hw,hh,name:l.name});
     ctx.save();ctx.translate(sx,sy);ctx.rotate(l.a);ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(l.name,0,0);ctx.fillStyle='#f0f0e6';ctx.fillText(l.name,0,0);ctx.restore();
-    if(placed.length>60)break;}
+    if(placed.length>120)break;}
   ctx.textBaseline='alphabetic';ctx.restore();
   ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;ctx.strokeRect(ox,oy,BMX*z,BMY*z);
   drawMetroBig(ox,oy,z);                            // линия метро и станции

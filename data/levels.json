@@ -1,0 +1,7 @@
+{
+  "$schema": "schemas/levels.schema.json",
+  "join_m": 0.3,
+  "ramp_entry_m": 1.5,
+  "edge_sight_m": 1.5,
+  "ramp_speed_mps": 0.75
+}

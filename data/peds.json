@@ -3,5 +3,14 @@
   "health": 50,
   "speed_scale": 0.7,
   "shirts": ["#e74c3c", "#3498db", "#2ecc71", "#f1c40f", "#9b59b6", "#ecf0f1", "#34495e", "#e67e22", "#1abc9c", "#ff7eb6"],
-  "skins": ["#f1c27d", "#e0ac69", "#c68642", "#8d5524", "#ffdbac"]
+  "skins": ["#f1c27d", "#e0ac69", "#c68642", "#8d5524", "#ffdbac"],
+  "temper": {
+    "fight_back_chance": 0.2, "fight_back_armed": 0.04, "join_friend_chance": 0.5,
+    "punch_damage": 4, "punch_interval": 0.85, "reach": 15, "chase_speed": 1.9,
+    "fight_time": 10, "give_up_distance": 260, "flee_below_health": 0.2
+  },
+  "talk": {
+    "chance": 0.3, "radius": 34, "duration": [5, 12], "cooldown": 30, "turn": [0.9, 2.4],
+    "spawn_pair_chance": 0.06, "notice_radius": 30, "notice_time": 2.5
+  }
 }

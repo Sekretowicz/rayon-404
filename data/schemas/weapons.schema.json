@@ -14,7 +14,12 @@
         "oneOf": [
           {
             "type": "object", "required": ["melee"],
-            "properties": { "melee": { "const": true } },
+            "properties": {
+              "melee": { "const": true },
+              "damage": { "type": "number", "minimum": 0, "description": "Урон удара по людям" },
+              "car_damage": { "type": "number", "minimum": 0, "description": "Урон удара по машине" },
+              "object_damage": { "type": "number", "minimum": 0, "description": "Урон удара по разрушаемому объекту карты (breakable.hp)" }
+            },
             "additionalProperties": false
           },
           {

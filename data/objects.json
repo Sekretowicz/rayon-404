@@ -4,7 +4,18 @@
   "version": 1,
   "view": {
     "parallax_per_m": 0.006,
-    "shadow": { "dx": 0.22, "dy": 0.32, "alpha": 0.22 }
+    "shadow": { "alpha": 0.22 }
+  },
+  "trees": {
+    "trunk_ratio": 0.12,
+    "ref_crown_m": 3,
+    "hp": 300,
+    "car_kmh": 45,
+    "car_damage": 10,
+    "car_slow": 0.55,
+    "fall_s": 1.1,
+    "debris": ["#2d6b27", "#3f8a35", "#6b4a2b"],
+    "colors": { "trunk": "#5b3d22", "stump": "#8a6440", "crown": "#2a6224", "light": "#3a7e31" }
   },
   "objects": {
     "street_lamp": {
@@ -84,6 +95,437 @@
         { "circle": [0, 0, 0.17], "fill": "$body", "h_m": 0.9 },
         { "circle": [0, 0, 0.1], "fill": "$band", "h_m": 0.9 }
       ]
+    },
+    "manhole": {
+      "name": "Люк",
+      "category": "Улица",
+      "icon": "⚫",
+      "colors": { "iron": "#3b3d40", "plate": "#4a4c50", "rib": "#2e3033" },
+      "draw": [
+        { "circle": [0, 0, 0.42], "fill": "$iron" },
+        { "circle": [0, 0, 0.35], "fill": "$plate" },
+        { "circle": [0, 0, 0.22], "stroke": "$rib", "lw": 0.04 },
+        { "line": [-0.3, 0, 0.3, 0], "stroke": "$rib", "lw": 0.04 },
+        { "line": [0, -0.3, 0, 0.3], "stroke": "$rib", "lw": 0.04 }
+      ]
+    },
+    "bench": {
+      "name": "Скамейка",
+      "category": "Парк",
+      "icon": "🪑",
+      "colors": { "wood": "#8a5a33", "wood2": "#a36d3f", "iron": "#2f3236" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [1.9, 0.7] },
+      "breakable": {
+        "hp": 45,
+        "car_kmh": 12,
+        "car_damage": 1,
+        "car_slow": 0.9,
+        "debris": ["#8a5a33", "#a36d3f", "#2f3236"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-0.3, -0.25, 1.1, 0.14], "fill": "$wood", "r": 0.03 },
+          { "rect": [0.55, 0.2, 0.9, 0.14], "fill": "$wood2", "r": 0.03 },
+          { "rect": [0.2, 0.55, 1.2, 0.12], "fill": "$wood", "r": 0.03 },
+          { "rect": [-0.75, 0.25, 0.14, 0.6], "fill": "$iron" },
+          { "rect": [0.95, -0.1, 0.14, 0.6], "fill": "$iron" }
+        ]
+      },
+      "draw": [
+        { "rect": [-0.8, 0.05, 0.14, 0.75], "fill": "$iron", "h_m": 0.4 },
+        { "rect": [0.8, 0.05, 0.14, 0.75], "fill": "$iron", "h_m": 0.4 },
+        { "rect": [0, -0.22, 1.9, 0.15], "fill": "$wood", "r": 0.03, "h_m": 0.45 },
+        { "rect": [0, -0.04, 1.9, 0.15], "fill": "$wood2", "r": 0.03, "h_m": 0.45 },
+        { "rect": [0, 0.14, 1.9, 0.15], "fill": "$wood", "r": 0.03, "h_m": 0.45 },
+        { "rect": [0, 0.33, 1.9, 0.12], "fill": "$wood2", "r": 0.03, "h_m": 0.85 }
+      ]
+    },
+    "trash_bin": {
+      "name": "Урна",
+      "category": "Парк",
+      "icon": "🗑️",
+      "colors": { "body": "#3d5a3a", "inside": "#1c1d1b", "litter": "#d9d4c7", "peel": "#c9a24a" },
+      "shadow": true,
+      "collider": { "shape": "circle", "r_m": 0.27 },
+      "breakable": {
+        "hp": 25,
+        "car_kmh": 8,
+        "car_slow": 0.95,
+        "debris": ["#3d5a3a", "#d9d4c7", "#c9a24a"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.45, 0, 0.85, 0.52], "fill": "$body", "r": 0.18 },
+          { "circle": [0.9, 0, 0.22], "fill": "$inside" },
+          { "circle": [1.3, 0.3, 0.09], "fill": "$litter" },
+          { "circle": [1.15, -0.35, 0.08], "fill": "$peel" },
+          { "rect": [1.5, -0.05, 0.25, 0.15], "fill": "$litter" }
+        ]
+      },
+      "draw": [
+        { "circle": [0, 0, 0.28], "fill": "$body", "h_m": 0.8 },
+        { "circle": [0, 0, 0.2], "fill": "$inside", "h_m": 0.8 },
+        { "circle": [0.06, -0.04, 0.06], "fill": "$litter", "h_m": 0.8 }
+      ]
+    },
+    "park_lamp": {
+      "name": "Фонарь парковый",
+      "category": "Парк",
+      "icon": "🔆",
+      "colors": { "pole": "#2d3a33", "base": "#22282a", "globe": "#e9e5d8", "glass": "#fff6dc" },
+      "shadow": true,
+      "collider": { "shape": "circle", "r_m": 0.16 },
+      "breakable": {
+        "hp": 40,
+        "car_kmh": 18,
+        "car_damage": 2,
+        "car_slow": 0.85,
+        "debris": ["#2d3a33", "#e9e5d8", "#fff6dc"],
+        "fall": "impact",
+        "draw": [
+          { "circle": [0, 0, 0.2], "fill": "$base" },
+          { "line": [0, 0, 3.8, 0], "stroke": "$pole", "lw": 0.12 },
+          { "circle": [4.05, 0, 0.27], "fill": "$globe" }
+        ]
+      },
+      "light": { "at_m": [0, 0], "radius_m": 7, "color": "#ffe2b0", "intensity": 0.75, "on_from": 19, "on_to": 6.5 },
+      "draw": [
+        { "circle": [0, 0, 0.2], "fill": "$base" },
+        { "pole": [0, 0, 0, 3.8], "stroke": "$pole", "lw": 0.12 },
+        { "circle": [0, 0, 0.3], "fill": "$globe", "h_m": 3.8 },
+        { "circle": [0, 0, 0.26], "fill": "$glass", "h_m": 3.8, "glow": true }
+      ]
+    },
+    "flower_bed": {
+      "name": "Клумба",
+      "category": "Парк",
+      "icon": "🌷",
+      "colors": { "border": "#9a9890", "soil": "#4a3626", "leaf": "#3f7a32", "f1": "#d94a5a", "f2": "#f0c040", "f3": "#ece8f2" },
+      "draw": [
+        { "circle": [0, 0, 1.7], "fill": "$border" },
+        { "circle": [0, 0, 1.52], "fill": "$soil" },
+        { "circle": [0, 0, 0.75], "fill": "$leaf" },
+        { "circle": [1.05, 0, 0.2], "fill": "$f1" },
+        { "circle": [0.74, 0.74, 0.2], "fill": "$f2" },
+        { "circle": [0, 1.05, 0.2], "fill": "$f1" },
+        { "circle": [-0.74, 0.74, 0.2], "fill": "$f2" },
+        { "circle": [-1.05, 0, 0.2], "fill": "$f1" },
+        { "circle": [-0.74, -0.74, 0.2], "fill": "$f2" },
+        { "circle": [0, -1.05, 0.2], "fill": "$f1" },
+        { "circle": [0.74, -0.74, 0.2], "fill": "$f2" },
+        { "circle": [0, 0, 0.3], "fill": "$f3" },
+        { "circle": [0.4, 0.2, 0.15], "fill": "$f3" },
+        { "circle": [-0.35, -0.3, 0.15], "fill": "$f3" }
+      ]
+    },
+    "sandbox": {
+      "name": "Песочница",
+      "category": "Двор",
+      "icon": "🏖️",
+      "colors": { "wood": "#8b6a42", "sand": "#e2c98a", "pile": "#d1b676", "toy": "#d23a32" },
+      "draw": [
+        { "rect": [0, 0, 2.6, 2.6], "fill": "$wood", "r": 0.1 },
+        { "rect": [0, 0, 2.2, 2.2], "fill": "$sand" },
+        { "circle": [0.45, -0.3, 0.32], "fill": "$pile" },
+        { "circle": [0.3, -0.2, 0.18], "fill": "$sand" },
+        { "circle": [-0.6, 0.5, 0.14], "fill": "$toy" },
+        { "line": [-0.6, 0.5, -0.3, 0.75], "stroke": "$toy", "lw": 0.06 }
+      ]
+    },
+    "swing": {
+      "name": "Качели",
+      "category": "Двор",
+      "icon": "🎠",
+      "colors": { "frame": "#3a6ea5", "seat": "#e0b03a", "chain": "#6a6f76" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [3.3, 0.3] },
+      "breakable": {
+        "hp": 120,
+        "car_kmh": 25,
+        "car_damage": 3,
+        "car_slow": 0.75,
+        "debris": ["#3a6ea5", "#e0b03a"],
+        "fall": "impact",
+        "draw": [
+          { "line": [-1.5, 0, 1.5, 0], "stroke": "$frame", "lw": 0.12 },
+          { "line": [-1.5, 0, -1.2, 2.2], "stroke": "$frame", "lw": 0.1 },
+          { "line": [1.5, 0, 1.8, 2.2], "stroke": "$frame", "lw": 0.1 },
+          { "rect": [-0.5, 1.2, 0.55, 0.3], "fill": "$seat" },
+          { "rect": [0.8, 1.4, 0.55, 0.3], "fill": "$seat" }
+        ]
+      },
+      "draw": [
+        { "line": [-1.55, -0.6, -1.55, 0.6], "stroke": "$frame", "lw": 0.1 },
+        { "line": [1.55, -0.6, 1.55, 0.6], "stroke": "$frame", "lw": 0.1 },
+        { "pole": [-1.55, 0, 0, 2.4], "stroke": "$frame", "lw": 0.1 },
+        { "pole": [1.55, 0, 0, 2.4], "stroke": "$frame", "lw": 0.1 },
+        { "pole": [-0.92, 0, 0.5, 2.4], "stroke": "$chain", "lw": 0.03 },
+        { "pole": [-0.48, 0, 0.5, 2.4], "stroke": "$chain", "lw": 0.03 },
+        { "pole": [0.48, 0, 0.5, 2.4], "stroke": "$chain", "lw": 0.03 },
+        { "pole": [0.92, 0, 0.5, 2.4], "stroke": "$chain", "lw": 0.03 },
+        { "rect": [-0.7, 0, 0.55, 0.3], "fill": "$seat", "r": 0.05, "h_m": 0.5 },
+        { "rect": [0.7, 0, 0.55, 0.3], "fill": "$seat", "r": 0.05, "h_m": 0.5 },
+        { "line": [-1.6, 0, 1.6, 0], "stroke": "$frame", "lw": 0.13, "h_m": 2.4 }
+      ]
+    },
+    "slide": {
+      "name": "Горка",
+      "category": "Двор",
+      "icon": "🛝",
+      "colors": { "frame": "#d4a020", "chute": "#c0392b", "deck": "#6b4a2a" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [1.0, 3.6], "at_m": [0, 0.3] },
+      "breakable": {
+        "hp": 120,
+        "car_kmh": 25,
+        "car_damage": 3,
+        "car_slow": 0.75,
+        "debris": ["#d4a020", "#c0392b"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.9, 0, 2.2, 0.6], "fill": "$chute", "r": 0.2 },
+          { "rect": [-0.3, 0.2, 0.9, 0.9], "fill": "$deck" },
+          { "line": [-0.8, -0.3, -1.6, -0.3], "stroke": "$frame", "lw": 0.08 },
+          { "line": [-0.8, 0.3, -1.6, 0.3], "stroke": "$frame", "lw": 0.08 }
+        ]
+      },
+      "draw": [
+        { "rect": [0, -0.85, 0.7, 0.5], "fill": "$chute", "r": 0.15 },
+        { "pole": [-0.4, 1.95, 0, 1.5], "stroke": "$frame", "lw": 0.08 },
+        { "pole": [0.4, 1.95, 0, 1.5], "stroke": "$frame", "lw": 0.08 },
+        { "pole": [-0.4, 0.5, 0, 1.5], "stroke": "$frame", "lw": 0.1 },
+        { "pole": [0.4, 0.5, 0, 1.5], "stroke": "$frame", "lw": 0.1 },
+        { "rect": [0, -0.3, 0.6, 1.4], "fill": "$chute", "r": 0.15, "h_m": 0.8 },
+        { "rect": [0, 0.9, 0.95, 0.95], "fill": "$deck", "h_m": 1.5 },
+        { "rect": [0, 0.9, 0.95, 0.95], "stroke": "$frame", "lw": 0.08, "h_m": 1.5 }
+      ]
+    },
+    "garbage_container": {
+      "name": "Мусорный контейнер",
+      "category": "Двор",
+      "icon": "🚮",
+      "colors": { "body": "#2f6b3a", "lid": "#24522c", "rib": "#1d4023", "trash": "#3a3530", "paper": "#cfc7b0", "bag": "#22252a" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [1.6, 1.1] },
+      "breakable": {
+        "hp": 200,
+        "car_kmh": 40,
+        "car_damage": 6,
+        "car_slow": 0.6,
+        "bullets": false,
+        "solid": true,
+        "debris": ["#2f6b3a", "#cfc7b0", "#3a3530"],
+        "fall": "impact",
+        "draw": [
+          { "circle": [-0.9, 0.2, 0.4], "fill": "$trash" },
+          { "circle": [-1.35, -0.3, 0.28], "fill": "$bag" },
+          { "circle": [-1.2, 0.65, 0.14], "fill": "$paper" },
+          { "rect": [-1.6, 0.25, 0.3, 0.2], "fill": "$paper" },
+          { "rect": [0.35, 0, 1.6, 1.25], "fill": "$body", "r": 0.05, "h_m": 0.9 },
+          { "rect": [0.35, 0, 1.4, 1.05], "fill": "$rib", "h_m": 0.9 }
+        ]
+      },
+      "draw": [
+        { "rect": [0, 0, 1.6, 1.1], "fill": "$body", "r": 0.05, "h_m": 1.25 },
+        { "rect": [0, 0.06, 1.5, 0.9], "fill": "$lid", "h_m": 1.3 },
+        { "line": [-0.4, -0.38, -0.4, 0.5], "stroke": "$rib", "lw": 0.05, "h_m": 1.3 },
+        { "line": [0, -0.38, 0, 0.5], "stroke": "$rib", "lw": 0.05, "h_m": 1.3 },
+        { "line": [0.4, -0.38, 0.4, 0.5], "stroke": "$rib", "lw": 0.05, "h_m": 1.3 }
+      ]
+    },
+    "domino_table": {
+      "name": "Столик с лавками",
+      "category": "Двор",
+      "icon": "🀄",
+      "colors": { "top": "#7a5532", "seat": "#8f6239", "leg": "#3a3530", "dot": "#ece6d6" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [1.4, 2.0] },
+      "breakable": {
+        "hp": 60,
+        "car_kmh": 15,
+        "car_damage": 2,
+        "car_slow": 0.85,
+        "debris": ["#7a5532", "#8f6239", "#ece6d6"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.3, 0, 1.2, 0.8], "fill": "$top", "r": 0.05 },
+          { "rect": [-0.6, 0.7, 1.2, 0.28], "fill": "$seat" },
+          { "rect": [0.9, -0.8, 0.28, 1.1], "fill": "$seat" },
+          { "circle": [1.2, 0.5, 0.06], "fill": "$dot" },
+          { "circle": [1.35, 0.3, 0.06], "fill": "$dot" }
+        ]
+      },
+      "draw": [
+        { "rect": [0, -0.75, 1.3, 0.3], "fill": "$seat", "r": 0.04, "h_m": 0.45 },
+        { "rect": [0, 0.75, 1.3, 0.3], "fill": "$seat", "r": 0.04, "h_m": 0.45 },
+        { "rect": [0, 0, 1.2, 0.8], "fill": "$top", "r": 0.05, "h_m": 0.75 },
+        { "rect": [-0.2, -0.1, 0.12, 0.24], "fill": "$dot", "h_m": 0.75 },
+        { "rect": [0.15, 0.12, 0.24, 0.12], "fill": "$dot", "h_m": 0.75 }
+      ]
+    },
+    "pullup_bar": {
+      "name": "Турник",
+      "category": "Двор",
+      "icon": "🤸",
+      "colors": { "frame": "#4a5560", "bar": "#9aa3ad" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [1.5, 0.25] },
+      "breakable": {
+        "hp": 150,
+        "car_kmh": 28,
+        "car_damage": 3,
+        "car_slow": 0.75,
+        "debris": ["#4a5560", "#9aa3ad"],
+        "fall": "impact",
+        "draw": [
+          { "line": [0, -0.65, 2.3, -0.65], "stroke": "$frame", "lw": 0.1 },
+          { "line": [0, 0.65, 2.3, 0.65], "stroke": "$frame", "lw": 0.1 },
+          { "line": [2.3, -0.7, 2.3, 0.7], "stroke": "$bar", "lw": 0.06 }
+        ]
+      },
+      "draw": [
+        { "circle": [-0.65, 0, 0.1], "fill": "$frame" },
+        { "circle": [0.65, 0, 0.1], "fill": "$frame" },
+        { "pole": [-0.65, 0, 0, 2.3], "stroke": "$frame", "lw": 0.1 },
+        { "pole": [0.65, 0, 0, 2.3], "stroke": "$frame", "lw": 0.1 },
+        { "line": [-0.7, 0, 0.7, 0], "stroke": "$bar", "lw": 0.06, "h_m": 2.3 }
+      ]
+    },
+    "clothes_line": {
+      "name": "Сушилка для белья",
+      "category": "Двор",
+      "icon": "👕",
+      "colors": { "post": "#5b6470", "rope": "#c9c4b8", "c1": "#f2f2ee", "c2": "#5a86c4", "c3": "#d65a5a", "c4": "#e8c24a" },
+      "shadow": true,
+      "draw": [
+        { "circle": [-2.6, 0, 0.08], "fill": "$post" },
+        { "circle": [2.6, 0, 0.08], "fill": "$post" },
+        { "pole": [-2.6, 0, 0, 1.9], "stroke": "$post", "lw": 0.08 },
+        { "pole": [2.6, 0, 0, 1.9], "stroke": "$post", "lw": 0.08 },
+        { "line": [-2.6, -0.7, -2.6, 0.7], "stroke": "$post", "lw": 0.08, "h_m": 1.9 },
+        { "line": [2.6, -0.7, 2.6, 0.7], "stroke": "$post", "lw": 0.08, "h_m": 1.9 },
+        { "line": [-2.6, -0.6, 2.6, -0.6], "stroke": "$rope", "lw": 0.04, "h_m": 1.9 },
+        { "line": [-2.6, 0, 2.6, 0], "stroke": "$rope", "lw": 0.04, "h_m": 1.9 },
+        { "line": [-2.6, 0.6, 2.6, 0.6], "stroke": "$rope", "lw": 0.04, "h_m": 1.9 },
+        { "rect": [-1.4, -0.6, 0.9, 0.3], "fill": "$c1", "h_m": 1.85 },
+        { "rect": [-0.2, -0.6, 0.5, 0.3], "fill": "$c3", "h_m": 1.85 },
+        { "rect": [0.9, 0, 1.1, 0.3], "fill": "$c2", "h_m": 1.85 },
+        { "rect": [-1.0, 0.6, 0.45, 0.3], "fill": "$c4", "h_m": 1.85 },
+        { "rect": [0.3, 0.6, 0.6, 0.3], "fill": "$c1", "h_m": 1.85 }
+      ]
+    }
+  },
+  "scatter": {
+    "seed": 404,
+    "cell_m": 40,
+    "cell_max": 8,
+    "avoid": [{ "kind": "lake" }, { "kind": "river" }, { "leisure": "pitch" }],
+    "rules": {
+      "playgrounds": {
+        "place": "area",
+        "in": [{ "leisure": "playground" }],
+        "min_area_m2": 150,
+        "gap_m": 2.5,
+        "kit": [
+          { "asset": "sandbox" },
+          { "asset": "swing" },
+          { "asset": "slide", "chance": 0.7 },
+          { "asset": "bench", "n": 2, "edge": true },
+          { "asset": "trash_bin", "edge": true, "chance": 0.6, "quota": 0 },
+          { "asset": "park_lamp", "edge": true, "chance": 0.6 }
+        ]
+      },
+      "yards": {
+        "place": "yard",
+        "in": [{ "osm_building": "apartments" }],
+        "through": [{ "preset": "lane" }],
+        "grid_m": 10,
+        "ray_m": 70,
+        "open_m": 8,
+        "enclosed": 4,
+        "min_area_m2": 800,
+        "m2_per_kit": 5000,
+        "max_kits": 2,
+        "busy_if": ["playgrounds"],
+        "gap_m": 4,
+        "spacing_m": 12,
+        "kit": [
+          { "asset": "bench", "n": 2, "edge": true },
+          { "asset": "trash_bin", "chance": 0.7, "edge": true, "quota": 0 },
+          { "asset": "domino_table", "chance": 0.35 },
+          { "asset": "sandbox", "chance": 0.5, "only_empty": true },
+          { "asset": "swing", "chance": 0.4, "only_empty": true },
+          { "asset": "pullup_bar", "chance": 0.35 },
+          { "asset": "clothes_line", "chance": 0.3, "face": "random" },
+          { "asset": "park_lamp", "chance": 0.5, "edge": true }
+        ]
+      },
+      "park_lamps": {
+        "asset": "park_lamp",
+        "place": "path",
+        "roads": [{ "preset": "path" }],
+        "in": [{ "leisure": "park" }, { "landuse": "recreation_ground" }],
+        "step_m": 30,
+        "side": "alternate",
+        "offset_m": 0.4,
+        "gap_m": 4,
+        "spacing_m": 22
+      },
+      "park_benches": {
+        "asset": "bench",
+        "place": "path",
+        "roads": [{ "preset": "path" }],
+        "in": [{ "leisure": "park" }, { "landuse": "recreation_ground" }],
+        "step_m": 40,
+        "chance": 0.55,
+        "jitter_m": 8,
+        "side": "alternate",
+        "offset_m": 0.5,
+        "gap_m": 5,
+        "spacing_m": 18,
+        "variants": [{}, {}, { "colors.wood": "#4f7a46", "colors.wood2": "#5f8c55" }],
+        "with": [{ "asset": "trash_bin", "at_m": [1.3, 0], "chance": 0.6, "quota": 0 }]
+      },
+      "flower_beds": {
+        "asset": "flower_bed",
+        "place": "area",
+        "in": [{ "leisure": "park" }],
+        "per_ha": 0.5,
+        "max_per_area": 4,
+        "gap_m": 6,
+        "spacing_m": 40
+      },
+      "yard_benches": {
+        "asset": "bench",
+        "place": "building",
+        "in": [{ "osm_building": "apartments" }],
+        "chance": 0.35,
+        "offset_m": 3,
+        "gap_m": 4,
+        "spacing_m": 30,
+        "with": [{ "asset": "trash_bin", "at_m": [1.3, 0], "chance": 0.5, "quota": 0 }]
+      },
+      "containers": {
+        "asset": "garbage_container",
+        "place": "building",
+        "in": [{ "osm_building": "apartments" }],
+        "chance": 0.45,
+        "offset_m": 6,
+        "row": 3,
+        "row_step_m": 1.25,
+        "gap_m": 4,
+        "spacing_m": 70
+      },
+      "manholes": {
+        "asset": "manhole",
+        "place": "road",
+        "roads": [{ "preset": ["street", "avenue", "lane"] }],
+        "step_m": 90,
+        "chance": 0.5,
+        "jitter_m": 25,
+        "lateral": 0.5,
+        "gap_m": 3,
+        "quota": 0
+      }
     }
   }
 }

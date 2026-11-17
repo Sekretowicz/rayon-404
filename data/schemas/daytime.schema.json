@@ -3,7 +3,7 @@
   "$id": "https://gorodok.local/data/schemas/daytime.schema.json",
   "title": "Смена дня и ночи, освещение (data/daytime.json)",
   "type": "object",
-  "required": ["day_minutes", "start_hour", "ambient", "lights_on_below", "lights"],
+  "required": ["day_minutes", "start_hour", "ambient", "lights_on_below", "sun", "lights"],
   "properties": {
     "$schema": { "type": "string" },
     "day_minutes": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько реальных минут длятся игровые сутки (24 — минута на час)" },
@@ -21,6 +21,20 @@
       }
     },
     "lights_on_below": { "type": "number", "minimum": 0, "maximum": 1, "description": "Фары и прочие огни зажигаются, когда яркость освещения (0 — темнота, 1 — день) ниже этого порога, и разгораются плавно к ночи" },
+    "sun": {
+      "type": "object", "description": "Солнце и тени: дома, деревья, эстакада метро, машины, люди и объекты карты отбрасывают тень от солнца, которое идёт по небу вместе с часами",
+      "required": ["sunrise", "sunset", "max_elevation_deg", "sunrise_azimuth_deg", "fade_deg", "max_shadow", "shadow_color"],
+      "properties": {
+        "sunrise": { "type": "number", "minimum": 0, "exclusiveMaximum": 24, "description": "Восход, час" },
+        "sunset": { "type": "number", "exclusiveMinimum": 0, "maximum": 24, "description": "Закат, час (позже восхода)" },
+        "max_elevation_deg": { "type": "number", "exclusiveMinimum": 0, "maximum": 90, "description": "Высота солнца в полдень, градусы: чем ниже, тем длиннее тени" },
+        "sunrise_azimuth_deg": { "type": "number", "minimum": 0, "maximum": 180, "description": "Где восходит солнце: азимут от севера по часовой, градусы (90 — ровно на востоке). Садится симметрично на западе, в полдень — на юге, тени смотрят на север (вверх карты)" },
+        "fade_deg": { "type": "number", "exclusiveMinimum": 0, "description": "Тени плавно проявляются, пока солнце поднимается на столько градусов над горизонтом (и так же гаснут к закату)" },
+        "max_shadow": { "type": "number", "exclusiveMinimum": 0, "description": "Предел длины тени у низкого солнца, в высотах предмета" },
+        "shadow_color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Цвет тени при полном солнце: на него умножается земля в тени (холодный синеватый — живее чёрного)" }
+      },
+      "additionalProperties": false
+    },
     "lights": {
       "type": "object", "description": "Источники света",
       "required": ["headlight", "taillight", "siren", "fire", "player", "neon"],

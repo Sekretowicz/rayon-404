@@ -1,24 +1,35 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://gorodok.local/data/schemas/camera.schema.json",
-  "title": "Камера и режим управления мышью (data/camera.json)",
+  "title": "Камера и прицел (data/camera.json)",
   "type": "object",
-  "required": ["presets", "mouse_move", "auto_zoom"],
+  "required": ["presets", "zoom_limits", "mouse_move", "auto_zoom"],
   "properties": {
     "$schema": { "type": "string" },
     "presets": {
-      "description": "Режимы камеры по V: множитель масштаба (больше 1 — ближе). Четвёртый режим — экспериментальный (mouse_move, auto_zoom)",
+      "description": "Режимы камеры по V: множитель масштаба (больше 1 — ближе). В «близко / средне / далеко» поверх него действует автоприближение (auto_zoom); manual — ручной режим: масштаб колесом, без автоприближения",
       "type": "object",
-      "required": ["near", "mid", "far"],
+      "required": ["near", "mid", "far", "manual"],
       "properties": {
         "near": { "type": "number", "exclusiveMinimum": 0, "description": "близко" },
         "mid": { "type": "number", "exclusiveMinimum": 0, "description": "средне" },
-        "far": { "type": "number", "exclusiveMinimum": 0, "description": "далеко" }
+        "far": { "type": "number", "exclusiveMinimum": 0, "description": "далеко" },
+        "manual": { "type": "number", "exclusiveMinimum": 0, "description": "ручной режим: масштаб, с которого колесо начинает" }
+      },
+      "additionalProperties": false
+    },
+    "zoom_limits": {
+      "description": "Пределы ручной поправки масштаба (колесо в ручном режиме, Ctrl+колесо, +/−, щипок): множитель к масштабу режима",
+      "type": "object",
+      "required": ["min", "max"],
+      "properties": {
+        "min": { "type": "number", "exclusiveMinimum": 0, "description": "дальше всего" },
+        "max": { "type": "number", "exclusiveMinimum": 0, "description": "ближе всего" }
       },
       "additionalProperties": false
     },
     "mouse_move": {
-      "description": "Экспериментальный режим камеры (V): W — к курсору, S — от него, A/D — вбок",
+      "description": "Прицел на ПКМ: W — к курсору, S — от него, A/D — вбок",
       "type": "object",
       "required": ["dead_zone_px"],
       "properties": {
@@ -27,7 +38,7 @@
       "additionalProperties": false
     },
     "auto_zoom": {
-      "description": "Автоприближение в режиме мыши: множители к обычному масштабу (больше 1 — ближе)",
+      "description": "Автоприближение в режимах «близко / средне / далеко»: множители к масштабу режима (больше 1 — ближе)",
       "type": "object",
       "required": ["stand", "walk", "stand_delay_s", "ease_s", "car_slow", "car_fast", "car_fast_kmh", "attacker_hold_s", "attacker_margin", "attacker_min_zoom"],
       "properties": {

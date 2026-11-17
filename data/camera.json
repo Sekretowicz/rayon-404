@@ -1,9 +1,14 @@
 {
   "$schema": "schemas/camera.schema.json",
   "presets": {
-    "near": 1.35,
-    "mid": 1,
-    "far": 0.7
+    "near": 2.6,
+    "mid": 2,
+    "far": 1.5,
+    "manual": 2
+  },
+  "zoom_limits": {
+    "min": 0.45,
+    "max": 4
   },
   "mouse_move": {
     "dead_zone_px": 14

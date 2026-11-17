@@ -2,7 +2,7 @@
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 'use strict';
 // ---------- ОБНОВЛЕНИЕ ----------
-// автоприближение в режиме мыши (data/camera.json): стоим — ближе, идём — дальше, в машине — чем быстрее, тем дальше
+// автоприближение в режимах «близко / средне / далеко» (data/camera.json, множитель к масштабу режима): стоим — ближе, идём — дальше, в машине — чем быстрее, тем дальше
 const AZ={z:1,still:0,px:0,py:0};
 function autoZoomMul(sp){
   const C=CAMERA;let tgt;
@@ -26,7 +26,9 @@ function update(){
     money=Math.floor(money*.7);respawn(COPS);toast(t(armed?'toast.released_armed':'toast.released'),'#7fb4ff');}}}
   let pc=null;
   if(state==='play')pc=controlPlayer(k);
-  player.up=!player.car&&onFootBridge(player.x,player.y);
+  if(!player.car)levelTick(player,dt);              // эскалатор везёт (world/levels.js)
+  for(const p of peds)if(p.lv&&!p.dead)levelTick(p,dt);
+  player.up=!player.car&&(player.z>0||onFootBridge(player.x,player.y));
   actPress=false;player.punch=Math.max(0,player.punch-dt);
   updWeapons();updWater();updTanks();updHelis();updFire();updSinking();updateMetro(dt);
 
@@ -71,10 +73,10 @@ function update(){
     const hit=(o)=>{const dx=o.x-c.x,dy=o.y-c.y,lx=dx*ca+dy*sa,ly=-dx*sa+dy*ca;if(Math.abs(lx)>=hw||Math.abs(ly)>=hh)return null;return[lx,ly];};
     const push=(o,lx,ly,r)=>{const px=hw-Math.abs(lx),py=hh-Math.abs(ly);let ox=0,oy=0;if(px<py)ox=Math.sign(lx||1)*px;else oy=Math.sign(ly||1)*py;moveCircle(o,ca*ox-sa*oy,sa*ox+ca*oy,r);};
     for(const p of peds){if(p.dead||p.up)continue;const h=hit(p);if(!h)continue;
-      if(sp>(c.spec.tracks?1.2:c===player.car?2.2:5))killPed(p,c===player.car,c.vx*.7,c.vy*.7);  // трафик пешеходов не давит, только толкает; гусеницы давят и медленно
+      if(sp>(c.spec.tracks?1.2:c===player.car?2.2:5)){killPed(p,c===player.car,c.vx*.7,c.vy*.7);pedHitSfx(c,p.x,p.y);}  // трафик пешеходов не давит, только толкает; гусеницы давят и медленно
       else{push(p,h[0],h[1],4.5);if(sp>1&&p.flee<=0){p.flee=1.5;p.fx=c.x;p.fy=c.y;}}}
     if(!player.car&&!player.up&&state==='play'){const h=hit(player);if(h){
-      if(sp>(c.spec.tracks?1.2:3.2)&&c.driver){hurtPlayer(sp*(c.spec.tracks?20:5));moveCircle(player,c.vx*3,c.vy*3,5);c.vx*=.6;c.vy*=.6;}else push(player,h[0],h[1],5);}}
+      if(sp>(c.spec.tracks?1.2:3.2)&&c.driver){hurtPlayer(sp*(c.spec.tracks?20:5));pedHitSfx(c,player.x,player.y);moveCircle(player,c.vx*3,c.vy*3,5);c.vx*=.6;c.vy*=.6;}else push(player,h[0],h[1],5);}}
   }
   // деньги
   for(const m of cash){m.t+=dt;if(state==='play'&&Math.hypot(m.x-player.x,m.y-player.y)<(player.car?30:22)){money+=m.v;addFloat(m.x,m.y,'+$'+m.v,'#6dff8a');m.v=0;}}
@@ -99,10 +101,10 @@ function update(){
       let near=false;const pspd=player.car?Math.hypot(player.car.vx,player.car.vy):0;
       // задержание только двумя способами: 1) игрок пешком, без оружия, 1–2 звезды, коп рядом (пеший или в машине);
       // 2) игрок в машине почти стоит, а у машины — пеший коп. Иначе полоски нет
-      const dP=o=>Math.hypot(o.x-player.x,o.y-player.y);
+      const dP=o=>sameLevel(o,player)?Math.hypot(o.x-player.x,o.y-player.y):1e9;   // задерживают только на том же уровне (world/levels.js)
       if(player.car)near=!heliAir(player.car)&&pspd<1.2&&foot.some(p=>dP(p)<player.car.spec.w/2+22);
       else near=stars()<=2&&player.gun==='fist'&&(foot.some(p=>dP(p)<26)||cops.some(c=>dP(c)<62&&Math.abs(fwdOf(c))<2.6));
-      if(near)bustT+=dt;else bustT=0;
+      if(near&&!METRO_P)bustT+=dt;else bustT=0;     // в метро не задержать
       if(bustT>(player.car?2.6:1.4)){state='busted';stateT=3;bustT=0;if(player.car){player.car.driver=null;}}
     }else{calm=0;bustT=0;}
   }
@@ -121,7 +123,7 @@ function update(){
   // частицы
   for(const p of parts){p.x+=p.vx*k;p.y+=p.vy*k;p.vx*=Math.pow(.93,k);p.vy*=Math.pow(.93,k);p.life-=dt;}
   parts=parts.filter(p=>p.life>0);
-  for(const f of floats){f.y-=.7*k;f.life-=dt;}floats=floats.filter(f=>f.life>0);
+  for(const f of floats){f.y-=.7*k*(f.sz||16)/16;f.life-=dt;}   // мелкие реплики всплывают медленнееfloats=floats.filter(f=>f.life>0);
   updObjects();                                     // сломанные объекты за краем экрана снова целые (objects.js)
   popT-=dt;if(popT<=0){population();popT=.5;
     const q=nearest(player.x,player.y),e=EDGES[q.e];streetName=q.d<e.hw+SW+UM(30)?e.name:streetName&&q.d<e.hw+SW+UM(120)?streetName:'';}
@@ -131,16 +133,16 @@ function update(){
   const look=player.car?18:0;
   const tx=player.x+(player.car?player.car.vx*look:0),ty=player.y+(player.car?player.car.vy*look:0);
   cam.x+=(tx-cam.x)*Math.min(1,.12*k);cam.y+=(ty-cam.y)*Math.min(1,.12*k);
-  const base=clamp(Math.min(VW,VH)/520,.62,1.25),mm=mouseMode();
-  let tz=base*zoomMul*heliZoom()*(mm?autoZoomMul(sp):camPreset()*(1-Math.min(.3,sp/22)));
-  if(mm)tz=attackerZoom(tz);
-  cam.z+=(tz-cam.z)*Math.min(1,(mm&&tz>cam.z?.03:.08)*k);   // в режиме мыши приближается мягче, чем отдаляется
+  const base=clamp(Math.min(VW,VH)/520,.62,1.25),auto=!camManual();   // ручной режим (колесо) — без автоприближения
+  let tz=base*zoomMul*heliZoom()*camPreset()*(auto?autoZoomMul(sp):1-Math.min(.3,sp/22));
+  if(auto)tz=attackerZoom(tz);
+  cam.z+=(tz-cam.z)*Math.min(1,(auto&&tz>cam.z?.03:.08)*k);   // с автоприближением приближается мягче, чем отдаляется
   // кнопки
   const lc=t(player.car?'buttons.exit':'buttons.enter'),la=t(tankCar()||heliCar()?'buttons.fire':player.car?'buttons.handbrake':player.gun==='fist'?'buttons.punch':'buttons.fire');
   if(bCar.textContent!==lc)bCar.textContent=lc;if(bAct.textContent!==la)bAct.textContent=la;
   {const own=Object.keys(player.weapons).length>0,hc=!!heliCar(),d=own&&!player.car||hc?'block':'none',ids=ownedGuns(),lg=hc?t('buttons.rockets'):WEAPONS[ids[(ids.indexOf(player.gun)+1)%ids.length]].label.toLocaleUpperCase();   // на кнопке — какое оружие возьмём; в вертолёте — ракеты
     if(bGun.style.display!==d)bGun.style.display=d;if(bGun.textContent!==lg)bGun.textContent=lg;}
-  {const cur=state==='play'&&((player.gun!=='fist'||mouseMode())&&!player.car||hoseCar()||tankCar())?'crosshair':'';if(cv.style.cursor!==cur)cv.style.cursor=cur;}
+  {const cur=state==='play'&&((player.gun!=='fist'||mouse.alt)&&!player.car||hoseCar()||tankCar())?'crosshair':'';if(cv.style.cursor!==cur)cv.style.cursor=cur;}
   {const show=!!(taxi||(isTaxiCar(player.car)&&!player.car.dead)),lt=taxi?t('buttons.stop')+String.fromCharCode(10)+t('buttons.shift'):t('buttons.taxi'),d=show?'block':'none';
     if(bTaxi.style.display!==d)bTaxi.style.display=d;if(bTaxi.textContent!==lt){bTaxi.textContent=lt;bTaxi.style.whiteSpace='pre-line';}}
   {const lt=jobButton(),d=lt?'block':'none';if(bJob.style.display!==d)bJob.style.display=d;

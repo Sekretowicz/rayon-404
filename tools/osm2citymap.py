@@ -748,16 +748,19 @@ def convert(osm_path, name=None, split=False, clip_rel=None, clip_buf=50.0, cut_
         if t.get("area") == "yes": return
         pts = [XY[r] for r in refs]
         p = dict(ROAD_PRESETS[preset])
-        lanes = parse_float(t.get("lanes"))
-        if lanes is not None: p["lanes"] = int(lanes)
-        wv = parse_float(t.get("width"))
-        if wv and wv > 0: p["width"] = wv
-        elif lanes and preset not in ("path", "alley"): p["width"] = max(p["width"], round(lanes * 3.5, 1))
-        if t.get("sidewalk") in ("no", "none"): p["sidewalk"] = 0
-        p["surface"] = SURFACE.get(t.get("surface", ""), p["surface"])
         ow = t.get("oneway")
         direction = "forward" if ow in ("yes", "true", "1") else "backward" if ow == "-1" else "two-way"
         if t.get("junction") == "roundabout" and ow is None: direction = "forward"
+        lanes = parse_float(t.get("lanes"))
+        oneway_road = direction != "two-way" and preset in ("highway", "avenue", "street")
+        if lanes is None and oneway_road: lanes = max(1, p["lanes"] // 2)   # пресет — на обе стороны, односторонней — половина
+        if lanes is not None: p["lanes"] = int(lanes)
+        wv = parse_float(t.get("width"))
+        if wv and wv > 0: p["width"] = wv
+        elif oneway_road: p["width"] = round(p["lanes"] * 3.5 + 1, 1)    # одна проезжая часть разделённой дороги: по числу полос, а не по пресету
+        elif lanes and preset not in ("path", "alley"): p["width"] = max(p["width"], round(lanes * 3.5, 1))
+        if t.get("sidewalk") in ("no", "none"): p["sidewalk"] = 0
+        p["surface"] = SURFACE.get(t.get("surface", ""), p["surface"])
         pieces = clip_polyline(pts, W, H)
         if region:
             n0 = len(pieces); pieces = [q for pc in pieces for q in region.clip_line(pc)]

@@ -11,10 +11,32 @@
       "type": "array", "minItems": 1, "items": { "type": "number", "minimum": 0 },
       "description": "Пассажиры гражданской машины в трафике: вес для 0, 1, 2… пассажиров. Больше мест, чем seats − 1, не сядет"
     },
+    "yard_drives": {
+      "type": "object", "required": ["presets"],
+      "description": "Дворовые проезды реальной карты (внутриквартальные, OSM highway=service): рисуются узким асфальтом без тротуаров, разметки и зебр; трафик по ним не ездит. Игрок и погоня — могут",
+      "properties": {
+        "presets": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Пресеты дорог CityMap, которые считаются дворовыми проездами (сейчас lane; сделать проезд улицей — сменить пресет в редакторе)" },
+        "traffic": { "type": "boolean", "description": "Ездит ли по ним трафик (по умолчанию нет)" },
+        "curb_m": { "type": "number", "minimum": 0, "description": "Бордюр с каждой стороны вместо тротуара, м карты" },
+        "asphalt": { "$ref": "common.schema.json#/$defs/color", "description": "Цвет асфальта проезда" },
+        "curb": { "$ref": "common.schema.json#/$defs/color", "description": "Цвет бордюра" }
+      },
+      "additionalProperties": false
+    },
+    "lanes": {
+      "type": "object",
+      "description": "Полосы движения реальной карты: число полос берётся из CityMap (roads[].lanes; у двусторонней дороги — пополам на каждое направление), ширина полосы — ширина проезжей части / число полос",
+      "properties": {
+        "min_width_m": { "type": "number", "exclusiveMinimum": 0, "description": "Самая узкая полоса, м карты: на узкой проезжей части полос меньше, чем в lanes" },
+        "change_m": { "type": "number", "minimum": 0, "description": "На каком отрезке до перекрёстка машина перестраивается в полосу поворота, м карты" },
+        "spread": { "$ref": "common.schema.json#/$defs/chance", "description": "Шанс, что машина, которая едет дальше прямо, перестроится на улице в случайную полосу" }
+      },
+      "additionalProperties": false
+    },
     "street_gangs": {
       "type": "object", "required": ["chance", "factions"],
       "properties": {
-        "chance": { "$ref": "common.schema.json#/$defs/chance", "description": "Доля бандитов среди новых пешеходов" },
+        "chance": { "$ref": "common.schema.json#/$defs/chance", "description": "Шанс, что вместо нового прохожего появится кучка банды (factions.json › gangs › street_group)" },
         "factions": { "$ref": "common.schema.json#/$defs/weights", "description": "id банды → вес" }
       },
       "additionalProperties": false

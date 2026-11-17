@@ -6,8 +6,8 @@ function dataFail(msg){const d=document.createElement('pre');d.style.cssText='po
   d.textContent='Ошибка в файлах данных (data):\n\n'+msg;document.body.appendChild(d);}
 const DATA=await(async()=>{
   const req={vehicles:['palettes','vehicles'],weapons:['weapons'],law:['max_stars','star_cooldown','lose_star_after_s','seen_distance','cars_by_stars','foot_cap_by_stars','dispatch','default_unit','shooter','units'],
-    factions:['gangs','bandits'],peds:['health','speed_scale','shirts','skins'],traffic:['civilian_cars','street_gangs'],pickups:['medkit','armor','ammo_box','star'],
-    fire:['fires','burning','swimming','dispatch'],daytime:['day_minutes','start_hour','ambient','lights_on_below','lights'],camera:['presets','mouse_move','auto_zoom'],jobs:['paramedic','firefighter'],metro:['lines','viaduct','train','sound','lights'],objects:['format','version','objects']};
+    factions:['gangs','bandits'],peds:['health','speed_scale','shirts','skins','temper','talk'],traffic:['civilian_cars','street_gangs'],pickups:['medkit','armor','ammo_box','star'],
+    fire:['fires','burning','swimming','dispatch'],daytime:['day_minutes','start_hour','ambient','lights_on_below','lights'],camera:['presets','zoom_limits','mouse_move','auto_zoom'],jobs:['paramedic','firefighter'],metro:['lines','viaduct','train','ride','sound','lights'],objects:['format','version','objects'],levels:['join_m','ramp_entry_m','edge_sight_m','ramp_speed_mps']};
   const out={},err=[];
   await Promise.all(Object.keys(req).map(async n=>{
     try{const r=await fetch('data/'+n+'.json',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);out[n]=await r.json();
@@ -66,9 +66,9 @@ function pickRow(boxId,label,items){const box=document.getElementById(boxId);if(
 const goWith=(k,v)=>{const u=new URL(location.href);if(v==null)u.searchParams.delete(k);else u.searchParams.set(k,v);location.href=u.href;};
 const MAPS=await fetch('maps/maps.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status)))
   .then(j=>j.maps||[]).catch(e=>{console.warn('maps/maps.json: '+e.message);return[];});
-{const want=new URLSearchParams(location.search).get('map'),cur=window.CITYMAP&&want?want:(MAPS.find(m=>m.procedural)||{}).id;
+{const cur=window.CITYMAP?window.MAP_ID:(MAPS.find(m=>m.procedural)||{}).id;   // MAP_ID — index.html (без ?map — карта по умолчанию)
   pickRow('maps',t('menu.map'),MAPS.map(m=>({icon:m.icon,name:t('maps.'+m.id),note:I18N.cur.map.has('maps.'+m.id+'_note')||I18N.def.map.has('maps.'+m.id+'_note')?t('maps.'+m.id+'_note'):'',
-    on:m.id===cur,go:()=>goWith('map',m.procedural?null:m.id)})));}
+    on:m.id===cur,go:()=>goWith('map',m.id)})));}
 pickRow('langs',t('menu.language'),I18N.list.map(L=>({icon:L.flag,name:L.selfTitle,tip:L.title,on:L===I18N.cur,
   go:()=>{try{localStorage.setItem('r404lang',L.id);}catch(_){}goWith('lang',L.id);}})));
 // флаги-эмодзи: в Windows их нет в системном шрифте (видно буквы «RU»), поэтому подгружаем Noto Color Emoji
@@ -84,6 +84,7 @@ const GAME_FILES=[
   'world/roads.js',
   'world/buildings.js',
   'world/collision.js',
+  'world/levels.js',
   'world/paths.js',
   'data.js',
   'state.js',
@@ -114,6 +115,7 @@ const GAME_FILES=[
   'render/world.js',
   'render/light.js',
   'objects.js',
+  'trees.js',
   'repaint.js',
   'render/hud.js',
   'ui/bigmap.js',

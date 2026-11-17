@@ -63,6 +63,8 @@ function buildChunk(i,j){
     if(b.shop){const S=b.shop,x0=Math.max(cx0,Math.floor((b.cx-b.rad)/RES)),x1=Math.min(cx0+CSC-1,Math.ceil((b.cx+b.rad)/RES)),y0=Math.max(cy0,Math.floor((b.cy-b.rad)/RES)),y1=Math.min(cy0+CSC-1,Math.ceil((b.cy+b.rad)/RES));
       for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const[lx,ly]=shopLocal(S,cx*RES+2,cy*RES+2);if(Math.abs(lx)<b.hw&&Math.abs(ly)<b.hh)M8[(cy-cy0)*CSC+cx-cx0]=shopWallL(S,lx,ly)?1:4;}   // мастерская полая: стены и пол
       continue;}
+    if(b.hollow){const H=b.hollow;poly(b.pts,k=>{M8[k]=4;});                     // полый дом (вестибюль метро): пол, стены по отрезкам, проёмы дверей
+      for(const q of H.segs)line(q,q.m,k=>{M8[k]=1;});for(const g of H.gaps)line({x1:g.x,y1:g.y,x2:g.x,y2:g.y},g.r,k=>{M8[k]=4;});continue;}
     if(b.poly){poly(b.pts,k=>{M8[k]=1;});for(let a=0;a<b.pts.length;a++){const p=b.pts[a],q=b.pts[(a+1)%b.pts.length];line({x1:p[0],y1:p[1],x2:q[0],y2:q[1]},3,k=>{if(M8[k]===0)M8[k]=3;});}continue;}
     const x0=Math.max(cx0,Math.floor((b.cx-b.rad)/RES)),x1=Math.min(cx0+CSC-1,Math.ceil((b.cx+b.rad)/RES)),y0=Math.max(cy0,Math.floor((b.cy-b.rad)/RES)),y1=Math.min(cy0+CSC-1,Math.ceil((b.cy+b.rad)/RES));
     for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const dx=cx*RES+2-b.cx,dy=cy*RES+2-b.cy,lx=Math.abs(dx*b.ca+dy*b.sa),ly=Math.abs(-dx*b.sa+dy*b.ca),k=(cy-cy0)*CSC+cx-cx0;
@@ -97,11 +99,15 @@ function maskAt(x,y){
   let c=chLast;if(!c||c.i!==i||c.j!==j)c=chLast=chunk(i,j);else c.used=chTick;
   return c.m[(cy-c.cy0)*CSC+cx-c.cx0];
 }
+// полый дом с любым контуром (b.hollow — его задаёт metro.js для вестибюлей): {segs:[{x1,y1,x2,y2,m}] — стены и перила
+// полутолщиной m, gaps:[{x,y,r}] — проёмы}. Точка твёрдая, если ближе m к отрезку и не в проёме
+function hollowSolid(H,x,y){for(const g of H.gaps)if(Math.hypot(x-g.x,y-g.y)<g.r)return false;for(const q of H.segs)if(segD(x,y,q)<q.m)return true;return false;}
 // для машин: быстрая сетка
 function solidAt(x,y){const m=maskAt(x,y);return m===1||m===2;}
 // объекты-ассеты карты (js/objects.js грузится позже и вешает сюда свои проверки): solid(x,y) — твёрдый объект в точке,
 // ray(x0,y0,dx,dy,range) — первый объект на луче пули {o, s}
-const OBJ_HOOK={solid:null,ray:null};
+// any(x,y,r) — есть ли объект (любой, и проходимый) ближе r: деревья не растут на скамейках и клумбах
+const OBJ_HOOK={solid:null,ray:null,any:null};
 // для людей: у стен — точная проверка по контуру дома; swim — вода проходима (игрок плывёт); объекты-ассеты тоже твёрдые
 function solidPt(x,y,swim){
   if(x<0||y<0||x>=W||y>=W)return true;const m=maskAt(x,y);
@@ -109,7 +115,7 @@ function solidPt(x,y,swim){
   if(m===0||m===4)return false;if(m===2)return !swim;
   if(!CM&&Math.hypot(x-C.x,y-C.y)<UM(42))return true;
   const a=BH.get(hkey(Math.floor(x/BHC),Math.floor(y/BHC)));
-  if(a)for(const b of a){if(b.shop){const[lx,ly]=shopLocal(b.shop,x,y);if(shopWallL(b.shop,lx,ly))return true;continue;}const dx=x-b.cx,dy=y-b.cy;if(Math.abs(dx*b.ca+dy*b.sa)<b.hw&&Math.abs(-dx*b.sa+dy*b.ca)<b.hh&&(!b.poly||inPoly(b.pts,x,y)))return true;}
+  if(a)for(const b of a){if(b.hollow){if(hollowSolid(b.hollow,x,y))return true;continue;}if(b.shop){const[lx,ly]=shopLocal(b.shop,x,y);if(shopWallL(b.shop,lx,ly))return true;continue;}const dx=x-b.cx,dy=y-b.cy;if(Math.abs(dx*b.ca+dy*b.sa)<b.hw&&Math.abs(-dx*b.sa+dy*b.ca)<b.hh&&(!b.poly||inPoly(b.pts,x,y)))return true;}
   return false;
 }
 // деревья реальной карты — тоже по кускам, из своего зерна: после выгрузки куска вырастают те же самые
@@ -118,7 +124,7 @@ function chunkTrees(c){
   const T=c.trees=[],it=CHI.get(ckey(c.i,c.j))||{},x0=c.i*CSP,y0=c.j*CSP;
   let s=Math.imul(ckey(c.i,c.j)+1,2654435761)>>>0;const rnd=()=>{s=(s+0x6D2B79F5)>>>0;let t=Math.imul(s^s>>>15,1|s);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296;};
   const free=(x,y)=>x>=x0&&y>=y0&&x<x0+CSP&&y<y0+CSP&&c.m[(((y/RES)|0)-c.cy0)*CSC+((x/RES)|0)-c.cx0]===0;
-  const ok=(x,y,r)=>free(x,y)&&free(x+r*.7,y)&&free(x-r*.7,y)&&free(x,y+r*.7)&&free(x,y-r*.7);
+  const ok=(x,y,r)=>free(x,y)&&free(x+r*.7,y)&&free(x-r*.7,y)&&free(x,y+r*.7)&&free(x,y-r*.7)&&!(OBJ_HOOK.any&&OBJ_HOOK.any(x,y,r*.8));
   const sow=(list,per)=>{if(!list)return;const n=Math.round(CSP*CSP/(per*PXM*PXM));
     for(let k=0;k<n;k++){const x=x0+rnd()*CSP,y=y0+rnd()*CSP,r=UM(15+rnd()*11);if(ok(x,y,r)&&list.some(P=>inPoly(P,x,y)))T.push({x,y,r});}};
   sow(it.forest,70);sow(it.park,450);
@@ -128,17 +134,25 @@ function chunkTrees(c){
 // круглый коллайдер: 8 точек по окружности + центр
 const CIRC=[...Array(8)].map((_,i)=>[Math.cos(i*PI/4),Math.sin(i*PI/4)]);
 function solidCircle(x,y,r,swim){if(solidPt(x,y,swim))return true;for(const[u,v]of CIRC)if(solidPt(x+u*r,y+v*r,swim))return true;return false;}
-// движение со скольжением вдоль стен под любым углом
+// движение со скольжением вдоль стен под любым углом. У человека на уровне (o.lv — настил или переход, world/levels.js)
+// стены — края его уровня, а не дома; рядом с переходом на земле после шага проверяется, не ступил ли он на него
 function moveCircle(o,dx,dy,r,swim){
   if(!dx&&!dy)return;
-  if(!solidCircle(o.x+dx,o.y+dy,r,swim)){o.x+=dx;o.y+=dy;return;}
+  const lv=o.lv||levelNear(o.x+dx,o.y+dy),
+    hit=lv?(x,y)=>levelSolid(o,x,y,r,swim):(x,y)=>solidCircle(x,y,r,swim),
+    pt=o.lv?(x,y)=>levelSolid(o,x,y,0,swim):(x,y)=>solidPt(x,y,swim);
+  mvSlide(o,dx,dy,r,hit,pt);
+  if(lv)levelSettle(o);
+}
+function mvSlide(o,dx,dy,r,hit,pt){
+  if(!hit(o.x+dx,o.y+dy)){o.x+=dx;o.y+=dy;return;}
   // нормаль стены по точкам окружности: убираем составляющую «в стену» и чуть отталкиваемся
-  let nx=0,ny=0;for(const[u,v]of CIRC)if(solidPt(o.x+u*(r+3),o.y+v*(r+3),swim)){nx-=u;ny-=v;}
+  let nx=0,ny=0;for(const[u,v]of CIRC)if(pt(o.x+u*(r+3),o.y+v*(r+3))){nx-=u;ny-=v;}
   const nl=Math.hypot(nx,ny);
-  if(nl>0){nx/=nl;ny/=nl;const into=dx*nx+dy*ny;if(into<0){const tx=dx-nx*into+nx*.5,ty=dy-ny*into+ny*.5;if(!solidCircle(o.x+tx,o.y+ty,r,swim)){o.x+=tx;o.y+=ty;return;}}}
+  if(nl>0){nx/=nl;ny/=nl;const into=dx*nx+dy*ny;if(into<0){const tx=dx-nx*into+nx*.5,ty=dy-ny*into+ny*.5;if(!hit(o.x+tx,o.y+ty)){o.x+=tx;o.y+=ty;return;}}}
   const L=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
-  for(const t of[.45,-.45,.9,-.9,1.3,-1.3]){const m=L*Math.cos(t),ax=Math.cos(a+t)*m,ay=Math.sin(a+t)*m;if(!solidCircle(o.x+ax,o.y+ay,r,swim)){o.x+=ax;o.y+=ay;return;}}
-  if(!solidCircle(o.x+dx,o.y,r,swim))o.x+=dx;else if(!solidCircle(o.x,o.y+dy,r,swim))o.y+=dy;
+  for(const q of[.45,-.45,.9,-.9,1.3,-1.3]){const m=L*Math.cos(q),ax=Math.cos(a+q)*m,ay=Math.sin(a+q)*m;if(!hit(o.x+ax,o.y+ay)){o.x+=ax;o.y+=ay;return;}}
+  if(!hit(o.x+dx,o.y))o.x+=dx;else if(!hit(o.x,o.y+dy))o.y+=dy;
 }
 
 // --- деревья: парки, дворы, лесополоса за объездной ---

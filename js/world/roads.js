@@ -42,6 +42,8 @@ function gridLines(th,S,o1,o2,A,hw,keep,names){let ni=0;
 // --- раскладка улиц ---
 let PERIM;
 const DROADS=[],FOOTS=[];                           // реальная карта: все проезды для отрисовки (и тупики) и пешеходные дорожки
+// дворовые проезды (data/traffic.json › yard_drives): узкий асфальт с бордюром вместо тротуаров, без разметки; трафик — по traffic
+const YARD_DRV=(()=>{const y=DATA.traffic.yard_drives;return y?{presets:new Set(y.presets),traffic:!!y.traffic,sw:(y.curb_m??.4)*PXM,asphalt:y.asphalt||'#46494d',curb:y.curb||'#6c6f72'}:null;})();
 if(CM){
   const mw=CM.meta.width*PXM,mh=CM.meta.height*PXM;PERIM=[[0,0],[mw,0],[mw,mh],[0,mh],[0,0]];
   const PR={highway:5,avenue:3,street:1,lane:0},NOCAR={parking_aisle:1,driveway:1,'drive-through':1};
@@ -53,9 +55,10 @@ if(CM){
     if(r.preset==='path'||r.preset==='alley'){FOOTS.push({pts,w:clamp(r.width*PXM*.6,10,UM(14)),br,arch});continue;}
     const pr=PR[r.preset];if(pr===undefined)continue;
     const hw=Math.round(clamp(r.width*PXM/2,UM(16),UM(60)));
-    DROADS.push({pts,hw,br});
-    if(NOCAR[p.service])continue;                    // парковки и заезды рисуем, но машины по ним не ездят
-    polys.push({pts,hw,pr,br,name:r.name||'',ow:r.direction==='forward'?1:r.direction==='backward'?-1:0});
+    const yard=!!YARD_DRV&&YARD_DRV.presets.has(r.preset);
+    DROADS.push({pts,hw,br,yard,sw:yard?YARD_DRV.sw:SW});
+    if(NOCAR[p.service]||yard&&!YARD_DRV.traffic)continue;   // парковки, заезды, дворы рисуем, но трафик по ним не ездит
+    polys.push({pts,hw,pr,br,name:r.name||'',ow:r.direction==='forward'?1:r.direction==='backward'?-1:0,ln:r.lanes||0});
   }
   // пешеходный мост над проезжей частью (пересекает дорогу без общей точки) рисуется поверх машин;
   // остальные — тротуары вдоль автомобильных мостов, мостики через ручьи — лежат на земле, под машинами
@@ -113,7 +116,7 @@ function planarize(polys){
   polys.forEach((p,pi)=>{const P=p.pts,cs=cuts[pi].sort((a,b)=>a.k-b.k);
     for(let i=0;i<cs.length-1;i++){const A=nodeOf(cs[i].n),B=nodeOf(cs[i+1].n);if(A===B)continue;
       const pts=[[out[A].x,out[A].y]];for(let v=Math.floor(cs[i].k)+1;v<cs[i+1].k;v++)pts.push(P[v]);pts.push([out[B].x,out[B].y]);
-      raw.push({a:A,b:B,pts,hw:p.hw,pr:p.pr,ow:p.ow||0,name:p.name||''});}});
+      raw.push({a:A,b:B,pts,hw:p.hw,pr:p.pr,ow:p.ow||0,ln:p.ln||0,name:p.name||''});}});
   return contractShort(out,raw,UM(85));
 }
 const polyLen=P=>{let L=0;for(let k=1;k<P.length;k++)L+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);return L;};
@@ -168,7 +171,7 @@ function makeGraph(NP,raw,opt={}){
   const nid=new Map(),nodes=[],edges=[];
   raw.forEach((e,i)=>{if(!alive[i]||!keep(comp[e.a]))return;
     for(const k of[e.a,e.b])if(!nid.has(k)){nid.set(k,nodes.length);nodes.push({x:NP[k].x,y:NP[k].y,edges:[],r:0,id:nodes.length});}
-    edges.push({a:nid.get(e.a),b:nid.get(e.b),pts:e.pts,hw:e.hw,pr:e.pr,ow:e.ow||0,name:e.name||'',raw:e});});
+    edges.push({a:nid.get(e.a),b:nid.get(e.b),pts:e.pts,hw:e.hw,pr:e.pr,ow:e.ow||0,ln:e.ln||0,name:e.name||'',raw:e});});
   edges.forEach((e,i)=>{e.id=i;nodes[e.a].edges.push(i);nodes[e.b].edges.push(i);
     const P=[[nodes[e.a].x,nodes[e.a].y]];
     for(let k=1;k<e.pts.length-1;k++){const q=e.pts[k],l=P[P.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>UM(2))P.push(q);}
@@ -204,10 +207,18 @@ else{const PL=planarize(polys);makeGraph(PL.NP,PL.raw);
   const dead=findConflicts();if(dead.size)makeGraph(PL.NP,EDGES.filter(e=>!dead.has(e.id)).map(e=>e.raw));}
 
 // полосы движения (правостороннее) и выборка рёбер по длине
-function buildLane(e,dir){const lo=e.ow?0:e.hw*.5;/* одностороннее — по оси дороги */let s0=e.ta,s1=e.len-e.tb;if(s1<s0)s0=s1=(s0+s1)/2;const L=s1-s0,n=Math.max(1,Math.ceil(L/36)),out=[];
-  for(let i=0;i<=n;i++){const s=s0+L*i/n,p=pointAt(e,s),o=dir*lo;out.push({x:p[0]-p[3]*o,y:p[1]+p[2]*o,s:dir>0?s:e.len-s});}
+// e.nl — полос в одну сторону (у односторонней — все полосы), e.lw — ширина полосы. Число полос — из карты (roads[].lanes),
+// но не уже LANES.minW; процедурный город — по одной в сторону. Полоса k: 0 — левая (у осевой), nl−1 — правая (у тротуара).
+const LANES=(()=>{const l=DATA.traffic.lanes||{};return{minW:(l.min_width_m??2.6)*PXM,change:(l.change_m??22)*PXM,spread:l.spread??.3};})();
+function laneSetup(e){const tot=CM?e.ln:0;
+  if(e.ow){e.nl=clamp(tot||1,1,Math.max(1,Math.floor(2*e.hw/LANES.minW)));e.lw=2*e.hw/e.nl;}
+  else{e.nl=clamp(Math.floor(tot/2),1,Math.max(1,Math.floor(e.hw/LANES.minW)));e.lw=e.hw/e.nl;}}
+// сдвиг оси полосы k от оси дороги (по нормали ребра, как o в pointAt-формулах: x−ty·o, y+tx·o) для движения в сторону dir
+function laneOff(e,dir,k){const r=e.ow?-e.hw+(k+.5)*e.lw:(k+.5)*e.lw;return dir*r;}
+function buildLane(e,dir){const lo=laneOff(e,dir,e.nl-1);let s0=e.ta,s1=e.len-e.tb;if(s1<s0)s0=s1=(s0+s1)/2;const L=s1-s0,n=Math.max(1,Math.ceil(L/36)),out=[];
+  for(let i=0;i<=n;i++){const s=s0+L*i/n,p=pointAt(e,s);out.push({x:p[0]-p[3]*lo,y:p[1]+p[2]*lo,s:dir>0?s:e.len-s});}
   if(dir<0)out.reverse();return out;}
-for(const e of EDGES){e.lane=[buildLane(e,1),buildLane(e,-1)];ETOT+=e.len;ECUM.push(ETOT);}
+for(const e of EDGES){laneSetup(e);e.lane=[buildLane(e,1),buildLane(e,-1)];ETOT+=e.len;ECUM.push(ETOT);}
 function randEdge(){const r=R()*ETOT;let lo=0,hi=ECUM.length-1;while(lo<hi){const m=(lo+hi)>>1;if(ECUM[m]<r)lo=m+1;else hi=m;}return EDGES[lo];}
 function headAt(e,dir,end){const s=(dir>0)===end?e.len-e.tb:e.ta;const p=pointAt(e,s);return Math.atan2(p[3]*dir,p[2]*dir);}
 const NH=new Map();for(const n of NODES)if(n.edges.length>=3){const k=hkey(Math.floor(n.x/UM(200)),Math.floor(n.y/UM(200)));let a=NH.get(k);if(!a)NH.set(k,a=[]);a.push(n);}
@@ -218,13 +229,13 @@ function nodeClear(x,y){const cx=Math.floor(x/UM(200)),cy=Math.floor(y/UM(200));
 // (переходы footway=crossing делят точку с осью дороги). Процедурный город: тротуары графа машин.
 // У ребра-дорожки foot=true, человек идёт по оси; у дороги — по тротуару сбоку (pedOff).
 let PEDGES=EDGES,PNODES=NODES,PSEG=SEG,PSH=SH;
-const pedOff=e=>e.foot?0:e.hw+SW*.5;
+const pedOff=e=>e.foot?0:e.hw+(e.sw??SW)*.5;          // у дворового проезда — по краю, у бордюра
 if(CM){
-  const lines=FOOTS.map(f=>({pts:f.pts,hw:0,foot:true,br:f.br})).concat(DROADS.map(r=>({pts:r.pts,hw:r.hw,foot:false,br:r.br})));
+  const lines=FOOTS.map(f=>({pts:f.pts,hw:0,foot:true,br:f.br})).concat(DROADS.map(r=>({pts:r.pts,hw:r.hw,sw:r.sw,foot:false,br:r.br})));
   const G=topoGraph(lines,0);
   PNODES=G.NP.map((p,i)=>({x:p.x,y:p.y,edges:[],id:i}));
   PEDGES=G.raw.map((e,i)=>{const P=e.pts,cum=[0];for(let k=1;k<P.length;k++)cum.push(cum[k-1]+Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]));
-    return{id:i,a:e.a,b:e.b,pts:P,cum,len:cum[cum.length-1],hw:e.hw,foot:e.foot,br:e.br,ta:0,tb:0};});
+    return{id:i,a:e.a,b:e.b,pts:P,cum,len:cum[cum.length-1],hw:e.hw,sw:e.sw,foot:e.foot,br:e.br,ta:0,tb:0};});
   for(const e of PEDGES){PNODES[e.a].edges.push(e.id);PNODES[e.b].edges.push(e.id);}
   PSEG=[];PSH=new Map();
   for(const e of PEDGES)for(let k=0;k<e.pts.length-1;k++){const a=e.pts[k],b=e.pts[k+1],si=PSEG.length,m=pedOff(e)+6;

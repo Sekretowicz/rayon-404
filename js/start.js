@@ -15,13 +15,22 @@ function randomSpot(){
     const s=sidewalkNear(p[0],p[1]);if(!solidCircle(s.x,s.y,7))return s;}
   return HOSP;
 }
+// стартовая станция метро (data/metro.json › lines › <карта> › start_station): у входа в вестибюль или павильон
+const START_STATION=CM&&METRO.lines[window.MAP_ID]?METRO.lines[window.MAP_ID].start_station:null;
+function metroSpot(){
+  if(!METRO_GEO)return null;
+  const S=METRO_GEO.stations.find(q=>q.id===START_STATION);if(!S)return null;
+  const d=S.doors[0]||(S.ents.find(q=>q.pav)||{}).pav;if(!d)return sidewalkNear(S.x,S.y);
+  return{...sidewalkNear(d.dx,d.dy),x:d.dx,y:d.dy};          // x, y — у двери; e, s, side — ближайший тротуар (для parkAt)
+}
 const PLACES=[
+  {id:'metro',name:()=>t('metro.'+START_STATION),get:metroSpot},
   {id:'hospital',name:()=>t('map.hospital'),get:()=>HOSP},
   {id:'police',name:()=>t('map.police'),get:()=>COPS},
   {id:'repaint',name:()=>t('map.repaint'),get:()=>GARAGE},   // первая мастерская (SHOPS[0])
   {id:'base',name:()=>t('map.base'),get:baseSpot},
   {id:'random',name:()=>t('map.random'),get:randomSpot},
-].filter(p=>p.id!=='base'||BASES.length);           // военная часть есть только на реальной карте с landuse=military
+].filter(p=>(p.id!=='base'||BASES.length)&&(p.id!=='metro'||START_STATION));   // военная часть — только на реальной карте с landuse=military, метро — где задана start_station
 
 // ---------- ТЕЛЕПОРТ ----------
 // Пешком — на тротуар рядом с точкой, в машине — вместе с машиной на ближайшую дорогу.
@@ -29,7 +38,7 @@ const PLACES=[
 function teleportTo(x,y){
   const c=player.car;
   if(c){const q=nearest(x,y);c.x=q.x;c.y=q.y;c.vx=c.vy=0;c.a=Math.atan2(q.ty,q.tx);player.x=c.x;player.y=c.y;}
-  else{if(solidCircle(x,y,7)){const s=sidewalkNear(x,y);x=s.x;y=s.y;}player.x=x;player.y=y;player.swim=false;}
+  else{if(solidCircle(x,y,7)){const s=sidewalkNear(x,y);x=s.x;y=s.y;}player.x=x;player.y=y;player.swim=false;lvReset(player);}
   bustT=0;joy=null;cam.x=player.x;cam.y=player.y;
   for(let i=0;i<14;i++)spawnCar(150,1300,false);
   for(let i=0;i<30;i++)spawnPed(60,1100);
@@ -44,8 +53,9 @@ function parkAt(type,spot,ds=0){
 }
 
 // ---------- ВЫБОР СТАРТА В МЕНЮ ----------
-// Запоминается (localStorage r404start). Не у больницы — рядом ставим спорткар, чтобы было на чём уехать.
-let startPlace='hospital';
+// Запоминается (localStorage r404start). По умолчанию — станция метро, если она есть на карте, иначе больница.
+// Не у больницы — рядом ставим спорткар, чтобы было на чём уехать.
+let startPlace=PLACES[0].id;
 try{const v=localStorage.getItem('r404start');if(PLACES.some(p=>p.id===v))startPlace=v;}catch(_){}
 {const box=document.getElementById('starts');
   pickRow('starts',t('menu.start'),PLACES.map(p=>({name:p.name(),on:p.id===startPlace,go:e=>{
