@@ -15,17 +15,17 @@ function spawnRoadPos(minD,maxD,cx=player.x,cy=player.y,away=0){
     const near=edgeNear(minD,maxD,cx,cy);if(!near)continue;
     const e=near.e,dir=e.ow||(R()<.5?1:-1),L=e.lane[dir>0?0:1];if(L.length<3)continue;
     let i=1,bi=1e18;for(let t=1;t<L.length-1;t++){const v=(L[t].x-near.x)**2+(L[t].y-near.y)**2;if(v<bi){bi=v;i=t;}}
-    const p=L[i],q=L[i+1],dd=Math.hypot(p.x-cx,p.y-cy);
+    const ln=(R()*e.nl)|0,p=lanePt(e,dir,L[i].s,laneOff(e,dir,ln)),q=L[i+1],dd=Math.hypot(p.x-cx,p.y-cy);   // полоса — любая из своего направления
     if(dd<minD||dd>maxD||Math.hypot(p.x-player.x,p.y-player.y)<away)continue;
     if(cars.some(c=>Math.abs(c.x-p.x)+Math.abs(c.y-p.y)<80))continue;
-    return{x:p.x,y:p.y,a:Math.atan2(q.y-p.y,q.x-p.x),e:e.id,dir,i};
+    return{x:p.x,y:p.y,a:Math.atan2(q.y-L[i].y,q.x-L[i].x),e:e.id,dir,i,ln};
   }
   return null;
 }
 function spawnCar(minD,maxD,police,force,at){
   const p=at?spawnRoadPos(minD,maxD,at.x,at.y,at.away):spawnRoadPos(minD,maxD);if(!p)return null;
   const type=force?force:police?lawType():pickWeighted(trafficWeights());
-  const c=makeCar(type,p.x,p.y,p.a,'ai');c.e=p.e;c.dir=p.dir;buildCarPath(c,EDGES[p.e].lane[p.dir>0?0:1][p.i].s+36,false);c.routeOk=true;
+  const c=makeCar(type,p.x,p.y,p.a,'ai');c.e=p.e;c.dir=p.dir;c.ln=p.ln;buildCarPath(c,EDGES[p.e].lane[p.dir>0?0:1][p.i].s+36,false);c.routeOk=true;
   const sp=police?3.4:2.1;c.vx=Math.cos(c.a)*sp;c.vy=Math.sin(c.a)*sp;
   cars.push(c);return c;
 }
@@ -36,7 +36,11 @@ function spawnPed(minD,maxD){
     if(!best)continue;const e=PEDGES[best.e],span=e.len-e.ta-e.tb;if(span<10)continue;
     const s=clamp(best.s0+R()*best.len,e.ta,e.len-e.tb),side=R()<.5?1:-1,q=pointAt(e,s),o=side*pedOff(e),x=q[0]-q[3]*o,y=q[1]+q[2]*o,d=Math.hypot(x-player.x,y-player.y);
     if(d<minD||d>maxD||solidCircle(x,y,7))continue;
-    const p=R()<TRAFFIC.street_gangs.chance?mkGang(x,y,false,pickWeighted(TRAFFIC.street_gangs.factions)):mkPed(x,y);p.e=e.id;p.s=s;p.side=side;p.dir=R()<.5?1:-1;peds.push(p);return;}   // изредка на тротуаре — «Черепа»
+    if(R()<TRAFFIC.street_gangs.chance){spawnStreetGang(x,y,pickWeighted(TRAFFIC.street_gangs.factions),e.id,s,side);return;}   // изредка на тротуаре — кучка банды, болтают
+    const p=mkPed(x,y);p.e=e.id;p.s=s;p.side=side;p.dir=R()<.5?1:-1;peds.push(p);
+    if(R()<TALK.pair){const a=R()*7,qx=x+Math.cos(a)*14,qy=y+Math.sin(a)*14;   // иногда — сразу двое, уже болтают
+      if(!solidCircle(qx,qy,6)){const q=mkPed(qx,qy);Object.assign(q,{e:e.id,s,side,dir:-p.dir});peds.push(q);startChat([p,q],TALK.dur0+R()*(TALK.dur1-TALK.dur0));}}
+    return;}   // изредка на тротуаре — «Черепа»
 }
 function newMission(){
   const p=CM?spawnRoadPos(3000,9000)||spawnRoadPos(1500,15000):spawnRoadPos(1100,2800)||spawnRoadPos(600,4000);   // реальная карта: 300–900 м

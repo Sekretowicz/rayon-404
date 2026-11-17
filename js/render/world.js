@@ -14,6 +14,7 @@ function drawPed(p,shirt,skin,isPlayer){
   if(lk==='fbi'){ctx.fillStyle='#f2c21b';ctx.fillRect(-4.6,-3.5,1.6,7);}                                     // жёлтое FBI на спине
   if(lk==='army'){ctx.fillStyle='#3a4623';ctx.beginPath();ctx.arc(-2,-4,1.8,0,7);ctx.arc(1.5,4.5,1.6,0,7);ctx.arc(-1,2,1.2,0,7);ctx.fill();   // камуфляж
     if(!p.aim&&!isPlayer&&isGun(p.gun)){ctx.save();ctx.rotate(-.55);ctx.fillStyle='#1d1d21';ctx.fillRect(-9,-1.1,17,2.2);ctx.fillStyle='#5a3e24';ctx.fillRect(-9,-1.3,5,2.6);ctx.restore();}}   // автомат за спиной на ремне
+  if(!isPlayer&&!p.aim&&(p.gest>.02||p.fight>0||p.punch>0))drawPedArms(p,shirt,skin);   // машет руками в разговоре, кулаки в драке
   if(isPlayer?player.gun!=='fist':p.aim){           // ствол в вытянутой правой руке
     const gid=isPlayer?player.gun:p.gun,fx=gid==='shotgun'?28:gid==='rifle'?27:21;   // автомат и дробовик — у плеча, обеими руками
     if(gid==='shotgun'){ctx.fillStyle='#6b4a2a';ctx.fillRect(-1,1,9,3);ctx.fillStyle='#1d1d21';ctx.fillRect(7,1.2,19,2.4);ctx.fillRect(8,3.3,2.2,2.6);   // приклад, ствол, рукоять
@@ -24,6 +25,7 @@ function drawPed(p,shirt,skin,isPlayer){
     else{ctx.fillStyle=skin;ctx.beginPath();ctx.arc(9,2.4,2.8,0,7);ctx.fill();ctx.fillStyle='#1d1d21';ctx.fillRect(9,.8,9,3.2);}
     if(p.flash>0){ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.arc(fx,2.4,4.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(fx-1,2.4,2,0,7);ctx.fill();}}
   if(isPlayer&&player.punch>0){ctx.fillStyle=skin;ctx.beginPath();ctx.arc(10+player.punch*20,4,3,0,7);ctx.fill();}
+  if(!isPlayer&&p.chat&&!p.speak)ctx.translate(Math.max(0,Math.sin(time*4.4+p.step*3))*.9,0);   // слушатель кивает
   ctx.fillStyle=skin;ctx.beginPath();ctx.arc(1,0,4.3,0,7);ctx.fill();
   {const hr=isPlayer?PLAYER_LOOK.hair:p.hair;if(hr&&!p.uni&&lk!=='swat'&&lk!=='army'&&lk!=='fbi'){ctx.fillStyle=hr;ctx.beginPath();ctx.arc(-.5,0,4.4,PI*.5,PI*1.5);ctx.fill();}}   // причёска — как у сидящих в открытой машине (drawRider); под формой — свой головной убор
   if(p.uni){ctx.fillStyle='#14204a';ctx.beginPath();ctx.arc(0,0,4.6,0,7);ctx.fill();ctx.fillRect(2.5,-3.5,3,7);   // фуражка с козырьком
@@ -38,6 +40,25 @@ function drawPed(p,shirt,skin,isPlayer){
     ctx.fillStyle='#2e2a25';ctx.fillRect(-.6,-.35,2.4,.7);}   // залом на тулье
   else if(p.gang){ctx.fillStyle=GANG.band;ctx.beginPath();ctx.arc(-.3,0,4.6,PI*.45,PI*1.55);ctx.fill();   // фиолетовая бандана, узел на затылке
     ctx.fillRect(-6.6,-1,2.6,2);}
+  if(!isPlayer&&p.speak&&p.gest>.6)drawTalkBubble(p);
+  ctx.restore();
+}
+// руки (вид сверху, лицо к +x, правая рука — +y): в разговоре — машет обеими не в такт, у слушателя чуть шевелятся;
+// в драке — кулаки перед лицом, удар (p.punch) выбрасывает правый вперёд
+function drawPedArms(p,shirt,skin){
+  let H;
+  if(p.fight>0||p.punch>0){const pu=p.punch>0?Math.sin(p.punch/.22*PI)*9:0;H=[[6.5,-3.6],[6.5+pu,3.6-pu*.25]];}
+  else{const g=p.gest,ph=time*(6+p.brave*4)+p.step*5;
+    H=[[2.5+g*(3.5+2.6*Math.sin(ph)+1.2*Math.sin(ph*2.3)),-(5.4+g*2.4*Math.sin(ph*.71+1))],
+       [2.5+g*(3.5+2.6*Math.sin(ph*1.29+2)),5.4+g*2.4*Math.sin(ph*.93+.4)]];}
+  ctx.strokeStyle=shirt;ctx.lineWidth=2.6;ctx.lineCap='round';ctx.beginPath();   // рукава
+  for(const[x,y]of H){ctx.moveTo(-.5,Math.sign(y)*4.4);ctx.lineTo(x*.85,y);}ctx.stroke();
+  ctx.fillStyle=skin;ctx.beginPath();for(const[x,y]of H){ctx.moveTo(x+2.1,y);ctx.arc(x,y,2.1,0,7);}ctx.fill();
+}
+function drawTalkBubble(p){                          // облачко с точками над тем, кто говорит (не крутится вместе с человеком)
+  ctx.save();ctx.rotate(-p.a);ctx.translate(7,-13);ctx.globalAlpha=Math.min(1,(p.gest-.6)*4)*.85;
+  ctx.fillStyle='#fff';rr(-6,-4,12,8,3);ctx.fill();ctx.beginPath();ctx.moveTo(-3,3.5);ctx.lineTo(-5.5,7);ctx.lineTo(0,3.5);ctx.fill();
+  ctx.fillStyle='#333';const n=1+(time*3+p.step|0)%3;for(let i=0;i<n;i++){ctx.beginPath();ctx.arc(-3.2+i*3.2,0,1,0,7);ctx.fill();}
   ctx.restore();
 }
 function drawMarker(x,y,col,label){
@@ -172,6 +193,7 @@ function draw(){
     else{ctx.fillStyle='#5b4a1f';ctx.fillRect(-7,-5,14,10);ctx.fillStyle='#d9b44a';for(let i=0;i<4;i++)ctx.fillRect(-5.5+i*3.2,-3,2,6);}
     ctx.restore();}
   drawObjectsGround(L,Rr,Tp,B);                     // объекты карты: тени и всё, что лежит на земле (objects.js)
+  drawTreesDown(L,Rr,Tp,B);                         // поваленные и падающие деревья (trees.js)
   for(const p of peds)if(p.dead&&!(p.z>0))drawPed(p,p.shirt,p.skin);
   drawHeliPad(L,Rr,Tp,B);
   for(const c of cars)if(c.x>L-40&&c.x<Rr+40&&c.y>Tp-40&&c.y<B+40&&!heliAloft(c))(c.sink?drawSinkingCar(c):drawCar(c));   // взлетевший вертолёт — позже, поверх домов
@@ -186,7 +208,7 @@ function draw(){
   let TV=trees;
   if(CM){TV=[];for(let i=Math.max(0,Math.floor((L-40)/CSP));i<=Math.min(NCH-1,Math.floor((Rr+40)/CSP));i++)for(let j=Math.max(0,Math.floor((Tp-40)/CSP));j<=Math.min(NCH-1,Math.floor((B+40)/CSP));j++)for(const t of chunkTrees(chunk(i,j)))TV.push(t);}
   drawSunShadows(L,Rr,Tp,B,TV);                     // тени от солнца (render/light.js): дома, деревья, эстакада — на землю, машины и людей
-  for(const t of TV){if(t.x<L-40||t.x>Rr+40||t.y<Tp-40||t.y>B+40)continue;
+  for(const t of TV){if(t.broken||t.x<L-40||t.x>Rr+40||t.y<Tp-40||t.y>B+40)continue;   // сломанное — drawTreesDown (trees.js)
     const ox=(t.x-cam.x)*.05,oy=(t.y-cam.y)*.05;
     if(SUN.k<1){ctx.fillStyle=`rgba(0,0,0,${.25*(1-SUN.k)})`;ctx.beginPath();ctx.arc(t.x+SUN.dx*6,t.y+SUN.dy*6,t.r,0,7);ctx.fill();}   // ночью и в сумерки — тень под кроной, днём — солнечная
     ctx.fillStyle='#2d6b27';ctx.beginPath();ctx.arc(t.x+ox,t.y+oy,t.r,0,7);ctx.fill();
@@ -228,7 +250,7 @@ function draw(){
     ctx.fillStyle='#ff3a3a';ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(t.x,y+9);ctx.lineTo(t.x-7,y-3);ctx.lineTo(t.x+7,y-3);ctx.closePath();ctx.fill();ctx.stroke();}
   ctx.lineCap='round';for(const t of tracers){ctx.strokeStyle=`rgba(255,236,170,${clamp(t.life/.09,0,1)*.85})`;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(t.x1,t.y1);ctx.lineTo(t.x2,t.y2);ctx.stroke();}ctx.lineCap='butt';
   ctx.textAlign='center';ctx.font='bold 16px system-ui';
-  for(const f of floats){ctx.globalAlpha=clamp(f.life,0,1);ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.strokeText(f.txt,f.x,f.y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,f.y);}
+  for(const f of floats){ctx.globalAlpha=clamp(f.life,0,1);ctx.font='bold '+f.sz+'px system-ui';ctx.strokeStyle='#000';ctx.lineWidth=f.sz/5;ctx.strokeText(f.txt,f.x,f.y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,f.y);}
   ctx.globalAlpha=1;
   drawHUD();
   drawMetroScream();                                 // пасхалка метро: скример поверх всего (metro.js)

@@ -35,6 +35,7 @@ function updBandit(p,k){                             // пеший бандит:
   p.flash=Math.max(0,p.flash-dt);p.cd-=dt;p.up=p.z>0||onFootBridge(p.x,p.y);
   if(state!=='play'){p.aim=false;return;}
   const tx=player.car?player.car.x:player.x,ty=player.car?player.car.y:player.y,d=Math.hypot(tx-p.x,ty-p.y);
+  if(retreatStep(p,k,VIG,'bandit',tx,ty,d))return;   // перебили своих — может отступить (gangs.js)
   if(d<VIG.range&&rayClear(p.x,p.y,tx,ty)){
     if(!p.aim){p.aim=true;p.cd=Math.max(p.cd,VIG.react*.6);}
     p.a=Math.atan2(ty-p.y,tx-p.x);

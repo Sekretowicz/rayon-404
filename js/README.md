@@ -21,13 +21,13 @@
 | `core.js` | холст, размеры экрана, `clamp`, `R`, `shade`, `rr`, `isCoarse` |
 | `world/roads.js` | масштаб мира (`K`/`U()` — игровые дистанции, `WS`/`UM()` — размеры карты), процедурный город или реальная карта, граф улиц, полосы, пешеходный граф |
 | `world/buildings.js` | парки, дома вдоль улиц, дома реальной карты, автомастерские `SHOPS` (`makeShop`: полый дом, стены и ворота к дороге), `nearestShop` |
-| `world/collision.js` | маска твёрдых клеток по кускам, `solidAt`, `moveCircle`, деревья |
+| `world/collision.js` | маска твёрдых клеток по кускам, `solidAt`, `moveCircle`, где растут деревья (твёрдость и снос — `trees.js`) |
 | `world/levels.js` | уровни: настилы на высоте (`DECKS`, `addDeck`) и переходы между ними (`RAMPS`, `addRamp`: лестницы, эскалаторы), `levelAt` / `deckAt` / `rampAt`, высота людей `o.z` и опора `o.lv` (`levelSolid` и `levelSettle` для `moveCircle`, эскалатор везёт — `levelTick`), рисование на высоте `liftCtx` / `liftPt`, люди на настилах — `drawLevelPeds`; числа — `data/levels.json`, план — [`LEVELS.md`](LEVELS.md) |
 | `world/paths.js` | готовые пути для отрисовки, обрезка по границе карты, миникарта |
 | `data.js` | таблицы из `data/*.json`: `SPECS`, `UNITS`, `WEAPONS`, `FAC`, `VIG`, `TRAFFIC`, `PICK` |
 | `state.js` | состояние игры, игрок, больницы (`HOSPITALS`, главная `HOSP`, `nearestHospital`)/участок/перекраска, `makeCar`, `mkPed`, `toast`, розыск |
 | `vehicles.js` | физика машин: мотор и автомат (`ptDrive` — передачи, обороты, тяга; `ptDrag` — воздух и качение; `ptAccelTime` — разгон для справочника), столкновения; маршруты и ИИ трафика |
-| `peds.js` | пешеходы, урон игроку; удар кулаком `punch()` — по людям, машинам и объектам карты (числа — `weapons.json › fist`) |
+| `peds.js` | пешеходы, урон игроку; удар кулаком `punch()` — по людям, машинам и объектам карты (числа — `weapons.json › fist`); нрав: ударенный прохожий убегает или, если смелый (`p.brave`), дерётся в ответ — `civHit`, `updBrawler` (`peds.json › temper`); разговоры: кружок `p.chat` с говорящим, смена реплик, реакция на игрока рядом — `tryChat`, `startChat`, `tickChat`, `updChatter` (`peds.json › talk`); руки и облачко рисует `drawPedArms` / `drawTalkBubble` в `render/world.js` |
 | `weapons.js` | стрельба игрока, пули, звуки: выстрелы, удары машин, рукопашная (`sfxPunch`, `sfxSwing`), сбитый человек (`sfxPedHit` / `pedHitSfx`) |
 | `engine.js` | звук моторов: синтез по оборотам и нагрузке из физики (`c.erpm`, `c.eload`), у каждой машины свой (`vehicles.json › engine`); игрок и ближайшие машины; «пик-пик» задним ходом у больших машин и танка (`updBeepers`, `vehicles.json › reverse_beep`) |
 | `water.js` | лафетный ствол пожарной машины: струя по курсору, тушение, напор |
@@ -45,7 +45,7 @@
 | `missions/patrol.js` | полицейский патруль (Tab) |
 | `missions/paramedic.js` | парамедик (Tab в скорой): пострадавшие на тротуарах, отвезти в любую больницу; скорые у больниц (`hospitalCars`) |
 | `missions/firefighter.js` | пожарный (Tab в пожарной): горящие машины и люди на вызове; общий для подработок `toggleJob`, `jobButton`, `jobVictimDied` |
-| `gangs.js` | «Черепа» и мафия |
+| `gangs.js` | «Черепа» и мафия; боевой дух (`moraleLoss`, `retreatStep` — отступление, и для бандитов патруля; `factions.json › morale`); кучка банды на тротуаре `spawnStreetGang` |
 | `population.js` | кого держать вокруг игрока, предметы, возрождение |
 | `input.js` | клавиатура, мышь, тач, кнопки, масштаб; режимы камеры (V): `camMode`, `camPreset()`, ручной `camManual()`; прицел на ПКМ: `mouseFacing()`, `walkLatch` — ходьба относительно курсора |
 | `update.js` | игровой шаг `update()`, камера; автоприближение (`autoZoomMul`, `attackerZoom`) |
@@ -53,6 +53,7 @@
 | `render/world.js` | люди, маркеры, тайлы карты, кадр `draw()` |
 | `render/light.js` | время суток: часы `CLOCK`, солнце `SUN` и слой теней (`drawSunShadows`, `shadowOff`, `sweepPoly`), тёмный фильтр на мир, источники света (`addLight`, `LIGHT_SOURCES`), фары и мигалки ночью, часы в HUD — см. «Свет» ниже |
 | `objects.js` | объекты-ассеты на карте (CityMap `objects[]`, каталог — `data/objects.json`): фонари, столбики…; сетка поиска, твёрдость для людей (`OBJ_HOOK` в `world/collision.js`), пули (`bulletRay`), снос машинами (`updObjectContacts`), взрывы (`objectsBlast`), восстановление, свет по часам, рисование в три слоя (земля, поднятое, плафоны поверх ночи) |
+| `trees.js` | деревья осязаемы и разрушаемы: дерево получает запись объекта (`treeInit`: ствол-коллайдер, прочность), `treesIn` — сетка поиска (на реальной карте — у каждого куска маски), и `objsIn` в `objects.js` перебирает деревья вместе с объектами — люди, пули, кулак, машины, взрывы и восстановление общие; падение, пень и поваленное дерево — `drawTreesDown`, треск и удар; числа — `objects.json › trees` |
 | `repaint.js` | автомастерские (перекраска и ремонт), все типовые: заезд внутрь, покраска с балкой-распылителем, прозрачная крыша и интерьер, свет ночью; дома и стены — `SHOPS` в `world/buildings.js` (`props.service=repaint` на карте) |
 | `render/hud.js` | интерфейс поверх игры |
 | `ui/bigmap.js` | большая карта (M) |

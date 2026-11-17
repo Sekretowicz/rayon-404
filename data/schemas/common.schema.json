@@ -15,6 +15,20 @@
     },
     "pair": { "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 2, "maxItems": 2, "description": "[от, до]" },
     "byStars": { "type": "array", "items": { "type": "number", "minimum": 0 }, "description": "Значение для 0, 1, 2… звёзд розыска (длина = max_stars + 1)" },
+    "morale": {
+      "type": "object",
+      "description": "Боевой дух: когда бандит начинает отступать (убегает от игрока, изредка отстреливаясь через плечо). Дистанции — в px до масштаба мира K (×1.5)",
+      "required": ["losses", "retreat_chance", "retreat_below_health", "retreat_time", "run_speed", "radius"],
+      "properties": {
+        "losses": { "type": "integer", "minimum": 1, "description": "Сколько своих должен убить игрок рядом (в radius), чтобы бандит задумался; дальше — проверка после каждой новой потери" },
+        "retreat_chance": { "$ref": "#/$defs/chance", "description": "Шанс отступить при каждой проверке" },
+        "retreat_below_health": { "$ref": "#/$defs/chance", "description": "Ранен ниже этой доли здоровья — одна проверка на отступление" },
+        "retreat_time": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд бежит; потом, если игрок далеко, банда остывает, иначе снова в бой" },
+        "run_speed": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость бега при отступлении (как walk_speed)" },
+        "radius": { "type": "number", "minimum": 0, "description": "Чья гибель считается «своей»" }
+      },
+      "additionalProperties": false
+    },
     "shooter": {
       "type": "object",
       "description": "Пеший стрелок. Дистанции — в px до масштаба мира K (×1.5)",

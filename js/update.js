@@ -123,7 +123,7 @@ function update(){
   // частицы
   for(const p of parts){p.x+=p.vx*k;p.y+=p.vy*k;p.vx*=Math.pow(.93,k);p.vy*=Math.pow(.93,k);p.life-=dt;}
   parts=parts.filter(p=>p.life>0);
-  for(const f of floats){f.y-=.7*k;f.life-=dt;}floats=floats.filter(f=>f.life>0);
+  for(const f of floats){f.y-=.7*k*(f.sz||16)/16;f.life-=dt;}   // мелкие реплики всплывают медленнееfloats=floats.filter(f=>f.life>0);
   updObjects();                                     // сломанные объекты за краем экрана снова целые (objects.js)
   popT-=dt;if(popT<=0){population();popT=.5;
     const q=nearest(player.x,player.y),e=EDGES[q.e];streetName=q.d<e.hw+SW+UM(30)?e.name:streetName&&q.d<e.hw+SW+UM(120)?streetName:'';}

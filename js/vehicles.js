@@ -160,28 +160,36 @@ function carPhysics(c,thr,steer,hb,k){
 function chooseNext(c,chase){
   const e=EDGES[c.e],nid=c.dir>0?e.b:e.a,n=NODES[nid],h0=headAt(e,c.dir,true);
   let opts=n.edges.filter(id=>id!==c.e);if(!opts.length)opts=[c.e];
-  let cand=opts.map(id=>{const f=EDGES[id],d=id===c.e?-c.dir:(f.a===nid?1:-1);return{id,d,f,turn:Math.abs(angDiff(headAt(f,d,false),h0))};});
+  let cand=opts.map(id=>{const f=EDGES[id],d=id===c.e?-c.dir:(f.a===nid?1:-1),ad=angDiff(headAt(f,d,false),h0);return{id,d,f,turn:Math.abs(ad),right:ad>0};});
   const legal=cand.filter(o=>!o.f.ow||o.d===o.f.ow);if(legal.length&&chase!=='goal')cand=legal;   // спецмашина на вызове может и против одностороннего   // против одностороннего — только если иначе тупик
   let pick=cand[0];
   if(chase==='flee'){let bd=-1;for(const o of cand){const fn=NODES[o.d>0?o.f.b:o.f.a],dd=((fn.x-player.x)**2+(fn.y-player.y)**2)*(.55+R()*.9)*(o.turn<.5?1.2:1);if(dd>bd){bd=dd;pick=o;}}}   // бандиты: подальше от игрока, но не всегда предсказуемо
   else if(chase==='goal'&&c.goal){const D=goalDist(c.goal);let bd=1e18;for(const o of cand){const fn=o.d>0?o.f.b:o.f.a,dd=(o.id===D.e?0:D.d[fn])+o.turn*5;if(dd<bd){bd=dd;pick=o;}}}   // по кратчайшему пути
   else if(chase){const T=player;let bd=1e18;for(const o of cand){const fn=NODES[o.d>0?o.f.b:o.f.a],dd=(fn.x-T.x)**2+(fn.y-T.y)**2;if(dd<bd){bd=dd;pick=o;}}}
   else{let tw=0;for(const o of cand){o.w=o.turn<.5?2.4:1;tw+=o.w;}let r=R()*tw;for(const o of cand){r-=o.w;if(r<=0){pick=o;break;}}}
-  c.ne=pick.id;c.ndir=pick.d;c.turnAng=pick.turn;
+  c.ne=pick.id;c.ndir=pick.d;c.turnAng=pick.turn;c.turnR=pick.right;
 }
-// точка полосы на расстоянии st от начала ребра по ходу движения
-function lanePt(e,dir,st){const s=dir>0?st:e.len-st,p=pointAt(e,s),o=e.ow?0:dir*e.hw*.5;return{x:p[0]-p[3]*o,y:p[1]+p[2]*o};}
+// точка на расстоянии st от начала ребра по ходу движения, сдвинутая от оси на o (laneOff в world/roads.js)
+function lanePt(e,dir,st,o){const s=dir>0?st:e.len-st,p=pointAt(e,s);return{x:p[0]-p[3]*o,y:p[1]+p[2]*o};}
+// ближайшая полоса к точке x,y на ребре e при движении в сторону dir
+function laneAt(e,dir,x,y){const q=nearest(x,y),o=q.e===e.id?(x-q.x)*-q.ty+(y-q.y)*q.tx:0;let bk=e.nl-1,bd=1e18;
+  for(let k=0;k<e.nl;k++){const d=Math.abs(laneOff(e,dir,k)-o);if(d<bd){bd=d;bk=k;}}return bk;}
 function headS(e,dir,st){const p=pointAt(e,dir>0?st:e.len-st);return Math.atan2(p[3]*dir,p[2]*dir);}
 // на поворотах съезжаем с полосы заранее, чтобы радиус дуги был по силам машине
 function turnD(n,turn,len,c){return Math.min(len*.45,turn>.5?Math.max(n.r,3/c.spec.turn+27):n.r);} // 3/turn — мин. радиус разворота
-// путь по текущему ребру от s0 до точки поворота + дуга Безье на полосу следующей улицы
+// путь по текущему ребру от s0 до точки поворота + дуга Безье на полосу следующей улицы.
+// Перед поворотом перестраиваемся: направо — в правую полосу, налево и на разворот — в левую; прямо — своя полоса,
+// (иногда перестраиваемся в случайную, LANES.spread), на следующей улице — та же по счёту от тротуара
 function buildCarPath(c,s0,chase){
   const e=EDGES[c.e];chooseNext(c,chase);
   const n=NODES[c.dir>0?e.b:e.a],f=EDGES[c.ne],s1=e.len-turnD(n,c.turnAng,e.len,c),P=[];
+  const ln=c.ln=clamp(c.ln??e.nl-1,0,e.nl-1),turn=c.turnAng>.5,xl=turn?(c.turnR?e.nl-1:0):e.nl>1&&R()<LANES.spread?(R()*e.nl)|0:ln;
+  c.nln=turn?(c.turnR?f.nl-1:0):clamp(f.nl-1-(e.nl-1-xl),0,f.nl-1);
+  const o0=laneOff(e,c.dir,ln),o1=laneOff(e,c.dir,xl),ch0=Math.max(s0,s1-LANES.change);
   const L=Math.max(0,s1-s0),k=Math.max(1,Math.ceil(L/36));                  // короткое ребро: не возвращаемся назад
-  for(let i=0;i<=k;i++)P.push(lanePt(e,c.dir,s0+L*i/k));
+  for(let i=0;i<=k;i++){const s=s0+L*i/k,u=clamp((s-ch0)/Math.max(1,s1-ch0),0,1);P.push(lanePt(e,c.dir,s,o0+(o1-o0)*u*u*(3-2*u)));}
   c.tIdx=P.length-1;
-  const d2=turnD(n,c.turnAng,f.len,c),q=lanePt(f,c.ndir,d2),p0=P[P.length-1];
+  const d2=turnD(n,c.turnAng,f.len,c),q=lanePt(f,c.ndir,d2,laneOff(f,c.ndir,c.nln)),p0=P[P.length-1];
   if(c.turnAng>.15){
     const h0=headS(e,c.dir,s1),h1=headS(f,c.ndir,d2),u0x=Math.cos(h0),u0y=Math.sin(h0),u1x=Math.cos(h1),u1y=Math.sin(h1);
     const den=u0x*u1y-u0y*u1x,wx=q.x-p0.x,wy=q.y-p0.y,dist=Math.hypot(wx,wy);
@@ -193,7 +201,7 @@ function buildCarPath(c,s0,chase){
 }
 function initRoute(c,chase){
   const q=nearest(c.x,c.y),e=EDGES[q.e],dir=e.ow||((Math.cos(c.a)*q.tx+Math.sin(c.a)*q.ty)>=0?1:-1);
-  c.e=q.e;c.dir=dir;buildCarPath(c,(dir>0?q.s:e.len-q.s)+30,chase);c.routeOk=true;
+  c.e=q.e;c.dir=dir;c.ln=laneAt(e,dir,c.x,c.y);buildCarPath(c,(dir>0?q.s:e.len-q.s)+30,chase);c.routeOk=true;
 }
 function followRoute(c,chase){
   for(let g=0;g<4;g++){
@@ -201,7 +209,7 @@ function followRoute(c,chase){
     const behind=d<60&&Math.abs(angDiff(Math.atan2(dy,dx),c.a))>1.2;          // точка сбоку/сзади — не кружим вокруг неё
     if(d>=(c.pi>c.tIdx?20:30)&&!behind)break;
     c.pi++;c.revN=0;
-    if(c.pi>=c.path.length){c.e=c.ne;c.dir=c.ndir;buildCarPath(c,c.ns,chase);}
+    if(c.pi>=c.path.length){c.e=c.ne;c.dir=c.ndir;c.ln=c.nln;buildCarPath(c,c.ns,chase);}
   }
   const p=c.path[c.pi];c.wx=p.x;c.wy=p.y;
 }

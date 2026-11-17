@@ -3,13 +3,45 @@
   "$id": "https://gorodok.local/data/schemas/peds.schema.json",
   "title": "Пешеходы (data/peds.json)",
   "type": "object",
-  "required": ["health", "speed_scale", "shirts", "skins"],
+  "required": ["health", "speed_scale", "shirts", "skins", "temper", "talk"],
   "properties": {
     "$schema": { "type": "string" },
     "health": { "type": "number", "exclusiveMinimum": 0 },
     "speed_scale": { "type": "number", "exclusiveMinimum": 0, "description": "общий множитель скорости всех людей пешком: игрока, прохожих, копов, бандитов, солдат (1 — как было до уменьшения)" },
     "shirts": { "$ref": "common.schema.json#/$defs/colors" },
-    "skins": { "$ref": "common.schema.json#/$defs/colors" }
+    "skins": { "$ref": "common.schema.json#/$defs/colors" },
+    "temper": {
+      "type": "object", "description": "Нрав прохожих: игрок ударил — обычно разбегаются, но смелые дают сдачи кулаком. Дистанции — px до масштаба мира K (×1.5)",
+      "required": ["fight_back_chance", "fight_back_armed", "join_friend_chance", "punch_damage", "punch_interval", "reach", "chase_speed", "fight_time", "give_up_distance", "flee_below_health"],
+      "properties": {
+        "fight_back_chance": { "$ref": "common.schema.json#/$defs/chance", "description": "Доля смелых: ударишь — дерутся в ответ (у каждого прохожего смелость своя и не меняется)" },
+        "fight_back_armed": { "$ref": "common.schema.json#/$defs/chance", "description": "То же, если у игрока в руках ствол; достал ствол посреди драки — драчун убегает, если он не из этой доли" },
+        "join_friend_chance": { "$ref": "common.schema.json#/$defs/chance", "description": "Шанс, что собеседник ударенного вступится за него (если у игрока ствол — только смелый по fight_back_armed)" },
+        "punch_damage": { "type": "number", "minimum": 0 },
+        "punch_interval": { "type": "number", "exclusiveMinimum": 0, "description": "Секунд между ударами" },
+        "reach": { "type": "number", "exclusiveMinimum": 0, "description": "С какого расстояния бьёт" },
+        "chase_speed": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость, с которой идёт на игрока (как walk_speed у стрелков)" },
+        "fight_time": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд злится после последнего удара игрока" },
+        "give_up_distance": { "type": "number", "minimum": 0, "description": "Игрок дальше — бросает драку" },
+        "flee_below_health": { "$ref": "common.schema.json#/$defs/chance", "description": "Здоровья меньше этой доли — убегает" }
+      },
+      "additionalProperties": false
+    },
+    "talk": {
+      "type": "object", "description": "Разговоры: двое встречных прохожих иногда останавливаются поболтать — один говорит и машет руками, другой слушает, потом наоборот. Дистанции — px до K",
+      "required": ["chance", "radius", "duration", "cooldown", "turn", "spawn_pair_chance", "notice_radius", "notice_time"],
+      "properties": {
+        "chance": { "$ref": "common.schema.json#/$defs/chance", "description": "Шанс заговорить, когда двое свободных прохожих оказались рядом (проверка раз в секунду)" },
+        "radius": { "type": "number", "minimum": 0, "description": "Насколько близко должны оказаться" },
+        "duration": { "$ref": "common.schema.json#/$defs/pair", "description": "Сколько секунд болтают [от, до]" },
+        "cooldown": { "type": "number", "minimum": 0, "description": "После разговора столько секунд не заговаривают снова" },
+        "turn": { "$ref": "common.schema.json#/$defs/pair", "description": "Сколько секунд говорит один, пока другие слушают [от, до]" },
+        "spawn_pair_chance": { "$ref": "common.schema.json#/$defs/chance", "description": "Доля новых прохожих, которые появляются сразу парой и уже болтают" },
+        "notice_radius": { "type": "number", "minimum": 0, "description": "Игрок пешком подошёл ближе — замолкают и смотрят на него" },
+        "notice_time": { "type": "number", "minimum": 0, "description": "Через столько секунд под взглядом игрока расходятся" }
+      },
+      "additionalProperties": false
+    }
   },
   "additionalProperties": false
 }

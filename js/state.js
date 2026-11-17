@@ -52,9 +52,9 @@ const HAIR=['#1a1a1a','#3b2a20','#5a3a22','#8a5a2b','#c9a24e','#e3d3a0','#7a7a7a
 const crewLook=()=>({shirt:SHIRT[R()*SHIRT.length|0],skin:SKIN[R()*SKIN.length|0],hair:HAIR[R()*HAIR.length|0]});
 function seatCrew(c){c.drv=crewLook();
   const n=c.driver==='ai'&&!c.police?Math.min(+pickWeighted(PAX_W),c.spec.seats-1):0;c.pax=Array.from({length:n},crewLook);return c;}
-function mkPed(x,y){return{x,y,a:0,e:-1,s:0,side:1,dir:1,stk:0,hp:PEDS.health,dead:false,flee:0,fx:0,fy:0,vx:0,vy:0,step:R()*9,shirt:SHIRT[R()*SHIRT.length|0],skin:SKIN[R()*SKIN.length|0],hair:HAIR[R()*HAIR.length|0],dt:0,z:0,lv:null};}   // z, lv — высота и опора (world/levels.js)
+function mkPed(x,y){return{x,y,a:0,e:-1,s:0,side:1,dir:1,stk:0,hp:PEDS.health,dead:false,flee:0,fx:0,fy:0,vx:0,vy:0,step:R()*9,shirt:SHIRT[R()*SHIRT.length|0],skin:SKIN[R()*SKIN.length|0],hair:HAIR[R()*HAIR.length|0],dt:0,z:0,lv:null,brave:R(),talkCd:2+R()*8,gest:0,punch:0};}   // z, lv — высота и опора (world/levels.js); brave — смелость (peds.json › temper), talkCd — через сколько заговорит, gest — машет руками (0…1)
 function toast(m,c='#fff',t=2.4){toastMsg=m;toastCol=c;toastT=t;}
-function addFloat(x,y,txt,col){floats.push({x,y,txt,col,life:1.3});}
+function addFloat(x,y,txt,col,sz=16,life=1.3){floats.push({x,y,txt,col,life,sz});}   // sz — размер шрифта в px мира (реплики людей — мельче)
 function puff(x,y,col,n,spd,life,r){for(let i=0;i<n;i++)parts.push({x,y,vx:(R()-.5)*spd,vy:(R()-.5)*spd,life:life*(.6+R()*.6),ml:life,col,r:r*(.6+R()*.8)});}
 // звёзды по одной: чем выше розыск, тем больше надо натворить, и после новой звезды — пауза,
 // за которую следующая не загорится (прогресс копится, но упирается в потолок текущей звезды)

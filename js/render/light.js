@@ -61,7 +61,7 @@ function drawSunShadows(L,Rr,Tp,B,TV){
   // деревья: эллипс от подножия вдоль солнца — крона плюс ствол под ней, не отрываясь от дерева
   const ang=Math.atan2(SUN.dy,SUN.dx),ca=Math.cos(ang),sa=Math.sin(ang);
   g.beginPath();
-  for(const t of TV){const d=t.r*1.3*SUN.len,cx=t.x+ca*d*.55,cy=t.y+sa*d*.55,rx=d*.45+t.r*.95;
+  for(const t of TV){if(t.broken)continue;const d=t.r*1.3*SUN.len,cx=t.x+ca*d*.55,cy=t.y+sa*d*.55,rx=d*.45+t.r*.95;
     if(cx+rx<L||cx-rx>Rr||cy+rx<Tp||cy-rx>B)continue;
     g.moveTo(cx+ca*rx,cy+sa*rx);g.ellipse(cx,cy,rx,t.r*.9,ang,0,2*PI);}
   g.fill();
