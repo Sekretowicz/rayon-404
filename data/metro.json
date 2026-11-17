@@ -27,7 +27,10 @@
     "platform_width_m": 4.5,
     "canopy_height_m": 4.5,
     "crossover_length_m": 40,
-    "fade_alpha": 0.5
+    "fade_alpha": 0.5,
+    "entrance_size_m": [5, 3.6],
+    "entrance_height_m": 3.2,
+    "hut_size_m": [5, 3]
   },
   "train": {
     "sections": 3,
@@ -46,7 +49,7 @@
   },
   "ride": {
     "fare": 5,
-    "enter_distance_m": 26,
+    "enter_distance_m": 6,
     "fare_dodge_wanted": 0.6,
     "walk_speed": 1.6
   },

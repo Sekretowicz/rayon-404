@@ -118,7 +118,7 @@ const DAYTIME=(()=>{const D=DATA.daytime,w='daytime.json',L=D.lights||{},rgb=(h,
 const METRO=(()=>{const M=DATA.metro,w='metro.json',V=M.viaduct,T=M.train,L=M.lights,px=DATA_PXM,
     rgb=(h,k)=>{dcheck(typeof h==='string'&&HEX.test(h),w+' › '+k+': нужен цвет #rrggbb');const n=parseInt(String(h).slice(1),16)||0;return[n>>16&255,n>>8&255,n&255];};
   const o={h:V.height_m,deckW:V.deck_width_m*px,track:V.track_spacing_m*px,pillarStep:V.pillar_step_m,pillarW:V.pillar_size_m*px,
-    platL:V.platform_length_m*px,platW:V.platform_width_m*px,canopyH:V.canopy_height_m,xover:V.crossover_length_m*px,fade:V.fade_alpha,
+    platL:V.platform_length_m*px,ent:(V.entrance_size_m||[5,3.6]).map(v=>v*px),entH:V.entrance_height_m,hut:(V.hut_size_m||[5,3]).map(v=>v*px),platW:V.platform_width_m*px,canopyH:V.canopy_height_m,xover:V.crossover_length_m*px,fade:V.fade_alpha,
     secs:T.sections,secL:T.section_length_m*px,trainW:T.width_m*px,vmax:T.max_speed_kmh/3.6*px,acc:T.accel*px,dec:T.decel*px,
     dwell:T.dwell_s,rev:T.reverse_s,headway:T.headway_s,col:{body:T.body,stripe:T.stripe,roof:T.roof,front:T.front},
     head:{r:L.headlight.range_m*px,spread:L.headlight.spread_deg*PI/180,col:rgb(L.headlight.color,'lights › headlight › color')},

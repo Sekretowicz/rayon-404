@@ -41,7 +41,7 @@
     "viaduct": {
       "description": "Эстакада и станции. Ширины и длины — в метрах масштаба машин (как length_m в vehicles.json)",
       "type": "object",
-      "required": ["height_m", "deck_width_m", "track_spacing_m", "pillar_step_m", "pillar_size_m", "platform_length_m", "platform_width_m", "canopy_height_m", "crossover_length_m", "fade_alpha"],
+      "required": ["height_m", "deck_width_m", "track_spacing_m", "pillar_step_m", "pillar_size_m", "platform_length_m", "platform_width_m", "canopy_height_m", "crossover_length_m", "fade_alpha", "entrance_size_m", "entrance_height_m", "hut_size_m"],
       "properties": {
         "height_m": { "type": "number", "exclusiveMinimum": 0, "description": "Высота пути над землёй (для перспективы и тени)" },
         "deck_width_m": { "type": "number", "exclusiveMinimum": 0, "description": "Ширина пролётного строения" },
@@ -52,7 +52,10 @@
         "platform_width_m": { "type": "number", "exclusiveMinimum": 0, "description": "Боковые платформы — по одной с каждой стороны" },
         "canopy_height_m": { "type": "number", "minimum": 0, "description": "Навес над платформой выше пути на столько" },
         "crossover_length_m": { "type": "number", "exclusiveMinimum": 0, "description": "Съезд с пути на путь в тупике за конечной" },
-        "fade_alpha": { "type": "number", "minimum": 0, "maximum": 1, "description": "Прозрачность эстакады, когда игрок под ней (1 — не просвечивает)" }
+        "fade_alpha": { "type": "number", "minimum": 0, "maximum": 1, "description": "Прозрачность эстакады, когда игрок под ней (1 — не просвечивает)" },
+        "entrance_size_m": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "minItems": 2, "maxItems": 2, "description": "Наземный павильон входа у каждого конца платформы: [длина вдоль пути, ширина]" },
+        "entrance_height_m": { "type": "number", "exclusiveMinimum": 0, "description": "Высота павильона (для перспективы)" },
+        "hut_size_m": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "minItems": 2, "maxItems": 2, "description": "Будка лестницы на конце платформы: [длина, ширина] — уже платформы" }
       },
       "additionalProperties": false
     },
@@ -83,7 +86,7 @@
       "required": ["fare", "enter_distance_m", "fare_dodge_wanted", "walk_speed"],
       "properties": {
         "fare": { "type": "number", "minimum": 0, "description": "Цена проезда, $; нет денег — проходишь «зайцем»" },
-        "enter_distance_m": { "type": "number", "exclusiveMinimum": 0, "description": "Насколько далеко от оси станции (вбок, метры масштаба машин) можно войти в метро" },
+        "enter_distance_m": { "type": "number", "exclusiveMinimum": 0, "description": "Насколько близко к двери наземного павильона (метры масштаба машин) нужно подойти, чтобы войти в метро" },
         "fare_dodge_wanted": { "type": "number", "minimum": 0, "description": "Сколько розыска за проход без оплаты (1 — звезда)" },
         "walk_speed": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость ходьбы по платформе, px за кадр" }
       },
