@@ -39,8 +39,9 @@ function toggleMission(){
 let zoomMul=1;try{zoomMul=clamp(+localStorage.getItem('r404zoom')||1,.45,2.5);}catch(_){}
 function setZoom(m){zoomMul=clamp(m,.45,2.5);try{localStorage.setItem('r404zoom',zoomMul);}catch(_){}}
 // режимы камеры (V, по кругу, запоминается): близко / средне / далеко — множитель масштаба из data/camera.json › presets;
-// экспериментальный — режим мыши: пешком без ПКМ WASD — по экрану, лицом по ходу, ЛКМ — удар / выстрел туда, куда смотрит (с автонаведением); с зажатой ПКМ — прицеливание:
-// взгляд за курсором, W — к курсору, S — от него, A/D — вбок поперёк прицела. Камера сама приближается и отдаляется (update.js). На тач-экране экспериментальный не действует — там как «средне»
+// экспериментальный — режим мыши: с зажатой ПКМ — прицеливание: взгляд за курсором, W — к курсору, S — от него, A/D — вбок
+// поперёк прицела. Без ПКМ WASD — относительно последнего прицела (footDir; до первого — вверх по экрану), лицом по ходу,
+// ЛКМ — удар / выстрел туда, куда смотрит (с автонаведением). Камера сама приближается и отдаляется (update.js). На тач-экране экспериментальный не действует — там как «средне»
 const CAM_MODES=['near','mid','far','mouse'];
 let camMode=1;try{const v=localStorage.getItem('r404cam');camMode=v!=null?clamp(+v|0,0,CAM_MODES.length-1):localStorage.getItem('r404ctl')==='mouse'?3:1;}catch(_){}
 function setCamMode(m){camMode=m;setZoom(1);   // ручная поправка колесом сбрасывается — режим даёт ровно свой масштаб
@@ -109,6 +110,7 @@ bAct.addEventListener('pointerup',upAct);bAct.addEventListener('pointercancel',u
 document.getElementById('play').addEventListener('click',()=>{document.getElementById('menu').style.display='none';state='play';toast(t('toast.intro'),'#fff',4);});
 if(!matchMedia('(pointer:coarse)').matches)document.getElementById('btns').style.display='none';
 
+let footDir=-PI/2;                                  // режим мыши: куда W пешком (последний прицел)
 function controlPlayer(k){
   const up=keys.KeyW||keys.ArrowUp,dn=keys.KeyS||keys.ArrowDown,lf=keys.KeyA||keys.ArrowLeft,rt=keys.KeyD||keys.ArrowRight;
   const hold=!!(keys.Space||btnAct),[jx,jy,jm]=joyVec(),kb=up||dn||lf||rt;
@@ -122,7 +124,8 @@ function controlPlayer(k){
     return[thr,st,hold&&!c.spec.cannon];   // в танке Пробел — выстрел, а не ручник
   }
   let mx=0,my=0;const mm=mouseMode()&&mouse.alt;   // режим мыши с зажатой ПКМ — прицеливание
-  if(kb&&mm){const fa=mouseFacing(true),f=(up?1:0)-(dn?1:0),s=(rt?1:0)-(lf?1:0);   // вперёд — к курсору, вбок — поперёк
+  if(mm)footDir=mouseFacing(true);                   // отпустил ПКМ — направление «вперёд» остаётся от прицела
+  if(kb&&mouseMode()){const fa=footDir,f=(up?1:0)-(dn?1:0),s=(rt?1:0)-(lf?1:0);   // вперёд — к курсору, вбок — поперёк
     mx=Math.cos(fa)*f-Math.sin(fa)*s;my=Math.sin(fa)*f+Math.cos(fa)*s;const m=Math.hypot(mx,my)||1;mx/=m;my/=m;}
   else if(kb){mx=(rt?1:0)-(lf?1:0);my=(dn?1:0)-(up?1:0);const m=Math.hypot(mx,my)||1;mx/=m;my/=m;}
   else if(jm>.15){mx=jx;my=jy;}
