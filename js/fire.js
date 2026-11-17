@@ -7,13 +7,14 @@
 // теряет здоровье, пока не догорит, не окатят водой или не прыгнет в водоём. Числа — data/fire.json.
 let flames=[],fireSites=[];
 const rnd2=a=>a[0]+R()*(a[1]-a[0]);
+const flameBlame=f=>f.byPl&&time-f.born<=BLAME_S;   // давний очаг от взрыва игрока — уже не его вина (law.json › blame_window_s)
 function fireFromExplosion(c,byPl){
   let site=fireSites.find(s=>!s.done&&Math.hypot(s.x-c.x,s.y-c.y)<FIRE.merge+FIRE.scatter*2);
   if(!site){site={x:c.x,y:c.y,truck:null,t:0,done:false};fireSites.push(site);}
   const n=Math.round(rnd2(FIRE.n));
   for(let i=0;i<n;i++){const a=R()*2*PI,d=i?R()*FIRE.scatter:0,x=c.x+Math.cos(a)*d,y=c.y+Math.sin(a)*d;
     if(solidAt(x,y))continue;                        // в стене и в воде не горит
-    flames.push({x,y,r:rnd2(FIRE.r),life:rnd2(FIRE.life),hp:FIRE.water,t:R()*9,site,byPl});}
+    flames.push({x,y,r:rnd2(FIRE.r),life:rnd2(FIRE.life),hp:FIRE.water,t:R()*9,site,byPl,born:time});}
 }
 // человек загорелся: by — игрок ли виноват (тогда за смерть — розыск)
 function ignite(o,byPl){
@@ -31,10 +32,10 @@ function updFire(){
   // очаги: догорают, дымят, поджигают людей и машины в себе
   for(const f of flames){f.life-=dt;f.t+=dt;
     if(R()<.08*k)puff(f.x+(R()-.5)*f.r,f.y+(R()-.5)*f.r,R()<.6?'#555':'#ff7a1a',1,1.2,1.4,f.r*.7);
-    for(const p of peds)if(!p.dead&&!p.up&&!(p.burn>0)&&(p.x-f.x)**2+(p.y-f.y)**2<(f.r+4)**2)ignite(p,f.byPl);
+    for(const p of peds)if(!p.dead&&!p.up&&!(p.burn>0)&&(p.x-f.x)**2+(p.y-f.y)**2<(f.r+4)**2)ignite(p,flameBlame(f));
     if(!player.car&&state==='play'&&!(player.burn>0)&&(player.x-f.x)**2+(player.y-f.y)**2<(f.r+4)**2)ignite(player);
     for(const c of cars){if(c.dead)continue;const dx=f.x-c.x,dy=f.y-c.y,ca=Math.cos(c.a),sa=Math.sin(c.a);
-      if(Math.abs(dx*ca+dy*sa)<c.spec.w/2+f.r*.5&&Math.abs(-dx*sa+dy*ca)<c.spec.h/2+f.r*.5)damageCar(c,FIRE.carDps*dt,f.byPl,true);}}
+      if(Math.abs(dx*ca+dy*sa)<c.spec.w/2+f.r*.5&&Math.abs(-dx*sa+dy*ca)<c.spec.h/2+f.r*.5)damageCar(c,FIRE.carDps*dt,flameBlame(f),true);}}
   flames=flames.filter(f=>f.life>0);
   // горящие люди: урон, мечутся; горящий труп ещё немного дымит
   for(const p of peds){if(!(p.burn>0))continue;p.burn-=dt;
