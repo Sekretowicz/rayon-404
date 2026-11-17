@@ -73,12 +73,13 @@ function bumpPeds(){
       const o=D-d,ux=dx/d,uy=dy/d,sb=b===player?BODY.player:.5,sa=1-sb;   // игрок тяжелее: его сдвигает меньше
       moveCircle(a,-ux*o*sa,-uy*o*sa,4.5);moveCircle(b,ux*o*sb,uy*o*sb,b===player?5:4.5,b===player&&player.swim);}});
 }
-// src — кто попал (стрелок): камера в режиме мыши ненадолго отдаляется, чтобы его показать
-function hurtPlayer(d,src){
+// src — кто попал (стрелок): камера в режиме мыши ненадолго отдаляется, чтобы его показать;
+// quiet — урон «изнутри» (край мира, edge.js): мимо бронежилета и без красной вспышки
+function hurtPlayer(d,src,quiet){
   if(state!=='play'||METRO_P)return;               // в поезде метро не достать
   if(src){player.hitBy=src;player.hitT=time;}
-  if(DEV.god)return;hurtFlash=.35;
-  if(player.armor>0&&d<999){const a=Math.min(player.armor,d*.8);player.armor-=a;d-=a;}   // бронежилет принимает 80% урона, пока не порвётся (взрыв в машине — не спасает)
+  if(DEV.god)return;if(!quiet)hurtFlash=.35;
+  if(player.armor>0&&d<999&&!quiet){const a=Math.min(player.armor,d*.8);player.armor-=a;d-=a;}   // бронежилет принимает 80% урона, пока не порвётся (взрыв в машине — не спасает)
   player.hp-=d;
   if(player.hp<=0){player.hp=0;state='dead';stateT=3.2;shake=10;}
 }

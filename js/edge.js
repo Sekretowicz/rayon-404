@@ -13,7 +13,7 @@ function edgeOut(x,y){
     d=Math.max(d,m);}
   return d;}
 const edgeFade=()=>BOUND.length&&BBUF>0?Math.min(EDGE.fade,BBUF):EDGE.fade;
-// сила эффекта: считается каждый кадр в updEdgeSound (зовётся из main.js и тогда, когда игра на паузе — тогда гаснет)
+// сила эффекта: считается каждый кадр в updEdge (зовётся из main.js и тогда, когда игра на паузе — тогда гаснет)
 function edgeTarget(){
   if(state!=='play'||METRO_P)return 0;                     // в метро своя пасхалка (поезд в депо как раз уезжает за край)
   return clamp(edgeOut(player.x,player.y)/edgeFade(),0,1);}
@@ -28,8 +28,10 @@ function edgeVoice(){engBus();const out=AC.createGain(),ws=AC.createWaveShaper()
   const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),ng=AC.createGain();s.buffer=NOISE;s.loop=true;
   bp.type='bandpass';bp.frequency.value=900;bp.Q.value=.7;ng.gain.value=.5;s.connect(bp);bp.connect(ng);ng.connect(ws);s.start();
   return{out,osc,bp};}
-function updEdgeSound(on){
+// каждый кадр из main.js (on — игра не на паузе): сила, медленный урон (как сила × damage_hp_s, мимо бронежилета), звук
+function updEdge(on){
   const tg=on?edgeTarget():0;EDGE_S.k+=(tg-EDGE_S.k)*Math.min(1,dt/EDGE.ease);if(EDGE_S.k<1e-3&&!tg)EDGE_S.k=0;
+  if(tg>0&&EDGE_S.k>0)hurtPlayer(EDGE.dps*EDGE_S.k*dt,null,true);
   if(!AC)return;const k=EDGE_S.k,now=AC.currentTime;
   if(!EDGE_S.snd){if(!k)return;EDGE_S.snd=edgeVoice();}
   const S=EDGE_S.snd,live=!document.hidden;
