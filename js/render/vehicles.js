@@ -475,20 +475,30 @@ function neonGlow(c,w,h){
   ctx.globalAlpha=.26+p*.14;rr(-w/2-2.5,-h/2-2.5,w+5,h+5,7);ctx.fill();
   ctx.globalAlpha=1;
 }
-// такси люкс — награда за пассажиров: лимузин с золотым хромом, шашечки по бортам, световой короб с короной на крыше
-// (тусклый, когда занято), неон под днищем
+// такси люкс — награда за пассажиров: жёлтый лимузин (крыша тоже кузовным цветом) с золотым хромом, шашечки по бортам
+// в два ряда, как у обычного такси, золотые молдинги, световой короб с короной на крыше (тусклый, когда занято), неон под днищем
 function drawTaxiLuxCar(c,w,h){
   neonGlow(c,w,h);
-  drawLuxCar(c,w,h,{chrome:'#e3c56f',badge:'#ffe7a0'});
+  const gold='#e3c56f';
+  drawLuxCar(c,w,h,{chrome:gold,badge:'#ffe7a0',roof:c.col});
   if(c.dead)return;
-  const hoodE=w/2-16,wsE=hoodE-5,roofE=-w/2+13,rwE=roofE-4,dk=lum(c.col)>.55?'#111114':'#f4f4f4';
-  const n=Math.floor((hoodE-rwE-2)/2.4),x0=rwE+1+(hoodE-rwE-2-n*2.4)/2;
-  for(let i=0;i<n;i++){ctx.fillStyle=i%2?c.col2:dk;ctx.fillRect(x0+i*2.4,-h/2+.1,2.4,1.3);ctx.fillRect(x0+i*2.4,h/2-1.4,2.4,1.3);}   // шашечки по бортам
+  const fx=w/2,hoodE=fx-16,wsE=hoodE-5,roofE=-w/2+13,rwE=roofE-4;
+  const n=Math.floor((hoodE-rwE-2)/2.6),x0=rwE+1+(hoodE-rwE-2-n*2.6)/2;
+  for(let i=0;i<n;i++)for(const[y,k]of[[-h/2+.1,0],[-h/2+1.3,1],[h/2-1.3,0],[h/2-2.5,1]]){ctx.fillStyle=(i+k)%2?c.col2:'#fff';ctx.fillRect(x0+i*2.6,y,2.6,1.2);}   // шашечки
+  ctx.fillStyle=gold;ctx.fillRect(x0,-h/2+2.5,n*2.6,.5);ctx.fillRect(x0,h/2-3,n*2.6,.5);                      // золотая кромка над шашечками
+  ctx.fillRect(-w/2+3,-h/2+.4,x0+w/2-4,.6);ctx.fillRect(-w/2+3,h/2-1,x0+w/2-4,.6);                           // золотые молдинги на корме
+  ctx.fillRect(x0+n*2.6+1,-h/2+.4,fx-x0-n*2.6-4,.6);ctx.fillRect(x0+n*2.6+1,h/2-1,fx-x0-n*2.6-4,.6);         // и на передних крыльях
+  ctx.strokeStyle=gold;ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(hoodE,-4.5);ctx.lineTo(fx-3,-2.6);ctx.moveTo(hoodE,4.5);ctx.lineTo(fx-3,2.6);ctx.stroke();   // золотые грани капота
+  // световой короб в золотой рамке, на нём корона
   const sx=roofE+(wsE-roofE)*.76,lit=!c.busy;
-  ctx.fillStyle='#1a1a1d';rr(sx-3.2,-6,6.4,12,1.2);ctx.fill();
+  ctx.fillStyle=gold;rr(sx-3.6,-6.4,7.2,12.8,1.4);ctx.fill();
+  ctx.fillStyle='#1a1a1d';rr(sx-3,-5.8,6,11.6,1.1);ctx.fill();
   ctx.fillStyle=lit?'#fff3a0':'#6b5d20';ctx.fillRect(sx-2.4,-5.2,4.8,10.4);
-  ctx.fillStyle=lit?'#c99a1e':'#3d3414';ctx.beginPath();                                        // корона
-  ctx.moveTo(sx-1.4,-2.6);ctx.lineTo(sx+1.6,-2.6);ctx.lineTo(sx+.4,-1.3);ctx.lineTo(sx+1.6,0);ctx.lineTo(sx+.4,1.3);ctx.lineTo(sx+1.6,2.6);ctx.lineTo(sx-1.4,2.6);ctx.fill();
+  // корона зубцами вперёд по ходу
+  ctx.fillStyle=lit?'#d4a017':'#3d3414';ctx.beginPath();
+  ctx.moveTo(sx-1.8,-3.4);ctx.lineTo(sx+2,-3.6);ctx.lineTo(sx+.6,-1.7);ctx.lineTo(sx+2.2,0);ctx.lineTo(sx+.6,1.7);ctx.lineTo(sx+2,3.6);ctx.lineTo(sx-1.8,3.4);ctx.fill();
+  ctx.fillStyle=lit?'#fff8d0':'#5a4e22';ctx.fillRect(sx-1.6,-3.2,.7,6.4);                                     // обод короны
+  ctx.fillStyle=lit?'#e8322b':'#4a1a14';for(const y of[-3.6,0,3.6]){ctx.beginPath();ctx.arc(sx+(y?2:2.2),y,.45,0,7);ctx.fill();}   // камни на зубцах
 }
 // пожарная автоцистерна с лафетным стволом: кабина-«бескапотник» (крыша — вторичный цвет) с «01» и балкой мигалок,
 // цистерна с люком и мостиком, катушки рукавов на корме; ствол смотрит на c.nz (угол от «вперёд»), см. water.js

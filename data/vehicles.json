@@ -96,7 +96,7 @@
     },
     "taxi_lux": {
       "length_m": 5.2, "width_m": 2.1, "mass_kg": 2000, "health": 320, "max_speed_kmh": 118, "seats": 5,
-      "colors": [["#111114", "#f2c21b"], ["#f2c21b", "#111114"]], "steal_bonus": 0,
+      "colors": [["#f2c21b", "#111111"]], "steal_bonus": 0,
       "engine": { "idle_rpm": 600, "max_rpm": 6500, "cylinders": 12, "gears": 6, "tone": 0.7, "rough": 0.05, "volume": 0.7 },
       "handling": { "accel": 0.11, "brake": 0.33, "turn": 0.046, "grip": 0.84, "coast": 0.987, "steer": 0.7 },
       "taxi_job": true,
