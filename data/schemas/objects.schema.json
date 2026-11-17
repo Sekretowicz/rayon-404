@@ -16,8 +16,8 @@
         "parallax_per_m": { "type": "number", "minimum": 0, "description": "Псевдо-3D: фигура на высоте h м сдвигается от камеры на h × это (как крыши домов)" },
         "shadow": {
           "type": "object",
-          "description": "Тень поднятых фигур (у ассета shadow: true): сдвиг на высоту × (dx, dy) м и прозрачность",
-          "properties": { "dx": { "type": "number" }, "dy": { "type": "number" }, "alpha": { "$ref": "common.schema.json#/$defs/chance" } },
+          "description": "Тень поднятых фигур (у ассета shadow: true): прозрачность при полном солнце. Направление и длина — от солнца (daytime.json › sun), ночью тени нет",
+          "properties": { "alpha": { "$ref": "common.schema.json#/$defs/chance" } },
           "additionalProperties": false
         }
       },

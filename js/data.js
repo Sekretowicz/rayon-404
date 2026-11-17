@@ -109,6 +109,8 @@ const DAYTIME=(()=>{const D=DATA.daytime,w='daytime.json',L=D.lights||{},rgb=(h,
   const lt=(k,r='radius_m')=>({r:(L[k]||{})[r]*DATA_PXM,col:L[k]&&L[k].color?rgb(L[k].color,'lights › '+k+' › color'):null});
   const o={dayMin:D.day_minutes,start:D.start_hour,amb,on:D.lights_on_below,
     head:{...lt('headlight','range_m'),spread:(L.headlight||{}).spread_deg*PI/180},tail:lt('taillight'),siren:lt('siren'),fire:lt('fire'),player:lt('player'),neon:lt('neon'),garage:L.garage?lt('garage'):null};   // garage — лампы автомастерской (необязательно)
+  {const S=D.sun||{};o.sun={rise:S.sunrise,set:S.sunset,elev:S.max_elevation_deg*PI/180,az0:S.sunrise_azimuth_deg*PI/180,fade:S.fade_deg*PI/180,maxLen:S.max_shadow,col:rgb(S.shadow_color,'sun › shadow_color')};
+    nums(o.sun,['rise','set','elev','az0','fade','maxLen'],w+' › sun');dcheck(o.sun.set>o.sun.rise,w+' › sun: закат раньше восхода');}
   nums(o,['dayMin','start','on'],w);for(const k of['head','tail','siren','fire','player','neon'])dcheck(Number.isFinite(o[k].r),w+' › lights › '+k+': нет радиуса');
   return o;})();
 // лёгкое метро (data/metro.json, js/metro.js): размеры эстакады и поезда — метры масштаба машин → px, скорости — px/с, ускорения — px/с²;
@@ -243,7 +245,7 @@ dcheck(t.list('wanted.by_stars').length>MAXSTARS,'locales: в <wanted> › by_st
 // ---------- ОБЪЕКТЫ-АССЕТЫ КАРТЫ (data/objects.json, экземпляры — CityMap objects[], код — js/objects.js) ----------
 // Размеры ассета — метры масштаба машин → px (× DATA_PXM); скорость сноса — км/ч → px/кадр; цвета света — [r,g,b].
 // parseObjAsset(raw, где, ошибка) разбирает и ассет из каталога, и его копию с переопределениями экземпляра (props).
-const OBJVIEW=(()=>{const v=DATA.objects.view||{},s=v.shadow||{};return{par:v.parallax_per_m??.006,sdx:s.dx??.22,sdy:s.dy??.32,sa:s.alpha??.22};})();
+const OBJVIEW=(()=>{const v=DATA.objects.view||{},s=v.shadow||{};return{par:v.parallax_per_m??.006,sa:s.alpha??.22};})();
 function parseObjAsset(A,w,bad=dcheck){
   const m=DATA_PXM,rgb=h=>{const n=parseInt(String(h).slice(1),16)||0;return[n>>16&255,n>>8&255,n&255];};
   const cols=A.colors||{},paint=(v,k)=>{if(v==null)return null;if(v[0]==='$'){bad(cols[v.slice(1)],w+' › '+k+': нет цвета «'+v.slice(1)+'» в colors');return cols[v.slice(1)]||'#ff00ff';}

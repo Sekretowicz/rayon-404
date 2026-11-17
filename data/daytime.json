@@ -7,13 +7,24 @@
     [4.5, "#3a4670"],
     [5.5, "#7a6a90"],
     [6.5, "#ffb47a"],
-    [8, "#ffffff"],
-    [18.5, "#ffffff"],
+    [8, "#fff1dc"],
+    [10, "#fff8ee"],
+    [16, "#fff8ee"],
+    [18.5, "#ffe2b8"],
     [19.5, "#ffb070"],
     [20.5, "#a0607a"],
     [21.5, "#3a4670"]
   ],
   "lights_on_below": 0.82,
+  "sun": {
+    "sunrise": 5.5,
+    "sunset": 20.5,
+    "max_elevation_deg": 52,
+    "sunrise_azimuth_deg": 65,
+    "fade_deg": 7,
+    "max_shadow": 2.2,
+    "shadow_color": "#93a0c6"
+  },
   "lights": {
     "headlight": { "range_m": 18, "spread_deg": 26, "color": "#fff1c4" },
     "taillight": { "radius_m": 2.2, "color": "#ff2a1a" },

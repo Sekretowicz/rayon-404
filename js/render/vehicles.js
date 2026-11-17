@@ -5,7 +5,8 @@
 function drawCar(c){
   const w=c.spec.w,h=c.spec.h;
   ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);
-  if(!c.spec.heli){ctx.fillStyle='rgba(0,0,0,.35)';rr(-w/2+3,-h/2+4,w,h,5);ctx.fill();}   // вертолёт рисует свою тень сам
+  if(!c.spec.heli){const[sx,sy]=shadowOff(h*.55,c.a,3);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();   // тень от солнца (render/light.js); вертолёт рисует свою сам
+    sweepPoly(ctx,[[-w/2+2,-h/2+1],[w/2-2,-h/2+1],[w/2-2,h/2-1],[-w/2+2,h/2-1]],sx,sy);ctx.fill('nonzero');}
   (CAR_DRAW[c.type]||drawSedanCar)(c,w,h);   // без особого вида — как седан
   if(!c.dead&&!c.spec.heli&&isReversing(c)){if(c.type==='tank')reverseLights(w,h,3,h/2-7.3);else reverseLights(w,h);}
   ctx.restore();
