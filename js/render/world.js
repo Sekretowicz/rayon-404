@@ -208,7 +208,7 @@ function draw(){
   // деревья (их список нужен и теням)
   let TV=trees;
   if(CM){TV=[];for(let i=Math.max(0,Math.floor((L-40)/CSP));i<=Math.min(NCH-1,Math.floor((Rr+40)/CSP));i++)for(let j=Math.max(0,Math.floor((Tp-40)/CSP));j<=Math.min(NCH-1,Math.floor((B+40)/CSP));j++)for(const tv of chunkTrees(chunk(i,j)))TV.push(tv);}
-  drawSunShadows(L,Rr,Tp,B,TV);                     // тени от солнца (render/light.js): дома, деревья, эстакада — на землю, машины и людей
+  drawSunShadows(L,Rr,Tp,B);                        // тени от солнца (render/light.js): дома, деревья, эстакада — на землю, машины и людей
   for(const tv of TV){if(tv.broken||tv.x<L-40||tv.x>Rr+40||tv.y<Tp-40||tv.y>B+40)continue;   // сломанное — drawTreesDown (trees.js)
     const ox=(tv.x-cam.x)*.05,oy=(tv.y-cam.y)*.05;
     if(SUN.k<1){ctx.fillStyle=`rgba(0,0,0,${.25*(1-SUN.k)})`;ctx.beginPath();ctx.arc(tv.x+SUN.dx*6,tv.y+SUN.dy*6,tv.r,0,7);ctx.fill();}   // ночью и в сумерки — тень под кроной, днём — солнечная

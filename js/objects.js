@@ -97,7 +97,7 @@ function updObjectContacts(){
 // ---------- РАЗРУШЕНИЕ ----------
 function breakObject(o,ang,byPl){
   if(o.broken||!o.def.brk)return;const B=o.def.brk;
-  o.broken=true;o.hp=0;o.brokenT=time;o.fallA=B.impact&&ang!=null?ang:o.a;if(B.respawn)OBJ_BROKEN.push(o);
+  o.broken=true;SHADOW_REV++;o.hp=0;o.brokenT=time;o.fallA=B.impact&&ang!=null?ang:o.a;if(B.respawn)OBJ_BROKEN.push(o);
   for(const col of B.debris)puff(o.cx,o.cy,col,5,3.2,.7,3);
   const vol=sfxVol(o.x,o.y,900,.05);if(sfxChannel('objBreak',o,vol,.15)){if(o.def.tree)sfxTreeCrack(vol);else sfxCrash(vol*.7,.35);}
 }
@@ -119,7 +119,7 @@ function updObjects(){
   const hw=VW/2/cam.z+40,hh=VH/2/cam.z+40;            // половина экрана в мире + запас на тряску камеры
   for(let i=OBJ_BROKEN.length-1;i>=0;i--){const o=OBJ_BROKEN[i];
     if(!o.broken){OBJ_BROKEN.splice(i,1);continue;}
-    if(Math.abs(o.x-cam.x)>hw+o.vis||Math.abs(o.y-cam.y)>hh+o.vis){o.broken=false;o.hp=o.def.brk.hp;OBJ_BROKEN.splice(i,1);}}
+    if(Math.abs(o.x-cam.x)>hw+o.vis||Math.abs(o.y-cam.y)>hh+o.vis){o.broken=false;SHADOW_REV++;o.hp=o.def.brk.hp;OBJ_BROKEN.splice(i,1);}}
 }
 
 // ---------- СВЕТ ----------

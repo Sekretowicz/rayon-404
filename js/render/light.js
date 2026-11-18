@@ -41,32 +41,47 @@ function sweepPoly(g,P,ox,oy){const n=P.length;let s=0;
   for(let i=0;i<n;i++){const p=P[s>=0?i:n-1-i];i?g.lineTo(p[0]+ox,p[1]+oy):g.moveTo(p[0]+ox,p[1]+oy);}g.closePath();}
 // высота дома в px мира: из этажности (hgt в buildings.js — .3 + 0,11 на этаж), ~3,2 м на этаж
 const bldHeight=b=>b.hpx??=Math.max(1,(b.hgt-.3)/.11)*3.2*PXM;
-// Слой теней: дома, деревья, эстакада метро и её опоры рисуются одним цветом в отдельный холст в половинном разрешении
-// (края выходят мягкими), а затем мир умножается на него — тени не темнеют там, где перекрываются. Вызывается из draw()
-// после машин и людей (они тоже оказываются в тени домов), но до деревьев, эстакады и крыш (они выше теней).
+// Слой теней: дома, деревья, эстакада метро и её опоры рисуются одним цветом в отдельный холст (края выходят мягкими),
+// а затем мир умножается на него — тени не темнеют там, где перекрываются. Вызывается из draw() после машин и людей
+// (они тоже оказываются в тени домов), но до деревьев, эстакады и крыш (они выше теней).
+// Тени лежат на земле и от камеры не зависят, поэтому слой — в мировых координатах и с запасом вокруг экрана; перерисовывается,
+// только когда экран вышел за запас, сменилась ступень масштаба, солнце заметно сдвинулось или сломалось дерево (SHADOW_REV).
+// Сила теней SUN.k слой не меняет: он умножается с прозрачностью k (это то же, что цвет 255 − (255 − c)·k).
 const scv=document.createElement('canvas'),sctx=scv.getContext('2d');
-function drawSunShadows(L,Rr,Tp,B,TV){
+let SHADOW_REV=0;                                   // +1 — что-то, отбрасывающее тень, изменилось (сломано / восстановлено дерево)
+const SHC={q:0,x0:0,y0:0,x1:-1,y1:-1,sx:NaN,sy:NaN,rev:-1,hmax:0};
+function drawSunShadows(L,Rr,Tp,B){
   updateSun();if(SUN.k<=0)return;
-  const m=ctx.getTransform(),W=cv.width,Hh=cv.height,lw=Math.ceil(W*LS),lh=Math.ceil(Hh*LS),g=sctx,C=DAYTIME.sun.col,k=SUN.k;
+  const C=SHC,m=ctx.getTransform(),q=Math.pow(2,Math.round(Math.log2(m.a*LS)*2)/2);   // px слоя на px мира: ступени по полоктавы
+  if(!C.hmax)for(const b of buildings)if(b.pts)C.hmax=Math.max(C.hmax,bldHeight(b));
+  const moved=Math.hypot(SUN.x-C.sx,SUN.y-C.sy)*Math.max(C.hmax,METRO.h*PXM)*q;          // на сколько px слоя ушёл конец самой длинной тени
+  if(q!==C.q||L<C.x0||Rr>C.x1||Tp<C.y0||B>C.y1||C.rev!==SHADOW_REV||!(moved<1.5)){
+    const mx=(Rr-L)*.35,my=(B-Tp)*.35;
+    Object.assign(C,{q,x0:L-mx,y0:Tp-my,x1:Rr+mx,y1:B+my,sx:SUN.x,sy:SUN.y,rev:SHADOW_REV});
+    renderShadows(C);}
+  ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=SUN.k;
+  ctx.drawImage(scv,C.x0,C.y0,C.x1-C.x0,C.y1-C.y0);ctx.restore();
+}
+function renderShadows(C){
+  const{q,x0:L,y0:Tp,x1:Rr,y1:B}=C,lw=Math.ceil((Rr-L)*q),lh=Math.ceil((B-Tp)*q),g=sctx;
   if(scv.width!==lw||scv.height!==lh){scv.width=lw;scv.height=lh;}
   g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';g.fillRect(0,0,lw,lh);
-  g.setTransform(m.a*LS,m.b*LS,m.c*LS,m.d*LS,m.e*LS,m.f*LS);
-  const col=`rgb(${C.map(v=>Math.round(255-(255-v)*k)).join(',')})`;g.fillStyle=col;g.strokeStyle=col;
-  // дома: прямоугольник обзора, расширенный против солнца на самую длинную тень
+  g.setTransform(q,0,0,q,-L*q,-Tp*q);
+  const col=`rgb(${DAYTIME.sun.col.join(',')})`;g.fillStyle=col;g.strokeStyle=col;
+  // дома: прямоугольник слоя, расширенный против солнца на самую длинную тень
   g.beginPath();
   for(const b of buildings){if(!b.pts||b.gone)continue;const H=bldHeight(b),ox=SUN.x*H,oy=SUN.y*H,r=b.rad;
     if(Math.max(b.cx,b.cx+ox)+r<L||Math.min(b.cx,b.cx+ox)-r>Rr||Math.max(b.cy,b.cy+oy)+r<Tp||Math.min(b.cy,b.cy+oy)-r>B)continue;
     sweepPoly(g,b.pts,ox,oy);}
   g.fill('nonzero');
   // деревья: эллипс от подножия вдоль солнца — крона плюс ствол под ней, не отрываясь от дерева
-  const ang=Math.atan2(SUN.dy,SUN.dx),ca=Math.cos(ang),sa=Math.sin(ang);
+  const ang=Math.atan2(SUN.dy,SUN.dx),ca=Math.cos(ang),sa=Math.sin(ang),pad=UM(60)*Math.max(1,SUN.len);
   g.beginPath();
-  for(const tv of TV){if(tv.broken)continue;const d=tv.r*1.3*SUN.len,cx=tv.x+ca*d*.55,cy=tv.y+sa*d*.55,rx=d*.45+tv.r*.95;
-    if(cx+rx<L||cx-rx>Rr||cy+rx<Tp||cy-rx>B)continue;
-    g.moveTo(cx+ca*rx,cy+sa*rx);g.ellipse(cx,cy,rx,tv.r*.9,ang,0,2*PI);}
+  treesIn(L-pad,Tp-pad,Rr+pad,B+pad,tr=>{if(tr.broken)return;const d=tr.r*1.3*SUN.len,cx=tr.x+ca*d*.55,cy=tr.y+sa*d*.55,rx=d*.45+tr.r*.95;
+    if(cx+rx<L||cx-rx>Rr||cy+rx<Tp||cy-rx>B)return;
+    g.moveTo(cx+ca*rx,cy+sa*rx);g.ellipse(cx,cy,rx,tr.r*.9,ang,0,2*PI);});
   g.fill();
   metroSunShadow(g,L,Rr,Tp,B);
-  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='multiply';ctx.drawImage(scv,0,0,W,Hh);ctx.restore();
 }
 
 // ---------- ИСТОЧНИКИ СВЕТА ----------
