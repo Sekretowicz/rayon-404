@@ -130,9 +130,10 @@ function fire(held){                                // held — кнопка з�
   if(g.clip<=0){if(g.ammo>0)startReload();else if(!held){toast(t('toast.out_of_ammo'),'#ccc',1);player.cd=.4;}return;}
   if(mouseAim()){const[wx,wy]=mouseWorld();player.a=Math.atan2(wy-player.y,wx-player.x);}
   else{const tv=autoAim(player.a,wp.range);if(tv!==null)player.a=tv;}
-  g.clip--;player.cd=wp.rate;player.flash=.07;shake=Math.max(shake,wp.auto?1.6:wp.pellets>1?4.5:2.5);
+  g.clip--;player.cd=wp.rate;player.flash=.07;shake=Math.max(shake,wp.bfg?9:wp.auto?1.6:wp.pellets>1?4.5:2.5);
   const a=player.a+(R()-.5)*2*wp.spread;
   const ca=Math.cos(player.a),sa=Math.sin(player.a),mz=(longGun(player.gun)?24:18)*PED_S,x0=player.x+ca*mz-sa*1.6*PED_S,y0=player.y+sa*mz+ca*1.6*PED_S;   // дуло: в правой руке
+  if(wp.bfg){bfgLaunch(x0,y0,a,ca,sa);if(stars()===0)addWanted(.5);panic(player.x,player.y,wp.noise);if(g.clip===0&&g.ammo>0)startReload();return;}   // BFG: шар вместо пули (bfg.js)
   const rays=pelletRays(wp,x0,y0,a,wp.range,false,player.z||0),once=new Set();   // once — за одну цель звёзды и тревога один раз, сколько бы дробин ни попало
   volleyFx(player,x0,y0,rays,ca,sa);
   let bandit=false;
@@ -208,7 +209,7 @@ function drawRifleIcon(g,s,col){g.save();g.scale(s,s);g.fillStyle=col||'#26262b'
   g.beginPath();g.moveTo(0,1.5);g.lineTo(3.5,1.5);g.quadraticCurveTo(4,5,6,7.5);g.lineTo(3,8.5);g.quadraticCurveTo(.8,5.5,0,1.5);g.closePath();g.fill();
   g.fillStyle=col?'rgba(0,0,0,.25)':'#6b4a2a';g.fillRect(5,-2.6,5,3.6);
   g.fillStyle='rgba(255,255,255,.25)';g.fillRect(-6,-3,13,1.2);g.restore();}
-function drawGunIcon(g,id,s,col){if(id==='rifle')drawRifleIcon(g,s,col);else if(id==='shotgun')drawShotgunIcon(g,s,col);else drawPistolIcon(g,s,col);}
+function drawGunIcon(g,id,s,col){if(id==='bfg')drawBfgIcon(g,s,col);else if(id==='rifle')drawRifleIcon(g,s,col);else if(id==='shotgun')drawShotgunIcon(g,s,col);else drawPistolIcon(g,s,col);}
 
 // ---------- РОЗЫСК ----------
 // каждый шаг update(): вызов нарядов по числу звёзд, блокпосты, пешие копы выходят из машин, звёзды гаснут, когда игрока не видно,

@@ -43,6 +43,26 @@
               "pellets": { "type": "integer", "minimum": 1, "description": "Дробин за выстрел (по умолчанию 1); damage и car_damage — за каждую" },
               "pellet_step_deg": { "type": "number", "minimum": 0, "description": "Угол между соседними дробинами веера, градусы" },
               "falloff": { "type": "boolean", "description": "Урон линейно падает с расстояния: полный у дула, ноль на range" },
+              "bfg": {
+                "type": "object", "description": "BFG: вместо пули — плазменный шар; рвётся о препятствие или на дальности, через ray_delay_s из дула бьют лучи по всем, кого игрок видит рядом со взрывом (js/bfg.js)",
+                "required": ["ball_speed_mps", "ball_range_m", "ball_radius_m", "blast_radius_m", "blast_car_damage", "blast_player_damage", "blast_push", "ray_delay_s", "ray_radius_m", "ray_range_m", "ray_damage", "ray_car_damage", "ray_cyber_damage"],
+                "properties": {
+                  "ball_speed_mps": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость шара, м/с" },
+                  "ball_range_m": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько метров летит шар, потом рвётся" },
+                  "ball_radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Радиус шара (вид), м" },
+                  "blast_radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Радиус взрыва, м" },
+                  "blast_car_damage": { "type": "number", "minimum": 0, "description": "Урон машинам в центре взрыва" },
+                  "blast_player_damage": { "type": "number", "minimum": 0, "description": "Урон игроку пешком в центре взрыва" },
+                  "blast_push": { "type": "number", "minimum": 0, "description": "Отброс машин взрывом" },
+                  "ray_delay_s": { "type": "number", "minimum": 0, "description": "Через сколько секунд после взрыва бьют лучи" },
+                  "ray_radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Лучи бьют тех, кто ближе этого к месту взрыва, м" },
+                  "ray_range_m": { "type": "number", "exclusiveMinimum": 0, "description": "…и не дальше этого от игрока, м" },
+                  "ray_damage": { "type": "number", "minimum": 0, "description": "Урон лучом по человеку" },
+                  "ray_car_damage": { "type": "number", "minimum": 0, "description": "Урон лучом по машине" },
+                  "ray_cyber_damage": { "type": "number", "minimum": 0, "description": "Урон лучом по кибердемону" }
+                },
+                "additionalProperties": false
+              },
               "npc": {
                 "type": "object", "description": "Как этим стреляют противники: очередями (burst и pause_mult) или одиночными (только damage_mult)",
                 "required": ["damage_mult"],

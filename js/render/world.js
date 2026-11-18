@@ -17,10 +17,13 @@ ctx.rotate(p.a+1.2);ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,0,10,5.5,0
     if(!p.aim&&!isPlayer&&isGun(p.gun)){ctx.save();ctx.rotate(-.55);ctx.fillStyle='#1d1d21';ctx.fillRect(-9,-1.1,17,2.2);ctx.fillStyle='#5a3e24';ctx.fillRect(-9,-1.3,5,2.6);ctx.restore();}}   // автомат за спиной на ремне
   if(!isPlayer&&!p.aim&&(p.gest>.02||p.fight>0||p.punch>0))drawPedArms(p,shirt,skin);   // машет руками в разговоре, кулаки в драке
   if(isPlayer?player.gun!=='fist':p.aim){           // ствол в вытянутой правой руке
-    const gid=isPlayer?player.gun:p.gun,fx=gid==='shotgun'?28:gid==='rifle'?27:21;   // автомат и дробовик — у плеча, обеими руками
+    const gid=isPlayer?player.gun:p.gun,fx=gid==='bfg'?34:gid==='shotgun'?28:gid==='rifle'?27:21;   // автомат и дробовик — у плеча, обеими руками
     if(gid==='shotgun'){ctx.fillStyle='#6b4a2a';ctx.fillRect(-1,1,9,3);ctx.fillStyle='#1d1d21';ctx.fillRect(7,1.2,19,2.4);ctx.fillRect(8,3.3,2.2,2.6);   // приклад, ствол, рукоять
       ctx.fillStyle='#5a3e24';ctx.fillRect(15,1,6,3.4);                                                                                 // цевьё
       ctx.fillStyle=skin;ctx.beginPath();ctx.arc(7,3.6,2.6,0,7);ctx.arc(18,1.4,2.4,0,7);ctx.fill();}
+    else if(gid==='bfg'){ctx.fillStyle='#2b3a2e';ctx.fillRect(-1,.4,8,4.4);ctx.fillStyle='#1d1d21';ctx.fillRect(6,.8,24,3.6);   // приклад-короб, ствол
+      ctx.fillStyle='#39ff7a';ctx.globalAlpha=.55+.3*Math.sin(time*9);ctx.fillRect(9,1.6,14,1.6);ctx.globalAlpha=1;ctx.fillStyle='#46604a';ctx.fillRect(26,-.4,6,5.6);   // светящийся канал, раструб
+      ctx.fillStyle=skin;ctx.beginPath();ctx.arc(7,4.8,2.6,0,7);ctx.arc(19,.6,2.4,0,7);ctx.fill();}
     else if(fx>21){ctx.fillStyle='#1d1d21';ctx.fillRect(1,1.2,23,2.6);ctx.fillRect(10,3.4,2.4,3);ctx.fillStyle='#5a3e24';ctx.fillRect(15,.9,5,3.2);
       ctx.fillStyle=skin;ctx.beginPath();ctx.arc(7,3.6,2.6,0,7);ctx.arc(16,1.4,2.4,0,7);ctx.fill();}
     else{ctx.fillStyle=skin;ctx.beginPath();ctx.arc(9,2.4,2.8,0,7);ctx.fill();ctx.fillStyle='#1d1d21';ctx.fillRect(9,.8,9,3.2);}
@@ -253,7 +256,7 @@ function draw(){
     b.pts.forEach((q,i)=>i?ctx.lineTo(q[0]+ox,q[1]+oy):ctx.moveTo(q[0]+ox,q[1]+oy));ctx.closePath();ctx.stroke();}
   for(const p of parts){if(p.x<L||p.x>Rr||p.y<Tp||p.y>B)continue;const a=clamp(p.life/p.ml,0,1);ctx.globalAlpha=a;ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1.6-a*.6),0,7);ctx.fill();}
   ctx.globalAlpha=1;
-  drawFires();drawWater();drawShells();drawCyberRockets();drawHelisAloft(L,Rr,Tp,B);
+  drawFires();drawWater();drawShells();drawBfg();drawCyberRockets();drawHelisAloft(L,Rr,Tp,B);
   drawLighting();                                   // время суток: всё выше (и вертолёт в воздухе) затемняется одним слоем, ниже (указатели, трассеры, цифры, HUD) — нет
   drawObjectsGlow(L,Rr,Tp,B);                       // горящие плафоны фонарей — поверх затемнения
   drawParaPointers();drawFFPointers();

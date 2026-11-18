@@ -210,7 +210,10 @@ const WEAPONS={};
 for(const[id,g]of Object.entries(DATA.weapons.weapons)){
   WEAPONS[id]=g.melee?{label:t('weapons.'+id),melee:true,dmg:g.damage??34,carDmg:g.car_damage??0,objDmg:g.object_damage??0,assistR:g.assist_radius??0,assistCone:(g.assist_cone_deg??0)*PI/180}:{label:t('weapons.'+id),dmg:g.damage,carDmg:g.car_damage,rate:g.fire_interval,clip:g.clip,reload:g.reload,range:U(g.range),spread:g.spread,noise:g.noise,start:g.pickup_ammo,drop:g.drop_ammo??g.clip,dropCrim:g.drop_ammo_criminal??Math.ceil((g.drop_ammo??g.clip)/2),auto:!!g.auto,
     pellets:g.pellets||1,step:(g.pellet_step_deg||0)*PI/180,falloff:!!g.falloff,   // дробовик: веер из pellets дробин через step рад, урон падает до нуля к range
+    bfg:g.bfg?(b=>({speed:b.ball_speed_mps*DATA_PXM/60,range:b.ball_range_m*DATA_PXM,rad:b.ball_radius_m*DATA_PXM,blastR:b.blast_radius_m*DATA_PXM,blastCar:b.blast_car_damage,blastPl:b.blast_player_damage,push:b.blast_push,
+      delay:b.ray_delay_s,rayR:b.ray_radius_m*DATA_PXM,rayRange:b.ray_range_m*DATA_PXM,rayDmg:b.ray_damage,rayCar:b.ray_car_damage,rayCyber:b.ray_cyber_damage}))(g.bfg):null,   // BFG (bfg.js): шар и лучи, метры → px, скорость — px/кадр
     npc:g.npc?{dmg:g.npc.damage_mult,burst:g.npc.burst||null,pause:g.npc.pause_mult||1}:null};
+  if(g.bfg)nums(WEAPONS[id].bfg,Object.keys(WEAPONS[id].bfg),'weapons.json › '+id+' › bfg');
   if(!g.melee)nums(WEAPONS[id],['dmg','carDmg','rate','clip','reload','range','spread','noise','start'],'weapons.json › '+id);}
 dcheck(WEAPONS.fist&&WEAPONS.pistol,'weapons.json: нужны fist и pistol (на них пока ссылается код)');
 const isGun=id=>!!WEAPONS[id]&&!WEAPONS[id].melee;

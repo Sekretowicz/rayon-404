@@ -141,6 +141,7 @@
     <s id="pistol">тапанша</s>
     <s id="rifle">автомат</s>
     <s id="shotgun">бытыралы мылтық</s>
+    <s id="bfg">BFG 9000</s>
   </weapons>
 
   <gangs>

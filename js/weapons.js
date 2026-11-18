@@ -6,7 +6,7 @@ let tracers=[],items=[];                            // items: {x,y,kind:'gun'|'a
 const mouse={x:0,y:0,t:-1e9};                       // курсор (экран) и время последнего движения
 const mouseAim=()=>!isCoarse()&&performance.now()-mouse.t<4000;   // мышь недавно двигалась — целимся ею, иначе автонаведение
 const mouseWorld=()=>[cam.x+(mouse.x-VW/2)/cam.z,cam.y+(mouse.y-VH/2)/cam.z];
-const longGun=id=>id==='rifle'||id==='shotgun';      // держат обеими руками, дуло дальше
+const longGun=id=>id==='rifle'||id==='shotgun'||id==='bfg';      // держат обеими руками, дуло дальше
 const bulletWall=(x,y)=>maskAt(x,y)!==2&&solidPt(x,y);   // над водой пули летят
 function rayClear(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/6);for(let i=1;i<n;i++){const tv=i/n;if(bulletWall(x0+(x1-x0)*tv,y0+(y1-y0)*tv))return false;}return true;}
 // ближайшая цель в конусе ±0.5 рад перед игроком, которую видно (не за стеной): угол на неё или null

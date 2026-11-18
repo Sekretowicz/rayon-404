@@ -100,6 +100,7 @@ function updCyber(){
       for(let i=0;i<6;i++)puff(c.x,c.y,'#ffb02e',22,9,.9,16);puff(c.x,c.y,'#222',24,5,2,22);
       decals.push({k:2,x:c.x,y:c.y,r:c.r*2});
       money+=C.reward;addFloat(c.x,c.y,'+$'+C.reward,'#6dff8a',24,2.2);toast(t('cyber.killed',{n:C.reward}),'#6dff8a',4);
+      items.push({x:c.x,y:c.y,kind:'gun',gun:'bfg',n:WEAPONS.bfg.start});   // из кибердемона выпадает BFG, как у Doom
       cyber=null;cyberT=C.every;}
     return;}
   // прицел и ход

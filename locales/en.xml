@@ -138,6 +138,7 @@
     <s id="pistol">pistol</s>
     <s id="rifle">assault rifle</s>
     <s id="shotgun">shotgun</s>
+    <s id="bfg">BFG 9000</s>
   </weapons>
 
   <gangs>

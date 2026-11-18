@@ -145,6 +145,7 @@
     <s id="pistol">пистолет</s>
     <s id="rifle">автомат</s>
     <s id="shotgun">дробовик</s>
+    <s id="bfg">BFG 9000</s>
   </weapons>
 
   <gangs>

@@ -16,6 +16,16 @@
       "range": 210, "spread": 0.02, "noise": 480, "pickup_ammo": 5, "drop_ammo": 5, "drop_ammo_criminal": 5,
       "pellets": 6, "pellet_step_deg": 10, "falloff": true,
       "npc": { "damage_mult": 2 }
+    },
+    "bfg": {
+      "damage": 0, "car_damage": 0, "fire_interval": 1.8, "clip": 1, "reload": 0,
+      "range": 700, "spread": 0, "noise": 1400, "pickup_ammo": 6, "drop_ammo": 0, "drop_ammo_criminal": 0,
+      "bfg": {
+        "ball_speed_mps": 32, "ball_range_m": 110, "ball_radius_m": 1.6,
+        "blast_radius_m": 14, "blast_car_damage": 420, "blast_player_damage": 70, "blast_push": 9,
+        "ray_delay_s": 0.75, "ray_radius_m": 60, "ray_range_m": 90,
+        "ray_damage": 220, "ray_car_damage": 160, "ray_cyber_damage": 260
+      }
     }
   }
 }

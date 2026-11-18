@@ -38,6 +38,7 @@ const GAME_FILES=[
   'metro.js',
   'edge.js',
   'cyberdemon.js',
+  'bfg.js',
   'missions/taxi.js',
   'missions/patrol.js',
   'missions/paramedic.js',
