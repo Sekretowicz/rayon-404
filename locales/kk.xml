@@ -3,7 +3,7 @@
   «404-аудан» ойынының қазақша мәтіндері. Пішім: locales/README.md.
   {name} — бағдарламадан берілетін мән; <list> — жолдар тізімі.
 -->
-<locale id="kz" title="Kazakh" selfTitle="Қазақша" flag="🇰🇿">
+<locale id="kk" title="Kazakh" selfTitle="Қазақша" flag="🇰🇿">
 
   <menu>
     <s id="title">404-АУДАН</s>
@@ -194,6 +194,7 @@
     <s id="metro_doom">Абайлаңыз, есіктер жабылады. Келесі станция — «Белгісіздік»</s>
     <s id="box_manual">Механика: E — беріліс жоғары, Q — төмен, S — тежегіш (B — автомат)</s>
     <s id="box_auto">Автомат (B — механика)</s>
+    <s id="owner_back">Иесі көлігін қайтаруға келді!</s>
   </toast>
 
   <taxi>
@@ -304,6 +305,8 @@
     <s id="metro_ride_touch">Станцияда ОТЫРУ батырмасы — шығу</s>
     <s id="metro_depot_keys">F — пойызға отыру (ол, айтпақшы, депоға барады)</s>
     <s id="metro_depot_touch">ОТЫРУ батырмасы — пойызға отыру (ол, айтпақшы, депоға барады)</s>
+    <s id="metro_hall_keys">Эскалатор — пойыздарға</s>
+    <s id="metro_hall_touch">Эскалатор — пойыздарға</s>
   </hints>
 
   <hud>

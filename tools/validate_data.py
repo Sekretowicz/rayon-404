@@ -240,13 +240,30 @@ def code_keys(game_dir, groups):
     """Ключи, которые код запрашивает буквально: 'группа.id' в кавычках и data-i18n в HTML."""
     files = [game_dir / "index.html", *sorted((game_dir / "js").rglob("*.js"))]
     src = "\n".join(f.read_text(encoding="utf-8") for f in files if f.exists())
-    keys = {f"{g}.{i}" for g, i in re.findall(r"""['"]([a-z_]+)\.([a-z0-9_]+)['"]""", src)
+    keys = {f"{g}.{i}" for g, i in re.findall(r"""['"]([a-z_]+)\.([A-Za-z0-9_]+)['"]""", src)
             if g in groups and i not in {"js", "json", "xml"}}   # 'gangs.js' — имя файла, не строка
     keys |= set(re.findall(r'data-i18n(?:-html)?="([\w.]+)"', src))
-    hk = re.search(r"const hk=(.*?);", src)             # подсказки внизу экрана: t('hints.'+hk)
-    if hk:
-        keys |= {f"hints.{w}" for w in re.findall(r"(?<!===)'([a-z_]+)'", hk.group(1))}
     return keys
+
+
+def dynamic_keys(game_dir):
+    """Ключи, которые код собирает из кусков, — кандидаты (берутся только те, что есть в языке):
+    подсказки внизу экрана t('hints.'+hk), где hk — из выражения в render/hud.js и функций *Hint() ('metro_board'+'_touch'),
+    и t('metro.'+…) с особыми значениями вроде 'depot'."""
+    files = sorted((game_dir / "js").rglob("*.js"))
+    src = "\n".join(f.read_text(encoding="utf-8") for f in files)
+    parts = [m.group(1) for m in re.finditer(r"[,\s]hk=(.*?);", src)]
+    parts += [c for c in src.split("\nfunction ") if re.match(r"\w+Hint\(", c)]   # тело — до следующей функции
+    lits = set(re.findall(r"'([a-z_]+)'", "\n".join(parts)))
+    suf = {w for w in lits if w.startswith("_")}
+    out = {f"hints.{w}" for w in lits} | {f"hints.{w}{s}" for w in lits for s in suf}
+    for m in re.finditer(r"t\('metro\.'\+(\w+)\(", src):   # t('metro.'+metroDest(tr)) — строки из тела функции
+        body = re.search(r"(?:const|function)\s+" + m.group(1) + r"\b[^\n]*", src)
+        if body:
+            out |= {f"metro.{w}" for w in re.findall(r"'([a-z_]+)'", body.group(0))}
+    for arr, var, grp in re.findall(r"\[([^\[\]]*)\]\.(?:map|forEach)\(\(?(\w+)\)?=>[^;]*?t\('(\w+)\.'\+\2\)", src):
+        out |= {f"{grp}.{w}" for w in re.findall(r"'(\w+)'", arr)}   # ['god','hold'].map(k=>…t('dev.'+k))
+    return out
 
 
 def check_locales(loc_dir, game_dir, docs):
@@ -275,6 +292,7 @@ def check_locales(loc_dir, game_dir, docs):
     groups = {k.split(".")[0] for k in dkeys}
 
     need = code_keys(game_dir, groups)
+    need |= dynamic_keys(game_dir) & dkeys.keys()
     if docs:
         for vid in docs["vehicles"].get("vehicles", {}):
             need |= {f"cars.{vid}", f"car_roles.{vid}"}
@@ -373,7 +391,23 @@ def main(argv):
             print("✔ языки (locales)")
         for w in lwarn:
             print("  ⚠", w)
+    for w in shadowed_t(data_dir.parent):
+        print("  ⚠", w)
     return 1 if failed else 0
+
+
+# локальная переменная или параметр с именем t закрывает функцию перевода t() (js/README.md › Правила)
+SHADOW_T = re.compile(r"(?:\b(?:const|let|var)\s+t\b(?!\w)|\bfor\s*\(\s*(?:const|let)\s+t\b(?!\w)|[,(]\s*t\s*=>|\bfunction\s*\w*\(\s*t\s*[,)]|[,{]\s*t\s*=(?![=>]))")
+
+
+def shadowed_t(game_dir):
+    """Где в js/ имя t занято локально (грубый поиск по тексту: комментарии и строки тоже попадают)."""
+    out = []
+    for f in sorted((game_dir / "js").rglob("*.js")):
+        for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            if SHADOW_T.search(line.split("//")[0]):
+                out.append(f"{f.relative_to(game_dir).as_posix()}:{n}: переменная t закрывает функцию перевода t() — дай другое имя")
+    return out
 
 
 if __name__ == "__main__":

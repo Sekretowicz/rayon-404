@@ -122,7 +122,7 @@ function solidPt(x,y,swim){
 function chunkTrees(c){
   if(c.trees)return c.trees;
   const T=c.trees=[],it=CHI.get(ckey(c.i,c.j))||{},x0=c.i*CSP,y0=c.j*CSP;
-  let s=Math.imul(ckey(c.i,c.j)+1,2654435761)>>>0;const rnd=()=>{s=(s+0x6D2B79F5)>>>0;let t=Math.imul(s^s>>>15,1|s);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296;};
+  let s=Math.imul(ckey(c.i,c.j)+1,2654435761)>>>0;const rnd=()=>{s=(s+0x6D2B79F5)>>>0;let tv=Math.imul(s^s>>>15,1|s);tv^=tv+Math.imul(tv^tv>>>7,61|tv);return((tv^tv>>>14)>>>0)/4294967296;};
   const free=(x,y)=>x>=x0&&y>=y0&&x<x0+CSP&&y<y0+CSP&&c.m[(((y/RES)|0)-c.cy0)*CSC+((x/RES)|0)-c.cx0]===0;
   const ok=(x,y,r)=>free(x,y)&&free(x+r*.7,y)&&free(x-r*.7,y)&&free(x,y+r*.7)&&free(x,y-r*.7)&&!(OBJ_HOOK.any&&OBJ_HOOK.any(x,y,r*.8));
   const sow=(list,per)=>{if(!list)return;const n=Math.round(CSP*CSP/(per*PXM*PXM));

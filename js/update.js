@@ -4,6 +4,7 @@
 // ---------- ОБНОВЛЕНИЕ ----------
 // автоприближение в режимах «близко / средне / далеко» (data/camera.json, множитель к масштабу режима): стоим — ближе, идём — дальше, в машине — чем быстрее, тем дальше
 const AZ={z:1,still:0,px:0,py:0};
+const DECALS_MAX=700;                              // сколько следов на земле помнить (рисуются только видимые)
 function autoZoomMul(sp){
   const C=CAMERA;let tgt;
   if(player.car)tgt=heliCar()?1:C.carSlow+(C.carFast-C.carSlow)*Math.min(1,sp/C.carFastV);   // у вертолёта свой масштаб (heliZoom)
@@ -133,6 +134,7 @@ function update(){
   // частицы
   for(const p of parts){p.x+=p.vx*k;p.y+=p.vy*k;p.vx*=Math.pow(.93,k);p.vy*=Math.pow(.93,k);p.life-=dt;}
   parts=parts.filter(p=>p.life>0);
+  if(decals.length>DECALS_MAX)decals.splice(0,decals.length-DECALS_MAX);   // следы шин, кровь, гарь: старые стираются
   for(const f of floats){f.y-=.7*k*(f.sz||16)/16;f.life-=dt;}   // мелкие реплики всплывают медленнее
   floats=floats.filter(f=>f.life>0);
   updObjects();                                     // сломанные объекты за краем экрана снова целые (objects.js)

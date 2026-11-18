@@ -13,7 +13,7 @@ function drawHUD(){
   const gn=garageNear(player.x,player.y);if(stars()>0)edgeArrow(gn.x,gn.y,'#3d8bff');   // к ближайшей мастерской
   const tt=taxiTarget();if(tt)edgeArrow(tt.x,tt.y,'#ffd23a');
   const jt=paraTargets().concat(ffTargets());for(const g of jt.slice(0,5))edgeArrow(g.x,g.y,g.col);
-  const vt=vigTargets();for(const t of vt.slice(0,4))edgeArrow(t.x,t.y,'#ff3a3a');
+  const vt=vigTargets();for(const tv of vt.slice(0,4))edgeArrow(tv.x,tv.y,'#ff3a3a');
   ctx.textAlign='left';ctx.font='900 26px system-ui';
   outlined('$'+String(money).padStart(7,'0'),14,38,'#5fe37a');
   ctx.font='900 24px system-ui';
@@ -63,7 +63,7 @@ function drawHUD(){
   for(const it of items)if(it.kind==='star')dot(it.x,it.y,'#fff3a0',3);   // звёзды, снимающие розыск
   for(const rb of roadblocks)if(!rb.done)dot(rb.x,rb.y,(time*4|0)%2?'#ff3a3a':'#ffd23a',4,true);   // блокпост — мигает красно-жёлтым
   for(const c of cars)if(c.police&&!c.dead&&c.driver==='ai')dot(c.x,c.y,(time*6|0)%2?'#ff3a3a':'#5a7aff',2.5);
-  for(const t of vt)dot(t.x,t.y,'#ff2020',t.car?4:3,true);
+  for(const tv of vt)dot(tv.x,tv.y,'#ff2020',tv.car?4:3,true);
   dot(player.x,player.y,'#fff',3.5);
   // оружие: под миникартой — значок, патроны в магазине / в запасе, полоска перезарядки; на телефоне тап сюда — следующее оружие
   if(player.gun==='fist'&&Object.keys(player.weapons).length&&!player.car){ctx.textAlign='right';ctx.font='900 16px system-ui';outlined(WEAPONS.fist.label.toLocaleUpperCase(),VW-12,my+MM+22,'#e6e6e6',3);}

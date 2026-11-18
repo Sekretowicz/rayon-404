@@ -95,7 +95,7 @@ function fire(held){                                // held — кнопка з�
   if(!g||player.cd>0||player.rl>0)return;
   if(g.clip<=0){if(g.ammo>0)startReload();else if(!held){toast(t('toast.out_of_ammo'),'#ccc',1);player.cd=.4;}return;}
   if(mouseAim()){const[wx,wy]=mouseWorld();player.a=Math.atan2(wy-player.y,wx-player.x);}
-  else{const t=autoAim(player.a,wp.range);if(t!==null)player.a=t;}
+  else{const tv=autoAim(player.a,wp.range);if(tv!==null)player.a=tv;}
   g.clip--;player.cd=wp.rate;player.flash=.07;shake=Math.max(shake,wp.auto?1.6:wp.pellets>1?4.5:2.5);
   const a=player.a+(R()-.5)*2*wp.spread;
   const ca=Math.cos(player.a),sa=Math.sin(player.a),mz=(longGun(player.gun)?24:18)*PED_S,x0=player.x+ca*mz-sa*1.6*PED_S,y0=player.y+sa*mz+ca*1.6*PED_S;   // дуло: в правой руке
@@ -116,7 +116,7 @@ function updWeapons(){
   player.cd=Math.max(0,player.cd-dt);player.flash=Math.max(0,player.flash-dt);
   if(player.rl>0){player.rl-=dt;if(player.rl<=0){player.rl=0;const g=player.weapons[player.gun],wp=WEAPONS[player.gun];
     if(g){const n=Math.min(wp.clip-g.clip,g.ammo);g.clip+=n;g.ammo-=n;}}}
-  for(const t of tracers)t.life-=dt;tracers=tracers.filter(t=>t.life>0);
+  for(const tv of tracers)tv.life-=dt;tracers=tracers.filter(tv=>tv.life>0);
   if(state!=='play')return;
   const pc=player.car;if(pc&&(pc.alt||0)>0)return;   // из взлетевшего вертолёта ничего не подобрать
   for(const it of items){if(Math.hypot(it.x-player.x,it.y-player.y)>(pc?Math.max(22,pc.spec.w*.5):22))continue;

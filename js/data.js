@@ -10,7 +10,7 @@
 const DATA_PXM=10,DATA_KG=1200;                    // 1 м = 10 px (масштаб реальной карты); масса 1 — седан 1200 кг
 const DERR=[],dcheck=(ok,msg)=>{if(!ok)DERR.push(msg);return ok;};
 const pickOne=a=>a[R()*a.length|0];
-function pickWeighted(w){let t=0;for(const k in w)t+=w[k];let r=R()*t;for(const k in w){r-=w[k];if(r<0)return k;}return Object.keys(w)[0];}
+function pickWeighted(w){let tv=0;for(const k in w)tv+=w[k];let r=R()*tv;for(const k in w){r-=w[k];if(r<0)return k;}return Object.keys(w)[0];}
 const PAL=DATA.vehicles.palettes;
 function colorsOf(c,where){const a=typeof c==='string'?PAL[c]:c;dcheck(Array.isArray(a)&&a.length>0&&a.every(x=>/^#[0-9a-f]{6}$/i.test(x)),where+': нужны цвета #rrggbb или имя палитры, а не '+JSON.stringify(c));return Array.isArray(a)&&a.length?a:['#888888'];}
 // окраски машин: каждая — [основной, вторичный]; в файле можно один цвет — тогда оба одинаковые
@@ -234,7 +234,7 @@ const GANG=FAC.skull?FAC.skull.st:{};
 // бандиты из патруля (Tab): сколько на машину, сколько машин максимум, сколько секунд можно быть вне полицейской машины
 const BAN=DATA.factions.bandits;
 const VIG=Object.assign(shooter(BAN.shooter||{},'factions.json › bandits'),{crew:BAN.crew_per_car??3,maxCars:BAN.max_cars??4,back:BAN.return_to_car_time??30,vehicles:BAN.vehicles||['sedan']});
-for(const t of VIG.vehicles)dcheck(SPECS[t],'factions.json › bandits › vehicles: нет машины «'+t+'»');
+for(const tv of VIG.vehicles)dcheck(SPECS[tv],'factions.json › bandits › vehicles: нет машины «'+tv+'»');
 VIG.heavy=BAN.heavy_weapons||[];VIG.morale=morale(BAN.morale,'factions.json › bandits');
 VIG.perkL=BAN.perk_level??12;VIG.perkArmor=BAN.perk_max_armor??150;   // награда за патруль: максимум брони
 for(const h of VIG.heavy)dcheck(isGun(h.weapon),'factions.json › bandits › heavy_weapons: нет огнестрельного оружия «'+h.weapon+'»');
@@ -264,7 +264,8 @@ const CAMERA=(()=>{const C=DATA.camera,w='camera.json',A=C.auto_zoom||{},M=C.mou
   return{presets:{near:P.near,mid:P.mid,far:P.far,manual:P.manual},zoomMin:L.min,zoomMax:L.max,dead:M.dead_zone_px,stand:A.stand,walk:A.walk,standDelay:A.stand_delay_s,ease:A.ease_s,carSlow:A.car_slow,carFast:A.car_fast,
     carFastV:A.car_fast_kmh/3.6*DATA_PXM/60,hitHold:A.attacker_hold_s,hitMargin:A.attacker_margin,hitMinZ:A.attacker_min_zoom};})();
 const TRAFFIC=DATA.traffic;
-for(const t in TRAFFIC.civilian_cars)dcheck(SPECS[t],'traffic.json › civilian_cars: нет машины «'+t+'»');
+const POP=TRAFFIC.population||{cars:20,peds:38};   // сколько машин и людей держать вокруг игрока (traffic.json › population)
+for(const tv in TRAFFIC.civilian_cars)dcheck(SPECS[tv],'traffic.json › civilian_cars: нет машины «'+tv+'»');
 // сколько пассажиров у гражданской машины: веса для 0, 1, 2… (traffic.json › passengers)
 const PAX_W=Object.fromEntries((TRAFFIC.passengers||[1]).map((w,i)=>[i,w]));
 for(const id in SPECS)if(SPECS[id].unlock)dcheck(TRAFFIC.civilian_cars[id]>0,'vehicles.json › '+id+' › unlock: машины нет в traffic.json › civilian_cars — открывать нечего');

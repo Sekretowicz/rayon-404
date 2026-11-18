@@ -97,6 +97,7 @@ const I18N=await(async()=>{
     const by=Object.fromEntries(list.map(L=>[L.id,L])),def=by[man.getAttribute('default')]||list[0];
     let lang=new URLSearchParams(location.search).get('lang');
     if(!by[lang]){try{lang=localStorage.getItem('r404lang');}catch(_){lang=null;}}
+    if(lang==='kz')lang='kk';                        // старый код казахского (до перехода на ISO 639: kk)
     if(!by[lang]){const nav=(navigator.language||'').slice(0,2).toLowerCase();lang=by[nav]?nav:def.id;}
     return{list,def,cur:by[lang],lang};
   }catch(e){dataFail(e.message);throw e;}})();

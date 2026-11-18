@@ -14,7 +14,7 @@ function spawnRoadPos(minD,maxD,cx=player.x,cy=player.y,away=0){
   for(let k=0;k<40;k++){
     const near=edgeNear(minD,maxD,cx,cy);if(!near)continue;
     const e=near.e,dir=e.ow||(R()<.5?1:-1),L=e.lane[dir>0?0:1];if(L.length<3)continue;
-    let i=1,bi=1e18;for(let t=1;t<L.length-1;t++){const v=(L[t].x-near.x)**2+(L[t].y-near.y)**2;if(v<bi){bi=v;i=t;}}
+    let i=1,bi=1e18;for(let tv=1;tv<L.length-1;tv++){const v=(L[tv].x-near.x)**2+(L[tv].y-near.y)**2;if(v<bi){bi=v;i=tv;}}
     const ln=(R()*e.nl)|0,p=lanePt(e,dir,L[i].s,laneOff(e,dir,ln)),q=L[i+1],dd=Math.hypot(p.x-cx,p.y-cy);   // полоса — любая из своего направления
     if(dd<minD||dd>maxD||Math.hypot(p.x-player.x,p.y-player.y)<away)continue;
     if(cars.some(c=>Math.abs(c.x-p.x)+Math.abs(c.y-p.y)<80))continue;

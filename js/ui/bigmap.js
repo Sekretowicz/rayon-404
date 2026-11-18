@@ -34,10 +34,10 @@ function bmTile(lv,tx,ty){
   g.lineWidth=1.2/lv;g.lineJoin='round';
   for(const b of buildings){if(b.gone||b.cx+b.rad<x0||b.cx-b.rad>x1||b.cy+b.rad<y0||b.cy-b.rad>y1)continue;
     g.beginPath();b.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=b.roof;g.fill();g.strokeStyle=b.edge;g.stroke();}
-  const t={c,used:bmClock};BMT.set(lv+':'+tx+':'+ty,t);
+  const tv={c,used:bmClock};BMT.set(lv+':'+tx+':'+ty,tv);
   const tmax=Math.max(48,2*Math.ceil(cv.width/TPX+2)*Math.ceil(cv.height/TPX+2));
-  if(BMT.size>tmax){let ok=null,ou=1e18;for(const[k,v]of BMT)if(v.used<ou&&v!==t){ou=v.used;ok=k;}bmPool.push(BMT.get(ok).c);BMT.delete(ok);}
-  return t;
+  if(BMT.size>tmax){let ok=null,ou=1e18;for(const[k,v]of BMT)if(v.used<ou&&v!==tv){ou=v.used;ok=k;}bmPool.push(BMT.get(ok).c);BMT.delete(ok);}
+  return tv;
 }
 function openBigMap(){
   if(state==='menu'||BM.open)return;
@@ -89,8 +89,8 @@ function drawBigMap(){
   const lv=Math.pow(2,clamp(Math.ceil(Math.log2(z*DPR)-.15),-9,3)),ws=TPX/lv;bmClock++;let budget=2;
   for(let ty=Math.max(0,Math.floor(-oy/z/ws));ty<=Math.min(Math.ceil(BMY/ws)-1,Math.floor((VH-oy)/z/ws));ty++)
     for(let tx=Math.max(0,Math.floor(-ox/z/ws));tx<=Math.min(Math.ceil(BMX/ws)-1,Math.floor((VW-ox)/z/ws));tx++){
-      let t=BMT.get(lv+':'+tx+':'+ty);if(!t&&budget>0){budget--;t=bmTile(lv,tx,ty);}
-      if(t){t.used=bmClock;ctx.drawImage(t.c,ox+(tx*ws-1/lv)*z,oy+(ty*ws-1/lv)*z,(ws+2/lv)*z,(ws+2/lv)*z);}}
+      let tv=BMT.get(lv+':'+tx+':'+ty);if(!tv&&budget>0){budget--;tv=bmTile(lv,tx,ty);}
+      if(tv){tv.used=bmClock;ctx.drawImage(tv.c,ox+(tx*ws-1/lv)*z,oy+(ty*ws-1/lv)*z,(ws+2/lv)*z,(ws+2/lv)*z);}}
   // номера домов: при сильном приближении, только если номер помещается в контур дома
   {ctx.font='700 10px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.fillStyle='#fff6d8';
     const x0=BM.x-VW/2/z-UM(60),x1=BM.x+VW/2/z+UM(60),y0=BM.y-VH/2/z-UM(60),y1=BM.y+VH/2/z+UM(60);
@@ -115,7 +115,7 @@ function drawBigMap(){
   bmPin(COPS.x,COPS.y,'#7fb4ff',t('map.police'));
   if(SHOPS.length)for(const S of SHOPS)bmPin(S.apron[0],S.apron[1],'#3d8bff',t('map.repaint'));else bmPin(GARAGE.x,GARAGE.y,'#3d8bff',t('map.repaint'));
   if(mission)bmPin(mission.x,mission.y,'#2ee66b',t('map.deliver'));
-  {const t=taxiTarget();if(t)bmPin(t.x,t.y,'#ffd23a',t.pin);}
+  {const tv=taxiTarget();if(tv)bmPin(tv.x,tv.y,'#ffd23a',tv.pin);}
   for(const v of vigTargets())if(v.car)bmPin(v.x,v.y,'#ff3a3a',t('map.bandits'));
   for(const g of paraTargets())if(!g.hosp)bmPin(g.x,g.y,g.col,g.pin);
   {const f=ffTargets().find(g=>g.car);if(f)bmPin(f.x,f.y,f.col,f.pin);}
