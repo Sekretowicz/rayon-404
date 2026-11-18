@@ -8,9 +8,23 @@
   mk('sport',HOSP.s+30);mk('taxi',HOSP.s-30);
   if(SPECS.tank)mk('tank',HOSP.s+100);}                // танк у больницы — сразу попробовать пушку
 hospitalCars(true);                                  // скорая у больницы — сразу попробовать парамедика
-for(let i=0;i<20;i++)spawnCar(150,1300,false);
-for(let i=0;i<38;i++)spawnPed(60,1100);
+for(let i=0;i<POP.cars;i++)spawnCar(150,1300,false);
+for(let i=0;i<POP.peds;i++)spawnPed(60,1100);
 newMission();
 let last=performance.now();
-function frame(now){dt=Math.min(.05,(now-last)/1000);last=now;if(!BM.open&&!GR.open&&!SC.open)update();updEngines(!BM.open&&!GR.open&&!SC.open);updBeepers(!BM.open&&!GR.open&&!SC.open);updMetroSound(!BM.open&&!GR.open&&!SC.open);updEdge(!BM.open&&!GR.open&&!SC.open);draw();if(BM.open)drawBigMap();if(GR.open)drawGarage();requestAnimationFrame(frame);}
+// Шаг симуляции не длиннее STEP (1/60 с): при низкой частоте кадров update() вызывается несколько раз за кадр короткими шагами —
+// машины и пули не перепрыгивают препятствия, а управление и столкновения одинаковы на быстром и медленном устройстве.
+// На экранах 120/144 Гц шаг просто короче (один update на кадр). Больше MAX_STEPS шагов — игра замедляется, а не дёргается.
+const STEP=1/60,MAX_STEPS=3;
+const MENU_FRAME_MS=30;                               // за меню мир живёт и рисуется не чаще ~30 раз в секунду — бережём батарею телефона
+function frame(now){
+  if(state==='menu'&&now-last<MENU_FRAME_MS){requestAnimationFrame(frame);return;}
+  const real=Math.min(MAX_STEPS*STEP,(now-last)/1000);last=now;
+  const run=!BM.open&&!GR.open&&!SC.open;
+  if(run){const n=Math.max(1,Math.ceil(real/STEP-1e-6));dt=real/n;for(let i=0;i<n;i++)update();}
+  dt=real;
+  resTick(real,state!=='menu'&&run);                 // чёткость холста по скорости кадров (core.js)
+  updButtons();                                     // подписи кнопок на экране (render/hud.js)
+  updEngines(run);updBeepers(run);updMetroSound(run);updEdge(run);
+  draw();if(BM.open)drawBigMap();if(GR.open)drawGarage();requestAnimationFrame(frame);}
 requestAnimationFrame(frame);

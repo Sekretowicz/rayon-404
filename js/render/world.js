@@ -128,10 +128,10 @@ function makeTile(lv,tx,ty){
   const ws=TPX/lv;let c=tilePool.pop();if(!c){c=document.createElement('canvas');c.width=c.height=TPX+2;}const g=c.getContext('2d');
   g.setTransform(1,0,0,1,0,0);g.fillStyle='#22331f';g.fillRect(0,0,TPX+2,TPX+2);
   g.setTransform(lv,0,0,lv,1-tx*ws*lv,1-ty*ws*lv);drawStatic(g,tx*ws-2/lv,ty*ws-2/lv,(tx+1)*ws+2/lv,(ty+1)*ws+2/lv);
-  const t={c,used:tClock};tiles.set(lv+':'+tx+':'+ty,t);
+  const tv={c,used:tClock};tiles.set(lv+':'+tx+':'+ty,tv);
   const tmax=Math.max(TMAX,2*Math.ceil(cv.width/TPX+2)*Math.ceil(cv.height/TPX+2)); // не меньше двух экранов
-  if(tiles.size>tmax){let ok=null,ou=1e18;for(const[k,v]of tiles)if(v.used<ou&&v!==t){ou=v.used;ok=k;}tilePool.push(tiles.get(ok).c);tiles.delete(ok);}
-  return t;
+  if(tiles.size>tmax){let ok=null,ou=1e18;for(const[k,v]of tiles)if(v.used<ou&&v!==tv){ou=v.used;ok=k;}tilePool.push(tiles.get(ok).c);tiles.delete(ok);}
+  return tv;
 }
 function drawMap(L,Rr,Tp,B){
   tClock++;
@@ -139,16 +139,20 @@ function drawMap(L,Rr,Tp,B){
   let budget=tClock<4?999:3;                         // новых тайлов за кадр; остальные пока из грубого уровня
   const tx0=Math.max(0,Math.floor(L/ws)),tx1=Math.min(Math.ceil(W/ws)-1,Math.floor(Rr/ws)),ty0=Math.max(0,Math.floor(Tp/ws)),ty1=Math.min(Math.ceil(W/ws)-1,Math.floor(B/ws));
   for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){
-    let t=tiles.get(lv+':'+tx+':'+ty);
-    if(!t&&budget>0){budget--;t=makeTile(lv,tx,ty);}
-    if(t){t.used=tClock;ctx.drawImage(t.c,tx*ws-1/lv,ty*ws-1/lv,ws+2/lv,ws+2/lv);continue;}
+    let tv=tiles.get(lv+':'+tx+':'+ty);
+    if(!tv&&budget>0){budget--;tv=makeTile(lv,tx,ty);}
+    if(tv){tv.used=tClock;ctx.drawImage(tv.c,tx*ws-1/lv,ty*ws-1/lv,ws+2/lv,ws+2/lv);continue;}
     // лимит исчерпан: временно берём грубый тайл (lv/2) или четыре подробных (lv*2); если нет ни того, ни другого — строим сразу, без дыр
     const l2=lv/2,w2=TPX/l2,X=Math.floor(tx*ws/w2),Y=Math.floor(ty*ws/w2),t2=tiles.get(l2+':'+X+':'+Y);
     if(t2){t2.used=tClock;ctx.drawImage(t2.c,1+(tx*ws-X*w2)*l2,1+(ty*ws-Y*w2)*l2,ws*l2,ws*l2,tx*ws,ty*ws,ws,ws);continue;}
     const l4=lv*2,w4=ws/2,kids=[];for(let j=0;j<2;j++)for(let i=0;i<2;i++)kids.push([tiles.get(l4+':'+(tx*2+i)+':'+(ty*2+j)),i,j]);
     if(kids.every(k=>k[0])){for(const[k,i,j]of kids){k.used=tClock;ctx.drawImage(k.c,(tx*2+i)*w4-1/l4,(ty*2+j)*w4-1/l4,w4+2/l4,w4+2/l4);}continue;}
-    t=makeTile(lv,tx,ty);ctx.drawImage(t.c,tx*ws-1/lv,ty*ws-1/lv,ws+2/lv,ws+2/lv);
+    tv=makeTile(lv,tx,ty);ctx.drawImage(tv.c,tx*ws-1/lv,ty*ws-1/lv,ws+2/lv,ws+2/lv);
   }
+  // в этом кадре новых тайлов не строили — заранее строим один там, куда едем (через ~0,7 с), чтобы на скорости не было рывков
+  if(budget===3&&player.car){const k=42,dx=player.car.vx*k,dy=player.car.vy*k;
+    if(Math.abs(dx)+Math.abs(dy)>ws*.25){const px0=Math.max(0,Math.floor((L+dx)/ws)),px1=Math.min(Math.ceil(W/ws)-1,Math.floor((Rr+dx)/ws)),py0=Math.max(0,Math.floor((Tp+dy)/ws)),py1=Math.min(Math.ceil(W/ws)-1,Math.floor((B+dy)/ws));
+      find:for(let ty=py0;ty<=py1;ty++)for(let tx=px0;tx<=px1;tx++)if(!tiles.has(lv+':'+tx+':'+ty)){makeTile(lv,tx,ty).used=tClock;break find;}}}
   if(CM)return;
   // фонтан на центральной площади
   ctx.fillStyle='#9aa3a8';ctx.beginPath();ctx.arc(C.x,C.y,UM(44),0,7);ctx.fill();
@@ -156,6 +160,7 @@ function drawMap(L,Rr,Tp,B){
   ctx.fillStyle='rgba(220,240,255,.7)';for(let i=0;i<6;i++){const a=i/6*2*PI+time*.6,r=UM(14+Math.sin(time*3+i)*4);ctx.beginPath();ctx.arc(C.x+Math.cos(a)*r,C.y+Math.sin(a)*r,UM(3),0,7);ctx.fill();}
   ctx.fillStyle='#c9ced1';ctx.beginPath();ctx.arc(C.x,C.y,UM(8),0,7);ctx.fill();
 }
+const TVBUF=[];                                    // деревья на экране (реальная карта) — один массив на все кадры
 function draw(){
   lvFrame++;                                        // люди на высоте рисуются по одному разу за кадр (world/levels.js)
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#22331f';ctx.fillRect(0,0,cv.width,cv.height);
@@ -176,12 +181,12 @@ function draw(){
   if(mission)drawMarker(mission.x,mission.y,'#2ee66b',t('hud.marker_deliver'));
   if(waypoint)drawMarker(waypoint.x,waypoint.y,'#c45cff',t('hud.marker_waypoint'));
   if(!SHOPS.length)drawMarker(GARAGE.x,GARAGE.y,'#3d8bff',t('hud.marker_repaint'));   // у мастерской — свои стрелки и вывеска
-  {const t=taxiTarget();if(t)drawMarker(t.x,t.y,'#ffd23a',t.label);}
+  {const tv=taxiTarget();if(tv)drawMarker(tv.x,tv.y,'#ffd23a',tv.label);}
   for(const h of HOSPITALS)if(h.x>L&&h.x<Rr&&h.y>Tp&&h.y<B){   // у входа каждой больницы — табличка с крестом на тротуаре
     ctx.fillStyle='#1d5fa8';rr(h.x-9,h.y-9,18,18,3);ctx.fill();ctx.fillStyle='#fff';rr(h.x-7,h.y-7,14,14,2);ctx.fill();
     ctx.fillStyle='#d8262f';ctx.fillRect(h.x-5,h.y-1.7,10,3.4);ctx.fillRect(h.x-1.7,h.y-5,3.4,10);}
   for(const g of paraTargets())if(g.hosp)drawMarker(g.x,g.y,g.col,g.label);   // везём пострадавших — круг у входа ближайшей больницы
-  for(const m of cash){ctx.save();ctx.translate(m.x,m.y);ctx.rotate(Math.sin(m.t*3)*.3);ctx.fillStyle='#2f9e4a';ctx.fillRect(-7,-4,14,8);ctx.fillStyle='#bff5c9';ctx.font='bold 8px system-ui';ctx.textAlign='center';ctx.fillText('$',0,3);ctx.restore();}
+  for(const m of cash){if(m.x<L||m.x>Rr||m.y<Tp||m.y>B)continue;ctx.save();ctx.translate(m.x,m.y);ctx.rotate(Math.sin(m.t*3)*.3);ctx.fillStyle='#2f9e4a';ctx.fillRect(-7,-4,14,8);ctx.fillStyle='#bff5c9';ctx.font='bold 8px system-ui';ctx.textAlign='center';ctx.fillText('$',0,3);ctx.restore();}
   for(const it of items){if(it.x<L||it.x>Rr||it.y<Tp||it.y>B)continue;
     ctx.save();ctx.translate(it.x,it.y);
     const glow=it.kind==='med'?'255,70,90':it.kind==='armor'?'110,170,255':it.kind==='star'?'255,240,140':'255,210,58';
@@ -207,13 +212,13 @@ function draw(){
   drawObjectsUp(L,Rr,Tp,B);                         // объекты карты: стойки и головы фонарей — над людьми и машинами
   // деревья (их список нужен и теням)
   let TV=trees;
-  if(CM){TV=[];for(let i=Math.max(0,Math.floor((L-40)/CSP));i<=Math.min(NCH-1,Math.floor((Rr+40)/CSP));i++)for(let j=Math.max(0,Math.floor((Tp-40)/CSP));j<=Math.min(NCH-1,Math.floor((B+40)/CSP));j++)for(const t of chunkTrees(chunk(i,j)))TV.push(t);}
-  drawSunShadows(L,Rr,Tp,B,TV);                     // тени от солнца (render/light.js): дома, деревья, эстакада — на землю, машины и людей
-  for(const t of TV){if(t.broken||t.x<L-40||t.x>Rr+40||t.y<Tp-40||t.y>B+40)continue;   // сломанное — drawTreesDown (trees.js)
-    const ox=(t.x-cam.x)*.05,oy=(t.y-cam.y)*.05;
-    if(SUN.k<1){ctx.fillStyle=`rgba(0,0,0,${.25*(1-SUN.k)})`;ctx.beginPath();ctx.arc(t.x+SUN.dx*6,t.y+SUN.dy*6,t.r,0,7);ctx.fill();}   // ночью и в сумерки — тень под кроной, днём — солнечная
-    ctx.fillStyle='#2d6b27';ctx.beginPath();ctx.arc(t.x+ox,t.y+oy,t.r,0,7);ctx.fill();
-    ctx.fillStyle='#3f8a35';ctx.beginPath();ctx.arc(t.x+ox-t.r*.25,t.y+oy-t.r*.25,t.r*.55,0,7);ctx.fill();}
+  if(CM){TV=TVBUF;TV.length=0;for(let i=Math.max(0,Math.floor((L-40)/CSP));i<=Math.min(NCH-1,Math.floor((Rr+40)/CSP));i++)for(let j=Math.max(0,Math.floor((Tp-40)/CSP));j<=Math.min(NCH-1,Math.floor((B+40)/CSP));j++)for(const tv of chunkTrees(chunk(i,j)))TV.push(tv);}
+  drawSunShadows(L,Rr,Tp,B);                        // тени от солнца (render/light.js): дома, деревья, эстакада — на землю, машины и людей
+  for(const tv of TV){if(tv.broken||tv.x<L-40||tv.x>Rr+40||tv.y<Tp-40||tv.y>B+40)continue;   // сломанное — drawTreesDown (trees.js)
+    const ox=(tv.x-cam.x)*.05,oy=(tv.y-cam.y)*.05;
+    if(SUN.k<1){ctx.fillStyle=`rgba(0,0,0,${.25*(1-SUN.k)})`;ctx.beginPath();ctx.arc(tv.x+SUN.dx*6,tv.y+SUN.dy*6,tv.r,0,7);ctx.fill();}   // ночью и в сумерки — тень под кроной, днём — солнечная
+    ctx.fillStyle='#2d6b27';ctx.beginPath();ctx.arc(tv.x+ox,tv.y+oy,tv.r,0,7);ctx.fill();
+    ctx.fillStyle='#3f8a35';ctx.beginPath();ctx.arc(tv.x+ox-tv.r*.25,tv.y+oy-tv.r*.25,tv.r*.55,0,7);ctx.fill();}
   // здания с псевдо-3D (повёрнутые прямоугольники); сквозь которые проходит эстакада метро (вестибюли, b.underMetro) —
   // до неё, чтобы путь и поезда были поверх крыши, остальные — после: эстакада под крышами домов
   const drawBld=b=>{
@@ -222,7 +227,7 @@ function draw(){
     const kk=.075*b.hgt,ox=(b.cx-cam.x)*kk,oy=(b.cy-cam.y)*kk,P=b.pts;
     ctx.fillStyle=b.side;
     // стены: полоса вдоль каждого ребра (одним цветом, так что порядок не важен и вогнутые контуры тоже верны)
-    ctx.beginPath();for(let i=0,n=P.length;i<n;i++){let a=P[i],c2=P[(i+1)%n];if((c2[0]-a[0])*oy-(c2[1]-a[1])*ox<0){const t=a;a=c2;c2=t;} // все полосы одной ориентации — иначе nonzero даст дыры
+    ctx.beginPath();for(let i=0,n=P.length;i<n;i++){let a=P[i],c2=P[(i+1)%n];if((c2[0]-a[0])*oy-(c2[1]-a[1])*ox<0){const tv=a;a=c2;c2=tv;} // все полосы одной ориентации — иначе nonzero даст дыры
       ctx.moveTo(a[0],a[1]);ctx.lineTo(c2[0],c2[1]);ctx.lineTo(c2[0]+ox,c2[1]+oy);ctx.lineTo(a[0]+ox,a[1]+oy);ctx.closePath();}
     ctx.fill('nonzero');
     if(b.poly){                                       // крыша по настоящему контуру: заливка + кант внутрь
@@ -241,15 +246,15 @@ function draw(){
   if(taxi&&taxi.stage==='ride'&&taxi.bld){const b=taxi.bld,kk=.075*b.hgt,ox=(b.cx-cam.x)*kk,oy=(b.cy-cam.y)*kk;   // дом назначения — жёлтый контур крыши
     ctx.strokeStyle=`rgba(255,210,58,${.6+Math.sin(time*5)*.3})`;ctx.lineWidth=5;ctx.lineJoin='round';ctx.beginPath();
     b.pts.forEach((q,i)=>i?ctx.lineTo(q[0]+ox,q[1]+oy):ctx.moveTo(q[0]+ox,q[1]+oy));ctx.closePath();ctx.stroke();}
-  for(const p of parts){const a=clamp(p.life/p.ml,0,1);ctx.globalAlpha=a;ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1.6-a*.6),0,7);ctx.fill();}
+  for(const p of parts){if(p.x<L||p.x>Rr||p.y<Tp||p.y>B)continue;const a=clamp(p.life/p.ml,0,1);ctx.globalAlpha=a;ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1.6-a*.6),0,7);ctx.fill();}
   ctx.globalAlpha=1;
   drawFires();drawWater();drawShells();drawHelisAloft(L,Rr,Tp,B);
   drawLighting();                                   // время суток: всё выше (и вертолёт в воздухе) затемняется одним слоем, ниже (указатели, трассеры, цифры, HUD) — нет
   drawObjectsGlow(L,Rr,Tp,B);                       // горящие плафоны фонарей — поверх затемнения
   drawParaPointers();drawFFPointers();
-  for(const t of vigTargets()){const y=t.y-(t.car?30:22)+Math.sin(time*6)*3;   // красный указатель над бандитами
-    ctx.fillStyle='#ff3a3a';ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(t.x,y+9);ctx.lineTo(t.x-7,y-3);ctx.lineTo(t.x+7,y-3);ctx.closePath();ctx.fill();ctx.stroke();}
-  ctx.lineCap='round';for(const t of tracers){ctx.strokeStyle=`rgba(255,236,170,${clamp(t.life/.09,0,1)*.85})`;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(t.x1,t.y1);ctx.lineTo(t.x2,t.y2);ctx.stroke();}ctx.lineCap='butt';
+  for(const tv of vigTargets()){const y=tv.y-(tv.car?30:22)+Math.sin(time*6)*3;   // красный указатель над бандитами
+    ctx.fillStyle='#ff3a3a';ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tv.x,y+9);ctx.lineTo(tv.x-7,y-3);ctx.lineTo(tv.x+7,y-3);ctx.closePath();ctx.fill();ctx.stroke();}
+  ctx.lineCap='round';for(const tv of tracers){ctx.strokeStyle=`rgba(255,236,170,${clamp(tv.life/.09,0,1)*.85})`;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(tv.x1,tv.y1);ctx.lineTo(tv.x2,tv.y2);ctx.stroke();}ctx.lineCap='butt';
   ctx.textAlign='center';ctx.font='bold 16px system-ui';
   for(const f of floats){ctx.globalAlpha=clamp(f.life,0,1);ctx.font='bold '+f.sz+'px system-ui';ctx.strokeStyle='#000';ctx.lineWidth=f.sz/5;ctx.strokeText(f.txt,f.x,f.y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,f.y);}
   ctx.globalAlpha=1;

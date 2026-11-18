@@ -35,9 +35,9 @@ function population(){
   stationCars(false);
   hospitalCars(false);                               // скорые у больниц (missions/paramedic.js)
   baseLife();                                        // солдаты и джипы у военной части (army.js)
-  for(let i=civ;i<20;i++)spawnCar(720,1400,false);
+  for(let i=civ;i<POP.cars;i++)spawnCar(720,1400,false);
   const alive=peds.filter(p=>!p.dead).length;
-  for(let i=alive;i<38;i++)spawnPed(560,1200);
+  for(let i=alive;i<POP.peds;i++)spawnPed(560,1200);
 }
 function respawn(pos){
   jackStop();player.lie=false;player.tumble=0;      // не досел в машину, лежал выкинутый (player.js)
@@ -58,8 +58,8 @@ function resetWorld(){
   items=items.filter(it=>it.home);
   flames=[];fireSites=[];shells=[];heliShots=[];heliRockets=[];drops=[];
   resetRoadblocks();copChaseT=0;shake=0;hurtFlash=0;
-  for(let i=0;i<20;i++)spawnCar(150,1300,false);
-  for(let i=0;i<38;i++)spawnPed(60,1100);
+  for(let i=0;i<POP.cars;i++)spawnCar(150,1300,false);
+  for(let i=0;i<POP.peds;i++)spawnPed(60,1100);
   stationCars(true);hospitalCars(true);             // машины у участка и скорые у больниц на месте
   population();
 }

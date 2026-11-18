@@ -178,7 +178,7 @@ function carPhysics(c,thr,steer,hb,k){
   const nx=c.x+c.vx*k;if(!carHits(c,nx,c.y,c.a))c.x=nx;else{imp+=Math.abs(c.vx);c.vx*=bn;}
   const ny=c.y+c.vy*k;if(!carHits(c,c.x,ny,c.a))c.y=ny;else{imp+=Math.abs(c.vy);c.vy*=bn;}
   if(imp>1.6){damageCar(c,(imp-1.6)*12);carCrashSfx(c,c.x,c.y,imp);if(c===player.car)shake=Math.min(12,imp*1.6*Math.sqrt(s.mass));puff(c.x+Math.cos(c.a)*c.spec.w/2,c.y+Math.sin(c.a)*c.spec.w/2,'#ccc',3,2,.4,4);}
-  if(c===player.car&&Math.abs(lt)>2.3){const hw=s.w/2-6,hh=s.h/2-3;for(const sgn of[-1,1]){decals.push({k:1,x:c.x-ca*hw-sa*hh*sgn,y:c.y-sa*hw+ca*hh*sgn});}if(decals.length>700)decals.splice(0,decals.length-700);}
+  if(c===player.car&&Math.abs(lt)>2.3){const hw=s.w/2-6,hh=s.h/2-3;for(const sgn of[-1,1]){decals.push({k:1,x:c.x-ca*hw-sa*hh*sgn,y:c.y-sa*hw+ca*hh*sgn});}}
 }
 // выбор следующей улицы на перекрёстке
 function chooseNext(c,chase){
@@ -218,8 +218,8 @@ function buildCarPath(c,s0,chase){
     const h0=headS(e,c.dir,s1),h1=headS(f,c.ndir,d2),u0x=Math.cos(h0),u0y=Math.sin(h0),u1x=Math.cos(h1),u1y=Math.sin(h1);
     const den=u0x*u1y-u0y*u1x,wx=q.x-p0.x,wy=q.y-p0.y,dist=Math.hypot(wx,wy);
     let cx=(p0.x+q.x)/2,cy=(p0.y+q.y)/2;
-    if(Math.abs(den)>.1){const t=(wx*u1y-wy*u1x)/den;if(t>0&&t<dist*1.5){cx=p0.x+u0x*t;cy=p0.y+u0y*t;}}
-    for(const t of[.25,.5,.75]){const m=1-t;P.push({x:m*m*p0.x+2*t*m*cx+t*t*q.x,y:m*m*p0.y+2*t*m*cy+t*t*q.y});}
+    if(Math.abs(den)>.1){const tv=(wx*u1y-wy*u1x)/den;if(tv>0&&tv<dist*1.5){cx=p0.x+u0x*tv;cy=p0.y+u0y*tv;}}
+    for(const tv of[.25,.5,.75]){const m=1-tv;P.push({x:m*m*p0.x+2*tv*m*cx+tv*tv*q.x,y:m*m*p0.y+2*tv*m*cy+tv*tv*q.y});}
   }
   c.path=P;c.pi=0;c.ns=d2;
 }

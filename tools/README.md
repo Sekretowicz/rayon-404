@@ -1,6 +1,6 @@
 # Утилиты
 
-Все — Python 3 без сборки. `validate_data.py` требует `python -m pip install jsonschema`.
+Все — Python 3 без сборки (кроме `smoke.js` — ему нужны Node и Playwright). `validate_data.py` требует `python -m pip install jsonschema`.
 В консоли Windows кириллица видна правильно, если задан `PYTHONIOENCODING=utf-8`
 (утилиты ниже переключают вывод в UTF-8 сами).
 
@@ -12,7 +12,8 @@
 | `mapq.py` | запросы к карте: сводка, объект по id, поиск по свойствам; `--near X Y R` — рядом с точкой (м), `--limit N` — сколько показать (0 — все) |
 | `objects.py` | объекты-ассеты на карте (`data/objects.json`): `list`, `along` — расставить вдоль дорог рядом с точкой, `scatter` / `unscatter` — мелочь по правилам `objects.json › scatter`, `clear`, `count` |
 | `mapedit.py` | правка карты по id: `set`, `unset`, `move`, `copy`, `add`, `rm`; игровая копия пересобирается сама |
-| `validate_data.py` | проверка `data` и `locales` (то же делает игра при запуске) |
+| `validate_data.py` | проверка `data` и `locales` (то же делает игра при запуске); ещё предупреждает о локальной переменной `t` в `js/` |
+| `smoke.js` | смоук-тест в браузере без окна (Node + Playwright): загрузка, игра днём / ночью / в сумерках, ошибки консоли, не копятся ли надписи, частицы и следы; время кадра. `node tools/smoke.js [--map random] [--phone]` |
 | `osm2citymap.py` | карта из OpenStreetMap → CityMap |
 | `citymap2js.py` | CityMap → `maps/*.js` для игры |
 | `validate.py` | проверка файла CityMap по схеме |

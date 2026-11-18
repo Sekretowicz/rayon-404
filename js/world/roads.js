@@ -32,7 +32,7 @@ function gridLines(th,S,o1,o2,A,hw,keep,names){let ni=0;
   const d=[Math.cos(th),Math.sin(th)],n=[-d[1],d[0]];
   for(const[u,v,o]of[[d,n,o1],[n,d,o2]])for(let k=-14;k<=14;k++){
     const off=k*S+o,pts=[];
-    for(let t=-W;t<=W;t+=UM(30))pts.push(warp(W/2+u[0]*t+v[0]*off,W/2+u[1]*t+v[1]*off,A));
+    for(let tv=-W;tv<=W;tv+=UM(30))pts.push(warp(W/2+u[0]*tv+v[0]*off,W/2+u[1]*tv+v[1]*off,A));
     const kept=[];pts.forEach((p,i)=>{if(keep(p[0],p[1]))kept.push(i);});
     if(kept.length<3)continue;
     if(srnd()<.32){const i0=kept[(srnd()*kept.length)|0],len=Math.round(S*(.6+srnd()*.6)/UM(30));for(let i=i0;i<Math.min(pts.length,i0+len);i++)pts[i]=null;}
@@ -64,7 +64,7 @@ if(CM){
   // остальные — тротуары вдоль автомобильных мостов, мостики через ручьи — лежат на земле, под машинами
   const bb=P=>{let x0=1e18,y0=1e18,x1=-1e18,y1=-1e18;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1]);}return[x0,y0,x1,y1];};
   const cross=(p1,p2,q1,q2)=>{const rx=p2[0]-p1[0],ry=p2[1]-p1[1],sx=q2[0]-q1[0],sy=q2[1]-q1[1],den=rx*sy-ry*sx;if(Math.abs(den)<1e-9)return false;
-    const qx=q1[0]-p1[0],qy=q1[1]-p1[1],t=(qx*sy-qy*sx)/den,u=(qx*ry-qy*rx)/den;return t>.01&&t<.99&&u>.01&&u<.99;};
+    const qx=q1[0]-p1[0],qy=q1[1]-p1[1],tv=(qx*sy-qy*sx)/den,u=(qx*ry-qy*rx)/den;return tv>.01&&tv<.99&&u>.01&&u<.99;};
   const RB=DROADS.map(r=>bb(r.pts));
   for(const f of FOOTS){if(!f.br)continue;const[a0,b0,a1,b1]=bb(f.pts);
     f.over=DROADS.some((r,i)=>{const q=RB[i];if(q[0]>a1||q[2]<a0||q[1]>b1||q[3]<b0)return false;
@@ -95,13 +95,13 @@ function planarize(polys){
       for(let cy=Math.floor(Math.min(a[1],b[1])/CS);cy<=Math.floor(Math.max(a[1],b[1])/CS);cy++){const key=hkey(cx,cy);let arr=cell.get(key);if(!arr)cell.set(key,arr=[]);arr.push(k);}}});
   const done=new Set();
   for(const arr of cell.values())for(let i=0;i<arr.length;i++)for(let j=i+1;j<arr.length;j++){
-    let A=arr[i],B=arr[j];if(A>B){const t=A;A=B;B=t;}const key=A*65536+B;if(done.has(key))continue;done.add(key);
+    let A=arr[i],B=arr[j];if(A>B){const tv=A;A=B;B=tv;}const key=A*65536+B;if(done.has(key))continue;done.add(key);
     const[pa,ia]=segs[A],[pb,ib]=segs[B];if(pa===pb&&Math.abs(ia-ib)<=1)continue;
     const P=polys[pa].pts,Q=polys[pb].pts,p1=P[ia],p2=P[ia+1],q1=Q[ib],q2=Q[ib+1];
     const rx=p2[0]-p1[0],ry=p2[1]-p1[1],sx=q2[0]-q1[0],sy=q2[1]-q1[1],den=rx*sy-ry*sx;if(Math.abs(den)<1e-9)continue;
-    const qx=q1[0]-p1[0],qy=q1[1]-p1[1],t=(qx*sy-qy*sx)/den,u=(qx*ry-qy*rx)/den;
-    if(t<0||t>1||u<0||u>1)continue;
-    const n=NP.length;NP.push({x:p1[0]+rx*t,y:p1[1]+ry*t});cuts[pa].push({k:ia+t,n});cuts[pb].push({k:ib+u,n});
+    const qx=q1[0]-p1[0],qy=q1[1]-p1[1],tv=(qx*sy-qy*sx)/den,u=(qx*ry-qy*rx)/den;
+    if(tv<0||tv>1||u<0||u>1)continue;
+    const n=NP.length;NP.push({x:p1[0]+rx*tv,y:p1[1]+ry*tv});cuts[pa].push({k:ia+tv,n});cuts[pb].push({k:ib+u,n});
   }
   polys.forEach((p,pi)=>{const P=p.pts;let n=NP.length;NP.push({x:P[0][0],y:P[0][1]});cuts[pi].push({k:0,n});
     n=NP.length;NP.push({x:P[P.length-1][0],y:P[P.length-1][1]});cuts[pi].push({k:P.length-1,n});});
@@ -146,15 +146,15 @@ function topoGraph(lines,minL){
 
 let NODES=[],EDGES=[],SEG=[],SH=new Map(),ECUM=[],ETOT=0;
 const HC=UM(160);
-function pointAt(e,s){const c=e.cum,P=e.pts;let i=0;while(i<c.length-2&&c[i+1]<s)i++;const L=(c[i+1]-c[i])||1,t=clamp((s-c[i])/L,0,1),a=P[i],b=P[i+1];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,(b[0]-a[0])/L,(b[1]-a[1])/L];}
-function segD(x,y,s){const dx=s.x2-s.x1,dy=s.y2-s.y1,l2=dx*dx+dy*dy||1,t=clamp(((x-s.x1)*dx+(y-s.y1)*dy)/l2,0,1);return Math.hypot(x-s.x1-dx*t,y-s.y1-dy*t);}
+function pointAt(e,s){const c=e.cum,P=e.pts;let i=0;while(i<c.length-2&&c[i+1]<s)i++;const L=(c[i+1]-c[i])||1,tv=clamp((s-c[i])/L,0,1),a=P[i],b=P[i+1];return[a[0]+(b[0]-a[0])*tv,a[1]+(b[1]-a[1])*tv,(b[0]-a[0])/L,(b[1]-a[1])/L];}
+function segD(x,y,s){const dx=s.x2-s.x1,dy=s.y2-s.y1,l2=dx*dx+dy*dy||1,tv=clamp(((x-s.x1)*dx+(y-s.y1)*dy)/l2,0,1);return Math.hypot(x-s.x1-dx*tv,y-s.y1-dy*tv);}
 function forSegsNear(x,y,cb){const cx=Math.floor(x/HC),cy=Math.floor(y/HC);for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const a=SH.get(hkey(cx+i,cy+j));if(a)for(const si of a)cb(SEG[si]);}}
 function roadClear(x,y,extra){const cx=Math.floor(x/HC),cy=Math.floor(y/HC);for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const a=SH.get(hkey(cx+i,cy+j));if(a)for(const si of a){const s=SEG[si];if(segD(x,y,s)<s.hw+SW+extra)return false;}}return true;}
 function nearest(x,y){
   let best=null,bd=1e18;const f=s=>{const d=segD(x,y,s);if(d<bd){bd=d;best=s;}};
   forSegsNear(x,y,f);if(!best)for(const s of SEG)f(s);
-  const dx=best.x2-best.x1,dy=best.y2-best.y1,L=best.len||1,t=clamp(((x-best.x1)*dx+(y-best.y1)*dy)/(L*L),0,1);
-  return{e:best.e,s:best.s0+t*best.len,x:best.x1+dx*t,y:best.y1+dy*t,tx:dx/L,ty:dy/L,d:bd};
+  const dx=best.x2-best.x1,dy=best.y2-best.y1,L=best.len||1,tv=clamp(((x-best.x1)*dx+(y-best.y1)*dy)/(L*L),0,1);
+  return{e:best.e,s:best.s0+tv*best.len,x:best.x1+dx*tv,y:best.y1+dy*tv,tx:dx/L,ty:dy/L,d:bd};
 }
 // opt.deadEnds — оставить тупики (машины там разворачиваются); opt.minComp — оставить все связные куски
 // не короче minComp px, а не только самый большой
@@ -195,7 +195,7 @@ function findConflicts(){
   for(const e of order){let bad=false;
     for(let s=e.ta+UM(12);s<e.len-e.tb-UM(12)&&!bad;s+=UM(15)){const p=pointAt(e,s);
       forSegsNear(p[0],p[1],sg=>{if(bad||sg.e===e.id||dead.has(sg.e))return;const f=EDGES[sg.e];
-        const L=sg.len||1,dx=sg.x2-sg.x1,dy=sg.y2-sg.y1,t=clamp(((p[0]-sg.x1)*dx+(p[1]-sg.y1)*dy)/(L*L),0,1),px=sg.x1+dx*t,py=sg.y1+dy*t;
+        const L=sg.len||1,dx=sg.x2-sg.x1,dy=sg.y2-sg.y1,tv=clamp(((p[0]-sg.x1)*dx+(p[1]-sg.y1)*dy)/(L*L),0,1),px=sg.x1+dx*tv,py=sg.y1+dy*tv;
         for(const nn of[f.a,f.b])if(nn===e.a||nn===e.b){const n=NODES[nn];if(Math.hypot(px-n.x,py-n.y)<n.r+UM(20))return;} // ближе всего — сам общий перекрёсток
         const cs=Math.abs(p[2]*dx/L+p[3]*dy/L);
         if(Math.hypot(p[0]-px,p[1]-py)-e.hw*cs<f.hw+SW*.6)bad=true;});}
@@ -249,6 +249,6 @@ function pedNearest(x,y){
   for(let r=1;r<=12&&!best;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(r>1&&Math.abs(i)<r&&Math.abs(j)<r)continue;
     const a=PSH.get(hkey(cx+i,cy+j));if(a)for(const si of a){const s=PSEG[si],d=segD(x,y,s);if(d<bd){bd=d;best=s;}}}
   if(!best)return null;
-  const dx=best.x2-best.x1,dy=best.y2-best.y1,L=best.len||1,t=clamp(((x-best.x1)*dx+(y-best.y1)*dy)/(L*L),0,1);
-  return{e:best.e,s:best.s0+t*best.len,x:best.x1+dx*t,y:best.y1+dy*t,tx:dx/L,ty:dy/L,d:bd};
+  const dx=best.x2-best.x1,dy=best.y2-best.y1,L=best.len||1,tv=clamp(((x-best.x1)*dx+(y-best.y1)*dy)/(L*L),0,1);
+  return{e:best.e,s:best.s0+tv*best.len,x:best.x1+dx*tv,y:best.y1+dy*tv,tx:dx/L,ty:dy/L,d:bd};
 }

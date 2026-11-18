@@ -8,7 +8,7 @@ const mouseAim=()=>!isCoarse()&&performance.now()-mouse.t<4000;   // мышь н
 const mouseWorld=()=>[cam.x+(mouse.x-VW/2)/cam.z,cam.y+(mouse.y-VH/2)/cam.z];
 const longGun=id=>id==='rifle'||id==='shotgun';      // держат обеими руками, дуло дальше
 const bulletWall=(x,y)=>maskAt(x,y)!==2&&solidPt(x,y);   // над водой пули летят
-function rayClear(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/6);for(let i=1;i<n;i++){const t=i/n;if(bulletWall(x0+(x1-x0)*t,y0+(y1-y0)*t))return false;}return true;}
+function rayClear(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/6);for(let i=1;i<n;i++){const tv=i/n;if(bulletWall(x0+(x1-x0)*tv,y0+(y1-y0)*tv))return false;}return true;}
 // ближайшая цель в конусе ±0.5 рад перед игроком, которую видно (не за стеной): угол на неё или null
 function autoAim(a,range){
   let best=null,bs=1e18;
@@ -84,14 +84,14 @@ function sfxShotgun(vol=1){
 // помпа: «чик» — затвор назад (гильза вылетает), «чик» — вперёд, щелчок встал на место; delay — через сколько секунд после выстрела
 function sfxPump(vol=1,delay=.3){
   try{audio();const out=AC.createGain();out.gain.value=vol;out.connect(AC.destination);
-    const click=(t,pitch,slide)=>{
-      noiseHit(t,slide,'bandpass',pitch*.6,pitch,1.2,.18,out);   // скольжение цевья
-      noiseHit(t+slide,.03,'highpass',3500,3500,.8,.55,out);     // щелчок
-      noiseHit(t+slide,.09,'bandpass',pitch,pitch*.97,14,.5,out);// металл звенит
-      toneHit(t+slide,.05,'square',pitch*.12,pitch*.08,.08,out);};// тупой стук
-    const t=AC.currentTime+delay;
-    click(t,1700+R()*150,.06);                                   // назад
-    click(t+.17+R()*.03,2300+R()*150,.05);                       // вперёд
+    const click=(tv,pitch,slide)=>{
+      noiseHit(tv,slide,'bandpass',pitch*.6,pitch,1.2,.18,out);   // скольжение цевья
+      noiseHit(tv+slide,.03,'highpass',3500,3500,.8,.55,out);     // щелчок
+      noiseHit(tv+slide,.09,'bandpass',pitch,pitch*.97,14,.5,out);// металл звенит
+      toneHit(tv+slide,.05,'square',pitch*.12,pitch*.08,.08,out);};// тупой стук
+    const tv=AC.currentTime+delay;
+    click(tv,1700+R()*150,.06);                                   // назад
+    click(tv+.17+R()*.03,2300+R()*150,.05);                       // вперёд
   }catch(_){}
 }
 // ---------- ограничитель звуков ----------
@@ -179,9 +179,9 @@ function sfxExplosion(vol=1){
     toneHit(t0,.5,'triangle',110,32,.5,out);
     noiseHit(t0+.35,2.2,'lowpass',700,45,.6,.9,out,true);                  // второй вал: догорает и вспыхивает топливо
     toneHit(t0+.35,1.2,'sine',38,12,.8,out);
-    for(let i=0;i<10;i++){const t=t0+.12+R()*1.8;                           // обломки падают на асфальт
-      noiseHit(t,.06+R()*.08,'bandpass',350+R()*900,250,4,.12+R()*.18,out);
-      if(R()<.5)toneHit(t,.07,'square',160+R()*200,80,.04,out);}
+    for(let i=0;i<10;i++){const tv=t0+.12+R()*1.8;                           // обломки падают на асфальт
+      noiseHit(tv,.06+R()*.08,'bandpass',350+R()*900,250,4,.12+R()*.18,out);
+      if(R()<.5)toneHit(tv,.07,'square',160+R()*200,80,.04,out);}
     noiseHit(t0+.2,5,'lowpass',320,30,.5,.55,out,true);                    // рокот, долгое эхо между домами
   }catch(_){}
 }

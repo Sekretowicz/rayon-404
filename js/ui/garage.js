@@ -36,7 +36,7 @@ function grLayout(){
 function grClamp(){const L=grLayout();GR.scroll=clamp(GR.scroll,0,Math.max(0,L.top+L.total-VH));}
 function openGarage(){
   if(state==='menu'||GR.open)return;if(BM.open)closeBigMap();
-  GR.cars=Object.keys(SPECS).map(t=>makeCar(t,0,0,0,null));GR.open=true;GR.scroll=0;GR.drag=null;
+  GR.cars=Object.keys(SPECS).map(tv=>makeCar(tv,0,0,0,null));GR.open=true;GR.scroll=0;GR.drag=null;
   joy=null;ptrs.clear();pinch=null;btnAct=false;document.getElementById('btns').style.visibility='hidden';
 }
 function closeGarage(){if(!GR.open)return;GR.open=false;GR.cars=null;document.getElementById('btns').style.visibility='';last=performance.now();}

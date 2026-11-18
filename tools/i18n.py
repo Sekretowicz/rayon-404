@@ -22,6 +22,15 @@ import sys
 from _textedit import GAME, display, element_xml, load_locales, validate
 
 
+def dynamic_keys(game):
+    """Ключи, которые код собирает из кусков (validate_data.dynamic_keys); без пакета jsonschema — пусто."""
+    try:
+        from validate_data import dynamic_keys as dk
+    except (ImportError, SystemExit):
+        return set()
+    return dk(game)
+
+
 def usages(key):
     """Где ключ встречается в коде буквально."""
     out = []
@@ -91,7 +100,7 @@ def main(argv):
         for loc, _ in backup:
             loc.save()
         show([key], locs)
-        if not usages(key):
+        if not usages(key) and key not in dynamic_keys(GAME):   # ключ может собираться из кусков: t('hints.'+hk)
             print(f"  · в коде пока не используется: t('{key}')")
         run_check("--no-check" in flags)
     elif cmd == "rm":
