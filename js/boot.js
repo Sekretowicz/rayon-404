@@ -9,6 +9,10 @@ const fetchText=f=>fetch(f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error
 function runScript(src,file){const s=document.createElement('script');s.textContent=src+'\n//# sourceURL='+new URL(file,location.href).href;document.body.appendChild(s);}
 // карта (?map=имя, MAP_ID — index.html) и файлы игры (GAME_FILES ниже) качаются сразу и параллельно, а выполняются потом строго по порядку
 const MAP_SRC=window.MAP_ID&&window.MAP_ID!=='random'?fetchText('maps/'+window.MAP_ID+'.js').catch(e=>{console.warn('карта: '+e.message);return null;}):Promise.resolve(null);
+// планы интерьеров зданий (maps/<карта>.interiors.json, редактор — editor/building.html): качаем, только если карта в maps/maps.json помечена interiors:true
+const INT_SRC=window.MAP_ID&&window.MAP_ID!=='random'?fetch('maps/maps.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null)
+  .then(j=>{const m=j&&(j.maps||[]).find(x=>x.id===window.MAP_ID);return m&&m.interiors?fetch('maps/'+window.MAP_ID+'.interiors.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null):null;})
+  .catch(e=>{console.warn('интерьеры: '+e.message);return null;}):Promise.resolve(null);
 // ---------- ЗАГРУЗКА ИГРЫ ----------
 // Остальной код — обычные скрипты, которые делят глобальные переменные. Они грузятся строго по порядку:
 // каждый следующий файл может пользоваться тем, что объявили предыдущие. Новый файл — добавь сюда.
@@ -20,6 +24,7 @@ const GAME_FILES=[
   'world/levels.js',
   'world/paths.js',
   'data.js',
+  'interiors.js',
   'state.js',
   'vehicles.js',
   'peds.js',
@@ -70,7 +75,7 @@ function dataFail(msg){const d=document.createElement('pre');d.style.cssText='po
 const DATA=await(async()=>{
   const req={vehicles:['palettes','vehicles'],weapons:['weapons'],law:['max_stars','star_cooldown','lose_star_after_s','seen_distance','gain_div_by_stars','witness','roadkill','cops_vs_gangs','beat','cars_by_stars','foot_cap_by_stars','dispatch','default_unit','shooter','units'],
     factions:['gangs','bandits'],peds:['health','speed_scale','shirts','skins','temper','talk'],traffic:['civilian_cars','street_gangs'],pickups:['medkit','armor','ammo_box','star'],
-    fire:['fires','burning','swimming','dispatch'],daytime:['day_minutes','start_hour','ambient','lights_on_below','lights'],camera:['presets','zoom_limits','mouse_move','auto_zoom'],jobs:['paramedic','firefighter','burglar'],metro:['lines','viaduct','train','ride','sound','lights'],objects:['format','version','objects'],levels:['join_m','ramp_entry_m','edge_sight_m','ramp_speed_mps'],edge:['fade_m','max_alpha','text_at','volume','ease_s','damage_hp_s'],cyberdemon:['hp','radius_m','speed_mps','turn_rad_s','reward','stomp','spawn','fire','rocket']};
+    fire:['fires','burning','swimming','dispatch'],daytime:['day_minutes','start_hour','ambient','lights_on_below','lights'],camera:['presets','zoom_limits','mouse_move','auto_zoom'],jobs:['paramedic','firefighter','burglar'],metro:['lines','viaduct','train','ride','sound','lights'],objects:['format','version','objects'],interiors:['format','version','view','walls','openings','floors','items'],levels:['join_m','ramp_entry_m','edge_sight_m','ramp_speed_mps'],edge:['fade_m','max_alpha','text_at','volume','ease_s','damage_hp_s'],cyberdemon:['hp','radius_m','speed_mps','turn_rad_s','reward','stomp','spawn','fire','rocket']};
   const out={},err=[];
   await Promise.all(Object.keys(req).map(async n=>{
     try{const r=await fetch('data/'+n+'.json',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);out[n]=await r.json();
@@ -120,6 +125,7 @@ for(const el of document.querySelectorAll('[data-i18n-html]'))el.innerHTML=t.htm
 // ---------- КАРТА ----------
 // реальная карта (maps/имя.js выкладывает window.CITYMAP) нужна до меню и до файлов игры; нет файла — процедурный город
 {const src=await MAP_SRC;if(src)runScript(src,'maps/'+window.MAP_ID+'.js');}
+window.INTERIORS_DOC=await INT_SRC;                // план интерьеров или null (js/interiors.js)
 
 // ---------- МЕНЮ: ВЫБОР КАРТЫ И ЯЗЫКА ----------
 // Карты — maps/maps.json (названия — locales, группа <maps>), языки — locales/locales.xml.

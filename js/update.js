@@ -92,6 +92,7 @@ function update(){
   updPolice();                                     // розыск: наряды, пешие копы, потеря звёзд, задержание (cops.js)
   if(state==='play'){updTaxi();updVig();updPara();updFF();updBurg();}
   updGangCars();
+  updInteriors();                                   // дома с интерьером: крыша тает, пока игрок внутри (interiors.js)
   updShop();                                        // автомастерская: перекраска, ремонт, прозрачная крыша (repaint.js)
   // доставка угнанной машины
   if(state==='play'&&player.car&&!player.car.dead){

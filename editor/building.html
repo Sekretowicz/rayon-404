@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Редактор зданий — Район 404</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="editor.css">
+<link rel="stylesheet" href="building.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">⌂ Здания</div>
+  <button onclick="location.href='index.html'" title="Редактор карт">▦ Карты</button>
+  <select id="mapSel" title="Карта (citymaps/…)"></select>
+  <button data-cmd="openMapFile" title="Открыть файл *.citymap.json с диска">Карта…</button>
+  <div class="sep"></div>
+  <span id="bTitle" class="b-title">здание не выбрано</span>
+  <div class="sep"></div>
+  <button data-cmd="undo" title="Отменить (Ctrl+Z)">↶</button>
+  <button data-cmd="redo" title="Повторить (Ctrl+Shift+Z)">↷</button>
+  <div class="sep"></div>
+  <button data-cmd="walk" title="Тест ходьбы: человек в масштабе игры (T)">▶ Пройтись</button>
+  <button data-cmd="check" title="Проходимость, входы, ошибки плана (C)">✔ Проверить</button>
+  <div class="spacer"></div>
+  <span id="dirty" class="dirty"></span>
+  <button data-cmd="openPlans" title="Открыть файл планов *.interiors.json">Планы…</button>
+  <button data-cmd="download" title="Скачать файл планов">⭳</button>
+  <button data-cmd="save" class="primary" title="Ctrl+S — записать в maps/<карта>.interiors.json (через tools/play.py), иначе скачать">Сохранить в игру</button>
+  <input type="file" id="mapFile" accept=".json,application/json" hidden>
+  <input type="file" id="plansFile" accept=".json,application/json" hidden>
+</header>
+<main>
+  <aside id="left">
+    <section id="secPick">
+      <h3>Здание</h3>
+      <input id="bSearch" placeholder="адрес, название, id…" spellcheck="false">
+      <div class="row"><select id="bKind"></select><label class="toggle"><input type="checkbox" id="bOnly"> с планом</label></div>
+      <div id="bList" class="blist"></div>
+    </section>
+    <section id="secTools" hidden>
+      <h3>Инструменты</h3>
+      <div id="tools" class="tools"></div>
+      <div id="toolOpts"></div>
+    </section>
+    <section id="secPal" hidden class="grow">
+      <h3>Мебель</h3>
+      <div id="palette"></div>
+    </section>
+  </aside>
+  <div id="viewport">
+    <canvas id="cv"></canvas>
+    <div id="floorTabs"></div>
+    <div id="statusbar"><span id="stCoords"></span><span id="stHint"></span></div>
+    <div id="toast"></div>
+  </div>
+  <aside id="right"><section class="grow"><h3 id="propTitle">Свойства</h3><div id="props"></div></section></aside>
+</main>
+<script src="js/building.js"></script>
+</body>
+</html>

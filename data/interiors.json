@@ -1,0 +1,282 @@
+{
+  "$schema": "schemas/interiors.schema.json",
+  "format": "r404-interiors-catalog",
+  "version": 1,
+  "view": {
+    "roof_alpha": 0.1,
+    "roof_fade_s": 0.4,
+    "wall_lift": 0.45,
+    "floor_alpha": 1
+  },
+  "grid_m": 0.5,
+  "person_r_m": 0.35,
+  "walls": {
+    "outer": { "name": "Наружная стена", "thick_m": 0.5, "color": "#6d6256", "top": "#8a7d6d" },
+    "inner": { "name": "Перегородка", "thick_m": 0.25, "color": "#8c8579", "top": "#b3ab9c" },
+    "glass": { "name": "Стеклянная перегородка", "thick_m": 0.2, "color": "#7fb6c9", "top": "#b9e2ef" }
+  },
+  "openings": {
+    "door": { "name": "Дверь", "w_m": 1, "solid": false, "color": "#7a5230", "draw": "door" },
+    "door_wide": { "name": "Широкая дверь", "w_m": 2.4, "solid": false, "color": "#5d6a75", "draw": "door" },
+    "gap": { "name": "Проём", "w_m": 1.4, "solid": false, "color": "#00000000", "draw": "gap" },
+    "window": { "name": "Окно", "w_m": 1.6, "solid": true, "color": "#9fd4e8", "draw": "window" }
+  },
+  "floors": {
+    "wood": { "name": "Паркет", "color": "#a9794a", "line": "#8f6439", "pattern": "planks" },
+    "tile": { "name": "Плитка", "color": "#cfd6d9", "line": "#aab3b8", "pattern": "tiles" },
+    "carpet": { "name": "Ковролин", "color": "#7b6f8f", "line": "#7b6f8f", "pattern": "none" },
+    "linoleum": { "name": "Линолеум", "color": "#b9a98a", "line": "#a99978", "pattern": "planks" },
+    "concrete": { "name": "Бетон", "color": "#8d9096", "line": "#7b7e84", "pattern": "tiles" },
+    "dark_tile": { "name": "Тёмная плитка", "color": "#4f565e", "line": "#3d434a", "pattern": "tiles" }
+  },
+  "default_floor": "linoleum",
+  "items": {
+    "bed": {
+      "name": "Кровать", "category": "Жильё", "icon": "🛏", "size_m": [2.2, 3], "solid": true,
+      "colors": { "frame": "#6b4a2f", "sheet": "#e8e4d8", "blanket": "#4f6d8a", "pillow": "#fbfaf4" },
+      "draw": [
+        { "rect": [0, 0, 2.2, 3], "fill": "$frame", "r": 0.1 },
+        { "rect": [0, 0.15, 2, 2.6], "fill": "$sheet", "r": 0.08 },
+        { "rect": [0, 0.65, 2, 1.9], "fill": "$blanket", "r": 0.08 },
+        { "rect": [-0.5, -1.05, 0.8, 0.5], "fill": "$pillow", "r": 0.15 },
+        { "rect": [0.5, -1.05, 0.8, 0.5], "fill": "$pillow", "r": 0.15 }
+      ]
+    },
+    "sofa": {
+      "name": "Диван", "category": "Жильё", "icon": "🛋", "size_m": [2.6, 1.1], "solid": true,
+      "colors": { "body": "#7d5c7a", "seat": "#93729a" },
+      "draw": [
+        { "rect": [0, 0, 2.6, 1.1], "fill": "$body", "r": 0.2 },
+        { "rect": [0, 0.15, 2.1, 0.7], "fill": "$seat", "r": 0.15 },
+        { "line": [0, 0.15, 0, 0.85], "stroke": "$body", "lw": 0.05 }
+      ]
+    },
+    "armchair": {
+      "name": "Кресло", "category": "Жильё", "icon": "💺", "size_m": [1.1, 1.1], "solid": true,
+      "colors": { "body": "#7d5c7a", "seat": "#93729a" },
+      "draw": [
+        { "rect": [0, 0, 1.1, 1.1], "fill": "$body", "r": 0.2 },
+        { "rect": [0, 0.12, 0.7, 0.7], "fill": "$seat", "r": 0.12 }
+      ]
+    },
+    "table": {
+      "name": "Стол", "category": "Жильё", "icon": "🪑", "size_m": [1.8, 1.1], "solid": true,
+      "colors": { "top": "#a67c52", "edge": "#7a5a38" },
+      "draw": [
+        { "rect": [0, 0, 1.8, 1.1], "fill": "$edge", "r": 0.06 },
+        { "rect": [0, 0, 1.6, 0.9], "fill": "$top", "r": 0.04 }
+      ]
+    },
+    "table_round": {
+      "name": "Круглый стол", "category": "Жильё", "icon": "⭕", "size_m": [1.4, 1.4], "solid": true,
+      "colors": { "top": "#b89a72", "edge": "#7a5a38" },
+      "draw": [
+        { "circle": [0, 0, 0.7], "fill": "$edge" },
+        { "circle": [0, 0, 0.62], "fill": "$top" }
+      ]
+    },
+    "chair": {
+      "name": "Стул", "category": "Жильё", "icon": "🪑", "size_m": [0.6, 0.6], "solid": false,
+      "colors": { "seat": "#8a6a46", "back": "#6b4f31" },
+      "draw": [
+        { "rect": [0, 0, 0.55, 0.55], "fill": "$seat", "r": 0.06 },
+        { "rect": [0, 0.27, 0.55, 0.1], "fill": "$back", "r": 0.04 }
+      ]
+    },
+    "wardrobe": {
+      "name": "Шкаф", "category": "Жильё", "icon": "🚪", "size_m": [2, 0.7], "solid": true,
+      "colors": { "body": "#8a6a46", "door": "#9c7b54" },
+      "draw": [
+        { "rect": [0, 0, 2, 0.7], "fill": "$body", "r": 0.03 },
+        { "rect": [-0.5, 0, 0.96, 0.6], "fill": "$door" },
+        { "rect": [0.5, 0, 0.96, 0.6], "fill": "$door" }
+      ]
+    },
+    "shelf": {
+      "name": "Стеллаж", "category": "Жильё", "icon": "📚", "size_m": [2, 0.5], "solid": true,
+      "colors": { "body": "#6f5a42", "book1": "#b5654a", "book2": "#4f6d8a", "book3": "#d9c27a" },
+      "draw": [
+        { "rect": [0, 0, 2, 0.5], "fill": "$body" },
+        { "rect": [-0.6, 0, 0.5, 0.32], "fill": "$book1" },
+        { "rect": [0, 0, 0.6, 0.32], "fill": "$book2" },
+        { "rect": [0.6, 0, 0.5, 0.32], "fill": "$book3" }
+      ]
+    },
+    "tv": {
+      "name": "Телевизор на тумбе", "category": "Жильё", "icon": "📺", "size_m": [1.4, 0.5], "solid": true,
+      "colors": { "stand": "#4a3f33", "screen": "#15181c", "glare": "#2e4a66" },
+      "draw": [
+        { "rect": [0, 0, 1.4, 0.5], "fill": "$stand", "r": 0.03 },
+        { "rect": [0, 0, 1.1, 0.12], "fill": "$screen" },
+        { "rect": [0.15, 0, 0.5, 0.06], "fill": "$glare" }
+      ]
+    },
+    "plant": {
+      "name": "Растение в горшке", "category": "Жильё", "icon": "🪴", "size_m": [0.8, 0.8], "solid": false,
+      "colors": { "pot": "#a5573a", "leaf": "#3f8a35", "leaf2": "#2d6b27" },
+      "draw": [
+        { "circle": [0, 0, 0.42], "fill": "$leaf2" },
+        { "circle": [-0.08, -0.08, 0.28], "fill": "$leaf" },
+        { "circle": [0, 0, 0.12], "fill": "$pot" }
+      ]
+    },
+    "fridge": {
+      "name": "Холодильник", "category": "Кухня и санузел", "icon": "🧊", "size_m": [0.9, 0.8], "solid": true,
+      "colors": { "body": "#dfe3e6", "edge": "#aab0b5" },
+      "draw": [
+        { "rect": [0, 0, 0.9, 0.8], "fill": "$edge", "r": 0.05 },
+        { "rect": [0, 0, 0.8, 0.7], "fill": "$body", "r": 0.04 },
+        { "line": [-0.3, 0.15, 0.3, 0.15], "stroke": "$edge", "lw": 0.04 }
+      ]
+    },
+    "stove": {
+      "name": "Плита", "category": "Кухня и санузел", "icon": "🍳", "size_m": [0.9, 0.8], "solid": true,
+      "colors": { "body": "#d9dcdf", "ring": "#2a2d31", "hot": "#a33a2a" },
+      "draw": [
+        { "rect": [0, 0, 0.9, 0.8], "fill": "$body", "r": 0.04 },
+        { "circle": [-0.2, -0.15, 0.14], "fill": "$ring" },
+        { "circle": [0.2, -0.15, 0.14], "fill": "$ring" },
+        { "circle": [-0.2, 0.2, 0.14], "fill": "$ring" },
+        { "circle": [0.2, 0.2, 0.14], "fill": "$hot" }
+      ]
+    },
+    "kitchen_counter": {
+      "name": "Кухонный модуль", "category": "Кухня и санузел", "icon": "🧰", "size_m": [1.8, 0.7], "solid": true,
+      "colors": { "top": "#b8bcc0", "body": "#8f959a" },
+      "draw": [
+        { "rect": [0, 0, 1.8, 0.7], "fill": "$body", "r": 0.03 },
+        { "rect": [0, 0, 1.7, 0.6], "fill": "$top" }
+      ]
+    },
+    "sink": {
+      "name": "Раковина", "category": "Кухня и санузел", "icon": "🚰", "size_m": [1.2, 0.7], "solid": true,
+      "colors": { "top": "#b8bcc0", "basin": "#e8eef0", "tap": "#6c7279" },
+      "draw": [
+        { "rect": [0, 0, 1.2, 0.7], "fill": "$top", "r": 0.03 },
+        { "rect": [0, 0.02, 0.7, 0.45], "fill": "$basin", "r": 0.1 },
+        { "circle": [0, -0.25, 0.06], "fill": "$tap" }
+      ]
+    },
+    "toilet": {
+      "name": "Унитаз", "category": "Кухня и санузел", "icon": "🚽", "size_m": [0.6, 0.8], "solid": true,
+      "colors": { "body": "#eef1f2", "seat": "#dfe5e7" },
+      "draw": [
+        { "rect": [0, -0.25, 0.55, 0.3], "fill": "$body", "r": 0.05 },
+        { "circle": [0, 0.12, 0.27], "fill": "$body" },
+        { "circle": [0, 0.12, 0.17], "fill": "$seat" }
+      ]
+    },
+    "bathtub": {
+      "name": "Ванна", "category": "Кухня и санузел", "icon": "🛁", "size_m": [1.7, 0.8], "solid": true,
+      "colors": { "body": "#eef1f2", "water": "#bfe3f0" },
+      "draw": [
+        { "rect": [0, 0, 1.7, 0.8], "fill": "$body", "r": 0.2 },
+        { "rect": [0, 0, 1.45, 0.58], "fill": "$water", "r": 0.18 }
+      ]
+    },
+    "desk": {
+      "name": "Рабочий стол", "category": "Офис и магазин", "icon": "🖥", "size_m": [1.6, 0.8], "solid": true,
+      "colors": { "top": "#b49468", "pc": "#2a2d31", "screen": "#4f6d8a" },
+      "draw": [
+        { "rect": [0, 0, 1.6, 0.8], "fill": "$top", "r": 0.03 },
+        { "rect": [0, -0.15, 0.55, 0.06], "fill": "$pc" },
+        { "rect": [0, -0.15, 0.5, 0.03], "fill": "$screen" }
+      ]
+    },
+    "shop_counter": {
+      "name": "Прилавок", "category": "Офис и магазин", "icon": "🏪", "size_m": [3, 0.9], "solid": true,
+      "colors": { "body": "#6b7a8f", "top": "#d9d4c6", "till": "#2a2d31" },
+      "draw": [
+        { "rect": [0, 0, 3, 0.9], "fill": "$body", "r": 0.04 },
+        { "rect": [0, 0, 2.9, 0.78], "fill": "$top" },
+        { "rect": [0.9, 0, 0.5, 0.4], "fill": "$till", "r": 0.04 }
+      ]
+    },
+    "rack": {
+      "name": "Торговая стойка", "category": "Офис и магазин", "icon": "🛒", "size_m": [2.4, 0.9], "solid": true,
+      "colors": { "frame": "#5e6670", "a": "#c9553d", "b": "#e0b84a", "c": "#4f8a5b" },
+      "draw": [
+        { "rect": [0, 0, 2.4, 0.9], "fill": "$frame", "r": 0.03 },
+        { "rect": [-0.8, 0, 0.7, 0.7], "fill": "$a" },
+        { "rect": [0, 0, 0.7, 0.7], "fill": "$b" },
+        { "rect": [0.8, 0, 0.7, 0.7], "fill": "$c" }
+      ]
+    },
+    "fridge_display": {
+      "name": "Холодильная витрина", "category": "Офис и магазин", "icon": "❄", "size_m": [2.4, 0.9], "solid": true,
+      "colors": { "body": "#c7d2d8", "glass": "#a9d8ea", "edge": "#8f9ca3" },
+      "draw": [
+        { "rect": [0, 0, 2.4, 0.9], "fill": "$edge", "r": 0.04 },
+        { "rect": [0, 0, 2.3, 0.78], "fill": "$body" },
+        { "rect": [0, 0, 2.1, 0.5], "fill": "$glass" }
+      ]
+    },
+    "bench": {
+      "name": "Скамья", "category": "Офис и магазин", "icon": "🪵", "size_m": [2, 0.6], "solid": false,
+      "colors": { "seat": "#8a6a46", "leg": "#5b4630" },
+      "draw": [
+        { "rect": [0, 0, 2, 0.6], "fill": "$leg", "r": 0.05 },
+        { "rect": [0, 0, 1.9, 0.5], "fill": "$seat", "r": 0.04 }
+      ]
+    },
+    "crate": {
+      "name": "Ящик", "category": "Склад и гараж", "icon": "📦", "size_m": [1.2, 1.2], "solid": true,
+      "colors": { "box": "#a67c52", "edge": "#7a5a38" },
+      "draw": [
+        { "rect": [0, 0, 1.2, 1.2], "fill": "$edge", "r": 0.04 },
+        { "rect": [0, 0, 1.05, 1.05], "fill": "$box" },
+        { "line": [-0.5, -0.5, 0.5, 0.5], "stroke": "$edge", "lw": 0.06 },
+        { "line": [-0.5, 0.5, 0.5, -0.5], "stroke": "$edge", "lw": 0.06 }
+      ]
+    },
+    "pallet_rack": {
+      "name": "Складской стеллаж", "category": "Склад и гараж", "icon": "🏗", "size_m": [3, 1], "solid": true,
+      "colors": { "frame": "#d1862a", "box": "#b89a72", "box2": "#8f6e4b" },
+      "draw": [
+        { "rect": [0, 0, 3, 1], "fill": "$frame" },
+        { "rect": [-0.8, 0, 1.1, 0.8], "fill": "$box" },
+        { "rect": [0.55, 0, 1.1, 0.8], "fill": "$box2" }
+      ]
+    },
+    "barrel": {
+      "name": "Бочка", "category": "Склад и гараж", "icon": "🛢", "size_m": [0.8, 0.8], "solid": true,
+      "colors": { "body": "#3f6a8f", "ring": "#2b4a66" },
+      "draw": [
+        { "circle": [0, 0, 0.4], "fill": "$ring" },
+        { "circle": [0, 0, 0.3], "fill": "$body" }
+      ]
+    },
+    "locker": {
+      "name": "Шкафчик", "category": "Склад и гараж", "icon": "🗄", "size_m": [1.6, 0.5], "solid": true,
+      "colors": { "body": "#6e7f93", "door": "#8396ab" },
+      "draw": [
+        { "rect": [0, 0, 1.6, 0.5], "fill": "$body" },
+        { "rect": [-0.5, 0, 0.5, 0.4], "fill": "$door" },
+        { "rect": [0, 0, 0.5, 0.4], "fill": "$door" },
+        { "rect": [0.5, 0, 0.5, 0.4], "fill": "$door" }
+      ]
+    },
+    "stairs": {
+      "name": "Лестница", "category": "Общее", "icon": "🪜", "size_m": [1.8, 3.6], "solid": false,
+      "colors": { "step": "#b3ab9c", "edge": "#7a7468" },
+      "draw": [
+        { "rect": [0, 0, 1.8, 3.6], "fill": "$edge" },
+        { "rect": [0, -1.5, 1.6, 0.3], "fill": "$step" },
+        { "rect": [0, -0.9, 1.6, 0.3], "fill": "$step" },
+        { "rect": [0, -0.3, 1.6, 0.3], "fill": "$step" },
+        { "rect": [0, 0.3, 1.6, 0.3], "fill": "$step" },
+        { "rect": [0, 0.9, 1.6, 0.3], "fill": "$step" },
+        { "rect": [0, 1.5, 1.6, 0.3], "fill": "$step" }
+      ]
+    },
+    "lamp": {
+      "name": "Потолочный светильник", "category": "Общее", "icon": "💡", "size_m": [0.6, 0.6], "solid": false, "ceiling": true,
+      "colors": { "rim": "#8a8f96", "glass": "#fff4cf" },
+      "light": { "radius_m": 9, "color": "#ffe7b0", "intensity": 0.9 },
+      "draw": [
+        { "circle": [0, 0, 0.3], "fill": "$rim" },
+        { "circle": [0, 0, 0.2], "fill": "$glass" }
+      ]
+    }
+  }
+}

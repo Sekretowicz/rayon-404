@@ -8,7 +8,7 @@ Top-down игра в духе GTA. Без сборки и зависимосте
 `tools/` — утилиты, `previews/` — отдельные витрины машин.
 
 Запуск: `play.bat` / `python tools/play.py` (сервер + браузер), `python -m http.server` из корня или конфигурации `rayon404*` в `.claude/launch.json`;
-игра — `/` (без `?map` — Южное Бутово, `DEFAULT_MAP` в `index.html`; `?map=random` — процедурный город), `?dev=1` включает режим разработчика; редактор — `/editor/`.
+игра — `/` (без `?map` — Южное Бутово, `DEFAULT_MAP` в `index.html`; `?map=random` — процедурный город), `?dev=1` включает режим разработчика; редактор карт — `/editor/`, редактор зданий (интерьеры) — `/editor/building.html`.
 
 ## Не читать целиком
 
@@ -41,6 +41,7 @@ Top-down игра в духе GTA. Без сборки и зависимосте
 | нрав прохожих (убежать / дать сдачи), разговоры и жесты | `js/peds.js`, руки — `drawPedArms` в `js/render/world.js`; числа — `data/peds.json › temper`, `talk` |
 | миссии такси / патруля / парамедика / пожарного / грабителя | `js/missions/*.js` (грабитель: склад — `props.service=burglar` на доме карты, магазины — `props.shop`); числа подработок — `data/jobs.json`; больницы — `HOSPITALS` в `js/state.js` |
 | объект на карте (фонарь, столбик…): вид, твёрдость, разрушаемость, свет | ассет — `data/objects.json` (формат — `data/README.md`, «Объекты-ассеты»), код не нужен; расставить — редактор (инструмент «Объект»), `python tools/objects.py along …` или правилом в `objects.json › scatter` + `objects.py scatter butovo`; поведение всех объектов — `js/objects.js` |
+| интерьер здания: стены, двери, окна, полы, мебель | редактор зданий `python tools/play.py --buildings` (`editor/building.html`) → `maps/<карта>.interiors.json` (формат — `editor/spec/INTERIORS.md`), новая мебель / покрытие / стена — `data/interiors.json` (описание — `data/README.md`, «Интерьеры»); проверка — `python tools/interiors.py butovo check`; поведение — `js/interiors.js` |
 | метро: трасса, станции, поезда, вестибюли | `data/metro.json` (ось и станции в метрах карты; вестибюли — дома OSM `transportation`/`train_station` на оси), рисование, расписание, эскалаторы, пассажиры — `js/metro.js` |
 | сцены за окном метро (кордон, погоня, разборка, поджог, военная колонна на перегоне) | заданные и числа — `data/metro.json › lines › scenes`, `scenes`; код — `js/metroscenes.js` |
 | текст в игре | только `t('группа.id')`, строку — через `i18n.py set` |

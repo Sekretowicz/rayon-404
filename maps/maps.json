@@ -1,6 +1,6 @@
 {
   "maps": [
     { "id": "random", "icon": "🎲", "procedural": true },
-    { "id": "butovo", "icon": "🏘️" }
+    { "id": "butovo", "icon": "🏘️", "interiors": true }
   ]
 }

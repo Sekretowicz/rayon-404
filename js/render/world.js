@@ -233,6 +233,7 @@ function draw(){
   const drawBld=b=>{
     if(b.cx+b.rad<L-200||b.cx-b.rad>Rr+200||b.cy+b.rad<Tp-200||b.cy-b.rad>B+200)return;
     if(b.pk){drawPocketBuilding(b);return;}         // дом с гаражами-карманами: цельная крыша, окна над карманами (repaint.js)
+    if(b.interior){drawInterior(b);return;}         // дом с планом интерьера: пол, стены, мебель, тающая крыша (interiors.js)
     if(b.shop){drawShopShell(b);return;}            // автомастерская: полая, крыша тает (repaint.js)
     const kk=.075*b.hgt,ox=(b.cx-cam.x)*kk,oy=(b.cy-cam.y)*kk,P=b.pts;
     ctx.fillStyle=b.side;
