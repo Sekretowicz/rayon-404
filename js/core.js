@@ -3,8 +3,26 @@
 'use strict';
 const cv=document.getElementById('c');let ctx=cv.getContext('2d',{alpha:false});   // непрозрачный холст дешевле выводится на экран; let: витрина машин (dev.js) на время подставляет свой холст
 let VW=0,VH=0,DPR=1;
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);}
+// Чёткость холста (data/camera.json › resolution): DPR = плотность экрана × RES_K. На медленном устройстве resTick снижает RES_K
+// ступенями — меньше пикселей на заливку (а на телефоне упираемся именно в неё), — и пробует вернуть, когда кадры снова быстрые.
+const RESCFG=Object.assign({max_dpr:2,min_dpr:1,slow_ms:22,fast_ms:18,step:.25,window_s:2,retry_s:10},DATA.camera.resolution);
+let RES_K=1;
+const RES_ST={sum:0,n:0,good:0,retry:RESCFG.retry_s,upAt:-1};
+function screenDpr(){return Math.min(RESCFG.max_dpr,window.devicePixelRatio||1);}
+function resize(){const s=screenDpr();DPR=Math.max(Math.min(s,RESCFG.min_dpr),s*RES_K);VW=innerWidth;VH=innerHeight;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);}
 addEventListener('resize',resize);resize();
+// раз в кадр из main.js: real — сколько длился кадр, с; live — идёт игра (в меню и на паузе не мерим)
+function resTick(real,live){
+  if(!live||document.hidden){RES_ST.sum=RES_ST.n=0;return;}
+  RES_ST.sum+=real;RES_ST.n++;if(RES_ST.sum<RESCFG.window_s)return;
+  const ms=RES_ST.sum/RES_ST.n*1000,s=screenDpr(),minK=Math.min(1,RESCFG.min_dpr/s),win=RES_ST.sum;RES_ST.sum=RES_ST.n=0;
+  if(ms>RESCFG.slow_ms&&RES_K>minK+1e-6){
+    if(RES_ST.upAt>=0){RES_ST.retry*=2;RES_ST.upAt=-1;}     // только что подняли — не вышло: следующая попытка позже
+    RES_K=Math.max(minK,RES_K-RESCFG.step);RES_ST.good=0;resize();}
+  else if(ms<RESCFG.fast_ms){RES_ST.upAt=-1;RES_ST.good+=win;
+    if(RES_K<1&&RES_ST.good>=RES_ST.retry){RES_K=Math.min(1,RES_K+RESCFG.step);RES_ST.good=0;RES_ST.upAt=0;resize();}}
+  else{RES_ST.good=0;RES_ST.upAt=-1;}
+}
 
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const R=Math.random;

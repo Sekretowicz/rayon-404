@@ -23,6 +23,7 @@ function frame(now){
   const run=!BM.open&&!GR.open&&!SC.open;
   if(run){const n=Math.max(1,Math.ceil(real/STEP-1e-6));dt=real/n;for(let i=0;i<n;i++)update();}
   dt=real;
+  resTick(real,state!=='menu'&&run);                 // чёткость холста по скорости кадров (core.js)
   updButtons();                                     // подписи кнопок на экране (render/hud.js)
   updEngines(run);updBeepers(run);updMetroSound(run);updEdge(run);
   draw();if(BM.open)drawBigMap();if(GR.open)drawGarage();requestAnimationFrame(frame);}

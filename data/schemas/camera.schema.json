@@ -28,6 +28,20 @@
       },
       "additionalProperties": false
     },
+    "resolution": {
+      "description": "Чёткость холста: сколько пикселей экрана на пиксель CSS. Если кадры идут медленно (телефон), чёткость снижается ступенями до min_dpr, а когда снова быстро — пробует вернуть (js/core.js, resTick)",
+      "type": "object",
+      "properties": {
+        "max_dpr": { "type": "number", "minimum": 0.5, "description": "не больше стольких пикселей на пиксель CSS (и не больше, чем у экрана)" },
+        "min_dpr": { "type": "number", "minimum": 0.5, "description": "ниже не опускаться (на экранах с меньшей плотностью — их плотность)" },
+        "slow_ms": { "type": "number", "exclusiveMinimum": 0, "description": "средний кадр дольше — чёткость на ступень ниже" },
+        "fast_ms": { "type": "number", "exclusiveMinimum": 0, "description": "средний кадр короче — через retry_s можно попробовать ступень выше" },
+        "step": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "ступень: доля от плотности экрана" },
+        "window_s": { "type": "number", "exclusiveMinimum": 0, "description": "за сколько секунд усреднять время кадра" },
+        "retry_s": { "type": "number", "minimum": 0, "description": "через сколько секунд быстрых кадров пробовать ступень выше; после неудачной попытки — вдвое дольше" }
+      },
+      "additionalProperties": false
+    },
     "mouse_move": {
       "description": "Прицел на ПКМ: W — к курсору, S — от него, A/D — вбок",
       "type": "object",
