@@ -165,11 +165,20 @@ function devBuild(){
   sel.addEventListener('keydown',e=>e.stopPropagation());
   devPanel.appendChild(devRow([sel,devB(t('dev.spawn_btn'),()=>devSpawn(devCarType)),devB(t('dev.heli'),devHeli)]));
   devPanel.appendChild(devRow([devB(t('dev.showcase'),()=>carShowcase()),devB(t('dev.sc_reload'),()=>devReload())]));
+  devStoryRows();                                   // миссии и кат-сцены из data/story.json (story.js)
   devPanel.appendChild(devH(t('dev.teleport')));
   const tp=PLACES.map(p=>devB(p.name(),()=>devTeleport(p.get(),p.name())));
   tp.push(devB(t('map.waypoint'),()=>waypoint?devTeleport(waypoint,t('map.waypoint')):toast(t('dev.no_waypoint'),'#ccc',2)));
   if(mission)tp.push(devB(t('map.deliver'),()=>devTeleport(mission,t('map.deliver'))));
   devPanel.appendChild(devRow(tp));
+}
+// сюжет: кнопка на каждую миссию (подсвечена идущая; ✓ — пройдена) и кат-сцену; запуск сразу, поверх идущей
+function devStoryRows(){
+  const ms=Object.keys(STORY_DATA.missions),cs=Object.keys(STORY_DATA.cutscenes);if(!ms.length&&!cs.length)return;
+  devPanel.appendChild(devH(t('dev.story')+(STORY.id&&STORY.main?' · '+STORY.id:'')));
+  devPanel.appendChild(devRow([...ms.map(id=>devB((STORY.done.has(id)?'✓ ':'')+id,()=>{storyStart(id,true);devBuild();},STORY.main&&STORY.id===id)),
+    devB(t('dev.story_stop'),()=>{storyAbort();devBuild();})]));
+  if(cs.length)devPanel.appendChild(devRow([...cs.map(id=>devB('🎬 '+id,()=>{cutscenePlay(id);devBuild();},STORY.cutId===id)),devB(t('dev.story_skip'),cutSkip)]));
 }
 function devOpen(v){if(!DEV.on)return;DEV.open=v==null?!DEV.open:v;devBuild();}
 devBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();devOpen();});

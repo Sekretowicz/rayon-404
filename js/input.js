@@ -26,7 +26,7 @@ addEventListener('keydown',e=>{keys[e.code]=true;
 addEventListener('keyup',e=>{keys[e.code]=false;});
 // Tab — задание машины, в которой сидишь: такси — смена, полиция — патруль, скорая — парамедик, пожарная — пожарный. Идущее задание Tab заканчивает
 function toggleMission(){
-  if(state!=='play')return;
+  if(state!=='play'||storyLocked())return;
   if(taxi)return toggleTaxi();
   if(vig)return toggleVig();
   if(jobActive())return toggleJob();
@@ -121,7 +121,7 @@ if(!matchMedia('(pointer:coarse)').matches)document.getElementById('btns').style
 // walkA — «вперёд» прошлого кадра (−π/2 — вверх по экрану), walkLatch — {a, кнопки, зажатые в момент смены}
 let walkA=-PI/2,walkAim=false,walkLatch=null;
 function controlPlayer(k){
-  if(METRO_P)return null;                           // в поезде метро (metro.js): ни ходьбы, ни стрельбы
+  if(METRO_P||storyLocked())return null;            // в поезде метро (metro.js) и в кат-сцене (story.js): ни ходьбы, ни стрельбы
   const up=keys.KeyW||keys.ArrowUp,dn=keys.KeyS||keys.ArrowDown,lf=keys.KeyA||keys.ArrowLeft,rt=keys.KeyD||keys.ArrowRight;
   const hold=!!(keys.Space||btnAct),[jx,jy,jm]=joyVec(),kb=up||dn||lf||rt;
   if(player.car){

@@ -12,6 +12,7 @@
 | `mapq.py` | запросы к карте: сводка, объект по id, поиск по свойствам; `--near X Y R` — рядом с точкой (м), `--limit N` — сколько показать (0 — все) |
 | `objects.py` | объекты-ассеты на карте (`data/objects.json`): `list`, `along` — расставить вдоль дорог рядом с точкой, `scatter` / `unscatter` — мелочь по правилам `objects.json › scatter`, `clear`, `count` |
 | `mapedit.py` | правка карты по id: `set`, `unset`, `move`, `copy`, `add`, `rm`; игровая копия пересобирается сама |
+| `story.py` | сюжет (`data/story.json`): `list`, `show <id>` — шаги с русскими текстами, `points <карта>` — метки `story_point`, `check <карта>` — все ли `{point}` из сюжета расставлены на карте |
 | `validate_data.py` | проверка `data` и `locales` (то же делает игра при запуске); ещё предупреждает о локальной переменной `t` в `js/` |
 | `smoke.js` | смоук-тест в браузере без окна (Node + Playwright): загрузка, игра днём / ночью / в сумерках, ошибки консоли, не копятся ли надписи, частицы и следы; время кадра. `node tools/smoke.js [--map random] [--phone]` |
 | `osm2citymap.py` | карта из OpenStreetMap → CityMap |
@@ -41,6 +42,8 @@ python tools/new.py add weapon smg --from rifle --name "пистолет-пул�
 python tools/new.py add gang triads --from mafia --name "Триады" "Triads" --bail "Триады вышли!" "Triads bail out!" --street 20
 python tools/i18n.py set toast.fire_out "Пожар потушен" "Fire is out"
 python tools/i18n.py set patrol.left --plural "one={n} бандит|few={n} бандита|many={n} бандитов|other={n} бандита" "one={n} bandit|other={n} bandits"
+python tools/story.py show example
+python tools/story.py check butovo
 python tools/mapq.py butovo find landuse=military
 python tools/mapedit.py butovo set d_236232502 props.landuse=military
 python tools/objects.py along butovo street_lamp --near 2859 1675 700 --presets street --step 30

@@ -20,8 +20,8 @@ const MENU_FRAME_MS=30;                               // за меню мир ж
 function frame(now){
   if(state==='menu'&&now-last<MENU_FRAME_MS){requestAnimationFrame(frame);return;}
   const real=Math.min(MAX_STEPS*STEP,(now-last)/1000);last=now;
-  const run=!BM.open&&!GR.open&&!SC.open;
-  if(run){const n=Math.max(1,Math.ceil(real/STEP-1e-6));dt=real/n;for(let i=0;i<n;i++)update();}
+  const run=!BM.open&&!GR.open&&!SC.open&&(!dbg.paused||dbg.stepN>0);   // dbg.pause() / dbg.step(n) — debug.js
+  if(run){let n=Math.max(1,Math.ceil(real/STEP-1e-6));if(dbg.paused){n=dbg.stepN;dbg.stepN=0;dt=STEP;}else dt=real/n;for(let i=0;i<n;i++)update();}
   dt=real;
   resTick(real,state!=='menu'&&run);                 // чёткость холста по скорости кадров (core.js)
   updButtons();                                     // подписи кнопок на экране (render/hud.js)

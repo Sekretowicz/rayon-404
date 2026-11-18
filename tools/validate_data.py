@@ -23,7 +23,7 @@ except ImportError:
     sys.exit("Нужен пакет jsonschema: python -m pip install jsonschema")
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-FILES = ["vehicles", "weapons", "law", "factions", "peds", "traffic", "pickups", "fire", "daytime", "camera", "jobs", "metro", "objects", "levels", "edge", "cyberdemon"]
+FILES = ["vehicles", "weapons", "law", "factions", "peds", "traffic", "pickups", "fire", "daytime", "camera", "jobs", "metro", "objects", "levels", "edge", "cyberdemon", "story"]
 
 
 def load_registry(schemas_dir):
@@ -182,6 +182,99 @@ def cross_refs(d):
         err.append(f"pickups.json › ammo_box: нет оружия «{w}»")
     err += object_refs(d["objects"].get("objects", {}))
     err += scatter_refs(d["objects"])
+    err += story_refs(d)
+    return err
+
+
+STORY_KEY_FIELDS = {"say": ("who", "text"), "goto": ("label",), "wait_stars": ("label",), "time_limit": ("fail",), "win": ("text",)}
+
+
+def story_steps(doc):
+    """(где, шаг) для всех шагов всех миссий и кат-сцен."""
+    for kind in ("missions", "cutscenes"):
+        for sid, item in doc.get(kind, {}).items():
+            for i, st in enumerate(item.get("steps", []), 1):
+                yield f"{kind[:-1]} {sid} › шаг {i}", kind, sid, st
+
+
+def story_keys(doc):
+    """Ключи строк перевода, на которые ссылаются данные сюжета."""
+    keys = {m["title"] for m in doc.get("missions", {}).values()}
+    for _, _, _, st in story_steps(doc):
+        (name, arg), = st.items()
+        for f in STORY_KEY_FIELDS.get(name, ()):
+            keys.add(arg[f])
+        if name in ("objective", "toast", "fail"):
+            keys.add(arg)
+    return keys
+
+
+def story_refs(d):
+    """data/story.json: ссылки на кат-сцены, машины, банды, оружие; теги и флаги; у миссии есть конец."""
+    doc, err = d["story"], []
+    cuts, veh = doc.get("cutscenes", {}), d["vehicles"].get("vehicles", {})
+    gangs, weapons = d["factions"].get("gangs", {}), d["weapons"].get("weapons", {})
+    for kind in ("missions", "cutscenes"):
+        for sid, item in doc.get(kind, {}).items():
+            for i, st in enumerate(item.get("steps", []), 1):
+                yield f"{kind[:-1]} {sid} › шаг {i}", kind, sid, st
+
+
+def story_keys(doc):
+    """Ключи строк перевода, на которые ссылаются данные сюжета."""
+    keys = {m["title"] for m in doc.get("missions", {}).values()}
+    for _, _, _, st in story_steps(doc):
+        (name, arg), = st.items()
+        for f in STORY_KEY_FIELDS.get(name, ()):
+            keys.add(arg[f])
+        if name in ("objective", "toast", "fail"):
+            keys.add(arg)
+    return keys
+
+
+def story_refs(d):
+    """data/story.json: ссылки на кат-сцены, машины, банды, оружие; теги и флаги; у миссии есть конец."""
+    doc, err = d["story"], []
+    cuts, veh = doc.get("cutscenes", {}), d["vehicles"].get("vehicles", {})
+    gangs, weapons = d["factions"].get("gangs", {}), d["weapons"].get("weapons", {})
+    for sid, item in {**{("missions", k): v for k, v in doc["missions"].items()}, **{("cutscenes", k): v for k, v in cuts.items()}}.items() if False else []:
+        pass
+    for kind in ("missions", "cutscenes"):
+        for sid, item in doc.get(kind, {}).items():
+            spawned, used, flags_set, flags_wait, ends = set(), [], set(), set(), False
+            for i, st in enumerate(item["steps"], 1):
+                where = f"story.json › {kind} › {sid} › шаг {i}"
+                (name, arg), = st.items()
+                locs = [arg] if name == "teleport" else [arg.get("at")] if isinstance(arg, dict) else []
+                used += [(where, l["tag"]) for l in locs if isinstance(l, dict) and "tag" in l]
+                if name == "cutscene" and arg not in cuts:
+                    err.append(f"{where}: нет кат-сцены «{arg}»")
+                elif name == "cam" and kind == "missions":
+                    err.append(f"{where}: cam — только внутри кат-сцены (в миссии ставь cutscene)")
+                elif name == "spawn_car":
+                    if arg["type"] not in veh:
+                        err.append(f"{where}: нет машины «{arg['type']}» в vehicles.json")
+                    spawned.add(arg.get("tag"))
+                elif name == "spawn_ped":
+                    if arg.get("gang") and arg["gang"] not in gangs:
+                        err.append(f"{where}: нет банды «{arg['gang']}» в factions.json")
+                    spawned.add(arg.get("tag"))
+                elif name == "wait_dead":
+                    used.append((where, arg["tag"]))
+                elif name == "give" and arg.get("weapon") and arg["weapon"] not in weapons:
+                    err.append(f"{where}: нет оружия «{arg['weapon']}» в weapons.json")
+                elif name == "wait_flag":
+                    flags_wait.add(arg)
+                elif name == "set" and arg.get("flag"):
+                    flags_set.add(arg["flag"])
+                elif name in ("win", "fail"):
+                    ends = True
+            for where, tag in used:
+                if tag not in spawned:
+                    err.append(f"{where}: тег «{tag}» нигде не создаётся (spawn_car / spawn_ped с tag)")
+            # флаг может подниматься из кода (storyFlag) — это не ошибка, но подскажем
+            if kind == "missions" and not ends:
+                err.append(f"story.json › missions › {sid}: нет шага win или fail — миссия сочтётся пройденной, когда кончатся шаги; добавь win явно")
     return err
 
 
@@ -329,6 +422,8 @@ def check_locales(loc_dir, game_dir, docs):
         for ln in docs["metro"].get("lines", {}).values():
             need.add(f"metro.line_{ln.get('name')}")
             need |= {f"metro.{st.get('id')}" for st in ln.get("stations", [])}
+        if "story" in docs:
+            need |= story_keys(docs["story"])
         stars = docs["law"].get("max_stars", 0)
         if dkeys.get("wanted.by_stars", ("list", 0))[1] <= stars:
             err.append(f"{dfile}: в <wanted> › by_stars нужно {stars + 1} строк (от 0 до {stars} звёзд)")
