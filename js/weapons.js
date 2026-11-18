@@ -191,7 +191,7 @@ function sfxExplosion(vol=1){
 function bulletRay(x0,y0,dx,dy,range,byCop,z=0){
   const hi=z>.5,on=p=>hi?Math.abs((p.z||0)-z)<1:!p.up&&!((p.z||0)>.5);
   const R2=(range+60)**2,np=peds.filter(p=>!p.dead&&on(p)&&!(byCop&&(byCop==='bandit'?p.bandit:byCop==='gang'?p.gang:byCop.fac?p.gang&&(p.fac||'skull')===byCop.fac:p.cop))&&(p.x-x0)**2+(p.y-y0)**2<R2),nc=hi?[]:cars.filter(c=>(c.x-x0)**2+(c.y-y0)**2<R2);
-  const pl=byCop&&!player.car&&on(player)&&!metroHidden()&&state==='play';
+  const pl=byCop&&!player.car&&on(player)&&!metroHidden()&&state==='play',mn=hi?metroNpcNear(x0,y0,range+60,z):[];   // mn — пассажиры метро на этой высоте
   const ob=!hi&&OBJ_HOOK.ray&&OBJ_HOOK.ray(x0,y0,dx,dy,range);   // объект-ассет на пути (фонарь): пуля в него — как в стену, плюс урон (obj)
   let x=x0,y=y0;
   for(let s=0;s<range;s+=4){x=x0+dx*s;y=y0+dy*s;
@@ -199,13 +199,14 @@ function bulletRay(x0,y0,dx,dy,range,byCop,z=0){
     if(!hi&&bulletWall(x,y))return{x,y,hit:'wall'};
     if(pl&&(player.x-x)**2+(player.y-y)**2<64)return{x,y,hit:'player'};
     for(const p of np)if((p.x-x)**2+(p.y-y)**2<64)return{x,y,hit:p};
+    for(const o of mn)if((o.x-x)**2+(o.y-y)**2<64){const p=metroNpcPed(o);if(p)return{x,y,hit:p};}   // попали в пассажира — теперь он обычный человек
     for(const c of nc){const cc=Math.cos(c.a),cs=Math.sin(c.a),lx=(x-c.x)*cc+(y-c.y)*cs,ly=-(x-c.x)*cs+(y-c.y)*cc;if(Math.abs(lx)<c.spec.w/2&&Math.abs(ly)<c.spec.h/2)return{x,y,hit:c};}}
   if(ob)return{x:x0+dx*ob.s,y:y0+dy*ob.s,hit:'wall',obj:ob.o};
   return{x,y,hit:null};
 }
 // трассер, вспышка у дула, гильза вправо, звук (тише издалека)
 function shotFx(o,x0,y0,x,y,ca,sa){
-  tracers.push({x1:x0,y1:y0,x2:x,y2:y,life:.09});o.flash=.07;
+  tracers.push({x1:x0,y1:y0,x2:x,y2:y,life:.09,hi:(o.z||0)>.5});o.flash=.07;   // hi — стреляли на высоте (платформа метро): рисуется над эстакадой
   puff(x0,y0,'#ffd27a',2,1.5,.12,3);
   const sg=!!(WEAPONS[o.gun]&&WEAPONS[o.gun].pellets>1),vol=clamp(1-Math.hypot(o.x-player.x,o.y-player.y)/1000,.12,1);
   parts.push({x:o.x,y:o.y,vx:-sa*1.6+(R()-.5),vy:ca*1.6+(R()-.5),life:.45,ml:.45,col:sg?'#b8322a':'#d9b44a',r:sg?2.2:1.6});   // у дробовика — красная гильза
@@ -224,7 +225,7 @@ function pelletRays(wp,x0,y0,a,range,by,z){
 // выстрел: вспышка, гильза и звук — один раз, трассер — на каждую дробину
 function volleyFx(o,x0,y0,rays,ca,sa){
   shotFx(o,x0,y0,rays[0].x,rays[0].y,ca,sa);
-  for(let i=1;i<rays.length;i++)tracers.push({x1:x0,y1:y0,x2:rays[i].x,y2:rays[i].y,life:.09});
+  for(let i=1;i<rays.length;i++)tracers.push({x1:x0,y1:y0,x2:rays[i].x,y2:rays[i].y,life:.09,hi:(o.z||0)>.5});
 }
 // значок дробовика стволом вправо: приклад, коробка, длинный ствол, трубчатый магазин и цевьё; ~31×10 при s=1
 function drawShotgunIcon(g,s,col){g.save();g.scale(s,s);

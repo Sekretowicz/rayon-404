@@ -416,6 +416,14 @@ function metroNpcUpd(dt){const V=METRO.vest,G=METRO_GEO,P=DATA_PXM;
       o.wait=false;o.path=[[o.u,o.v,METRO.h],[clamp(o.u,-hl,hl),side*(METRO_GEO.pw-.3*P),METRO.h]];o.i=0;o.f=0;}
     if(metroMove(o,dt,o.walk,S)){if(o.toWait){o.toWait=false;o.wait=true;}else{if(o.h<METRO.h-.5)metroNpcOut(o);METRO_NPC.splice(i,1);}}
     else if(o.walking)o.step+=dt*10;}}
+// пассажира задели (кулак, пуля, стрельба рядом на платформе) — дальше он обычный прохожий на платформе:
+// убегает или даёт сдачи (peds.js), успокоился — стоит на месте (p.metroIdle). Возвращает его (или null)
+function metroNpcPed(o){const i=METRO_NPC.indexOf(o);if(i<0)return null;
+  const q=o.h>0?levelAt(o.x,o.y,o.h):null,lv=q&&q.deck;if(o.h>0&&!lv)return null;   // на эскалаторе — не трогаем (его везёт лента)
+  METRO_NPC.splice(i,1);const p=mkPed(o.x,o.y);
+  Object.assign(p,{shirt:o.shirt,skin:o.skin,hair:o.hair,a:o.a,z:lv?q.z:0,lv:lv||null,up:!!lv,metroIdle:true});peds.push(p);return p;}
+// пассажиры ближе r к точке на высоте z
+const metroNpcNear=(x,y,r,z)=>METRO_NPC.filter(o=>Math.abs((o.z||0)-z)<1&&Math.hypot(o.x-x,o.y-y)<r);
 // обычный прохожий, которого можно отправить в метро
 const metroCanGo=p=>!p.dead&&!p.metroGo&&!p.cop&&!p.bandit&&!p.gang&&!p.soldier&&!p.fare&&!p.patient&&!p.ffVictim&&!p.chat&&!(p.flee>0)&&!(p.fight>0)&&!(p.burn>0)&&!p.lie&&!p.reclaim&&!(p.z>0)&&!p.lv;
 // ---------- КОПЫ В МЕТРО ----------

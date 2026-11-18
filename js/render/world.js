@@ -161,6 +161,10 @@ function drawMap(L,Rr,Tp,B){
   ctx.fillStyle='#c9ced1';ctx.beginPath();ctx.arc(C.x,C.y,UM(8),0,7);ctx.fill();
 }
 const TVBUF=[];                                    // деревья на экране (реальная карта) — один массив на все кадры
+// трассеры пуль: hi — выстрелы на высоте (рисуются поверх всего), иначе с земли (до эстакады метро и домов)
+function drawTracers(hi){ctx.lineCap='round';
+  for(const tv of tracers){if(!!tv.hi!==hi)continue;ctx.strokeStyle=`rgba(255,236,170,${clamp(tv.life/.09,0,1)*.85})`;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(tv.x1,tv.y1);ctx.lineTo(tv.x2,tv.y2);ctx.stroke();}
+  ctx.lineCap='butt';}
 function draw(){
   lvFrame++;                                        // люди на высоте рисуются по одному разу за кадр (world/levels.js)
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#22331f';ctx.fillRect(0,0,cv.width,cv.height);
@@ -239,6 +243,7 @@ function draw(){
     ctx.restore();if(b.hosp!==undefined)hospRoof(b,ox,oy);
   };
   for(const b of buildings)if(b.underMetro&&!b.gone)drawBld(b);
+  drawTracers(false);                               // трассеры выстрелов с земли — под эстакадой и домами
   drawMetro(L,Rr,Tp,B);                             // эстакада метро с поездами (metro.js) — над людьми и деревьями
   drawLevelPeds(0,1e9);                             // люди на высоте, которых ещё не нарисовал хозяин их настила (world/levels.js)
   for(const b of buildings)if(!b.underMetro&&!b.gone)drawBld(b);   // gone — убранные постройки (навес перед входом в метро)
@@ -253,7 +258,7 @@ function draw(){
   drawParaPointers();drawFFPointers();
   for(const tv of vigTargets()){const y=tv.y-(tv.car?30:22)+Math.sin(time*6)*3;   // красный указатель над бандитами
     ctx.fillStyle='#ff3a3a';ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tv.x,y+9);ctx.lineTo(tv.x-7,y-3);ctx.lineTo(tv.x+7,y-3);ctx.closePath();ctx.fill();ctx.stroke();}
-  ctx.lineCap='round';for(const tv of tracers){ctx.strokeStyle=`rgba(255,236,170,${clamp(tv.life/.09,0,1)*.85})`;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(tv.x1,tv.y1);ctx.lineTo(tv.x2,tv.y2);ctx.stroke();}ctx.lineCap='butt';
+  drawTracers(true);                                // трассеры выстрелов на высоте (платформа метро) — поверх всего
   ctx.textAlign='center';ctx.font='bold 16px system-ui';
   for(const f of floats){ctx.globalAlpha=clamp(f.life,0,1);ctx.font='bold '+f.sz+'px system-ui';ctx.strokeStyle='#000';ctx.lineWidth=f.sz/5;ctx.strokeText(f.txt,f.x,f.y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,f.y);}
   ctx.globalAlpha=1;

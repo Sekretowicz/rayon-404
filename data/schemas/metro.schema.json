@@ -42,7 +42,7 @@
               "type": "object",
               "required": ["kind", "between"],
               "properties": {
-                "kind": { "enum": ["cordon", "gangwar", "chase", "arson"], "description": "Вид сцены — ключ из scenes › kinds" },
+                "kind": { "enum": ["cordon", "gangwar", "chase", "arson", "convoy"], "description": "Вид сцены — ключ из scenes › kinds" },
                 "between": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" }, "minItems": 2, "maxItems": 2, "description": "Перегон: id двух соседних станций" },
                 "street": { "type": "string", "description": "Улица (name дороги на карте; ё = е): сцена — на ней, там, где её видно из поезда. Нет поля или улица далеко — любая улица у линии" },
                 "chance": { "type": "number", "minimum": 0, "maximum": 1, "description": "Вероятность сцены за проезд перегона (нет поля — 1); не выпала — как на обычном перегоне" }
@@ -211,6 +211,19 @@
                 "gap_m": { "type": "number", "exclusiveMinimum": 0, "description": "Между машинами колонны" },
                 "behind_m": { "type": "number", "minimum": 0, "description": "Погоня появляется позади поезда за краем экрана, ещё на столько дальше — и обгоняет его" },
                 "lead_m": { "type": "number", "minimum": 0, "description": "Удирающий не уходит от поезда вперёд дальше этого (плюс полэкрана) — сбавляет до скорости поезда" }
+              },
+              "additionalProperties": false
+            },
+            "convoy": {
+              "description": "Военная колонна: машины vehicles по порядку едут по улице, пересекающей линию, — из-за края кадра на другую сторону; середина колонны на перекрёстке, когда над ним проходит поезд",
+              "type": "object",
+              "required": ["weight", "vehicles", "gap_m", "speed_kmh", "cross_m"],
+              "properties": {
+                "weight": { "type": "number", "minimum": 0 },
+                "vehicles": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" }, "minItems": 1, "description": "Машины колонны по порядку, от головы (vehicles.json)" },
+                "gap_m": { "type": "number", "minimum": 0, "description": "Между машинами" },
+                "speed_kmh": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость колонны (подстраивается к поезду в пределах ×0.6…1.4)" },
+                "cross_m": { "type": "number", "exclusiveMinimum": 0, "description": "Улица пересекает линию: на столько по обе стороны от точки обе её части видно из вагона" }
               },
               "additionalProperties": false
             },

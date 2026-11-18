@@ -57,25 +57,30 @@ const sceneSees=(q,hw,far=1)=>{const av=Math.abs(q.v);return av>=sceneDeckHw(q.s
 // street — только эта улица; need — сколько улицы нужно по обе стороны от точки (px); ends — сцена из двух групп в ends
 // по обе стороны вдоль улицы: из вагона должно быть видно обе (середина может быть и под эстакадой — поезд проедет над боем),
 // иначе — саму точку. Дороги лучше дорожек, ближе к линии лучше
-function sceneSpot(s0,s1,street,need,ends){
+function sceneSpot(s0,s1,street,need,ends,cross){   // cross — улица пересекает линию: концы ends — по разные стороны от неё
   const reach=sceneReach();let best=null,bs=1e18;
   for(const e of scenePolys(street?sceneName(street):null,s0,s1)){if(e.len-e.ta-e.tb<need*2)continue;
     scenePolyWalk(e,14,(x,y,es,q)=>{if(q.s<s0||q.s>s1||es<e.ta+need||es>e.len-e.tb-need)return;
       let far=Math.abs(q.v);
-      if(ends){far=0;for(const k of[-1,1]){const p=pointAt(e,es+k*ends),g=metroLocal(p[0],p[1]);if(!g||!sceneSees(g,e.hw))return;far=Math.max(far,Math.abs(g.v));}}
+      if(ends){far=0;let sg=0;for(const k of[-1,1]){const p=pointAt(e,es+k*ends),g=metroLocal(p[0],p[1]);if(!g||!sceneSees(g,e.hw))return;far=Math.max(far,Math.abs(g.v));sg+=Math.sign(g.v);}
+        if(cross&&sg!==0)return;}
       else if(!sceneSees(q,e.hw))return;
       const sc=far+(e.foot?reach*.5:0)+R()*reach*.3;
       if(sc<bs){const p=pointAt(e,es);bs=sc;best={e,s:es,x:p[0],y:p[1],tx:p[2],ty:p[3],ls:q.s,v:q.v};}});}
   return best;}
 // трек погони: точки улиц с именем nm (или одной улицы e) по ходу поезда dir с осью s от sA до sB, по одну сторону линии
-// и в поле зрения из вагона, через ~30 px; первый по ходу сплошной кусок — [[x, y, s оси, v], …] или null
+// и в поле зрения из вагона, через ~30 px; первый по ходу сплошной кусок — [[x, y, s оси, v], …] или null;
+// за концом улицы трек продолжается вдоль эстакады (по пустырям и дворам) до конца перегона или первого дома
 function sceneTrack(nm,e0,sA,sB,dir){const pts=[];
   for(const e of nm?scenePolys(nm):[e0])scenePolyWalk(e,20,(x,y,es,q)=>{if((q.s-sA)*dir<0||(q.s-sB)*dir>0||!sceneSees(q,0,1+SCN.lean))return;pts.push([x,y,q.s,q.v]);});
   if(pts.length<6)return null;
   pts.sort((a,b)=>(a[2]-b[2])*dir);const side=Math.sign(pts[0][3]),P=pts.filter(p=>Math.sign(p[3])===side);   // сторона — та, где улица начинается
   const out=[];for(const p of P){const l=out[out.length-1];if(!l||Math.hypot(p[0]-l[0],p[1]-l[1])>=30&&(p[2]-l[2])*dir>=12)out.push(p);}
   const runs=[[]];for(const p of out){const l=runs[runs.length-1].slice(-1)[0];if(l&&Math.hypot(p[0]-l[0],p[1]-l[1])>400)runs.push([]);runs[runs.length-1].push(p);}
-  return runs.find(r=>r.length>=12)||null;}   // первый по ходу сплошной кусок (разрывы до 400 px — перекрёстки — склеены)
+  const run=runs.find(r=>r.length>=12);if(!run)return null;
+  // улица кончилась раньше перегона — дальше напрямик вдоль эстакады на том же отступе, пока не упрётся в дом
+  const l=run[run.length-1];for(let s=l[2]+dir*40;(sB-s)*dir>0;s+=dir*40){const[x,y]=metroAt(s,l[3]);if(solidCircle(x,y,14))break;run.push([x,y,s,l[3]]);}
+  return run;}   // первый по ходу сплошной кусок (разрывы до 400 px — перекрёстки — склеены)
 // перегон поезда: ось s от станции, от которой он отошёл, до следующей (без платформ)
 function sceneLegRange(tr){const a=tr.stops[tr.k-1],b=tr.stops[tr.k];if(!a||!b||!a.dwell||!b.dwell)return null;
   const A=MLINE.st[a.st],B=MLINE.st[b.st],m=METRO.platL/2+METRO.split;
@@ -188,7 +193,8 @@ function sceneTrackStep(c){const T=c.track,D=j=>Math.hypot(T[j][0]-c.x,T[j][1]-c
   const turn=Math.abs(angDiff(Math.atan2(q[1]-p[1],q[0]-p[0]),Math.atan2(p[1]-c.y,p[0]-c.x)));
   return[p[0],p[1],sceneSpeed(c)*(1-.5*Math.min(1,turn/1.2))];}
 // скорость машины погони по маршруту (updAI): удирающий не уходит от поезда вперёд дальше lead_m (+ полэкрана), погоня — в пол
-function sceneSpeed(c){const top=Math.min(c.spec.max*.92,6.2);if(!c.runner||!metroRiding())return top;
+function sceneSpeed(c){if(c.convoyV)return sceneConvoySpeed(c);
+  const top=Math.min(c.spec.max*.92,6.2);if(!c.runner||!metroRiding())return top;
   const K=SCN.kinds.chase,ahead=(c.x-player.x)*c.runX+(c.y-player.y)*c.runY,lim=Math.min(VW,VH)/2/sceneZoom()+(K?K.lead:0);
   return ahead>lim?Math.max(1.6,METRO_P.tr.v/60*.9):top;}
 // удирающего зажали (стоит рядом с полицией), он горит или разбит — бандиты выскакивают, полиция выходит; бой пешком
@@ -204,13 +210,46 @@ function sceneChaseTick(sc){
     if(Math.hypot(c.x-run.x,c.y-run.y)<170&&Math.hypot(c.vx,c.vy)<1.2){const n0=peds.length;c.sceneCar=false;c.hunt=null;
       deployCops(c,Math.min(c.spec.seats,2));for(const p of peds.slice(n0))sceneTag(sc,p,'law',null);}}}
 
+// военная колонна: машины vehicles (джипы, грузовики, танк) по улице, пересекающей линию, — с одной стороны за кадром на другую;
+// скорость подобрана так, чтобы середина колонны была на перекрёстке, когда над ним проходит поезд
+// трек колонны: точки улицы sp (и её продолжений с тем же именем) вдоль неё в пределах half от точки, через ~30 px; dir — куда едет
+function sceneStreetTrack(sp,half,dir){const pts=[],nx=-sp.ty,ny=sp.tx;
+  for(const e of sp.e.name?scenePolys(sceneName(sp.e.name)):[sp.e])scenePolyWalk(e,20,(x,y)=>{const u=(x-sp.x)*sp.tx+(y-sp.y)*sp.ty,w=(x-sp.x)*nx+(y-sp.y)*ny;
+    if(Math.abs(u)<half&&Math.abs(w)<Math.max(80,Math.abs(u)*.35))pts.push([x,y,u*dir]);});
+  pts.sort((a,b)=>a[2]-b[2]);const out=[];for(const p of pts){const l=out[out.length-1];if(!l||p[2]-l[2]>=30)out.push(p);}
+  return out.length>=8?out:null;}
+const sceneSpan=K=>K.vehicles.reduce((v,id)=>v+SPECS[id].w+K.gap,0);
+// поезд подъезжает: колонна должна успеть доехать до перекрёстка из-за края кадра
+function sceneConvoyStage(P){const q=metroLocal(player.x,player.y),K=P.K;if(!q)return;
+  const ahead=(P.sp.ls-q.s)*P.tr.dir,v=Math.max(P.tr.v,METRO.vmax*.5);if(ahead<0){scenePlan=null;return;}
+  if(ahead/v>(sceneHalfDiag()+sceneSpan(K)/2)/(K.v*60))return;
+  scenePlan=null;stageConvoy(P.sp,K,ahead/v);}
+function stageConvoy(sp,K,T){const dir=R()<.5?1:-1,hd=sceneHalfDiag(),span=sceneSpan(K),trk=sceneStreetTrack(sp,hd+span+300,dir);if(!trk)return null;
+  let i0=0;for(let i=0;i<trk.length;i++)if(trk[i][2]<0&&offScreen(trk[i][0],trk[i][1],60))i0=i;   // голова — ближайшая к перекрёстку точка за кадром
+  if(trk[i0][2]>=0||!offScreen(trk[i0][0],trk[i0][1],60))return null;
+  const sc=sceneNew('convoy',sp),D=-trk[i0][2],cv=clamp((D+span/2)/Math.max(T,1)/60,K.v*.6,K.v*1.4);   // px за кадр
+  for(const p of trk)if(Math.abs(p[2])<hd+span)sceneClear(p[0],p[1],60);
+  const step=i=>Math.hypot(trk[i+1][0]-trk[i][0],trk[i+1][1]-trk[i][1]);let j=i0,prev=null,back=0;
+  for(const id of K.vehicles){if(prev){let dd=0;const need=(SPECS[prev.type].w+SPECS[id].w)/2+K.gap;while(j>0&&dd<need){j--;dd+=step(j);}if(dd<need)break;}
+    const a0=trk[Math.max(0,j-1)],b0=trk[Math.min(trk.length-1,j+1)],a=Math.atan2(b0[1]-a0[1],b0[0]-a0[0]);
+    const c=sceneCar(sc,id,trk[j][0],trk[j][1],a,'ai');if(!c)continue;
+    Object.assign(c,{sceneCar:true,track:trk,ti:Math.min(j+1,trk.length-1),runX:Math.cos(a),runY:Math.sin(a),convoyV:cv,convoyLead:prev});
+    c.vx=Math.cos(a)*cv;c.vy=Math.sin(a)*cv;prev=c;}
+  if(!sc.cars.length)sc.done=true;
+  sc.news={};return sc;}
+// скорость машины колонны: своя, а ближе положенного к идущей впереди — сбавляет (не таранить колонну)
+function sceneConvoySpeed(c){const L=c.convoyLead;let v=c.convoyV;
+  if(L&&!L.dead&&cars.includes(L)){const d=Math.hypot(L.x-c.x,L.y-c.y),need=(L.spec.w+c.spec.w)/2+SCN.kinds.convoy.gap;
+    if(d<need)v*=clamp((d-need*.6)/(need*.4),0,1);else if(d>need*1.6)v*=1.25;}   // отстал — догоняет
+  return v;}
+
 // ---------- ХОД СЦЕН ----------
 // поезд отошёл от станции — задумать сцену на перегон; погоня — когда поезд разгонится (sceneChaseStage)
 function sceneDepart(tr){const R0=sceneLegRange(tr);if(!R0||R0.s1-R0.s0<200)return;
   const pick=scenePick(R0.a,R0.b);if(!pick)return;const K=pick.K;
   if(pick.kind==='chase'){scenePlan={kind:'chase',K,tr,street:pick.street,a:R0.a.s,b:R0.b.s};return;}   // погоня — когда поезд отъедет от станции
-  const two=pick.kind==='cordon'||pick.kind==='gangwar',need=two?K.gap/2+40:60,ends=two?K.gap/2:0;
-  const sp=(pick.street&&sceneSpot(R0.s0,R0.s1,pick.street,need,ends))||sceneSpot(R0.s0,R0.s1,null,need,ends);
+  const two=pick.kind==='cordon'||pick.kind==='gangwar',cv=pick.kind==='convoy',need=two?K.gap/2+40:60,ends=two?K.gap/2:cv?K.cross:0;
+  const sp=(pick.street&&sceneSpot(R0.s0,R0.s1,pick.street,need,ends,cv))||sceneSpot(R0.s0,R0.s1,null,need,ends,cv);
   if(sp)scenePlan={kind:pick.kind,K,sp,tr};}
 // погоня: поезд отъехал от станции на полдиагонали экрана + behind_m + колонну — ставится позади него, за кадром, по улице вдоль линии
 function sceneChaseStage(P){const q=metroLocal(player.x,player.y),K=P.K,d=P.tr.dir;if(!q)return;
@@ -225,6 +264,7 @@ function sceneChaseStage(P){const q=metroLocal(player.x,player.y),K=P.K,d=P.tr.d
 function scenePlanTick(){const P=scenePlan;if(!P)return;
   if(!metroRiding()||METRO_P.tr!==P.tr){scenePlan=null;return;}
   if(P.kind==='chase')return sceneChaseStage(P);
+  if(P.kind==='convoy')return sceneConvoyStage(P);
   const q=metroLocal(cam.x,cam.y),m=(P.kind==='cordon'||P.kind==='gangwar'?P.K.gap/2:0)+100;if(!q)return;   // от центра кадра: камера смотрит вперёд по ходу
   const ahead=(P.sp.ls-q.s)*P.tr.dir;
   if(ahead<0){scenePlan=null;return;}
@@ -234,7 +274,7 @@ function scenePlanTick(){const P=scenePlan;if(!P)return;
   const sc=({cordon:stageCordon,gangwar:stageGangwar,arson:stageArson})[P.kind](P.sp,P.K);
   sc.hold=clamp((ahead-sceneHalfDiag()*.8)/Math.max(P.tr.v,1),0,8);}   // стрелка: стоят друг против друга, огонь — как только сцена въедет в кадр
 // сводка по радио, когда сцена показалась в кадре
-const SCENE_NEWS={cordon:'scenes.cordon',gangwar:'scenes.gangwar',chase:'scenes.chase',arson:'scenes.arson'};
+const SCENE_NEWS={cordon:'scenes.cordon',gangwar:'scenes.gangwar',chase:'scenes.chase',arson:'scenes.arson',convoy:'scenes.convoy'};
 function sceneNews(sc){toast(t(SCENE_NEWS[sc.kind],{...sc.news,street:sc.street||t('scenes.somewhere')}),'#ffcf7a',3.2);}
 // раз в шаг из updateMetro (metro.js)
 function metroScenes(dt){if(!SCN||!MLINE)return;

@@ -141,7 +141,7 @@ const METRO=(()=>{const M=DATA.metro,w='metro.json',V=M.viaduct,T=M.train,L=M.li
   if(sc){const K=sc.kinds||{},m=v=>v*px;
     o.scenes={chance:sc.random_chance,view:sc.view_share,maxOff:m(sc.max_offset_m),minOff:m(sc.min_offset_m),extra:m(sc.stage_extra_m),dmg:sc.damage,lean:sc.camera_lean,keep:sc.keep_s,maxT:sc.max_s,kinds:{}};
     nums(o.scenes,['chance','view','maxOff','minOff','extra','dmg','lean','keep','maxT'],w+' › scenes');
-    for(const[id,k]of Object.entries(K)){const q={...k,w:k.weight,gap:m(k.gap_m||0),behind:m(k.behind_m||0),lead:m(k.lead_m||0)};
+    for(const[id,k]of Object.entries(K)){const q={...k,w:k.weight,gap:m(k.gap_m||0),behind:m(k.behind_m||0),lead:m(k.lead_m||0),cross:m(k.cross_m||0),v:(k.speed_kmh||0)/3.6*px/60};   // v — px за кадр
       o.scenes.kinds[id]=q;}
     for(const[id,ln]of Object.entries(o.lines||{}))for(const q of ln.scenes||[])
       dcheck(o.scenes.kinds[q.kind]&&q.between.every(b=>ln.stations.some(st=>st.id===b)),w+' › lines › '+id+' › scenes: нет вида «'+q.kind+'» или станций '+q.between.join(', '));}
@@ -251,6 +251,7 @@ if(METRO.scenes)for(const[id,k]of Object.entries(METRO.scenes.kinds)){const ww='
   for(const f of[k.gang,...(k.gangs||[])])if(f!=null)dcheck(FAC[f],ww+': нет банды «'+f+'»');
   if(k.law!=null)dcheck(UNITS[k.law]&&SPECS[k.law],ww+' › law: нет отряда с машиной «'+k.law+'»');
   if(k.runner!=null)dcheck(SPECS[k.runner],ww+' › runner: нет машины «'+k.runner+'»');
+  for(const v of k.vehicles||[])dcheck(SPECS[v],ww+' › vehicles: нет машины «'+v+'»');
 }
 const GANG=FAC.skull?FAC.skull.st:{};
 // бандиты из патруля (Tab): сколько на машину, сколько машин максимум, сколько секунд можно быть вне полицейской машины

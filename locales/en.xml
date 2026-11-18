@@ -589,5 +589,6 @@
     <s id="chase">📻 News: car chase, a {a} is running from the police — {street}</s>
     <s id="arson">📻 News: arson, cars on fire — {street}</s>
     <s id="somewhere">by the metro line</s>
+    <s id="convoy">📻 News: a military convoy is moving through the city — {street}</s>
   </scenes>
 </locale>

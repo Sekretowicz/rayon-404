@@ -19,7 +19,9 @@ function killPed(p,byPlayer,vx,vy,how){
   panic(p.x,p.y,240);
 }
 // keepFight — не трогать тех, кто дерётся с игроком на кулаках (паника от удара кулаком; выстрел драку прекращает)
-function panic(x,y,r,keepFight){for(const q of peds)if(!q.dead&&!q.cop&&!q.gang&&!(keepFight&&q.fight>0)&&Math.hypot(q.x-x,q.y-y)<r){q.flee=4+R()*3;q.fx=x;q.fy=y;q.fight=0;}}
+function panic(x,y,r,keepFight){
+  if((player.z||0)>.5)for(const o of metroNpcNear(x,y,r,player.z)){const p=metroNpcPed(o);if(p){p.flee=4+R()*3;p.fx=x;p.fy=y;}}   // стрельба на платформе — пассажиры разбегаются
+  for(const q of peds)if(!q.dead&&!q.cop&&!q.gang&&!(keepFight&&q.fight>0)&&Math.hypot(q.x-x,q.y-y)<r){q.flee=4+R()*3;q.fx=x;q.fy=y;q.fight=0;}}
 function initPedRoute(p){const q=pedNearest(p.x,p.y);if(!q)return;const e=PEDGES[q.e];p.e=q.e;p.s=clamp(q.s,e.ta,e.len-e.tb);p.side=((p.x-q.x)*-q.ty+(p.y-q.y)*q.tx)>=0?1:-1;p.dir=R()<.5?1:-1;}
 function pedNext(p){
   const e=PEDGES[p.e],nid=p.dir>0?e.b:e.a,n=PNODES[nid],lat=p.side*p.dir;   // lat: +1 — тротуар справа по ходу
@@ -47,7 +49,7 @@ function updPed(p,k){
     p.step+=dt*14*FOOT;p.up=p.z>0||onFootBridge(p.x,p.y);if(p.flee<=0)p.e=-1;return;
   }
   if(p.metroGo&&!p.chat&&metroPedGo(p,k))return;   // идёт в метро (metro.js)
-  if(p.metroCop){p.gest=0;return;}                    // коп метро после отбоя — стоит, пока не исчезнет из виду (metro.js)
+  if(p.metroCop||p.metroIdle&&p.lv){p.gest=0;return;}   // metroIdle — бывший пассажир метро успокоился на платформе: стоит                    // коп метро после отбоя — стоит, пока не исчезнет из виду (metro.js)
   if(p.chat){updChatter(p,k);return;}
   p.gest=0;tryChat(p);
   walkRoute(p,k);
@@ -78,6 +80,8 @@ function bumpPeds(){
       if(d<1e-3){const q=R()*2*PI;dx=Math.cos(q);dy=Math.sin(q);d=1;}
       const o=D-d,ux=dx/d,uy=dy/d,sb=b===player?BODY.player:.5,sa=1-sb;   // игрок тяжелее: его сдвигает меньше
       moveCircle(a,-ux*o*sa,-uy*o*sa,4.5);moveCircle(b,ux*o*sb,uy*o*sb,b===player?5:4.5,b===player&&player.swim);}});
+  if(L[L.length-1]===player&&(player.z||0)>.5)for(const o of metroNpcNear(player.x,player.y,D,player.z)){   // пассажиры метро идут своим путём — игрок в них упирается
+    let dx=player.x-o.x,dy=player.y-o.y,d=Math.hypot(dx,dy)||1;moveCircle(player,dx/d*(D-d),dy/d*(D-d),5);}
 }
 // src — кто попал (стрелок): камера в режиме мыши ненадолго отдаляется, чтобы его показать;
 // quiet — урон «изнутри» (край мира, edge.js): мимо бронежилета и без красной вспышки
@@ -104,6 +108,7 @@ function punchAim(){
 }
 function punch(){
   player.punch=.22;
+  for(const o of metroNpcNear(player.x,player.y,40,player.z||0))metroNpcPed(o);   // пассажиры метро рядом — обычные люди (metro.js): по ним можно попасть
   {const a=punchAim();if(a!=null)player.a=a;}
   const F=WEAPONS.fist,ca=Math.cos(player.a),sa=Math.sin(player.a),fx=player.x+ca*12,fy=player.y+sa*12;
   for(const p of peds)if(!p.dead&&levelMate(p)&&Math.hypot(p.x-fx,p.y-fy)<20){

@@ -131,6 +131,9 @@ def cross_refs(d):
         for key in ("law",):
             if k.get(key) is not None and (k[key] not in units or k[key] not in veh):
                 err.append(f"{w} › {key}: нет отряда с машиной «{k[key]}»")
+        for v in k.get("vehicles", []):
+            if v not in veh:
+                err.append(f"{w} › vehicles: нет машины «{v}»")
         if k.get("runner") is not None and k["runner"] not in veh:
             err.append(f"{w} › runner: нет машины «{k['runner']}»")
     for lid, ln in d["metro"].get("lines", {}).items():
