@@ -16,7 +16,8 @@ ctx.rotate(p.a+1.2);ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,0,10,5.5,0
   if(lk==='army'){ctx.fillStyle='#3a4623';ctx.beginPath();ctx.arc(-2,-4,1.8,0,7);ctx.arc(1.5,4.5,1.6,0,7);ctx.arc(-1,2,1.2,0,7);ctx.fill();   // камуфляж
     if(!p.aim&&!isPlayer&&isGun(p.gun)){ctx.save();ctx.rotate(-.55);ctx.fillStyle='#1d1d21';ctx.fillRect(-9,-1.1,17,2.2);ctx.fillStyle='#5a3e24';ctx.fillRect(-9,-1.3,5,2.6);ctx.restore();}}   // автомат за спиной на ремне
   if(!isPlayer&&!p.aim&&(p.gest>.02||p.fight>0||p.punch>0))drawPedArms(p,shirt,skin);   // машет руками в разговоре, кулаки в драке
-  if(isPlayer?player.gun!=='fist':p.aim){           // ствол в вытянутой правой руке
+  if(isPlayer&&player.crate)drawCarriedCrate(shirt,skin);   // ящик в обеих руках (missions/burglar.js)
+  else if(isPlayer?player.gun!=='fist':p.aim){           // ствол в вытянутой правой руке
     const gid=isPlayer?player.gun:p.gun,fx=gid==='bfg'?34:gid==='shotgun'?28:gid==='rifle'?27:21;   // автомат и дробовик — у плеча, обеими руками
     if(gid==='shotgun'){ctx.fillStyle='#6b4a2a';ctx.fillRect(-1,1,9,3);ctx.fillStyle='#1d1d21';ctx.fillRect(7,1.2,19,2.4);ctx.fillRect(8,3.3,2.2,2.6);   // приклад, ствол, рукоять
       ctx.fillStyle='#5a3e24';ctx.fillRect(15,1,6,3.4);                                                                                 // цевьё
@@ -206,6 +207,7 @@ function draw(){
     ctx.restore();}
   drawObjectsGround(L,Rr,Tp,B);                     // объекты карты: тени и всё, что лежит на земле (objects.js)
   drawTreesDown(L,Rr,Tp,B);                         // поваленные и падающие деревья (trees.js)
+  drawBurgCrates();                                 // ящики у входа магазина (missions/burglar.js)
   for(const p of peds)if(p.dead&&!(p.z>0))drawPed(p,p.shirt,p.skin);
   drawHeliPad(L,Rr,Tp,B);
   for(const c of cars)if(c.x>L-40&&c.x<Rr+40&&c.y>Tp-40&&c.y<B+40&&!heliAloft(c)){if(jackIn(c))drawPed(player,'#f4f4f4','#c68642',true);(c.sink?drawSinkingCar(c):drawCar(c));}   // садящегося игрока — под кузов (player.js); взлетевший вертолёт — позже, поверх домов
@@ -259,7 +261,7 @@ function draw(){
   drawFires();drawWater();drawShells();drawBfg();drawCyberRockets();drawHelisAloft(L,Rr,Tp,B);
   drawLighting();                                   // время суток: всё выше (и вертолёт в воздухе) затемняется одним слоем, ниже (указатели, трассеры, цифры, HUD) — нет
   drawObjectsGlow(L,Rr,Tp,B);                       // горящие плафоны фонарей — поверх затемнения
-  drawParaPointers();drawFFPointers();
+  drawParaPointers();drawFFPointers();drawBurgPointers();
   for(const tv of vigTargets()){const y=tv.y-(tv.car?30:22)+Math.sin(time*6)*3;   // красный указатель над бандитами
     ctx.fillStyle='#ff3a3a';ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tv.x,y+9);ctx.lineTo(tv.x-7,y-3);ctx.lineTo(tv.x+7,y-3);ctx.closePath();ctx.fill();ctx.stroke();}
   drawTracers(true);                                // трассеры выстрелов на высоте (платформа метро) — поверх всего

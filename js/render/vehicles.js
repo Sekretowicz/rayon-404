@@ -706,3 +706,4 @@ function drawRestomodCar(c,w,h){
     ctx.save();ctx.translate((hoodE+fx-3.4)/2+.2,0);ctx.rotate(PI/2+c.stTilt);ctx.drawImage(st,-5.8,-5.8,11.6,11.6);ctx.restore();}
 }
 const CAR_DRAW={sedan:drawSedanCar,restomod:drawRestomodCar,ambulance:drawAmbulanceCar,wagon:(c,w,h)=>drawSedanCar(c,w,h,{wagon:true}),coupe:drawCoupeCar,police:drawPoliceCar,taxi:drawTaxiCar,sport:drawSportCar,van:drawVanCar,swat:drawSwatCar,utility:drawUtilityCar,post:(c,w,h)=>drawVanCar(c,w,h,{post:true}),cash:(c,w,h)=>drawSwatCar(c,w,h,{cash:true}),fbi:drawFbiCar,army:drawArmyCar,jeep:drawJeepCar,offroad:(c,w,h)=>drawJeepCar(c,w,h,true),gang:drawGangCar,lux:drawLuxCar,mafia:drawMafiaCar,taxi_lux:drawTaxiLuxCar,fire:drawFireCar,tank:drawTankCar,heli:drawHeliCar};
+CAR_DRAW.burglar_van=CAR_DRAW.van;   // tools/new.py: выглядит как van

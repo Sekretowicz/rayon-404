@@ -46,7 +46,7 @@ if(CM){
     const a=(cb.rot||0)*PI/180,ca=Math.cos(a),sa=Math.sin(a),base=o.color||tv.color||'#cbbba3',j=(srnd()-.5)*.16;
     const b={cx:cb.x*PXM,cy:cb.y*PXM,a,hw:w/2,hh:d/2,c:base,side:shade(base,-.5+j),roof:shade(base,-.12+j),edge:shade(base,-.3+j),
       hgt:clamp(.3+fl*.11,.4,2.4),ac:srnd(),rad:Math.hypot(w,d)/2};
-    {const pr=cb.props||{};if(pr.addr_housenumber)b.num=String(pr.addr_housenumber);if(pr.addr_street&&b.num)b.addr=pr.addr_street+', '+b.num;if(pr.service)b.service=pr.service;if(pr.osm_building)b.kind=pr.osm_building;
+    {const pr=cb.props||{};if(pr.addr_housenumber)b.num=String(pr.addr_housenumber);if(pr.addr_street&&b.num)b.addr=pr.addr_street+', '+b.num;if(pr.service)b.service=pr.service;if(pr.shop||pr.osm_building==='supermarket')b.store=pr.shop||pr.osm_building;if(pr.osm_building)b.kind=pr.osm_building;
       if(pr.osm_building==='hospital'||pr.amenity==='hospital'||pr.healthcare==='hospital')b.hosp=pr.name||'';}   // больница (их может быть несколько — state.js › HOSPITALS)
     // footprint — настоящий контур (Г, П, дуга) в долях ширины/глубины; без него прямоугольник
     const fp=cb.footprint&&cb.footprint.length>=3?cb.footprint.map(q=>[q.x*2,q.y*2]):[[-1,-1],[1,-1],[1,1],[-1,1]];
@@ -98,6 +98,11 @@ const SHOPS=(()=>{const cfg=DATA.vehicles.repaint_shop;if(!cfg)return[];
   if(!L.length){const MWx=CM?CM.meta.width*PXM:W,MHx=CM?CM.meta.height*PXM:W,tx=CM?clamp(MWx*.5+8000*WS,0,MWx):MWx*.82,ty=CM?clamp(MHx*.5-6000*WS,0,MHx):MHx*.28;
     let bd=1e18,b=null;for(const q of buildings)if(fits(q)){const d=Math.hypot(q.cx-tx,q.cy-ty);if(d<bd){bd=d;b=q;}}if(b)L.push(b);}
   return L.map(b=>makeShop(b,cfg));})();
+// склад грабителей (missions/burglar.js): тот же гараж с заездом, дом карты с props.service=burglar (python tools/mapedit.py butovo set <id> props.service=burglar);
+// геометрия и числа стен/ворот — те же (vehicles.json › repaint_shop). От мастерских отдельный список: перекраска и стрелки розыска его не знают
+const DEPOTS=(()=>{const cfg=DATA.vehicles.repaint_shop;if(!cfg)return[];
+  const mn=Math.min(...cfg.min_size_m)*10,mx=Math.max(...cfg.min_size_m)*10,fits=q=>!q.poly&&Math.min(q.hw,q.hh)*2>=mn&&Math.max(q.hw,q.hh)*2>=mx;
+  return buildings.filter(q=>q.service==='burglar'&&fits(q)).map(b=>{const S=makeShop(b,cfg);S.depot=true;return S;});})();
 const nearestShop=(x,y)=>{let best=null,bd=1e18;for(const S of SHOPS){const d=Math.hypot(S.apron[0]-x,S.apron[1]-y);if(d<bd){bd=d;best=S;}}return best;};
 // оси дома: lx вдоль ширины (hw), ly вдоль глубины (hh)
 function shopLocal(S,x,y){const dx=x-S.b.cx,dy=y-S.b.cy;return[dx*S.ca+dy*S.sa,-dx*S.sa+dy*S.ca];}

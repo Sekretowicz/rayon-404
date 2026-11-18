@@ -19,7 +19,7 @@ function stationCars(force){
 }
 function population(){
   const far=(o,d)=>Math.hypot(o.x-player.x,o.y-player.y)>d;
-  cars=cars.filter(c=>c===player.car||(c.ffBurn&&!c.dead)||(c.crew>0&&c.bandit)||c.rb||c.scene||(c.goal&&!far(c,FIRE.maxD+1900))||(!c.gone&&!far(c,c.dead?1300:1900)));   // пожарная на вызове не исчезает по дороге
+  cars=cars.filter(c=>c===player.car||(c.ffBurn&&!c.dead)||c.burgVan||(c.crew>0&&c.bandit)||c.rb||c.scene||(c.goal&&!far(c,FIRE.maxD+1900))||(!c.gone&&!far(c,c.dead?1300:1900)));   // пожарная на вызове не исчезает по дороге
   peds=peds.filter(p=>p.fare||(p.patient&&!p.dead)||(p.ffVictim&&!p.dead)||(p.rb&&!p.dead)||(p.scene&&!p.dead)||(p.bandit&&!p.dead)||(!far(p,1500)&&!(p.dead&&p.dt>40)));
   cash=cash.filter(m=>!far(m,1600));
   items=items.filter(it=>it.home||!far(it,1800));
@@ -33,6 +33,7 @@ function population(){
   const civ=cars.filter(c=>c.driver==='ai'&&!c.police&&!c.bandit&&!c.gang).length;
   for(const f of Object.keys(FAC))if(cars.filter(c=>c.gang&&c.crew>0&&(c.fac||'skull')===f).length<(CM?2:1)&&R()<FAC[f].spawnChance)spawnGangCar(f);   // банды иногда выезжают в город
   stationCars(false);
+  depotCars(false);                                  // фургон грабителей в боксе склада (missions/burglar.js)
   hospitalCars(false);                               // скорые у больниц (missions/paramedic.js)
   baseLife();                                        // солдаты и джипы у военной части (army.js)
   for(let i=civ;i<POP.cars;i++)spawnCar(720,1400,false);
@@ -46,6 +47,7 @@ function respawn(pos){
   if(vig)vigEnd(null);
   if(para)paraEnd(null);
   if(ffj)ffEnd(null);
+  if(burg)burgEnd(null);player.crate=false;
   if(player.car){player.car.driver=null;player.car=null;}
   player.x=pos.x;player.y=pos.y;player.hp=player.maxHp;player.armor=0;wanted=0;starCD=0;calm=0;bustT=0;
   Object.assign(player,{burn:0,swim:false,up:false,punch:0});lvReset(player);METRO_P=null;

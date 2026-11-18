@@ -69,7 +69,7 @@ function shopGantryU(S){const back=-S.U+S.wt+6;
 // ---------- рисование ----------
 // пол, подъезд и оборудование на полу — до машин
 function drawShopFloor(L,Rr,Tp,B){
-  for(const S of SHOPS){const b=S.b;if(b.cx+b.rad>L-300&&b.cx-b.rad<Rr+300&&b.cy+b.rad>Tp-300&&b.cy-b.rad<B+300)drawOneShopFloor(S);}}
+  for(const S of SHOPS.concat(DEPOTS)){const b=S.b;if(b.cx+b.rad>L-300&&b.cx-b.rad<Rr+300&&b.cy+b.rad>Tp-300&&b.cy-b.rad<B+300)drawOneShopFloor(S);}}
 function drawOneShopFloor(S){
   const F=S,b=S.b,{U,V}=S,wt=S.wt,iu=U-wt,iv=V-wt,h=S.half;
   // асфальт от ворот до дороги
@@ -88,6 +88,7 @@ function drawOneShopFloor(S){
   ctx.strokeStyle='rgba(0,0,0,.09)';ctx.lineWidth=1;ctx.beginPath();
   for(let u=-iu+18;u<iu;u+=18){ctx.moveTo(u,-iv);ctx.lineTo(u,iv);}for(let v=-iv+18;v<iv;v+=18){ctx.moveTo(-iu,v);ctx.lineTo(iu,v);}ctx.stroke();
   ctx.fillStyle='rgba(30,25,20,.22)';for(const[pu,pv,r]of[[-.5,-.55,7],[.35,.6,9],[-.1,.7,5],[.55,-.4,6]]){ctx.beginPath();ctx.ellipse(pu*iu,pv*iv,r,r*.7,pu*3,0,7);ctx.fill();}
+  if(S.depot){drawDepotProps(S);ctx.restore();return;}   // склад грабителей: свои ящики и разметка (missions/burglar.js)
   // окрасочный пост: решётка в полу и разметка; без работы — мигает синим «вставай сюда»
   const bu=F.bayU,bl=Math.min(iu*.75,40),bw=Math.min(iv*.8,24);
   ctx.fillStyle='#55585c';ctx.fillRect(bu-bl,-bw,2*bl,2*bw);
@@ -122,7 +123,7 @@ function drawShopShell(b){
   ctx.save();ctx.translate(b.cx+ox,b.cy+oy);ctx.rotate(F.rot);
   if(S.gate>0){ctx.globalAlpha=S.gate;ctx.fillStyle='#9aa1a8';ctx.fillRect(U-wt,-h,wt,2*h);ctx.strokeStyle='#6c7279';ctx.lineWidth=1;ctx.beginPath();for(let u=U-wt+2;u<U;u+=3){ctx.moveTo(u,-h);ctx.lineTo(u,h);}ctx.stroke();ctx.globalAlpha=1;}
   // под крышей: балка с распылителями и лампы (видны, когда крыша прозрачна)
-  if(ra<1){ctx.globalAlpha=1-ra;const gu=shopGantryU(S),iv=V-wt;
+  if(ra<1&&!S.depot){ctx.globalAlpha=1-ra;const gu=shopGantryU(S),iv=V-wt;
     ctx.fillStyle='#5b6068';ctx.fillRect(-U+wt,-iv,2*(U-wt),3);ctx.fillRect(-U+wt,iv-3,2*(U-wt),3);   // рельсы
     ctx.fillStyle='#e8b923';ctx.fillRect(gu-3,-iv,6,2*iv);ctx.fillStyle='#2a2d31';ctx.fillRect(gu-3,-iv,6,3);ctx.fillRect(gu-3,iv-3,6,3);
     const job=S.job;for(const v of[-.6,0,.6]){const vv=v*Math.min(iv,(job?job.c.spec.h:20)*1.4);ctx.fillStyle='#2a2d31';ctx.beginPath();ctx.arc(gu,vv,3.2,0,7);ctx.fill();
@@ -133,13 +134,13 @@ function drawShopShell(b){
   if(ra>0){ctx.globalAlpha=ra;ctx.fillStyle=b.roof;ctx.fillRect(-U,-V,2*U,2*V);
     ctx.strokeStyle='rgba(0,0,0,.12)';ctx.lineWidth=1.5;ctx.beginPath();for(let u=-U+5;u<U;u+=6){ctx.moveTo(u,-V);ctx.lineTo(u,V);}ctx.stroke();
     ctx.fillStyle='rgba(170,200,220,.55)';ctx.fillRect(-U*.5,-V*.18,U*.6,V*.36);
-    ctx.globalAlpha=clamp((ra-.5)/.5,0,1);textAlong(S.rot,t('hud.shop_sign'),0,V*.55,Math.min(14,V*.22),'#ffffff','rgba(0,0,0,.5)');   // надпись гаснет раньше крыши
+    ctx.globalAlpha=clamp((ra-.5)/.5,0,1);textAlong(S.rot,(S.depot?t('burglar.depot_sign'):t('hud.shop_sign')),0,V*.55,Math.min(14,V*.22),'#ffffff','rgba(0,0,0,.5)');   // надпись гаснет раньше крыши
     ctx.globalAlpha=1;}
   // верх стен — всегда; ворота — проём
   ctx.fillStyle=b.edge;ctx.fillRect(-U,-V,wt,2*V);ctx.fillRect(-U,-V,2*U,wt);ctx.fillRect(-U,V-wt,2*U,wt);ctx.fillRect(U-wt,-V,wt,V-h);ctx.fillRect(U-wt,h,wt,V-h);
   // вывеска над воротами (снаружи, чтобы не закрывать штору)
   ctx.fillStyle='#1d4fa8';ctx.fillRect(U+1,-h-6,12,2*h+12);ctx.fillStyle='#e8b923';ctx.fillRect(U+11,-h-6,2,2*h+12);   // на фасаде, над въездом
-  ctx.translate(U+6,0);textAlong(S.rot,t('hud.shop_sign'),0,0,8,'#ffffff',null,2*h);
+  ctx.translate(U+6,0);textAlong(S.rot,(S.depot?t('burglar.depot_sign'):t('hud.shop_sign')),0,0,8,'#ffffff',null,2*h);
   ctx.restore();
 }
 // надпись вдоль оси v (в осях «от ворот», rot — их поворот), всегда читается не вверх ногами
@@ -150,5 +151,5 @@ function textAlong(rot,str,u,v,size,col,stroke,maxW){
   if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.strokeText(str,0,0);}ctx.fillStyle=col;ctx.fillText(str,0,0);ctx.restore();}
 // ночью: лампа над воротами и свет внутри
 LIGHT_SOURCES.push(()=>{const L=DAYTIME.garage;if(!L)return;
-  for(const S of SHOPS){const p=S.w(S.U+6,0);addLight(p[0],p[1],L.r,L.col,.9);
+  for(const S of SHOPS.concat(DEPOTS)){const p=S.w(S.U+6,0);addLight(p[0],p[1],L.r,L.col,.9);
     if(S.roofA<.98)for(const lu of[-.55,.45]){const q=S.w(lu*S.U,0);addLight(q[0],q[1],L.r*1.2,L.col,1-S.roofA);}}});

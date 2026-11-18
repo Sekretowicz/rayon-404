@@ -90,13 +90,13 @@ function update(){
   for(const m of cash){m.t+=dt;if(state==='play'&&Math.hypot(m.x-player.x,m.y-player.y)<(player.car?30:22)){money+=m.v;addFloat(m.x,m.y,'+$'+m.v,'#6dff8a');m.v=0;}}
   cash=cash.filter(m=>m.v>0);
   updPolice();                                     // розыск: наряды, пешие копы, потеря звёзд, задержание (cops.js)
-  if(state==='play'){updTaxi();updVig();updPara();updFF();}
+  if(state==='play'){updTaxi();updVig();updPara();updFF();updBurg();}
   updGangCars();
   updShop();                                        // автомастерская: перекраска, ремонт, прозрачная крыша (repaint.js)
   // доставка угнанной машины
   if(state==='play'&&player.car&&!player.car.dead){
     const c=player.car,sp=Math.hypot(c.vx,c.vy);
-    if(mission&&!(taxi&&taxi.stage==='ride')&&!vig&&!para&&!ffj&&Math.hypot(c.x-mission.x,c.y-mission.y)<60&&sp<4){
+    if(mission&&!(taxi&&taxi.stage==='ride')&&!vig&&!para&&!ffj&&!burg&&Math.hypot(c.x-mission.x,c.y-mission.y)<60&&sp<4){
       const rew=DELIVERY.base+Math.round(Math.max(0,c.hp)/c.spec.hp*DELIVERY.per_condition)+c.spec.bonus;
       money+=rew;addFloat(c.x,c.y,'+$'+rew,'#6dff8a');toast(t('toast.delivered',{n:rew}),'#6dff8a');
       player.car=null;cars.splice(cars.indexOf(c),1);newMission();
