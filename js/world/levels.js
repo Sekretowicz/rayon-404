@@ -47,6 +47,8 @@ function levelAt(x,y,z){const q=rampAt(x,y,z);if(q)return{z:q.z,ramp:q.r};
 const onGround=o=>!o.lv&&!(o.z>0);
 // на одном ли уровне двое (разница высот меньше метра)
 const sameLevel=(a,b)=>Math.abs((a.z||0)-(b.z||0))<1;
+// достаёт ли игрок человека p (и p — игрока): одна высота, а на земле — ещё и не пешеходный мост над головой (p.up)
+const levelMate=p=>sameLevel(p,player)&&((player.z||0)>.5||!p.up);
 // сбросить на землю (телепорт, возрождение, выход из поезда в город)
 function lvReset(o){o.z=0;o.lv=null;}
 // может ли человек o (на своём уровне) встать центром в (x, y): для moveCircle. r — радиус человека, swim — как у solidCircle

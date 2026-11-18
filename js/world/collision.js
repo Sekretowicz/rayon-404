@@ -63,7 +63,8 @@ function buildChunk(i,j){
     if(b.shop){const S=b.shop,x0=Math.max(cx0,Math.floor((b.cx-b.rad)/RES)),x1=Math.min(cx0+CSC-1,Math.ceil((b.cx+b.rad)/RES)),y0=Math.max(cy0,Math.floor((b.cy-b.rad)/RES)),y1=Math.min(cy0+CSC-1,Math.ceil((b.cy+b.rad)/RES));
       for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const[lx,ly]=shopLocal(S,cx*RES+2,cy*RES+2);if(Math.abs(lx)<b.hw&&Math.abs(ly)<b.hh)M8[(cy-cy0)*CSC+cx-cx0]=shopWallL(S,lx,ly)?1:4;}   // мастерская полая: стены и пол
       continue;}
-    if(b.hollow){const H=b.hollow;poly(b.pts,k=>{M8[k]=4;});                     // полый дом (вестибюль метро): пол, стены по отрезкам, проёмы дверей
+    if(b.hollow&&b.hollow.car){poly(b.pts,k=>{M8[k]=1;});continue;}            // для машин сплошной, для людей — стены с проёмами (solidPt › hollowSolid; вестибюль метро)
+    if(b.hollow){const H=b.hollow;poly(b.pts,k=>{M8[k]=4;});                     // полый дом: пол, стены по отрезкам, проёмы дверей
       for(const q of H.segs)line(q,q.m,k=>{M8[k]=1;});for(const g of H.gaps)line({x1:g.x,y1:g.y,x2:g.x,y2:g.y},g.r,k=>{M8[k]=4;});continue;}
     if(b.poly){poly(b.pts,k=>{M8[k]=1;});for(let a=0;a<b.pts.length;a++){const p=b.pts[a],q=b.pts[(a+1)%b.pts.length];line({x1:p[0],y1:p[1],x2:q[0],y2:q[1]},3,k=>{if(M8[k]===0)M8[k]=3;});}continue;}
     const x0=Math.max(cx0,Math.floor((b.cx-b.rad)/RES)),x1=Math.min(cx0+CSC-1,Math.ceil((b.cx+b.rad)/RES)),y0=Math.max(cy0,Math.floor((b.cy-b.rad)/RES)),y1=Math.min(cy0+CSC-1,Math.ceil((b.cy+b.rad)/RES));
@@ -100,7 +101,7 @@ function maskAt(x,y){
   return c.m[(cy-c.cy0)*CSC+cx-c.cx0];
 }
 // полый дом с любым контуром (b.hollow — его задаёт metro.js для вестибюлей): {segs:[{x1,y1,x2,y2,m}] — стены и перила
-// полутолщиной m, gaps:[{x,y,r}] — проёмы}. Точка твёрдая, если ближе m к отрезку и не в проёме
+// полутолщиной m, gaps:[{x,y,r}] — проёмы, car — для машин дом сплошной}. Точка твёрдая, если ближе m к отрезку и не в проёме
 function hollowSolid(H,x,y){for(const g of H.gaps)if(Math.hypot(x-g.x,y-g.y)<g.r)return false;for(const q of H.segs)if(segD(x,y,q)<q.m)return true;return false;}
 // для машин: быстрая сетка
 function solidAt(x,y){const m=maskAt(x,y);return m===1||m===2;}

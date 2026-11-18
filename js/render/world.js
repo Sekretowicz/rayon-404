@@ -176,7 +176,6 @@ function draw(){
   drawSpikes(L,Rr,Tp,B);
   drawShopFloor(L,Rr,Tp,B);                         // пол и подъезд автомастерской (repaint.js)
   drawMetroShadow(L,Rr,Tp,B);                       // тень эстакады метро — на земле, под машинами
-  drawMetroFloors(L,Rr,Tp,B);                       // вестибюли метро изнутри, эскалаторы, пассажиры внизу (видно, когда крыша тает)
   // маркеры
   if(mission)drawMarker(mission.x,mission.y,'#2ee66b',t('hud.marker_deliver'));
   if(waypoint)drawMarker(waypoint.x,waypoint.y,'#c45cff',t('hud.marker_waypoint'));
@@ -239,7 +238,7 @@ function draw(){
     if(b.hw>22&&b.hh>18){const ax=-b.hw+8+b.ac*(b.hw*2-38);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(ax,-b.hh+9,22,16);ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(ax+2,-b.hh+11,18,4);}
     ctx.restore();if(b.hosp!==undefined)hospRoof(b,ox,oy);
   };
-  for(const b of buildings)if(b.underMetro&&!b.gone){if(b.vest)drawVestShell(b);else drawBld(b);}   // вестибюль метро — свой каркас, как у мастерской (metro.js)
+  for(const b of buildings)if(b.underMetro&&!b.gone)drawBld(b);
   drawMetro(L,Rr,Tp,B);                             // эстакада метро с поездами (metro.js) — над людьми и деревьями
   drawLevelPeds(0,1e9);                             // люди на высоте, которых ещё не нарисовал хозяин их настила (world/levels.js)
   for(const b of buildings)if(!b.underMetro&&!b.gone)drawBld(b);   // gone — убранные постройки (навес перед входом в метро)

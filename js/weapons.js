@@ -16,8 +16,8 @@ function autoAim(a,range){
     const ta=Math.atan2(dy,dx),da=Math.abs(angDiff(ta,a));if(da>.5)return;const s=d*(1+da*4)*(pri||1);
     if(s<bs&&rayClear(player.x,player.y,x,y)){bs=s;best=ta;}};
   let pri=1;
-  for(const p of peds)if(!p.dead&&!p.up){pri=p.bandit||p.angry?.3:p.cop?.4:1;test(p.x,p.y);}   // бандиты и копы — в первую очередь
-  for(const c of cars)if(!c.dead&&c.driver==='ai'){pri=c.bandit?.5:1;test(c.x,c.y);}
+  for(const p of peds)if(!p.dead&&levelMate(p)){pri=p.bandit||p.angry?.3:p.cop?.4:1;test(p.x,p.y);}   // бандиты и копы — в первую очередь
+  if(!(player.z>.5))for(const c of cars)if(!c.dead&&c.driver==='ai'){pri=c.bandit?.5:1;test(c.x,c.y);}
   return best;
 }
 // возвращает true, если такой ствол уже был (тогда это просто патроны)
@@ -185,15 +185,18 @@ function sfxExplosion(vol=1){
     noiseHit(t0+.2,5,'lowpass',320,30,.5,.55,out,true);                    // рокот, долгое эхо между домами
   }catch(_){}
 }
-// полёт пули: первое, во что она упёрлась — 'wall', человек, машина или 'player' (только для выстрелов копов)
-function bulletRay(x0,y0,dx,dy,range,byCop){
-  const R2=(range+60)**2,np=peds.filter(p=>!p.dead&&!p.up&&!(byCop&&(byCop==='bandit'?p.bandit:byCop==='gang'?p.gang:p.cop))&&(p.x-x0)**2+(p.y-y0)**2<R2),nc=cars.filter(c=>(c.x-x0)**2+(c.y-y0)**2<R2);
-  const pl=byCop&&!player.car&&!player.up&&state==='play';
-  const ob=OBJ_HOOK.ray&&OBJ_HOOK.ray(x0,y0,dx,dy,range);   // объект-ассет на пути (фонарь): пуля в него — как в стену, плюс урон (obj)
+// полёт пули: первое, во что она упёрлась — 'wall', человек, машина или 'player' (только для выстрелов копов).
+// z — высота стрелка (world/levels.js): пуля летит на его уровне. С земли — по земле (кто на мосту или наверху — не задет),
+// сверху (платформа метро) — только по людям на той же высоте: дома, машины и объекты внизу она не задевает
+function bulletRay(x0,y0,dx,dy,range,byCop,z=0){
+  const hi=z>.5,on=p=>hi?Math.abs((p.z||0)-z)<1:!p.up&&!((p.z||0)>.5);
+  const R2=(range+60)**2,np=peds.filter(p=>!p.dead&&on(p)&&!(byCop&&(byCop==='bandit'?p.bandit:byCop==='gang'?p.gang:p.cop))&&(p.x-x0)**2+(p.y-y0)**2<R2),nc=hi?[]:cars.filter(c=>(c.x-x0)**2+(c.y-y0)**2<R2);
+  const pl=byCop&&!player.car&&on(player)&&!metroHidden()&&state==='play';
+  const ob=!hi&&OBJ_HOOK.ray&&OBJ_HOOK.ray(x0,y0,dx,dy,range);   // объект-ассет на пути (фонарь): пуля в него — как в стену, плюс урон (obj)
   let x=x0,y=y0;
   for(let s=0;s<range;s+=4){x=x0+dx*s;y=y0+dy*s;
     if(ob&&s>=ob.s)return{x:x0+dx*ob.s,y:y0+dy*ob.s,hit:'wall',obj:ob.o};
-    if(bulletWall(x,y))return{x,y,hit:'wall'};
+    if(!hi&&bulletWall(x,y))return{x,y,hit:'wall'};
     if(pl&&(player.x-x)**2+(player.y-y)**2<64)return{x,y,hit:'player'};
     for(const p of np)if((p.x-x)**2+(p.y-y)**2<64)return{x,y,hit:p};
     for(const c of nc){const cc=Math.cos(c.a),cs=Math.sin(c.a),lx=(x-c.x)*cc+(y-c.y)*cs,ly=-(x-c.x)*cs+(y-c.y)*cc;if(Math.abs(lx)<c.spec.w/2&&Math.abs(ly)<c.spec.h/2)return{x,y,hit:c};}}
@@ -211,10 +214,10 @@ function shotFx(o,x0,y0,x,y,ca,sa){
   if(!own&&!sfxChannel(sg?'npcShotgun':'npcShot',o,vol,sg?.7:((wp&&wp.rate)||.3)+.12))return;
   if(sg){sfxShotgun(vol);sfxPump(vol*.9,.32);}else sfxShot(vol);
 }
-// веер дробин: n лучей через step рад вокруг a; для каждого — {x,y,hit,a,k}, k — доля урона (с falloff падает до нуля к range)
-function pelletRays(wp,x0,y0,a,range,by){
+// веер дробин (z — высота стрелка): n лучей через step рад вокруг a; для каждого — {x,y,hit,a,k}, k — доля урона (с falloff падает до нуля к range)
+function pelletRays(wp,x0,y0,a,range,by,z){
   const out=[],n=wp.pellets;
-  for(let i=0;i<n;i++){const ai=a+(i-(n-1)/2)*wp.step+(n>1?(R()-.5)*wp.spread:0),r=bulletRay(x0,y0,Math.cos(ai),Math.sin(ai),range,by);
+  for(let i=0;i<n;i++){const ai=a+(i-(n-1)/2)*wp.step+(n>1?(R()-.5)*wp.spread:0),r=bulletRay(x0,y0,Math.cos(ai),Math.sin(ai),range,by,z);
     r.a=ai;r.k=wp.falloff?Math.max(0,1-Math.hypot(r.x-x0,r.y-y0)/wp.range):1;if(r.k<=0&&r.hit!=='wall')r.hit=null;out.push(r);}
   return out;
 }

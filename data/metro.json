@@ -20,8 +20,9 @@
   },
   "viaduct": {
     "height_m": 8,
-    "deck_width_m": 16,
-    "track_spacing_m": 10.8,
+    "deck_edge_m": 1.2,
+    "track_spacing_m": 4.2,
+    "split_m": 45,
     "pillar_step_m": 28,
     "pillar_size_m": 2.2,
     "platform_length_m": 72,
@@ -44,20 +45,27 @@
     "dwell_s": 14,
     "reverse_s": 18,
     "headway_s": 110,
-    "body": "#e9edf0",
+    "body": "#eef1f3",
     "stripe": "#2f6fd6",
-    "roof": "#a9b1b8",
-    "front": "#33414f"
+    "roof": "#b4bbc1",
+    "front": "#26323d",
+    "window": "#2a3a48"
   },
   "vestibule": {
-    "wall_m": 0.6,
     "escalator_run_m": 16,
     "escalator_width_m": 6.4,
     "escalator_speed_mps": 3.2,
-    "turnstile_offset_m": 7,
     "npc_max": 12,
     "npc_spawn_s": [2, 6],
-    "npc_alight": [0, 3]
+    "npc_alight": [0, 3],
+    "street_in_s": [3, 8],
+    "street_in_radius_m": 45
+  },
+  "police": {
+    "chance": 0.7,
+    "cops_by_stars": [0, 1, 2, 3, 3, 4, 4],
+    "walk_in_s": [7, 13],
+    "max": 6
   },
   "ride": {
     "fare": 5,

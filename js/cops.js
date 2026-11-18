@@ -27,7 +27,7 @@ function copFire(p,tx,ty,S=COP,by=true,m=1){
   const base=Math.atan2(ty-p.y,tx-p.x),ca=Math.cos(base),sa=Math.sin(base);
   const mv=player.car?Math.min(1,Math.hypot(player.car.vx,player.car.vy)/4):0,a=base+(R()-.5)*2*S.spread*(1+mv);   // по едущей машине — мажут чаще
   const mz=(longGun(p.gun)?22:14)*PED_S,x0=p.x+ca*mz-sa*1.6*PED_S,y0=p.y+sa*mz+ca*1.6*PED_S;
-  const rays=pelletRays(wp,x0,y0,a,wp.falloff?wp.range:S.range+60,by);   // дробовик — веер дробин, у остальных одна пуля
+  const rays=pelletRays(wp,x0,y0,a,wp.falloff?wp.range:S.range+60,by,p.z||0);   // дробовик — веер дробин, у остальных одна пуля
   volleyFx(p,x0,y0,rays,ca,sa);
   for(const{x,y,hit,a:ra,k,obj}of rays){const q=m*k;
     if(hit==='player'){hurtPlayer(S.dmg*q,p);puff(x,y,'#9e1414',5,2.5,.35,3);shake=Math.max(shake,4);}
@@ -39,6 +39,7 @@ function copFire(p,tx,ty,S=COP,by=true,m=1){
 // стрелок жмёт на спуск: пистолет — одиночный выстрел и пауза S.rate; автомат — очередь из burst патронов
 // с паузой оружия, потом пауза S.rate×pause; кончился магазин — перезарядка. jit — разброс паузы
 function npcShoot(p,tx,ty,S,by,jit){
+  if(!levelMate(p)||metroHidden()){p.cd=.4;return;}   // игрок на другом уровне (платформа метро над головой, в поезде) — не стреляют
   const wp=WEAPONS[p.gun]||WEAPONS.pistol,N=wp.npc;
   if(!N||!N.burst){copFire(p,tx,ty,S,by,N?N.dmg:1);p.cd=Math.max(S.rate,wp.rate)*(.8+R()*jit);return;}   // одиночными (пистолет, дробовик)
   if(p.clip==null)p.clip=wp.clip;
@@ -70,13 +71,14 @@ function updCop(p,k){
         if(!calm&&stars()>=2&&player.car&&p.cd<=0){const tx=player.car.x,ty=player.car.y;   // на бегу огрызаются по уезжающей машине
           if(Math.hypot(tx-p.x,ty-p.y)<COP.range&&rayClear(p.x,p.y,tx,ty)){p.a=Math.atan2(ty-p.y,tx-p.x);npcShoot(p,tx,ty,COP,true,.8);}}}
       return;}}
+  if(metroCopRoute(p,k))return;                     // игрок в метро на другом уровне — через двери и эскалаторы (metro.js)
   const tx=player.car?player.car.x:player.x,ty=player.car?player.car.y:player.y,d=Math.hypot(tx-p.x,ty-p.y);
   // не стреляют, а идут задерживать: на одной звезде — всегда; на двух — если игрок пешком рядом и убрал оружие; с трёх — стреляют
   const arrest=stars()<2||(stars()===2&&!player.car&&player.gun==='fist'&&d<COP.range*.5);
   if(arrest){p.aim=false;   // бегом к игроку, вплотную — задержание; игрок в машине — к двери водителя, вытащить (player.js)
     if(player.car&&hasDoor(player.car))runToDoor(p,player.car,Math.max(COP.speed,2.3),k);
     else if(d>16)copStep(p,tx,ty,Math.max(COP.speed,2.3),k);else p.a=Math.atan2(ty-p.y,tx-p.x);return;}
-  const see=d<COP.range&&rayClear(p.x,p.y,tx,ty);
+  const see=d<COP.range&&levelMate(p)&&(p.z>.5||rayClear(p.x,p.y,tx,ty));   // наверху стен нет
   if(see){
     if(!p.aim){p.aim=true;p.cd=Math.max(p.cd,COP.react*.6);}         // заметил — пауза на прицеливание
     p.a=Math.atan2(ty-p.y,tx-p.x);
@@ -99,7 +101,7 @@ function fire(held){                                // held — кнопка з�
   g.clip--;player.cd=wp.rate;player.flash=.07;shake=Math.max(shake,wp.auto?1.6:wp.pellets>1?4.5:2.5);
   const a=player.a+(R()-.5)*2*wp.spread;
   const ca=Math.cos(player.a),sa=Math.sin(player.a),mz=(longGun(player.gun)?24:18)*PED_S,x0=player.x+ca*mz-sa*1.6*PED_S,y0=player.y+sa*mz+ca*1.6*PED_S;   // дуло: в правой руке
-  const rays=pelletRays(wp,x0,y0,a,wp.range,false),once=new Set();   // once — за одну цель звёзды и тревога один раз, сколько бы дробин ни попало
+  const rays=pelletRays(wp,x0,y0,a,wp.range,false,player.z||0),once=new Set();   // once — за одну цель звёзды и тревога один раз, сколько бы дробин ни попало
   volleyFx(player,x0,y0,rays,ca,sa);
   let bandit=false;
   for(const{x,y,hit,a:ra,k,obj}of rays){const dx=Math.cos(ra),dy=Math.sin(ra),first=hit&&hit!=='wall'&&!once.has(hit);if(first)once.add(hit);

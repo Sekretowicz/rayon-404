@@ -44,6 +44,8 @@ function updPed(p,k){
     if(Math.abs(p.x-ox)+Math.abs(p.y-oy)<.5){p.fx=p.x+(R()-.5)*200;p.fy=p.y+(R()-.5)*200;}
     p.step+=dt*14*FOOT;p.up=p.z>0||onFootBridge(p.x,p.y);if(p.flee<=0)p.e=-1;return;
   }
+  if(p.metroGo&&!p.chat&&metroPedGo(p,k))return;   // идёт в метро (metro.js)
+  if(p.metroCop){p.gest=0;return;}                    // коп метро после отбоя — стоит, пока не исчезнет из виду (metro.js)
   if(p.chat){updChatter(p,k);return;}
   p.gest=0;tryChat(p);
   if(p.e<0){initPedRoute(p);if(p.e<0)return;}
@@ -87,7 +89,7 @@ function hurtPlayer(d,src,quiet){
 const punchFoe=p=>p.cop||p.bandit||p.gang&&p.angry||p.fight>0;                   // у солдата в бою fight=true
 function punchAim(){
   const F=WEAPONS.fist;let best=null,bs=1e18;
-  for(const p of peds){if(p.dead||p.up||p.fare||!sameLevel(p,player))continue;
+  for(const p of peds){if(p.dead||p.fare||!levelMate(p))continue;
     const dx=p.x-player.x,dy=p.y-player.y,d=Math.hypot(dx,dy);if(d>F.assistR||d<1)continue;
     const a=Math.atan2(dy,dx),da=Math.abs(angDiff(a,player.a)),foe=punchFoe(p);
     if(!foe&&da>F.assistCone)continue;
@@ -98,7 +100,7 @@ function punch(){
   player.punch=.22;
   {const a=punchAim();if(a!=null)player.a=a;}
   const F=WEAPONS.fist,ca=Math.cos(player.a),sa=Math.sin(player.a),fx=player.x+ca*12,fy=player.y+sa*12;
-  for(const p of peds)if(!p.dead&&Math.hypot(p.x-fx,p.y-fy)<20){
+  for(const p of peds)if(!p.dead&&levelMate(p)&&Math.hypot(p.x-fx,p.y-fy)<20){
     p.hp-=F.dmg;const vx=ca*3,vy=sa*3;
     moveCircle(p,vx*4,vy*4,4.5);addWanted(.25);sfxPunch('body');
     if(p.cop)bustT=0;                                  // отбился от копа — задержание начинается заново
@@ -148,7 +150,7 @@ function updBrawler(p,k){                            // дерётся с игр
   if(state!=='play'||player.car||METRO_P||d>T.giveUp||p.fight<=0){p.fight=0;p.punch=0;p.e=-1;return;}   // отстал или остыл — идёт дальше по своим делам
   if(d>T.reach*.75){p.aim=false;copStep(p,player.x,player.y,T.speed,k);}
   p.a=Math.atan2(player.y-p.y,player.x-p.x);
-  if(d<T.reach&&p.cd<=0){p.punch=.22;p.cd=T.rate*(.8+R()*.4);hurtPlayer(T.dmg,p);sfxPunch('body');
+  if(d<T.reach&&p.cd<=0&&levelMate(p)){p.punch=.22;p.cd=T.rate*(.8+R()*.4);hurtPlayer(T.dmg,p);sfxPunch('body');
     if(!DEV.god)moveCircle(player,Math.cos(p.a)*3,Math.sin(p.a)*3,5,true);}
 }
 // ---------- РАЗГОВОРЫ (peds.json › talk) ----------

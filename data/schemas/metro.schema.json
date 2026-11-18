@@ -3,7 +3,7 @@
   "$id": "https://gorodok.local/data/schemas/metro.schema.json",
   "title": "Лёгкое метро на эстакаде (data/metro.json)",
   "type": "object",
-  "required": ["lines", "viaduct", "train", "vestibule", "ride", "sound", "lights"],
+  "required": ["lines", "viaduct", "train", "vestibule", "police", "ride", "sound", "lights"],
   "properties": {
     "$schema": { "type": "string" },
     "lines": {
@@ -42,11 +42,12 @@
     "viaduct": {
       "description": "Эстакада и станции. Ширины и длины — в метрах масштаба машин (как length_m в vehicles.json)",
       "type": "object",
-      "required": ["height_m", "deck_width_m", "track_spacing_m", "pillar_step_m", "pillar_size_m", "platform_length_m", "platform_width_m", "canopy_height_m", "crossover_length_m", "fade_alpha", "entrance_size_m", "entrance_height_m", "hut_size_m", "door_size_m"],
+      "required": ["height_m", "deck_edge_m", "track_spacing_m", "split_m", "pillar_step_m", "pillar_size_m", "platform_length_m", "platform_width_m", "canopy_height_m", "crossover_length_m", "fade_alpha", "entrance_size_m", "entrance_height_m", "hut_size_m", "door_size_m"],
       "properties": {
         "height_m": { "type": "number", "exclusiveMinimum": 0, "description": "Высота пути над землёй (для перспективы и тени)" },
-        "deck_width_m": { "type": "number", "exclusiveMinimum": 0, "description": "Ширина пролётного строения" },
-        "track_spacing_m": { "type": "number", "exclusiveMinimum": 0, "description": "Между осями двух путей" },
+        "deck_edge_m": { "type": "number", "minimum": 0, "description": "Пролёт шире пути: от наружного борта поезда до края пролёта (ширина пролёта следует за разводкой путей)" },
+        "track_spacing_m": { "type": "number", "exclusiveMinimum": 0, "description": "Между осями двух путей на перегоне (у станций пути расходятся вокруг островной платформы)" },
+        "split_m": { "type": "number", "exclusiveMinimum": 0, "description": "Длина S-кривой, на которой пути расходятся к платформе и снова сходятся" },
         "pillar_step_m": { "type": "number", "exclusiveMinimum": 0, "description": "Шаг опор, метры карты" },
         "pillar_size_m": { "type": "number", "exclusiveMinimum": 0, "description": "Толщина опоры" },
         "platform_length_m": { "type": "number", "exclusiveMinimum": 0 },
@@ -64,7 +65,7 @@
     "train": {
       "description": "Поезд: сочленённый, из нескольких секций",
       "type": "object",
-      "required": ["sections", "section_length_m", "width_m", "max_speed_kmh", "accel", "decel", "dwell_s", "reverse_s", "headway_s", "body", "stripe", "roof", "front"],
+      "required": ["sections", "section_length_m", "width_m", "max_speed_kmh", "accel", "decel", "dwell_s", "reverse_s", "headway_s", "body", "stripe", "roof", "front", "window"],
       "properties": {
         "sections": { "type": "integer", "minimum": 1, "maximum": 8 },
         "section_length_m": { "type": "number", "exclusiveMinimum": 0 },
@@ -78,23 +79,36 @@
         "body": { "$ref": "common.schema.json#/$defs/color" },
         "stripe": { "$ref": "common.schema.json#/$defs/color", "description": "Полоса вдоль борта" },
         "roof": { "$ref": "common.schema.json#/$defs/color" },
-        "front": { "$ref": "common.schema.json#/$defs/color", "description": "Лобовое стекло и маска кабины" }
+        "front": { "$ref": "common.schema.json#/$defs/color", "description": "Лобовое стекло и маска кабины" },
+        "window": { "$ref": "common.schema.json#/$defs/color", "description": "Лента окон по бортам (ночью горит светом window из lights)" }
       },
       "additionalProperties": false
     },
     "vestibule": {
-      "description": "Вестибюли станций (дома OSM building=transportation / train_station на оси): полые, с дверями, турникетами, эскалаторами до платформы и пассажирами. Метры — масштаба машин",
+      "description": "Вестибюли станций (дома OSM building=transportation / train_station на оси): внутрь не заходят — двери сразу ставят на эскалатор, который выходит из крыши в стеклянной галерее и поднимается к платформе. Пассажиры, прохожие, которые идут в метро. Метры — масштаба машин",
       "type": "object",
-      "required": ["wall_m", "escalator_run_m", "escalator_width_m", "escalator_speed_mps", "turnstile_offset_m", "npc_max", "npc_spawn_s", "npc_alight"],
+      "required": ["escalator_run_m", "escalator_width_m", "escalator_speed_mps", "npc_max", "npc_spawn_s", "npc_alight", "street_in_s", "street_in_radius_m"],
       "properties": {
-        "wall_m": { "type": "number", "exclusiveMinimum": 0, "description": "Толщина стен" },
-        "escalator_run_m": { "type": "number", "exclusiveMinimum": 0, "description": "Длина эскалатора по горизонтали (подъём — высота эстакады)" },
+        "escalator_run_m": { "type": "number", "exclusiveMinimum": 0, "description": "Длина эскалатора по горизонтали от земли до платформы (видна часть выше крыши вестибюля)" },
         "escalator_width_m": { "type": "number", "exclusiveMinimum": 0, "description": "Ширина пары эскалаторов (вверх и вниз) — уже платформы" },
         "escalator_speed_mps": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость эскалатора по горизонтали, м/с" },
-        "turnstile_offset_m": { "type": "number", "exclusiveMinimum": 0, "description": "Линия турникетов — на столько от площадки у низа эскалатора" },
-        "npc_max": { "type": "integer", "minimum": 0, "description": "Пассажиров на станцию одновременно (в вестибюле, на эскалаторе, на платформе)" },
-        "npc_spawn_s": { "$ref": "common.schema.json#/$defs/pair", "description": "Через сколько секунд [от, до] с улицы заходит следующий пассажир" },
-        "npc_alight": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "minItems": 2, "maxItems": 2, "description": "Сколько пассажиров [от, до] выходит из поезда на станции" }
+        "npc_max": { "type": "integer", "minimum": 0, "description": "Пассажиров на станцию одновременно (на эскалаторах и на платформе)" },
+        "npc_spawn_s": { "$ref": "common.schema.json#/$defs/pair", "description": "Через сколько секунд [от, до] на эскалаторе появляется ещё пассажир (кроме прохожих, которые сами зашли с улицы)" },
+        "npc_alight": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "minItems": 2, "maxItems": 2, "description": "Сколько пассажиров [от, до] выходит из поезда на станции (доехав вниз, выходят из дверей на улицу прохожими)" },
+        "street_in_s": { "$ref": "common.schema.json#/$defs/pair", "description": "Через сколько секунд [от, до] прохожий у станции решает зайти в метро" },
+        "street_in_radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Насколько близко к дверям вестибюля должен быть такой прохожий" }
+      },
+      "additionalProperties": false
+    },
+    "police": {
+      "description": "Копы в метро, пока игрок в розыске: на платформах и на эскалаторах",
+      "type": "object",
+      "required": ["chance", "cops_by_stars", "walk_in_s", "max"],
+      "properties": {
+        "chance": { "type": "number", "minimum": 0, "maximum": 1, "description": "Игрок едет в поезде: вероятность, что на следующей станции на платформе ждёт наряд" },
+        "cops_by_stars": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "minItems": 1, "description": "Сколько копов в таком наряде — по числу звёзд (0, 1, 2…; дальше — последнее)" },
+        "walk_in_s": { "$ref": "common.schema.json#/$defs/pair", "description": "Игрок на платформе или эскалаторе: через сколько секунд [от, до] по эскалатору поднимается ещё один коп" },
+        "max": { "type": "integer", "minimum": 0, "description": "Больше копов в метро одновременно не бывает" }
       },
       "additionalProperties": false
     },

@@ -16,7 +16,7 @@ function updGang(p,k){                               // злой бандит: �
   const tx=player.car?player.car.x:player.x,ty=player.car?player.car.y:player.y,d=Math.hypot(tx-p.x,ty-p.y);
   if(state!=='play'||d>G.calm){p.angry=false;p.aim=false;p.e=-1;return;}
   if(retreatStep(p,k,G,'gang',tx,ty,d))return;
-  if(d<G.range&&rayClear(p.x,p.y,tx,ty)){
+  if(d<G.range&&levelMate(p)&&rayClear(p.x,p.y,tx,ty)){   // игрок на другом уровне (платформа метро) — не стреляют, подходят
     if(!p.aim){p.aim=true;p.cd=Math.max(p.cd,G.react*.6);}
     p.a=Math.atan2(ty-p.y,tx-p.x);
     if(d>G.range*.7)copStep(p,tx,ty,.9,k);else if(d<70)copStep(p,2*p.x-tx,2*p.y-ty,1.2,k);
@@ -41,7 +41,7 @@ function retreatStep(p,k,S,by,tx,ty,d){
   p.retreat-=dt;
   if(p.retreat<=0){p.aim=false;if(p.gang&&d>S.range*.8){p.angry=false;p.e=-1;return true;}return false;}
   if(p.backT>0){p.backT-=dt;p.a=Math.atan2(ty-p.y,tx-p.x);if(p.backT<=0)p.aim=false;return true;}   // обернулся и стоит, пока стреляет
-  if(p.cd<=0&&d<S.range*.75&&rayClear(p.x,p.y,tx,ty)){p.aim=true;p.a=Math.atan2(ty-p.y,tx-p.x);npcShoot(p,tx,ty,S,by,.8);p.cd=Math.max(p.cd,S.rate*2.5);p.backT=.35;return true;}
+  if(p.cd<=0&&d<S.range*.75&&levelMate(p)&&rayClear(p.x,p.y,tx,ty)){p.aim=true;p.a=Math.atan2(ty-p.y,tx-p.x);npcShoot(p,tx,ty,S,by,.8);p.cd=Math.max(p.cd,S.rate*2.5);p.backT=.35;return true;}
   p.aim=false;copStep(p,2*p.x-tx,2*p.y-ty,M.run,k);
   return true;
 }

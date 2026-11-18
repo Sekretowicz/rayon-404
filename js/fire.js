@@ -18,7 +18,8 @@ function fireFromExplosion(c,byPl){
 }
 // человек загорелся: by — игрок ли виноват (тогда за смерть — розыск)
 function ignite(o,byPl){
-  if(o===player){if(player.swim||player.car||player.fireproof)return;if(!(player.burn>0))toast(t('toast.on_fire'),'#ff8a3a',2.4);player.burn=FIRE.burn;return;}
+  if(o===player){if(player.swim||player.car||player.fireproof||player.up)return;   // наверху (мост, платформа) огонь внизу не достаёт
+if(!(player.burn>0))toast(t('toast.on_fire'),'#ff8a3a',2.4);player.burn=FIRE.burn;return;}
   if(o.dead||o.up)return;o.burn=FIRE.burn;o.burnBy=o.burnBy||byPl;
 }
 function douse(o){if(o.burn>0){o.burn=0;puff(o.x,o.y,'#e6edf2',6,2,.8,6);}}
@@ -33,7 +34,7 @@ function updFire(){
   for(const f of flames){f.life-=dt;f.t+=dt;
     if(R()<.08*k)puff(f.x+(R()-.5)*f.r,f.y+(R()-.5)*f.r,R()<.6?'#555':'#ff7a1a',1,1.2,1.4,f.r*.7);
     for(const p of peds)if(!p.dead&&!p.up&&!(p.burn>0)&&(p.x-f.x)**2+(p.y-f.y)**2<(f.r+4)**2)ignite(p,flameBlame(f));
-    if(!player.car&&state==='play'&&!(player.burn>0)&&(player.x-f.x)**2+(player.y-f.y)**2<(f.r+4)**2)ignite(player);
+    if(!player.car&&!player.up&&state==='play'&&!(player.burn>0)&&(player.x-f.x)**2+(player.y-f.y)**2<(f.r+4)**2)ignite(player);
     for(const c of cars){if(c.dead)continue;const dx=f.x-c.x,dy=f.y-c.y,ca=Math.cos(c.a),sa=Math.sin(c.a);
       if(Math.abs(dx*ca+dy*sa)<c.spec.w/2+f.r*.5&&Math.abs(-dx*sa+dy*ca)<c.spec.h/2+f.r*.5)damageCar(c,FIRE.carDps*dt,flameBlame(f),true);}}
   flames=flames.filter(f=>f.life>0);

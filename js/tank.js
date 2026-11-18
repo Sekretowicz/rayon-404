@@ -27,7 +27,8 @@ function fireCannon(c,dist){
   if(stars()===0)addWanted(.3);                                                     // выстрел из пушки слышит весь район
   panic(c.x,c.y,600);
 }
-// взрыв снаряда (и ракеты вертолёта): люди в радиусе гибнут, машинам — урон (к краю 40%) и отброс (вертолёт в воздухе не задевает), игроку пешком — урон
+// взрыв снаряда (и ракеты вертолёта): люди в радиусе гибнут, машинам — урон (к краю 40%) и отброс (вертолёт в воздухе не задевает), игроку пешком — урон.
+// Взрыв на земле не достаёт тех, кто наверху (z > 1 м — платформа метро, world/levels.js)
 function blast(x,y,C,byPl,sfx=sfxBoom){   // sfx — звук разрыва (у ракет вертолёта свой, sfxRocketBoom)
   const r=C.radius;shake=Math.max(shake,12*clamp(1-Math.hypot(x-player.x,y-player.y)/900,.2,1));
   puff(x,y,'#ffb02e',20,8,.6,12);puff(x,y,'#ff4a1c',14,6,.5,9);puff(x,y,'#555',12,3.5,1.4,13);
@@ -36,8 +37,8 @@ function blast(x,y,C,byPl,sfx=sfxBoom){   // sfx — звук разрыва (у
   for(const c of cars){if(c.dead||heliAir(c))continue;const dd=Math.hypot(c.x-x,c.y-y)||1,d=Math.max(0,dd-carRad(c)*.5);if(d>=r)continue;
     const f=1-d/r*.6;damageCar(c,C.carDmg*f,byPl);c.vx+=(c.x-x)/dd*C.push*f/c.spec.mass;c.vy+=(c.y-y)/dd*C.push*f/c.spec.mass;
     if(byPl&&c!==player.car){if(c.police&&(c.driver==='ai'||c.copsOut)){addWanted(.4);wantedAtLeast(2);}if(c.gang)gangAlert(c.x,c.y,c.fac);}}
-  for(const p of peds)if(!p.dead&&Math.hypot(p.x-x,p.y-y)<r*1.15)killPed(p,byPl,(p.x-x)*.15,(p.y-y)*.15);
-  if(!player.car&&state==='play'){const d=Math.hypot(player.x-x,player.y-y);if(d<r*1.3)hurtPlayer(C.plDmg*(1-d/(r*1.3))+10);}
+  for(const p of peds)if(!p.dead&&!(p.z>1)&&Math.hypot(p.x-x,p.y-y)<r*1.15)killPed(p,byPl,(p.x-x)*.15,(p.y-y)*.15);
+  if(!player.car&&!(player.z>1)&&state==='play'){const d=Math.hypot(player.x-x,player.y-y);if(d<r*1.3)hurtPlayer(C.plDmg*(1-d/(r*1.3))+10);}
   objectsBlast(x,y,r*1.1,byPl);                      // фонари и прочее разрушаемое (objects.js)
   panic(x,y,500);
 }
