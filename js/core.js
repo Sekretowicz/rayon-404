@@ -1,7 +1,7 @@
 // «Район 404» — холст, размеры экрана, общие мелкие функции.
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 'use strict';
-const cv=document.getElementById('c');let ctx=cv.getContext('2d');   // let: витрина машин (dev.js) на время подставляет свой холст
+const cv=document.getElementById('c');let ctx=cv.getContext('2d',{alpha:false});   // непрозрачный холст дешевле выводится на экран; let: витрина машин (dev.js) на время подставляет свой холст
 let VW=0,VH=0,DPR=1;
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);}
 addEventListener('resize',resize);resize();

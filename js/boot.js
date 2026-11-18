@@ -1,6 +1,65 @@
 // «Район 404» — загрузчик: данные (data/*.json), языки (locales/*.xml), затем файлы игры по порядку.
 // Модуль: может ждать загрузки (await) до старта игры.
 'use strict';
+// ---------- ЗАГРУЗКА ФАЙЛОВ ----------
+// Все файлы берутся через fetch с cache:'no-cache': браузер держит копию, но каждый раз спрашивает сервер, не изменился ли файл
+// (ответ «304 — не изменился» почти бесплатный). Так после правки сразу видна новая версия, а без правки ничего не качается заново.
+const fetchText=f=>fetch(f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(f+': HTTP '+r.status);return r.text();});
+// выполнить текст как обычный скрипт (общая глобальная область); sourceURL — чтобы в консоли и отладчике было имя файла
+function runScript(src,file){const s=document.createElement('script');s.textContent=src+'\n//# sourceURL='+new URL(file,location.href).href;document.body.appendChild(s);}
+// карта (?map=имя, MAP_ID — index.html) и файлы игры (GAME_FILES ниже) качаются сразу и параллельно, а выполняются потом строго по порядку
+const MAP_SRC=window.MAP_ID&&window.MAP_ID!=='random'?fetchText('maps/'+window.MAP_ID+'.js').catch(e=>{console.warn('карта: '+e.message);return null;}):Promise.resolve(null);
+// ---------- ЗАГРУЗКА ИГРЫ ----------
+// Остальной код — обычные скрипты, которые делят глобальные переменные. Они грузятся строго по порядку:
+// каждый следующий файл может пользоваться тем, что объявили предыдущие. Новый файл — добавь сюда.
+const GAME_FILES=[
+  'core.js',
+  'world/roads.js',
+  'world/buildings.js',
+  'world/collision.js',
+  'world/levels.js',
+  'world/paths.js',
+  'data.js',
+  'state.js',
+  'vehicles.js',
+  'peds.js',
+  'weapons.js',
+  'engine.js',
+  'water.js',
+  'sink.js',
+  'tank.js',
+  'heli.js',
+  'fire.js',
+  'cops.js',
+  'player.js',
+  'spawn.js',
+  'roadblocks.js',
+  'army.js',
+  'metro.js',
+  'edge.js',
+  'missions/taxi.js',
+  'missions/patrol.js',
+  'missions/paramedic.js',
+  'missions/firefighter.js',
+  'gangs.js',
+  'population.js',
+  'input.js',
+  'update.js',
+  'render/vehicles.js',
+  'render/world.js',
+  'render/light.js',
+  'objects.js',
+  'trees.js',
+  'repaint.js',
+  'render/hud.js',
+  'ui/bigmap.js',
+  'ui/garage.js',
+  'start.js',
+  'dev.js',
+  'main.js'
+];
+const GAME_SRC=new Map(GAME_FILES.map(f=>[f,fetchText('js/'+f)]));
+for(const p of GAME_SRC.values())p.catch(()=>{});      // ошибку покажет цикл ниже, по порядку
 // ---------- ДАННЫЕ ИГРЫ: data/*.json (описание полей — data/README.md) ----------
 function dataFail(msg){const d=document.createElement('pre');d.style.cssText='position:fixed;inset:0;z-index:99;margin:0;padding:24px;background:#1a0d0d;color:#ffb3b3;font:15px/1.5 monospace;white-space:pre-wrap;overflow:auto';
   d.textContent='Ошибка в файлах данных (data):\n\n'+msg;document.body.appendChild(d);}
@@ -53,6 +112,10 @@ document.documentElement.lang=I18N.cur.id;
 for(const el of document.querySelectorAll('[data-i18n]'))el.textContent=t(el.dataset.i18n);
 for(const el of document.querySelectorAll('[data-i18n-html]'))el.innerHTML=t.html(el.dataset.i18nHtml);
 
+// ---------- КАРТА ----------
+// реальная карта (maps/имя.js выкладывает window.CITYMAP) нужна до меню и до файлов игры; нет файла — процедурный город
+{const src=await MAP_SRC;if(src)runScript(src,'maps/'+window.MAP_ID+'.js');}
+
 // ---------- МЕНЮ: ВЫБОР КАРТЫ И ЯЗЫКА ----------
 // Карты — maps/maps.json (названия — locales, группа <maps>), языки — locales/locales.xml.
 // Выбор меняет параметры адреса (?map=…&lang=…) и перезагружает страницу: карта грузится до старта игры.
@@ -76,57 +139,8 @@ pickRow('langs',t('menu.language'),I18N.list.map(L=>({icon:L.flag,name:L.selfTit
 {const flags=I18N.list.map(L=>L.flag).join('');
   if(flags){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&text='+encodeURIComponent(flags);document.head.appendChild(l);}}
 
-// ---------- ЗАГРУЗКА ИГРЫ ----------
-// Остальной код — обычные скрипты, которые делят глобальные переменные. Они грузятся строго по порядку:
-// каждый следующий файл может пользоваться тем, что объявили предыдущие. Новый файл — добавь сюда.
-const GAME_FILES=[
-  'core.js',
-  'world/roads.js',
-  'world/buildings.js',
-  'world/collision.js',
-  'world/levels.js',
-  'world/paths.js',
-  'data.js',
-  'state.js',
-  'vehicles.js',
-  'peds.js',
-  'weapons.js',
-  'engine.js',
-  'water.js',
-  'sink.js',
-  'tank.js',
-  'heli.js',
-  'fire.js',
-  'cops.js',
-  'player.js',
-  'spawn.js',
-  'roadblocks.js',
-  'army.js',
-  'metro.js',
-  'edge.js',
-  'missions/taxi.js',
-  'missions/patrol.js',
-  'missions/paramedic.js',
-  'missions/firefighter.js',
-  'gangs.js',
-  'population.js',
-  'input.js',
-  'update.js',
-  'render/vehicles.js',
-  'render/world.js',
-  'render/light.js',
-  'objects.js',
-  'trees.js',
-  'repaint.js',
-  'render/hud.js',
-  'ui/bigmap.js',
-  'ui/garage.js',
-  'start.js',
-  'dev.js',
-  'main.js'
-];
+// ---------- ЗАПУСК ИГРЫ: файлы GAME_FILES (скачаны в начале) — по порядку ----------
 Object.assign(window,{DATA,I18N,t,dataFail,pickRow});   // pickRow — строки выбора в меню (start.js, dev.js)
-const ver=Date.now();                                 // чтобы после правки файла браузер не взял старую копию
-for(const f of GAME_FILES)
-  await new Promise((ok,fail)=>{const s=document.createElement('script');s.src='js/'+f+'?v='+ver;s.onload=ok;
-    s.onerror=()=>{dataFail('Не загрузился js/'+f);fail(new Error('js/'+f));};document.body.appendChild(s);});
+for(const[f,src]of GAME_FILES.map(f=>[f,GAME_SRC.get(f)])){
+  let code;try{code=await src;}catch(e){dataFail('Не загрузился js/'+f+' ('+e.message+')');throw e;}
+  runScript(code,'js/'+f);}
