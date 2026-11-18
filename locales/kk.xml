@@ -38,6 +38,8 @@
     <s id="butovo_note">OpenStreetMap · прототип</s>
     <s id="garage_test">Тест: гараждар</s>
     <s id="garage_test_note">ғимарат кіреберістері үшін бос карта</s>
+    <s id="butovo_center">Оңтүстік Бутово — орталық</s>
+    <s id="butovo_center_note">жеке секторсыз, Чечёр өтпесінен солтүстікке қарай</s>
   </maps>
 
   <buttons>

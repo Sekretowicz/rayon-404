@@ -3,6 +3,7 @@
     { "id": "random", "icon": "🎲", "procedural": true },
     { "id": "butovo", "icon": "🏘️" },
     { "id": "garage_test", "icon": "🧪" },
-    { "id": "parking_test", "icon": "🅿️" }
+    { "id": "parking_test", "icon": "🅿️" },
+    { "id": "butovo_center", "icon": "🏙️" }
   ]
 }

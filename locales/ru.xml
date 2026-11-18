@@ -42,6 +42,8 @@
     <s id="butovo_note">OpenStreetMap · прототип</s>
     <s id="garage_test">Тест: гаражи</s>
     <s id="garage_test_note">пустая карта для въездов в здания</s>
+    <s id="butovo_center">Южное Бутово — центр</s>
+    <s id="butovo_center_note">без частного сектора, севернее Чечёрского проезда</s>
   </maps>
 
   <buttons>
