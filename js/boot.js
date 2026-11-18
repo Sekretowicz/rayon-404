@@ -37,6 +37,7 @@ const GAME_FILES=[
   'army.js',
   'metro.js',
   'edge.js',
+  'cyberdemon.js',
   'missions/taxi.js',
   'missions/patrol.js',
   'missions/paramedic.js',
@@ -67,7 +68,7 @@ function dataFail(msg){const d=document.createElement('pre');d.style.cssText='po
 const DATA=await(async()=>{
   const req={vehicles:['palettes','vehicles'],weapons:['weapons'],law:['max_stars','star_cooldown','lose_star_after_s','seen_distance','gain_div_by_stars','witness','roadkill','cops_vs_gangs','beat','cars_by_stars','foot_cap_by_stars','dispatch','default_unit','shooter','units'],
     factions:['gangs','bandits'],peds:['health','speed_scale','shirts','skins','temper','talk'],traffic:['civilian_cars','street_gangs'],pickups:['medkit','armor','ammo_box','star'],
-    fire:['fires','burning','swimming','dispatch'],daytime:['day_minutes','start_hour','ambient','lights_on_below','lights'],camera:['presets','zoom_limits','mouse_move','auto_zoom'],jobs:['paramedic','firefighter'],metro:['lines','viaduct','train','ride','sound','lights'],objects:['format','version','objects'],levels:['join_m','ramp_entry_m','edge_sight_m','ramp_speed_mps'],edge:['fade_m','max_alpha','text_at','volume','ease_s','damage_hp_s']};
+    fire:['fires','burning','swimming','dispatch'],daytime:['day_minutes','start_hour','ambient','lights_on_below','lights'],camera:['presets','zoom_limits','mouse_move','auto_zoom'],jobs:['paramedic','firefighter'],metro:['lines','viaduct','train','ride','sound','lights'],objects:['format','version','objects'],levels:['join_m','ramp_entry_m','edge_sight_m','ramp_speed_mps'],edge:['fade_m','max_alpha','text_at','volume','ease_s','damage_hp_s'],cyberdemon:['hp','radius_m','speed_mps','turn_rad_s','reward','stomp','spawn','fire','rocket']};
   const out={},err=[];
   await Promise.all(Object.keys(req).map(async n=>{
     try{const r=await fetch('data/'+n+'.json',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);out[n]=await r.json();

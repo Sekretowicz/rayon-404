@@ -591,4 +591,11 @@
     <s id="somewhere">by the metro line</s>
     <s id="convoy">📻 News: a military convoy is moving through the city — {street}</s>
   </scenes>
+
+  <cyber>
+    <s id="name">CYBERDEMON</s>
+    <s id="m">m</s>
+    <s id="arrives">A CYBERDEMON has stepped out of a portal at the edge of the map!</s>
+    <s id="killed">Cyberdemon down! +${n}</s>
+  </cyber>
 </locale>

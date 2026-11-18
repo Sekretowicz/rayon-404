@@ -34,7 +34,7 @@ function update(){
   for(const p of peds)if(p.lv&&!p.dead)levelTick(p,dt);
   player.up=!player.car&&(player.z>0||onFootBridge(player.x,player.y));
   actPress=false;player.punch=Math.max(0,player.punch-dt);
-  updWeapons();updWater();updTanks();updHelis();updFire();updSinking();updateMetro(dt);metroScenes(dt);   // metroScenes — сцены за окном метро (metroscenes.js)
+  updWeapons();updWater();updTanks();updHelis();updCyber();updFire();updSinking();updateMetro(dt);metroScenes(dt);   // metroScenes — сцены за окном метро (metroscenes.js)
 
   for(const c of cars){
     let thr=0,st=0,hb=false;

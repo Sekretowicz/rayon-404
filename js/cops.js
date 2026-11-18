@@ -138,6 +138,7 @@ function fire(held){                                // held — кнопка з�
   let bandit=false;
   for(const{x,y,hit,a:ra,k,obj}of rays){const dx=Math.cos(ra),dy=Math.sin(ra),first=hit&&hit!=='wall'&&!once.has(hit);if(first)once.add(hit);
     if(hit==='wall'){puff(x,y,'#cfc6b0',4,2.5,.3,2.5);if(obj)shootObject(obj,wp.dmg*k,ra,true);}
+    else if(hit&&hit.cyber){cyberHurt(wp.dmg*k,x,y);}   // кибердемон (cyberdemon.js)
     else if(hit&&hit.spec){damageCar(hit,wp.carDmg*k,true);puff(x,y,'#ffe08a',5,3,.2,2);if(first){if(hit.police&&(hit.driver==='ai'||hit.copsOut)){addWanted(.4);wantedAtLeast(2);}if(hit.gang)gangAlert(hit.x,hit.y,hit.fac);}}
     else if(hit){if(hit.bandit)bandit=true;hit.hp-=wp.dmg*k;puff(x,y,'#9e1414',6,2.5,.35,3.5);
       if(first){if(!hit.bandit&&!(hit.gang&&hit.angry)){addWanted(hit.cop?.6:.25);if(hit.cop)wantedAtLeast(2);}if(hit.gang)gangAlert(hit.x,hit.y,hit.fac);if(hit.soldier)soldierAlarm(hit);}

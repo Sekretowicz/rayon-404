@@ -39,6 +39,7 @@ function blast(x,y,C,byPl,sfx=sfxBoom){   // sfx — звук разрыва (у
     if(byPl&&c!==player.car){if(c.police&&(c.driver==='ai'||c.copsOut)){addWanted(.4);wantedAtLeast(2);}if(c.gang)gangAlert(c.x,c.y,c.fac);}}
   for(const p of peds)if(!p.dead&&!(p.z>1)&&Math.hypot(p.x-x,p.y-y)<r*1.15)killPed(p,byPl,(p.x-x)*.15,(p.y-y)*.15);
   if(!player.car&&!(player.z>1)&&state==='play'){const d=Math.hypot(player.x-x,player.y-y);if(d<r*1.3)hurtPlayer(C.plDmg*(1-d/(r*1.3))+10);}
+  if(!C.demon)cyberBlast(x,y,r,C.carDmg);            // кибердемон под взрывом (cyberdemon.js; его собственные ракеты его не ранят)
   objectsBlast(x,y,r*1.1,byPl);                      // фонари и прочее разрушаемое (objects.js)
   panic(x,y,500);
 }

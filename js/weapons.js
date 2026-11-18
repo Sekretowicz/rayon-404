@@ -193,11 +193,13 @@ function bulletRay(x0,y0,dx,dy,range,byCop,z=0){
   const R2=(range+60)**2,np=peds.filter(p=>!p.dead&&on(p)&&!(byCop&&(byCop==='bandit'?p.bandit:byCop==='gang'?p.gang:byCop.fac?p.gang&&(p.fac||'skull')===byCop.fac:p.cop))&&(p.x-x0)**2+(p.y-y0)**2<R2),nc=hi?[]:cars.filter(c=>(c.x-x0)**2+(c.y-y0)**2<R2);
   const pl=byCop&&!player.car&&on(player)&&!metroHidden()&&state==='play',mn=hi?metroNpcNear(x0,y0,range+60,z):[];   // mn — пассажиры метро на этой высоте
   const ob=!hi&&OBJ_HOOK.ray&&OBJ_HOOK.ray(x0,y0,dx,dy,range);   // объект-ассет на пути (фонарь): пуля в него — как в стену, плюс урон (obj)
+  const cy=!byCop&&!hi&&cyber&&!cyber.dying&&cyber.portalT<=0;   // кибердемон (cyberdemon.js): только от выстрелов игрока
   let x=x0,y=y0;
   for(let s=0;s<range;s+=4){x=x0+dx*s;y=y0+dy*s;
     if(ob&&s>=ob.s)return{x:x0+dx*ob.s,y:y0+dy*ob.s,hit:'wall',obj:ob.o};
     if(!hi&&bulletWall(x,y))return{x,y,hit:'wall'};
     if(pl&&(player.x-x)**2+(player.y-y)**2<64)return{x,y,hit:'player'};
+    if(cy&&(cyber.x-x)**2+(cyber.y-y)**2<cyber.r*cyber.r*.72)return{x,y,hit:cyber};
     for(const p of np)if((p.x-x)**2+(p.y-y)**2<64)return{x,y,hit:p};
     for(const o of mn)if((o.x-x)**2+(o.y-y)**2<64){const p=metroNpcPed(o);if(p)return{x,y,hit:p};}   // попали в пассажира — теперь он обычный человек
     for(const c of nc){const cc=Math.cos(c.a),cs=Math.sin(c.a),lx=(x-c.x)*cc+(y-c.y)*cs,ly=-(x-c.x)*cs+(y-c.y)*cc;if(Math.abs(lx)<c.spec.w/2&&Math.abs(ly)<c.spec.h/2)return{x,y,hit:c};}}

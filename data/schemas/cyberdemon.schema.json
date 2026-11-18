@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gorodok.local/data/schemas/cyberdemon.schema.json",
+  "title": "Кибердемон: появляется на краю карты, идёт к игроку и стреляет ракетами (data/cyberdemon.json, код — js/cyberdemon.js)",
+  "type": "object",
+  "required": ["hp", "radius_m", "speed_mps", "turn_rad_s", "reward", "stomp", "spawn", "fire", "rocket"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "hp": { "type": "number", "exclusiveMinimum": 0, "description": "Здоровье (пистолет снимает 40 за выстрел)" },
+    "radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Радиус туловища, м (по нему же попадания и топтание)" },
+    "speed_mps": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость шага, м/с" },
+    "turn_rad_s": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость поворота, рад/с (по нему же наводится ракетная рука)" },
+    "reward": { "type": "number", "minimum": 0, "description": "Награда за убийство, $" },
+    "stomp": {
+      "type": "object", "required": ["car_damage_s", "push"],
+      "properties": {
+        "car_damage_s": { "type": "number", "minimum": 0, "description": "Урон машине под ногами, HP в секунду (людей давит насмерть)" },
+        "push": { "type": "number", "minimum": 0, "description": "Как сильно он расталкивает машины (делится на массу), px/кадр" }
+      }, "additionalProperties": false },
+    "spawn": {
+      "type": "object", "required": ["first_s", "every_s", "min_m", "max_m", "inset_m", "portal_s"],
+      "properties": {
+        "first_s": { "type": "number", "minimum": 0, "description": "Через сколько секунд игры появится первый" },
+        "every_s": { "type": "number", "minimum": 0, "description": "Через сколько секунд после смерти (или ухода) придёт следующий" },
+        "min_m": { "type": "number", "minimum": 0, "description": "Край карты выбирается не ближе этого расстояния от игрока, м" },
+        "max_m": { "type": "number", "exclusiveMinimum": 0, "description": "…и не дальше, м (не нашёлся — берётся ближайший к игроку)" },
+        "inset_m": { "type": "number", "minimum": 0, "description": "Насколько внутрь от границы карты он выходит из портала, м" },
+        "portal_s": { "type": "number", "minimum": 0, "description": "Сколько секунд длится портал: он выходит из огня и пока не стреляет" }
+      }, "additionalProperties": false },
+    "fire": {
+      "type": "object", "required": ["range_m", "stand_m", "burst", "burst_gap_s", "reload_s", "aim_deg", "lead", "spread_deg"],
+      "properties": {
+        "range_m": { "type": "number", "exclusiveMinimum": 0, "description": "С какого расстояния начинает стрелять, м" },
+        "stand_m": { "type": "number", "minimum": 0, "description": "Ближе этого не подходит, пока видит игрока (останавливается и стреляет), м" },
+        "burst": { "type": "integer", "minimum": 1, "description": "Ракет в залпе" },
+        "burst_gap_s": { "type": "number", "minimum": 0, "description": "Пауза между ракетами залпа, с" },
+        "reload_s": { "type": "number", "minimum": 0, "description": "Пауза между залпами, с" },
+        "aim_deg": { "type": "number", "minimum": 0, "description": "Стреляет, когда рука довёрнута к цели не хуже этого, градусов" },
+        "lead": { "type": "number", "minimum": 0, "maximum": 1.5, "description": "Упреждение по движению цели: 0 — в то место, где стоишь, 1 — туда, где будешь к прилёту" },
+        "spread_deg": { "type": "number", "minimum": 0, "description": "Разброс, градусов" }
+      }, "additionalProperties": false },
+    "rocket": {
+      "type": "object", "required": ["speed_mps", "range_m", "blast_radius_m", "car_damage", "player_damage", "push"],
+      "properties": {
+        "speed_mps": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость ракеты (м/с, как у ракет вертолёта пересчитывается в px/кадр)" },
+        "range_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальность полёта, м" },
+        "blast_radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Радиус взрыва: люди в нём гибнут, м" },
+        "car_damage": { "type": "number", "minimum": 0, "description": "Урон машине в центре взрыва (к краю — 40%)" },
+        "player_damage": { "type": "number", "minimum": 0, "description": "Урон игроку пешком в центре взрыва" },
+        "push": { "type": "number", "minimum": 0, "description": "Отброс машин взрывом, px/кадр (делится на массу)" }
+      }, "additionalProperties": false }
+  },
+  "additionalProperties": false
+}
