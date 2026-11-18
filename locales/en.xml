@@ -649,8 +649,8 @@
     <s id="morning">Morning! Reach the warehouse in {n}s or the goods get seized</s>
     <s id="morning_empty">Morning. Shift over, nothing to show for it</s>
     <s id="timeout">Too late! The goods were seized</s>
-    <s id="sold">Warehouse took {c} crates: +. Shift goes on</s>
-    <s id="sold_end">Warehouse took {c} crates: +. Shift over</s>
+    <s id="sold">Warehouse took {c} crates: +${n}. Shift goes on</s>
+    <s id="sold_end">Warehouse took {c} crates: +${n}. Shift over</s>
     <s id="hint_keys">At night, press Tab in the van to start burglary. Warehouse (purple mark) buys the goods</s>
     <s id="hint_touch">At night, tap BURGLAR to start. Warehouse (purple mark) buys the goods</s>
   </burglar>
