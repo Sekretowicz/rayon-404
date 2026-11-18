@@ -52,13 +52,13 @@ if(CM){
     // тоннели пропускаем, кроме арок под домами (building_passage): по ним ходят и ездят
     const arch=p.tunnel==='building_passage',br=!!p.bridge&&p.bridge!=='no';
     if(p.tunnel&&p.tunnel!=='no'&&!arch)continue;
-    if(r.preset==='path'||r.preset==='alley'){FOOTS.push({pts,w:clamp(r.width*PXM*.6,10,UM(14)),br,arch,name:r.name||''});continue;}
+    if(r.preset==='path'||r.preset==='alley'){FOOTS.push({pts,w:clamp(r.width*PXM*.6,10,UM(14)),br,arch,name:r.name||'',rid:r.id});continue;}
     const pr=PR[r.preset];if(pr===undefined)continue;
     const hw=Math.round(clamp(r.width*PXM/2,UM(16),UM(60)));
     const yard=!!YARD_DRV&&YARD_DRV.presets.has(r.preset);
     DROADS.push({pts,hw,br,yard,sw:yard?YARD_DRV.sw:SW});
     if(NOCAR[p.service]||yard&&!YARD_DRV.traffic)continue;   // парковки, заезды, дворы рисуем, но трафик по ним не ездит
-    polys.push({pts,hw,pr,br,name:r.name||'',ow:r.direction==='forward'?1:r.direction==='backward'?-1:0,ln:r.lanes||0});
+    polys.push({pts,hw,pr,br,name:r.name||'',rid:r.id,ow:r.direction==='forward'?1:r.direction==='backward'?-1:0,ln:r.lanes||0});
   }
   // пешеходный мост над проезжей частью (пересекает дорогу без общей точки) рисуется поверх машин;
   // остальные — тротуары вдоль автомобильных мостов, мостики через ручьи — лежат на земле, под машинами
@@ -116,7 +116,7 @@ function planarize(polys){
   polys.forEach((p,pi)=>{const P=p.pts,cs=cuts[pi].sort((a,b)=>a.k-b.k);
     for(let i=0;i<cs.length-1;i++){const A=nodeOf(cs[i].n),B=nodeOf(cs[i+1].n);if(A===B)continue;
       const pts=[[out[A].x,out[A].y]];for(let v=Math.floor(cs[i].k)+1;v<cs[i+1].k;v++)pts.push(P[v]);pts.push([out[B].x,out[B].y]);
-      raw.push({a:A,b:B,pts,hw:p.hw,pr:p.pr,ow:p.ow||0,ln:p.ln||0,name:p.name||''});}});
+      raw.push({a:A,b:B,pts,hw:p.hw,pr:p.pr,ow:p.ow||0,ln:p.ln||0,name:p.name||'',rid:p.rid});}});
   return contractShort(out,raw,UM(85));
 }
 const polyLen=P=>{let L=0;for(let k=1;k<P.length;k++)L+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);return L;};

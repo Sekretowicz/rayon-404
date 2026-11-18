@@ -44,7 +44,7 @@
               "properties": {
                 "kind": { "enum": ["cordon", "gangwar", "chase", "arson", "convoy"], "description": "Вид сцены — ключ из scenes › kinds" },
                 "between": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" }, "minItems": 2, "maxItems": 2, "description": "Перегон: id двух соседних станций" },
-                "street": { "type": "string", "description": "Улица (name дороги на карте; ё = е): сцена — на ней, там, где её видно из поезда. Нет поля или улица далеко — любая улица у линии" },
+                "street": { "type": "string", "description": "Улица: name дороги на карте (ё = е) или id дороги/дорожки из карты (r_…, для безымянных — tools/mapq.py … --near) — сцена на ней, там, где её видно из поезда. Нет поля или улица далеко — любая улица у линии" },
                 "chance": { "type": "number", "minimum": 0, "maximum": 1, "description": "Вероятность сцены за проезд перегона (нет поля — 1); не выпала — как на обычном перегоне" }
               },
               "additionalProperties": false
@@ -210,7 +210,7 @@
                 "chasers": { "type": "integer", "minimum": 1, "description": "Машин погони" },
                 "gap_m": { "type": "number", "exclusiveMinimum": 0, "description": "Между машинами колонны" },
                 "behind_m": { "type": "number", "minimum": 0, "description": "Погоня появляется позади поезда за краем экрана, ещё на столько дальше — и обгоняет его" },
-                "lead_m": { "type": "number", "minimum": 0, "description": "Удирающий не уходит от поезда вперёд дальше этого (плюс полэкрана) — сбавляет до скорости поезда" }
+                "lead_m": { "type": "number", "minimum": 0, "description": "Удирающий не уходит вперёд от вагона игрока дальше этого (камера и так смотрит вперёд по ходу) — сбавляет до скорости поезда" }
               },
               "additionalProperties": false
             },

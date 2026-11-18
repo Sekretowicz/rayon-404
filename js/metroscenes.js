@@ -17,6 +17,7 @@
 const SCN=METRO.scenes;
 let SCENES=[],scenePlan=null,sceneLeg='',sceneTrN=0,sceneLeanV=0;   // sceneLeanV — сдвиг камеры вбок к сцене (metroLook), px            // идущие сцены; задуманная на этот перегон; какой перегон уже разыгран
 const sceneName=s=>String(s||'').toLowerCase().replace(/ё/g,'е');
+const sceneLabel=s=>/^r_/.test(s||'')?'':s||'';   // улица сцены для сводки: id дороги (r_…) — без имени
 function metroScenesReset(){SCENES=[];scenePlan=null;sceneLeg='';sceneLeanV=0;}
 // игрок едет в поезде (не заходит и не выходит)
 const metroRiding=()=>!!METRO_P&&METRO_P.mode==='ride'&&trains.includes(METRO_P.tr);
@@ -44,7 +45,8 @@ function footsNear(x,y,cb){
   const cx=Math.floor(x/HC),cy=Math.floor(y/HC);for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const a=FOOT_IDX.get((cx+i)+':'+(cy+j));if(a)for(const n of a)cb(footPoly(FOOTS[n]));}}
 // улицы-кандидаты: с именем nm — все его куски (дороги и дорожки); без имени — всё у оси линии в [s0, s1]
 function scenePolys(nm,s0,s1){const out=new Set();
-  if(nm){for(const e of EDGES)if(sceneName(e.name)===nm)out.add(e);for(const f of FOOTS)if(f.name&&sceneName(f.name)===nm)out.add(footPoly(f));}
+  if(nm){for(const e of EDGES)if(sceneName(e.name)===nm||e.raw&&e.raw.rid===nm)out.add(e);   // nm — имя улицы или id дороги карты (r_…)
+    for(const f of FOOTS)if(f.name&&sceneName(f.name)===nm||f.rid===nm)out.add(footPoly(f));}
   else for(let s=Math.max(0,s0);s<=Math.min(MLINE.len,s1);s+=HC*.8){const[x,y]=metroAt(s,0);forSegsNear(x,y,g=>out.add(EDGES[g.e]));footsNear(x,y,f=>out.add(f));}
   return out;}
 // обойти точки улицы e через каждые step px: cb(x, y, s по улице, ось линии q = {s, v})
@@ -192,10 +194,10 @@ function sceneTrackStep(c){const T=c.track,D=j=>Math.hypot(T[j][0]-c.x,T[j][1]-c
   if(c.ti>=T.length-1&&D(c.ti)<40){c.track=null;c.routeOk=false;}
   const turn=Math.abs(angDiff(Math.atan2(q[1]-p[1],q[0]-p[0]),Math.atan2(p[1]-c.y,p[0]-c.x)));
   return[p[0],p[1],sceneSpeed(c)*(1-.5*Math.min(1,turn/1.2))];}
-// скорость машины погони по маршруту (updAI): удирающий не уходит от поезда вперёд дальше lead_m (+ полэкрана), погоня — в пол
+// скорость машины погони по маршруту (updAI): удирающий не уходит от вагона игрока вперёд дальше lead_m, погоня — в пол
 function sceneSpeed(c){if(c.convoyV)return sceneConvoySpeed(c);
   const top=Math.min(c.spec.max*.92,6.2);if(!c.runner||!metroRiding())return top;
-  const K=SCN.kinds.chase,ahead=(c.x-player.x)*c.runX+(c.y-player.y)*c.runY,lim=Math.min(VW,VH)/2/sceneZoom()+(K?K.lead:0);
+  const K=SCN.kinds.chase,ahead=(c.x-player.x)*c.runX+(c.y-player.y)*c.runY,lim=K?K.lead:0;   // от игрока: камера и так смотрит вперёд по ходу
   return ahead>lim?Math.max(1.6,METRO_P.tr.v/60*.9):top;}
 // удирающего зажали (стоит рядом с полицией), он горит или разбит — бандиты выскакивают, полиция выходит; бой пешком
 function sceneChaseTick(sc){
@@ -256,7 +258,7 @@ function sceneChaseStage(P){const q=metroLocal(player.x,player.y),K=P.K,d=P.tr.d
   const hd=sceneHalfDiag(),back=hd+K.behind+K.chasers*(K.gap+SPECS[K.law].w)+120;
   if((q.s-P.a)*d<back)return;scenePlan=null;
   const[,,tx,ty]=metroAt(q.s,0),sA=q.s-d*back;
-  let trk=P.street&&sceneTrack(sceneName(P.street),null,sA,P.b,d),nm=P.street||'';
+  let trk=P.street&&sceneTrack(sceneName(P.street),null,sA,P.b,d),nm=sceneLabel(P.street);
   if(!trk){const sp=sceneSpot(Math.min(sA,q.s-d*hd),Math.max(sA,q.s-d*hd),null,0,0);   // своей улицы нет — любая у линии позади поезда
     if(sp){trk=sceneTrack(sp.e.name?sceneName(sp.e.name):null,sp.e,sA,P.b,d);nm=sp.e.name||'';}}
   if(trk)stageChase(trk,K,tx*d,ty*d,nm);}
