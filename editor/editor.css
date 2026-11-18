@@ -87,7 +87,8 @@ kbd { background: #2a2f3a; border: 1px solid var(--line); border-bottom-width: 2
 #canvas text { font-family: system-ui, "Segoe UI", sans-serif; text-anchor: middle; dominant-baseline: middle; }
 #canvas .rlabel { fill: #fff; font-weight: 600; opacity: .9; }
 #canvas .tlabel { font-style: italic; paint-order: stroke; stroke: rgba(255,255,255,.7); stroke-width: .25em; }
-#canvas .dlabel { font-weight: 700; text-transform: uppercase; letter-spacing: .15em; paint-order: stroke; stroke: rgba(255,255,255,.85); stroke-width: .3em; }
+#canvas .dlabel { font-weight: 600; paint-order: stroke; stroke: rgba(255,255,255,.85); stroke-width: .3em; }
+#canvas.lod-lo .rmark, #canvas.lod-lo .rarrow { display: none; }   /* разметка и стрелки при отдалении не видны — не рисуем */
 #canvas .blabel { font-weight: 700; }
 #canvas .calib { font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: .3em; }
 #canvas[data-calib] { cursor: crosshair; }

@@ -118,11 +118,11 @@ const R = (() => {
       }
     }
     return `<g fill="none" stroke-linejoin="round">${curb.join('')}${walk.join('')}${asph.join('')}</g>` +
-      `<g class="nohit" fill="none" stroke="#f4f4f0" stroke-width="0.3" stroke-opacity=".85">${mark.join('')}</g>` +
-      `<g class="nohit" fill="#f4f4f0" fill-opacity=".85">${arrows.join('')}</g>`;
+      `<g class="nohit rmark" fill="none" stroke="#f4f4f0" stroke-width="0.3" stroke-opacity=".85">${mark.join('')}</g>` +
+      `<g class="nohit rarrow" fill="#f4f4f0" fill-opacity=".85">${arrows.join('')}</g>`;
   }
 
-  function buildingsSvg(doc, z) {
+  function buildingsSvg(doc) {
     const sh = [], bd = [];
     for (const b of doc.buildings) {
       const e = effectiveBuilding(doc, b);
@@ -136,9 +136,8 @@ const R = (() => {
         c.forEach((p, i) => { const q = c[(i + 1) % c.length]; parts.push(ccw([p, q, { x: q.x + o.x, y: q.y + o.y }, { x: p.x + o.x, y: p.y + o.y }])); });
         sh.push(`<path d="${parts.map(q => pathD(q, true)).join('')}"/>`);
         const local = b.footprint.map(p => ({ x: p.x * w, y: p.y * d }));
-        const label = z > 1.3 ? `<text class="nohit blabel" x="0" y="0" transform="rotate(${f(-b.rot)})" font-size="${f(Math.max(2, Math.min(6, Math.min(w, d) * 0.3)))}" fill="${shade(e.color, -0.6)}">${e.floors}</text>` : '';
         bd.push(`<g transform="translate(${f(b.x)} ${f(b.y)}) rotate(${f(b.rot)})" data-id="${b.id}">` +
-          `<path d="${pathD(local, true)}" fill="${e.color}" stroke="${shade(e.color, -0.35)}" stroke-width="0.5" stroke-linejoin="round"/>` + label + `</g>`);
+          `<path d="${pathD(local, true)}" fill="${e.color}" stroke="${shade(e.color, -0.35)}" stroke-width="0.5" stroke-linejoin="round"/>` + `</g>`);
         continue;
       }
       const c = Geo.rect(b.x, b.y, w, d, b.rot);
@@ -153,21 +152,28 @@ const R = (() => {
           : `M0 ${f(-d / 2 + half)}V${f(d / 2 - half)}M${f(-w / 2)} ${f(-d / 2)}L0 ${f(-d / 2 + half)}L${f(w / 2)} ${f(-d / 2)}M${f(-w / 2)} ${f(d / 2)}L0 ${f(d / 2 - half)}L${f(w / 2)} ${f(d / 2)}`;
       }
       const stroke = shade(e.color, -0.35);
-      const label = z > 1.3 ? `<text class="nohit blabel" x="0" y="0" transform="rotate(${f(-b.rot)})" font-size="${f(Math.max(2, Math.min(6, Math.min(w, d) * 0.45)))}" fill="${shade(e.color, -0.6)}">${e.floors}</text>` : '';
       bd.push(`<g transform="translate(${f(b.x)} ${f(b.y)}) rotate(${f(b.rot)})" data-id="${b.id}">` +
         `<rect x="${f(-w / 2)}" y="${f(-d / 2)}" width="${f(w)}" height="${f(d)}" fill="${e.color}" stroke="${stroke}" stroke-width="0.5"/>` +
         (roof ? `<path d="${roof}" fill="none" stroke="${stroke}" stroke-width="0.4" class="nohit"/>` : '') +
         `<path d="M${f(-w / 2)} ${f(-d / 2)}H${f(w / 2)}" stroke="${shade(e.color, -0.55)}" stroke-width="0.9" class="nohit"/>` +
-        label + `</g>`);
+        `</g>`);
     }
     return `<g class="nohit" fill="rgba(45,38,30,.16)">${sh.join('')}</g><g>${bd.join('')}</g>`;
   }
 
   // Объекты-ассеты: рисунок ассета 1:1 в метрах; мелкие при отдалении — точкой-маркером, чтобы их было видно и можно было выбрать
-  function objectsSvg(doc, z) {
+  function objectsSvg(doc, z, view) {
     let s = '';
+    const seen = view && z < 0.6 ? new Set() : null;   // при сильном отдалении — один маркер на ячейку 5×5 px
     for (const o of doc.objects || []) {
+      if (view && !inRect(view, o.x - 5, o.y - 5, o.x + 5, o.y + 5)) continue;
       const a = effectiveAsset(o), r = a ? assetRadius(a) : 0.6;
+      if (view && a && r * z < 3.5 && z < 0.25) continue;   // на обзорном масштабе точки-маркеры только забивают карту
+      if (seen && a && r * z < 3.5) {
+        const key = Math.floor(o.x * z / 5) * 100003 + Math.floor(o.y * z / 5);
+        if (seen.has(key)) continue;
+        seen.add(key);
+      }
       const tr = `translate(${f(o.x)} ${f(o.y)}) rotate(${f(o.rot)})`;
       if (!a) { s += `<g transform="${tr}" data-id="${o.id}"><circle r="${f(Math.max(0.8, 4 / z))}" fill="#e0402a"/><path d="M0 ${f(-Math.max(0.8, 4 / z))}V${f(-Math.max(2.4, 12 / z))}" stroke="#e0402a" stroke-width="${f(1.2 / z)}"/></g>`; continue; }
       const small = r * z < 3.5;
@@ -178,59 +184,150 @@ const R = (() => {
     return s;
   }
 
-  function districtsSvg(doc, z, labels) {
-    let fill = '', lines = '', text = '';
+  // ---------- зависящее от экрана: видимая область, отсечение, подписи ----------
+  const inRect = (v, x0, y0, x1, y1) => !v || !(x1 < v.x0 || x0 > v.x1 || y1 < v.y0 || y0 > v.y1);
+  function bbox(pts) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const p of pts) { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; }
+    return { x0, y0, x1, y1 };
+  }
+  const shorten = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s);
+  const CHAR_W = 0.6;   // средняя ширина буквы в долях кегля
+
+  function districtsSvg(doc, z, view) {
+    let fill = '', lines = '';
     for (const d of doc.districts) {
+      if (d.points.length < 3) continue;
+      const bb = bbox(d.points);
+      if (!inRect(view, bb.x0, bb.y0, bb.x1, bb.y1)) continue;
       const s = districtSamples(d);
-      if (s.length < 3) continue;
       const p = pathD(s, true);
       fill += `<path d="${p}" fill="${d.color}" fill-opacity=".10" class="nohit"/>`;
       lines += `<path d="${p}" fill="none" stroke="${d.color}" stroke-width="${f(2 / z)}" stroke-dasharray="${f(10 / z)} ${f(5 / z)}" class="nohit"/>` +
         `<path d="${p}" fill="none" stroke="transparent" stroke-width="${f(12 / z)}" pointer-events="stroke" data-id="${d.id}"/>`;
-      if (labels) {
-        const c = Geo.centroid(s);
-        text += `<text x="${f(c.x)}" y="${f(c.y)}" font-size="${f(17 / z)}" fill="${shade(d.color, -0.25)}" class="dlabel" data-id="${d.id}">${esc(d.name)}</text>`;
-      }
     }
-    return fill + lines + text;
+    return fill + lines;
   }
 
-  function labelsSvg(doc, z, L) {
-    let s = '', defsL = '';
+  // Номера этажей — только при достаточном приближении и только в кадре
+  function floorLabelsSvg(doc, z, view) {
+    if (z <= 1.3) return '';
+    let s = '';
+    for (const b of doc.buildings) {
+      if (view && !inRect(view, b.x - 30, b.y - 30, b.x + 30, b.y + 30)) continue;
+      const e = effectiveBuilding(doc, b);
+      const k = b.footprint ? 0.3 : 0.45;
+      s += `<text class="nohit blabel" x="${f(b.x)}" y="${f(b.y)}" font-size="${f(Math.max(2, Math.min(6, Math.min(e.width, e.depth) * k)))}" fill="${shade(e.color, -0.6)}">${e.floors}</text>`;
+    }
+    return `<g class="nohit">${s}</g>`;
+  }
+
+  // Подписи районов, рельефа и дорог. Районы и рельеф: размер ≤ ~12 px, подпись
+  // должна влезать в габарит объекта, крупные идут первыми, пересекающиеся пропускаются.
+  function labelsSvg(doc, z, L, view) {
+    let defsL = '', roads = '', areas = '';
+    const placed = [];
+    const take = (cx, cy, wPx, hPx) => {
+      const w = wPx / z, h = hPx / z;
+      const x0 = cx - w / 2, y0 = cy - h / 2, x1 = cx + w / 2, y1 = cy + h / 2;
+      for (const q of placed) if (!(x1 < q[0] || x0 > q[2] || y1 < q[1] || y0 > q[3])) return false;
+      placed.push([x0, y0, x1, y1]);
+      return true;
+    };
+    // Подбор кегля: влезть в ширину габарита; слишком длинное — укоротить
+    const fit = (name, sw, sh, maxPx) => {
+      for (const n of [34, 16]) {
+        const txt = shorten(name, n);
+        const px = Math.min(maxPx, sw * 0.92 / (txt.length * CHAR_W));
+        if (px >= 7.5 && sh >= px * 1.3) return { txt, px };
+      }
+      return null;
+    };
+    const cands = [];
+    if (L.districts.visible) for (const d of doc.districts) {
+      if (!d.name || d.points.length < 3) continue;
+      const bb = bbox(d.points);
+      if (!inRect(view, bb.x0, bb.y0, bb.x1, bb.y1)) continue;
+      cands.push({ kind: 'd', o: d, bb, sw: (bb.x1 - bb.x0) * z, sh: (bb.y1 - bb.y0) * z, prio: 1 });
+    }
+    if (L.terrain.visible) for (const t of doc.terrain) {
+      if (!t.name || t.points.length < 2) continue;
+      const bb = bbox(t.points);
+      if (!inRect(view, bb.x0, bb.y0, bb.x1, bb.y1)) continue;
+      cands.push({ kind: 't', o: t, bb, sw: (bb.x1 - bb.x0) * z, sh: (bb.y1 - bb.y0) * z, prio: 0 });
+    }
+    cands.sort((a, b) => (b.prio - a.prio) || (b.sw * b.sh - a.sw * a.sh));
+    for (const c of cands) {
+      if (c.kind === 'd') {
+        const fl = fit(c.o.name, c.sw, c.sh, 13);
+        if (!fl) continue;
+        const ctr = Geo.centroid(districtSamples(c.o));
+        if (!take(ctr.x, ctr.y, fl.txt.length * CHAR_W * fl.px, fl.px * 1.3)) continue;
+        areas += `<text x="${f(ctr.x)}" y="${f(ctr.y)}" font-size="${f(fl.px / z)}" fill="${shade(c.o.color, -0.35)}" class="dlabel">${esc(fl.txt)}</text>`;
+      } else {
+        const t = c.o, k = TERRAIN_KINDS[t.kind] || {};
+        const pts = terrainSamples(t);
+        if (pts.length < 2) continue;
+        let ctr, fl;
+        if (k.shape === 'line') {
+          const len = Geo.length(pts) * z;
+          fl = fit(t.name, len * 0.8, 20, 12);
+          if (!fl) continue;
+          ctr = Geo.pointAt(pts, Geo.length(pts) / 2);
+        } else {
+          fl = fit(t.name, c.sw, c.sh, 12);
+          if (!fl) continue;
+          ctr = Geo.centroid(pts);
+        }
+        if (!take(ctr.x, ctr.y, fl.txt.length * CHAR_W * fl.px, fl.px * 1.3)) continue;
+        const water = t.kind === 'lake' || t.kind === 'river';
+        areas += `<text class="tlabel" x="${f(ctr.x)}" y="${f(ctr.y)}" font-size="${f(fl.px / z)}" fill="${water ? '#2b6a99' : '#4d6b38'}">${esc(fl.txt)}</text>`;
+      }
+    }
     if (L.roads.visible) for (const r of doc.roads) {
       if (!r.name || r.width * z < 7) continue;
+      const bb = bbox(r.points);
+      const m = r.width + 10;
+      if (!inRect(view, bb.x0 - m, bb.y0 - m, bb.x1 + m, bb.y1 + m)) continue;
       let pts = roadSamples(r);
       if (pts.length < 2) continue;
       if (pts[pts.length - 1].x < pts[0].x) pts = pts.slice().reverse();
       const id = 'lp-' + r.id;
+      const fs = Math.max(2.2, r.width * 0.42);
       defsL += `<path id="${id}" d="${pathD(pts)}"/>`;
-      s += `<text class="rlabel" font-size="${f(Math.max(2.2, r.width * 0.42))}" dy="${f(Math.max(2.2, r.width * 0.42) * 0.35)}"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(r.name)}</textPath></text>`;
+      roads += `<text class="rlabel" font-size="${f(fs)}" dy="${f(fs * 0.35)}"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(r.name)}</textPath></text>`;
     }
-    if (L.terrain.visible) for (const t of doc.terrain) {
-      if (!t.name) continue;
-      const pts = terrainSamples(t);
-      if (pts.length < 2) continue;
-      const k = TERRAIN_KINDS[t.kind] || {};
-      const c = k.shape === 'line' ? Geo.pointAt(pts, Geo.length(pts) / 2) : Geo.centroid(pts);
-      const water = t.kind === 'lake' || t.kind === 'river';
-      s += `<text class="tlabel" x="${f(c.x)}" y="${f(c.y)}" font-size="${f(12 / z)}" fill="${water ? '#2b6a99' : '#4d6b38'}">${esc(t.name)}</text>`;
-    }
-    return `<defs>${defsL}</defs><g class="nohit">${s}</g>`;
+    return `<defs>${defsL}</defs><g class="nohit">${roads}${areas}</g>`;
   }
 
-  // Вся сцена (без сетки и оверлея)
-  function scene(doc, ui, z) {
+  // Статические слои: от масштаба и положения экрана не зависят, поэтому перестраиваются только при правках.
+  // Возвращает { terrain, roads, buildings } — готовые <g> (пустая строка у скрытого слоя).
+  function staticLayers(doc, ui) {
+    const L = ui.layers;
+    return {
+      terrain: L.terrain.visible ? layerG('terrain', L.terrain, terrainSvg(doc)) : '',
+      roads: L.roads.visible ? layerG('roads', L.roads, roadsSvg(doc)) : '',
+      buildings: L.buildings.visible ? layerG('buildings', L.buildings, buildingsSvg(doc)) : '',
+    };
+  }
+
+  // Динамический слой: зависит от масштаба и видимой области view = {x0,y0,x1,y1} (мир; null — вся карта)
+  function dynamic(doc, ui, z, view) {
     const L = ui.layers;
     let s = '';
-    if (L.terrain.visible) s += layerG('terrain', L.terrain, terrainSvg(doc));
-    if (L.roads.visible) s += layerG('roads', L.roads, roadsSvg(doc));
-    if (L.buildings.visible) s += layerG('buildings', L.buildings, buildingsSvg(doc, z));
-    if (L.objects.visible) s += layerG('objects', L.objects, objectsSvg(doc, z));
-    if (L.labels.visible) s += layerG('labels', { locked: true }, labelsSvg(doc, z, L));
-    if (L.districts.visible) s += layerG('districts', L.districts, districtsSvg(doc, z, L.labels.visible));
+    if (L.objects.visible) s += layerG('objects', L.objects, objectsSvg(doc, z, view));
+    if (L.buildings.visible) s += floorLabelsSvg(doc, z, view);
+    if (L.districts.visible) s += layerG('districts', L.districts, districtsSvg(doc, z, view));
+    if (L.labels.visible) s += layerG('labels', { locked: true }, labelsSvg(doc, z, L, view));
     const M = doc.meta;
     s += `<rect x="0" y="0" width="${M.width}" height="${M.height}" fill="none" stroke="#7b8190" stroke-width="${f(1.5 / z)}" class="nohit"/>`;
     return s;
+  }
+
+  // Вся сцена целиком (экспорт в SVG)
+  function scene(doc, ui, z) {
+    const st = staticLayers(doc, ui);
+    return st.terrain + st.roads + st.buildings + dynamic(doc, ui, z, null);
   }
 
   // Оверлей: выделение, ручки, предпросмотр рисования
@@ -334,5 +431,5 @@ const R = (() => {
     return o.join('');
   }
 
-  return { defs, ground, grid, scene, overlay, roadSamples, terrainSamples, districtSamples, terrainClosed, shade, esc, pathD };
+  return { defs, ground, grid, scene, staticLayers, dynamic, overlay, roadSamples, terrainSamples, districtSamples, terrainClosed, shade, esc, pathD };
 })();

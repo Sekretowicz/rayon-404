@@ -32,7 +32,7 @@ const App = {
 
 const LAYER_OF = { road: 'roads', terrain: 'terrain', building: 'buildings', object: 'objects', district: 'districts', underlay: 'underlay' };
 const $ = s => document.querySelector(s);
-const svg = $('#canvas'), gGround = $('#gGround'), gScene = $('#gScene'), gOverlay = $('#gOverlay'), gWorld = $('#world');
+const svg = $('#canvas'), gGround = $('#gGround'), gTerrain = $('#gTerrain'), gRoads = $('#gRoads'), gBuildings = $('#gBuildings'), gDyn = $('#gDyn'), gOverlay = $('#gOverlay'), gWorld = $('#world');
 const gUnder = $('#gUnder'), gGrid = $('#gGrid');
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -206,29 +206,64 @@ function fitMapToUnderlay(u) {
 }
 
 // ---------- рендер-цикл ----------
-let rafPending = false, sceneDirty = true, lastSceneZoom = null;
+// Сцена делится на статику (рельеф, дороги, здания: от масштаба не зависят, перестраиваются только при правках,
+// и только затронутый слой) и динамику (объекты, районы, подписи: зависят от масштаба и видимой области).
+let rafPending = false, sceneDirty = true, lastSceneZoom = null, dynView = null, dynTimer = 0, dynForce = false;
+const dirtyKinds = new Set();   // 'terrain' | 'road' | 'building' — точечно перерисовать слой; sceneDirty = true — всё
+const STATIC_G = { terrain: ['terrain', () => gTerrain], road: ['roads', () => gRoads], building: ['buildings', () => gBuildings] };
+function markKind(kind) { dirtyKinds.add(kind); }
+// Запомнить, какой слой затронут перетаскиванием (динамика перерисовывается при любом изменении)
+// Здание при перетаскивании/повороте — просто сдвигаем его элемент (тень подтянется при отпускании), слой целиком не строим
+function dragKind(d, kind, ob) {
+  (d.kinds || (d.kinds = new Set())).add(kind);
+  const el = kind === 'building' && ob && gBuildings.querySelector(`[data-id="${ob.id}"]`);
+  if (el) { el.setAttribute('transform', `translate(${ob.x} ${ob.y}) rotate(${ob.rot})`); markKind('dyn'); }
+  else markKind(kind);
+}
 function requestRender() {
   if (rafPending) return;
   rafPending = true;
   requestAnimationFrame(() => {
     rafPending = false;
-    const ui = App.ui, r = svg.getBoundingClientRect();
-    gWorld.setAttribute('transform', `translate(${ui.tx} ${ui.ty}) scale(${ui.zoom})`);
-    gGrid.innerHTML = ui.layers.grid.visible ? R.grid(App.doc.meta, { zoom: ui.zoom, tx: ui.tx, ty: ui.ty, vw: r.width, vh: r.height }) : '';
+    const ui = App.ui, z = ui.zoom, r = svg.getBoundingClientRect();
+    gWorld.setAttribute('transform', `translate(${ui.tx} ${ui.ty}) scale(${z})`);
+    gGrid.innerHTML = ui.layers.grid.visible ? R.grid(App.doc.meta, { zoom: z, tx: ui.tx, ty: ui.ty, vw: r.width, vh: r.height }) : '';
+    svg.classList.toggle('lod-lo', z < 0.5);
     renderUnderlays();
-    if (sceneDirty || lastSceneZoom !== ui.zoom) {
+    // Видимая область мира; динамика строится с запасом в пол-экрана и перестраивается, когда кадр из него выходит
+    const vis = { x0: -ui.tx / z, y0: -ui.ty / z, x1: (r.width - ui.tx) / z, y1: (r.height - ui.ty) / z };
+    const dirty = sceneDirty || dirtyKinds.size > 0;
+    const inside = dynView && vis.x0 >= dynView.x0 && vis.y0 >= dynView.y0 && vis.x1 <= dynView.x1 && vis.y1 <= dynView.y1;
+    if (sceneDirty) {
       gGround.innerHTML = R.ground(App.doc, ui, null);
-      gScene.innerHTML = R.scene(App.doc, ui, ui.zoom);
-      sceneDirty = false; lastSceneZoom = ui.zoom;
+      const st = R.staticLayers(App.doc, ui);
+      gTerrain.innerHTML = st.terrain; gRoads.innerHTML = st.roads; gBuildings.innerHTML = st.buildings;
+    } else if (dirtyKinds.size) {
+      const st = R.staticLayers(App.doc, ui);
+      for (const k of dirtyKinds) { const g = STATIC_G[k]; if (g) g[1]().innerHTML = st[g[0]]; }
     }
+    const zoomOnly = !dirty && lastSceneZoom !== z && !dynForce;
+    if (zoomOnly && dynView && !dynTimer) {
+      // колесо мыши: пока крутят, слой просто масштабируется трансформом, подписи пересчитываем после паузы
+      dynTimer = setTimeout(() => { dynTimer = 0; dynForce = true; requestRender(); }, 140);
+    }
+    if (zoomOnly && dynView) { /* ждём паузу */ }
+    else if (dirty || lastSceneZoom !== z || !inside) {
+      clearTimeout(dynTimer); dynTimer = 0; dynForce = false;
+      const px = (vis.x1 - vis.x0) / 2, py = (vis.y1 - vis.y0) / 2;
+      dynView = { x0: vis.x0 - px, y0: vis.y0 - py, x1: vis.x1 + px, y1: vis.y1 + py };
+      gDyn.innerHTML = R.dynamic(App.doc, ui, z, dynView);
+      lastSceneZoom = z;
+    }
+    sceneDirty = false; dirtyKinds.clear();
     gOverlay.innerHTML = R.overlay(App);
-    $('#stZoom').textContent = Math.round(ui.zoom * 100) + '%';
+    $('#stZoom').textContent = Math.round(z * 100) + '%';
   });
 }
 
 let saveTimer = null;
-function changed() {
-  sceneDirty = true;
+function changed(kinds) {
+  if (kinds && kinds.size) kinds.forEach(markKind); else sceneDirty = true;
   requestRender();
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveLocal, 400);
@@ -530,22 +565,22 @@ svg.addEventListener('pointermove', e => {
         if (!ob) continue;
         if (o.g.points) ob.points = o.g.points.map(p => ({ ...p, x: round2(p.x + dx), y: round2(p.y + dy) }));
         else { ob.x = round2(o.g.x + dx); ob.y = round2(o.g.y + dy); }
+        dragKind(d, App.find(o.id).kind, ob);
       }
-      sceneDirty = true;
     } else if (d.type === 'node') {
       if (!d.started && !moved) return;
       if (!d.started) { pushUndo(); d.started = true; }
       const it = App.find(d.id);
       const p = snapPoint(w, { nodes: it.kind === 'road', exclude: { id: d.id, i: d.i } });
       Object.assign(it.obj.points[d.i], { x: round2(p.x), y: round2(p.y) });
-      sceneDirty = true;
+      dragKind(d, it.kind);
     } else if (d.type === 'rotate') {
       if (!d.started) { pushUndo(); d.started = true; }
       const b = App.find(d.id).obj;
       let a = Math.atan2(w.y - b.y, w.x - b.x) * 180 / Math.PI + 90;
       a = e.shiftKey ? a : Math.round(a / 15) * 15;
       b.rot = normRot(a);
-      sceneDirty = true;
+      dragKind(d, App.find(d.id).kind, b);
     } else if (d.type === 'marquee') {
       App.marquee.b = w;
     }
@@ -585,7 +620,7 @@ svg.addEventListener('pointerup', e => {
     requestRender();
     return;
   }
-  if (d.started) { changed(); renderProps(); }
+  if (d.started) { changed(d.kinds); renderProps(); }
 });
 
 svg.addEventListener('pointerleave', () => { App.ghost = null; App.snapHint = null; requestRender(); });
@@ -761,7 +796,7 @@ function cmdSvg() {
   const M = App.doc.meta;
   const ui = Object.assign({}, App.ui, { layers: Object.assign({}, App.ui.layers, { grid: { visible: false } }) });
   const s = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${M.width} ${M.height}" width="${M.width}" height="${M.height}">` +
-    `<style>text{font-family:Segoe UI,Arial,sans-serif;text-anchor:middle;dominant-baseline:middle}.rlabel{fill:#fff;font-weight:600}.tlabel{font-style:italic}.dlabel{font-weight:700;text-transform:uppercase;letter-spacing:.15em}</style>` +
+    `<style>text{font-family:Segoe UI,Arial,sans-serif;text-anchor:middle;dominant-baseline:middle}.rlabel{fill:#fff;font-weight:600}.tlabel{font-style:italic}.dlabel{font-weight:600}</style>` +
     `<defs>${R.defs}</defs>${R.ground(App.doc, ui, null)}${R.scene(App.doc, ui, 1)}</svg>`;
   download(fileBase() + '.svg', s, 'image/svg+xml');
 }
