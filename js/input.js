@@ -106,7 +106,15 @@ for(const ev of['pointerup','pointercancel','pointerleave'])bGun.addEventListene
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 const upAct=e=>{btnAct=false;bAct.classList.remove('on');};
 bAct.addEventListener('pointerup',upAct);bAct.addEventListener('pointercancel',upAct);bAct.addEventListener('pointerleave',upAct);
-document.getElementById('play').addEventListener('click',()=>{document.getElementById('menu').style.display='none';state='play';toast(t('toast.intro'),'#fff',4);});
+document.getElementById('play').addEventListener('click',()=>{document.getElementById('menu').style.display='none';state='play';toast(t('toast.intro'),'#fff',4);
+  if(isCoarse()){const el=document.documentElement,fs=el.requestFullscreen||el.webkitRequestFullscreen;   // телефон: во весь экран (на iPhone не бывает — тогда «На экран Домой»)
+    if(fs&&!document.fullscreenElement)try{const p=fs.call(el,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{});}catch(_){}}
+  keepAwake();});
+// пока идёт игра, экран телефона не гаснет (Screen Wake Lock); браузер снимает блокировку, когда вкладка скрыта, — берём заново при возврате
+let wakeLock=null;
+function keepAwake(){if(!navigator.wakeLock||wakeLock||document.hidden||state==='menu')return;
+  navigator.wakeLock.request('screen').then(l=>{wakeLock=l;l.addEventListener('release',()=>{wakeLock=null;});}).catch(()=>{});}
+document.addEventListener('visibilitychange',keepAwake);
 if(!matchMedia('(pointer:coarse)').matches)document.getElementById('btns').style.display='none';
 
 // «Защёлка»: нажал или отпустил ПКМ на ходу — зажатые клавиши ведут по-прежнему, пока не нажмёшь новую или не отпустишь все.

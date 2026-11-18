@@ -50,7 +50,7 @@
 | `missions/firefighter.js` | пожарный (Tab в пожарной): горящие машины и люди на вызове; общий для подработок `toggleJob`, `jobButton`, `jobVictimDied` |
 | `gangs.js` | «Черепа» и мафия; боевой дух (`moraleLoss`, `retreatStep` — отступление, и для бандитов патруля; `factions.json › morale`); кучка банды на тротуаре `spawnStreetGang` |
 | `population.js` | кого держать вокруг игрока, предметы, возрождение |
-| `input.js` | клавиатура, мышь, тач, кнопки, масштаб; режимы камеры (V): `camMode`, `camPreset()`, ручной `camManual()`; прицел на ПКМ: `mouseFacing()`, `walkLatch` — ходьба относительно курсора |
+| `input.js` | клавиатура, мышь, тач, кнопки, масштаб; режимы камеры (V): `camMode`, `camPreset()`, ручной `camManual()`; прицел на ПКМ: `mouseFacing()`, `walkLatch` — ходьба относительно курсора; телефон: полный экран по «Играть», экран не гаснет — `keepAwake` (Screen Wake Lock) |
 | `update.js` | игровой шаг `update()`, камера; автоприближение (`autoZoomMul`, `attackerZoom`) |
 | `render/vehicles.js` | рисование машин — шпаргалка: [`render/CARS.md`](render/CARS.md) |
 | `render/world.js` | люди, маркеры, тайлы карты, кадр `draw()` |

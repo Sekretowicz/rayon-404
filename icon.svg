@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- значок «Района 404»: жёлтая надпись с красной и чёрной тенью, как заголовок меню -->
+  <rect width="512" height="512" fill="#1b1b22"/>
+  <rect x="0" y="300" width="512" height="70" fill="#36393e"/>
+  <rect x="40" y="331" width="70" height="8" fill="#d8d8c8"/><rect x="220" y="331" width="70" height="8" fill="#d8d8c8"/><rect x="400" y="331" width="70" height="8" fill="#d8d8c8"/>
+  <g font-family="system-ui,Arial,sans-serif" font-weight="900" font-style="italic" font-size="190" text-anchor="middle">
+    <text x="272" y="272" fill="#000">404</text>
+    <text x="264" y="264" fill="#b3261e">404</text>
+    <text x="256" y="256" fill="#ffd23a">404</text>
+  </g>
+</svg>
