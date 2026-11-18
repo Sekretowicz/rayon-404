@@ -13,7 +13,7 @@ function drawHUD(){
   if(mission)edgeArrow(mission.x,mission.y,'#2ee66b');
   const gn=garageNear(player.x,player.y);if(stars()>0)edgeArrow(gn.x,gn.y,'#3d8bff');   // к ближайшей мастерской
   const tt=taxiTarget();if(tt)edgeArrow(tt.x,tt.y,'#ffd23a');
-  const jt=paraTargets().concat(ffTargets());for(const g of jt.slice(0,5))edgeArrow(g.x,g.y,g.col);
+  const jt=paraTargets().concat(ffTargets(),burgTargets());for(const g of jt.slice(0,5))edgeArrow(g.x,g.y,g.col);
   const vt=vigTargets();for(const tv of vt.slice(0,4))edgeArrow(tv.x,tv.y,'#ff3a3a');
   for(const m of STORY.marks)edgeArrow(m.x,m.y,m.col);   // цель сюжетного шага и точки запуска миссий (story.js)
   ctx.textAlign='left';ctx.font='900 26px system-ui';
@@ -47,7 +47,7 @@ function drawHUD(){
     else{const l=Math.max(0,vig.T-vig.t);s+=' · '+nBand(vig.left)+' · '+(l/60|0)+':'+String(l%60|0).padStart(2,'0');if(l<15&&(time*4|0)%2)col='#ff6b6b';}
     if(vig.retry>0&&!isPatrolCar(player.car)&&(time*4|0)%2)col='#ff6b6b';
     outlined(s,14,taxi?172:150,col,3);}
-  if(jobActive()){ctx.font='900 15px system-ui';const[s,col]=para?paraHud():ffHud();outlined(s,14,150,col,3);}
+  if(jobActive()){ctx.font='900 15px system-ui';const[s,col]=para?paraHud():burg?burgHud():ffHud();outlined(s,14,150,col,3);}
   drawClock();                                      // часы (render/light.js)
   // миникарта
   // радар: перерисовать, если игрок отъехал от центра готовой картинки
@@ -62,6 +62,7 @@ function drawHUD(){
   for(const h of HOSPITALS)dot(h.x,h.y,'#ff5a5a',2.5);   // больницы — красные точки
   for(const g of jt)dot(g.x,g.y,g.col,g.car===false?3:4,true);
   if(waypoint)dot(waypoint.x,waypoint.y,'#c45cff',4,true);
+  for(const S of DEPOTS)dot(S.apron[0],S.apron[1],'#b36bff',4,false);   // склады грабителей
   for(const S of SHOPS)dot(S.apron[0],S.apron[1],'#3d8bff',4,false);dot(gn.x,gn.y,'#3d8bff',4,true);   // все мастерские; ближайшая — и за краем
   for(const it of items)if(it.kind==='star')dot(it.x,it.y,'#fff3a0',3);   // звёзды, снимающие розыск
   for(const rb of roadblocks)if(!rb.done)dot(rb.x,rb.y,(time*4|0)%2?'#ff3a3a':'#ffd23a',4,true);   // блокпост — мигает красно-жёлтым
@@ -75,9 +76,10 @@ function drawHUD(){
     ctx.textAlign='right';ctx.font='900 20px system-ui';outlined(wp.clip>1?g.clip+' / '+g.ammo:String(g.clip+g.ammo),VW-12,y,g.clip+(wp.clip>1?0:g.ammo)===0?'#ff6b6b':'#fff',3);
     if(player.rl>0){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(mx,y+8,MM,6);ctx.fillStyle='#ffd23a';ctx.fillRect(mx+1,y+9,(MM-2)*(1-player.rl/wp.reload),4);}}
   ctx.textAlign='center';ctx.font='bold 14px system-ui';
-  const mh=metroHint(),jh=mh||paraHint()||ffHint(),hk=jh?jh:vig?(vig.retry>0?(isPatrolCar(player.car)?'patrol_wait':'patrol_return'):heliCar()?'patrol_heli':'patrol_ram'):isPatrolCar(player.car)&&!taxi?(isCoarse()?'patrol_touch':'patrol_keys'):!taxi&&isTaxiCar(player.car)?(isCoarse()?'taxi_touch':'taxi_keys'):taxi&&!(taxi.retry>0)?(taxi.stage==='ride'?'taxi_ride':'taxi_pickup'):!player.car?'find_car':mission?'deliver':'',hint=hk?t('hints.'+hk):'';
+  const mh=metroHint(),jh=mh||paraHint()||ffHint()||burgHint(),hk=jh?jh:vig?(vig.retry>0?(isPatrolCar(player.car)?'patrol_wait':'patrol_return'):heliCar()?'patrol_heli':'patrol_ram'):isPatrolCar(player.car)&&!taxi?(isCoarse()?'patrol_touch':'patrol_keys'):!taxi&&isTaxiCar(player.car)?(isCoarse()?'taxi_touch':'taxi_keys'):taxi&&!(taxi.retry>0)?(taxi.stage==='ride'?'taxi_ride':'taxi_pickup'):!player.car?'find_car':mission?'deliver':'',hint=hk?t('hints.'+hk):'';
   drawMetroHud();                                   // табло метро: следующая станция / куда поезд (metro.js)
   if(state==='play'&&(stars()===0||mh))outlined(hint,VW/2,VH-(matchMedia('(pointer:coarse)').matches?200:26),'#e6e6e6',3);
+  drawBurgHud();                                    // взлом сигнализации (missions/burglar.js)
   if(bustT>0){ctx.font='900 18px system-ui';outlined(t('hud.busting'),VW/2,120,'#7fb4ff');ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(VW/2-60,128,120,8);ctx.fillStyle='#7fb4ff';ctx.fillRect(VW/2-58,130,116*Math.min(1,bustT/(player.car?2.6:1.4)),4);}
   if(carNameT>0&&player.car){ctx.globalAlpha=clamp(carNameT*2,0,1);ctx.font='italic 900 26px system-ui';outlined(carName,VW/2,VH*.7,'#f4f4f4',4);ctx.globalAlpha=1;}
   if(toastT>0){ctx.globalAlpha=clamp(toastT*2,0,1);ctx.font='900 18px system-ui';outlined(toastMsg,VW/2,VH*.28,toastCol);ctx.globalAlpha=1;}
@@ -102,7 +104,7 @@ function updButtons(){
   {const show=!!(taxi||(isTaxiCar(player.car)&&!player.car.dead)),lt=taxi?t('buttons.stop')+String.fromCharCode(10)+t('buttons.shift'):t('buttons.taxi'),d=show?'block':'none';
     if(bTaxi.style.display!==d)bTaxi.style.display=d;if(bTaxi.textContent!==lt){bTaxi.textContent=lt;bTaxi.style.whiteSpace='pre-line';}}
   {const lt=jobButton(),d=lt?'block':'none';if(bJob.style.display!==d)bJob.style.display=d;
-    if(lt&&bJob.textContent!==lt){bJob.textContent=lt;bJob.style.whiteSpace='pre-line';bJob.style.background=para||isAmbulance(player.car)&&!ffj?'rgba(200,40,50,.65)':'rgba(220,100,20,.7)';}}
+    if(lt&&bJob.textContent!==lt){bJob.textContent=lt;bJob.style.whiteSpace='pre-line';bJob.style.background=burg||isBurgVan(player.car)&&!para&&!ffj?'rgba(120,60,180,.7)':para||isAmbulance(player.car)&&!ffj?'rgba(200,40,50,.65)':'rgba(220,100,20,.7)';}}
   {const show=!!(vig||isPatrolCar(player.car)),lt=vig?t('buttons.stop')+String.fromCharCode(10)+t('buttons.patrol'):t('buttons.patrol'),d=show?'block':'none';
     if(bVig.style.display!==d)bVig.style.display=d;if(bVig.textContent!==lt){bVig.textContent=lt;bVig.style.whiteSpace='pre-line';}}
 }

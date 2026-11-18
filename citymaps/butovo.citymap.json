@@ -213350,7 +213350,8 @@
     "addr_street": "Скобелевская улица",
     "addr_housenumber": "24",
     "osm_building": "retail",
-    "footprint_fill": 0.92
+    "footprint_fill": 0.92,
+    "shop": "convenience"
    },
    "footprint": [
     {
@@ -217368,7 +217369,8 @@
     "addr_street": "бульвар Адмирала Ушакова",
     "addr_housenumber": "7",
     "osm_building": "supermarket",
-    "footprint_fill": 1.0
+    "footprint_fill": 1.0,
+    "shop": "supermarket"
    }
   },
   {
@@ -225436,7 +225438,8 @@
     "addr_street": "Скобелевская улица",
     "addr_housenumber": "4",
     "osm_building": "retail",
-    "footprint_fill": 0.8
+    "footprint_fill": 0.8,
+    "shop": "convenience"
    },
    "footprint": [
     {
@@ -231733,7 +231736,8 @@
     "addr_street": "Скобелевская улица",
     "addr_housenumber": "1А",
     "osm_building": "retail",
-    "footprint_fill": 1.0
+    "footprint_fill": 1.0,
+    "shop": "convenience"
    }
   },
   {
@@ -232196,7 +232200,8 @@
     "addr_street": "Скобелевская улица",
     "addr_housenumber": "14",
     "osm_building": "retail",
-    "footprint_fill": 0.9
+    "footprint_fill": 0.9,
+    "shop": "convenience"
    },
    "footprint": [
     {
@@ -232921,7 +232926,8 @@
     "addr_street": "Южнобутовская улица",
     "addr_housenumber": "97",
     "osm_building": "commercial",
-    "footprint_fill": 1.0
+    "footprint_fill": 1.0,
+    "shop": "supermarket"
    }
   },
   {
@@ -233154,7 +233160,8 @@
     "addr_street": "Южнобутовская улица",
     "addr_housenumber": "55",
     "osm_building": "retail",
-    "footprint_fill": 1.0
+    "footprint_fill": 1.0,
+    "shop": "convenience"
    }
   },
   {
@@ -235766,7 +235773,8 @@
     "addr_street": "1-я Мелитопольская улица",
     "addr_housenumber": "2А",
     "osm_building": "supermarket",
-    "footprint_fill": 0.96
+    "footprint_fill": 0.96,
+    "shop": "supermarket"
    }
   },
   {
@@ -236052,7 +236060,8 @@
     "addr_street": "Южнобутовская улица",
     "addr_housenumber": "58",
     "osm_building": "retail",
-    "footprint_fill": 0.85
+    "footprint_fill": 0.85,
+    "shop": "supermarket"
    },
    "footprint": [
     {
@@ -245372,7 +245381,8 @@
     "addr_street": "Ливенская улица",
     "addr_housenumber": "11",
     "osm_building": "retail",
-    "footprint_fill": 0.98
+    "footprint_fill": 0.98,
+    "shop": "convenience"
    }
   },
   {
@@ -247539,8 +247549,11 @@
     "osm": "way/90867544",
     "addr_street": "улица Академика Семёнова",
     "addr_housenumber": "19",
-    "footprint_fill": 1.0
-   }
+    "footprint_fill": 1.0,
+    "garages": "repaint,burglar",
+    "garage_door": "east"
+   },
+   "name": "Гаражи: мастерская и склад"
   },
   {
    "id": "b_90898912",
@@ -250302,7 +250315,8 @@
     "addr_street": "Синельниковская улица",
     "addr_housenumber": "49",
     "osm_building": "retail",
-    "footprint_fill": 1.0
+    "footprint_fill": 1.0,
+    "shop": "convenience"
    }
   },
   {
@@ -263798,7 +263812,8 @@
     "addr_street": "улица Горчакова",
     "addr_housenumber": "11",
     "osm_building": "retail",
-    "footprint_fill": 1.0
+    "footprint_fill": 1.0,
+    "shop": "convenience"
    }
   },
   {
@@ -272261,7 +272276,8 @@
     "addr_street": "Синельниковская улица",
     "addr_housenumber": "45А",
     "osm_building": "retail",
-    "footprint_fill": 1.0
+    "footprint_fill": 1.0,
+    "shop": "convenience"
    }
   },
   {
@@ -282748,7 +282764,8 @@
     "addr_street": "улица Адмирала Руднева",
     "addr_housenumber": "2",
     "osm_building": "retail",
-    "footprint_fill": 0.98
+    "footprint_fill": 0.98,
+    "shop": "convenience"
    }
   },
   {
@@ -283559,7 +283576,8 @@
     "addr_street": "Джанкойская улица",
     "addr_housenumber": "1 с4",
     "osm_building": "retail",
-    "footprint_fill": 0.85
+    "footprint_fill": 0.85,
+    "shop": "convenience"
    },
    "footprint": [
     {
@@ -292746,7 +292764,8 @@
     "addr_street": "улица Академика Понтрягина",
     "addr_housenumber": "14",
     "osm_building": "retail",
-    "footprint_fill": 1.0
+    "footprint_fill": 1.0,
+    "shop": "supermarket"
    }
   },
   {
@@ -299451,7 +299470,8 @@
     "addr_street": "улица Горчакова",
     "addr_housenumber": "21",
     "osm_building": "retail",
-    "footprint_fill": 1.0
+    "footprint_fill": 1.0,
+    "shop": "convenience"
    }
   },
   {

@@ -103,6 +103,16 @@ const FFJ=(()=>{const F=DATA.jobs.firefighter,w='jobs.json › firefighter',m=DA
   nums(o,['spread','start','perM','perT','victimsL','movingL','moving','back','perkL'],w);
   dcheck(SPECS[o.vehicle]&&SPECS[o.vehicle].water,w+' › vehicle: нужна машина с water_cannon');
   for(const id of o.types)dcheck(SPECS[id],w+' › burning_cars: нет машины «'+id+'»');return o;})();
+// грабитель (missions/burglar.js): расстояния по карте — в метрах карты (PXM), у людей и фургона — как размеры машин (DATA_PXM)
+const BURG=(()=>{const B=DATA.jobs.burglar,w='jobs.json › burglar',m=DATA_PXM;
+  const o={vehicle:B.vehicle,night:B.night_hours||[22,6],morning:B.morning_hour,sellT:B.sell_time_s,tags:B.shop_tags||[],pool:B.target_pool,dist:(B.target_distance_m||[0,1e9]).map(x=>x*PXM),
+    crates:B.crates_per_store||[1,1],off:B.entrance_offset_m*m,alarmR:B.alarm_radius_m*m,alarmT:B.alarm_time_s,hits:B.alarm_hits,maxMiss:B.alarm_max_misses,zone:B.alarm_zone,
+    speed:B.alarm_speed,failStars:B.alarm_fail_stars,carry:B.carry_speed,pickR:B.pickup_radius_m*m,loadR:B.load_radius_m*m,seenStars:B.cop_sight_stars,
+    price:B.crate_price,bonus:B.store_bonus,back:B.return_time_s,away:B.away_distance_m*m};
+  nums(o,['morning','sellT','pool','off','alarmR','alarmT','hits','maxMiss','zone','speed','failStars','carry','pickR','loadR','seenStars','price','bonus','back','away'],w);
+  dcheck(SPECS[o.vehicle],w+' › vehicle: нет машины «'+o.vehicle+'»');return o;})();
+// сейчас ночь для начала смены (night_hours: [с, до), через полночь, если с > до)
+const burgNight=()=>{const[a,b]=BURG.night,h=CLOCK.h;return a<=b?h>=a&&h<b:h>=a||h<b;};
 // день и ночь (data/daytime.json): метры → px, градусы → радианы, цвета → [r,g,b]; ambient — по возрастанию часа
 const DAYTIME=(()=>{const D=DATA.daytime,w='daytime.json',L=D.lights||{},rgb=(h,k)=>{dcheck(typeof h==='string'&&HEX.test(h),w+' › '+k+': нужен цвет #rrggbb');
     const n=parseInt(String(h).slice(1),16)||0;return[n>>16&255,n>>8&255,n&255];};

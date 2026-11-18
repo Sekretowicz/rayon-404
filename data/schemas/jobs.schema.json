@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://gorodok.local/data/schemas/jobs.schema.json",
-  "title": "Подработки: парамедик и пожарный (data/jobs.json)",
+  "title": "Подработки: парамедик, пожарный, грабитель (data/jobs.json)",
   "type": "object",
-  "required": ["level_reward_step", "paramedic", "firefighter"],
+  "required": ["level_reward_step", "paramedic", "firefighter", "burglar"],
   "properties": {
     "$schema": { "type": "string" },
     "level_reward_step": { "type": "integer", "minimum": 0, "description": "Награда за уровень L у парамедика, пожарного и патруля (как в GTA): step × L × (L+1) / 2 — при 50: 50, 150, 300, 500, 750, 1050…" },
@@ -48,10 +48,44 @@
         "perk_level": { "type": "integer", "minimum": 1, "description": "После этого уровня — награда: игрок не горит в огне" }
       },
       "additionalProperties": false
+    },
+    "burglar": {
+      "type": "object", "description": "Грабитель (по Burglary из GTA SA): склад — дом карты с props.service=burglar (гараж с заездом, как автомастерская); ночью заехал на фургоне — смена. Цели — продуктовые магазины (props.shop), взломать сигнализацию, вынести ящики в фургон, утром — на склад продать",
+      "required": ["vehicle", "night_hours", "morning_hour", "sell_time_s", "shop_tags", "target_pool", "target_distance_m", "crates_per_store", "entrance_offset_m",
+                   "alarm_radius_m", "alarm_time_s", "alarm_hits", "alarm_max_misses", "alarm_zone", "alarm_speed", "alarm_fail_stars", "carry_speed",
+                   "pickup_radius_m", "load_radius_m", "cop_sight_stars", "crate_price", "store_bonus", "return_time_s", "away_distance_m"],
+      "properties": {
+        "vehicle": { "type": "string", "description": "Фургон грабителей (vehicles.json): без него смена не начнётся" },
+        "night_hours": { "$ref": "#/$defs/hours", "description": "Когда можно начать смену, игровые часы [с, до): [22, 6] — с 22:00 до 06:00 (через полночь)" },
+        "morning_hour": { "type": "number", "minimum": 0, "exclusiveMaximum": 24, "description": "Наступило утро: новых магазинов нет, надо ехать на склад (таймер sell_time_s)" },
+        "sell_time_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько реальных секунд после наступления утра есть, чтобы заехать на склад; не успел — товар конфискован" },
+        "shop_tags": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Какие props.shop (или osm_building) у дома карты делают его целью" },
+        "target_pool": { "type": "integer", "minimum": 1, "description": "Следующий магазин — случайный из стольких ближайших (ещё не обчищенных)" },
+        "target_distance_m": { "$ref": "#/$defs/range", "description": "Дальность магазина от игрока, м [от, до]; ближе/дальше берётся, только если подходящих нет" },
+        "crates_per_store": { "$ref": "#/$defs/range", "description": "Сколько ящиков у входа магазина [от, до]" },
+        "entrance_offset_m": { "type": "number", "minimum": 0, "description": "Насколько ящики вынесены от стены наружу, м" },
+        "alarm_radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Подойди пешком к входу ближе — начнётся взлом сигнализации, м" },
+        "alarm_time_s": { "type": "number", "exclusiveMinimum": 0, "description": "Время на взлом, с" },
+        "alarm_hits": { "type": "integer", "minimum": 1, "description": "Сколько раз надо попасть в зелёную зону шкалы" },
+        "alarm_max_misses": { "type": "integer", "minimum": 1, "description": "Сколько промахов — и сигнализация срабатывает" },
+        "alarm_zone": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Ширина зелёной зоны, доля шкалы" },
+        "alarm_speed": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость бегунка, шкал в секунду" },
+        "alarm_fail_stars": { "type": "integer", "minimum": 1, "maximum": 6, "description": "Провал взлома: розыск не ниже стольких звёзд (пока не снят — смена стоит)" },
+        "carry_speed": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Скорость с ящиком в руках, доля от обычной (без бега, стрельбы и посадки в машину)" },
+        "pickup_radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Как близко к ящику подойти, чтобы взять его, м" },
+        "load_radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Как близко к задним дверям фургона подойти, чтобы погрузить ящик, м" },
+        "cop_sight_stars": { "type": "integer", "minimum": 1, "maximum": 6, "description": "Силовики увидели игрока с ящиком: розыск не ниже стольких звёзд" },
+        "crate_price": { "type": "integer", "minimum": 0, "description": "Цена одного ящика на складе, $" },
+        "store_bonus": { "type": "integer", "minimum": 0, "description": "Надбавка за каждый полностью вынесенный магазин, $" },
+        "return_time_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд можно быть вдали от фургона (или в чужой машине) без ящика в руках, прежде чем смена сорвётся" },
+        "away_distance_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальше стольких метров от фургона — «вдали» (отсчёт return_time_s)" }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false,
   "$defs": {
+    "hours": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 24 }, "minItems": 2, "maxItems": 2 },
     "range": { "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 2, "maxItems": 2 }
   }
 }

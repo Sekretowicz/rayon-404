@@ -117,7 +117,9 @@ function drawBigMap(){
   if(mission)bmPin(mission.x,mission.y,'#2ee66b',t('map.deliver'));
   {const tv=taxiTarget();if(tv)bmPin(tv.x,tv.y,'#ffd23a',tv.pin);}
   for(const v of vigTargets())if(v.car)bmPin(v.x,v.y,'#ff3a3a',t('map.bandits'));
+  for(const S of DEPOTS)bmPin(S.apron[0],S.apron[1],'#b36bff',t('burglar.depot_pin'));
   for(const g of paraTargets())if(!g.hosp)bmPin(g.x,g.y,g.col,g.pin);
+  for(const g of burgTargets())if(!g.depot)bmPin(g.x,g.y,g.col,g.pin);
   {const f=ffTargets().find(g=>g.car);if(f)bmPin(f.x,f.y,f.col,f.pin);}
   if(waypoint)bmPin(waypoint.x,waypoint.y,'#c45cff',t('map.waypoint'));
   for(const rb of roadblocks)if(!rb.done){ctx.fillStyle=(time*4|0)%2?'#ff3a3a':'#ffd23a';ctx.fillRect(ox+rb.x*z-5,oy+rb.y*z-5,10,10);}

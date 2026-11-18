@@ -39,7 +39,7 @@ Top-down игра в духе GTA. Без сборки и зависимосте
 | ИИ силовиков / выезд отряда | `js/cops.js`, `js/roadblocks.js`, `js/army.js`; `data/law.json › dispatch` |
 | банда (и её боевой дух, кучки на тротуаре) | `js/gangs.js`; числа — `data/factions.json › morale`, `street_group` |
 | нрав прохожих (убежать / дать сдачи), разговоры и жесты | `js/peds.js`, руки — `drawPedArms` в `js/render/world.js`; числа — `data/peds.json › temper`, `talk` |
-| миссии такси / патруля / парамедика / пожарного | `js/missions/*.js`; числа подработок — `data/jobs.json`; больницы — `HOSPITALS` в `js/state.js` |
+| миссии такси / патруля / парамедика / пожарного / грабителя | `js/missions/*.js` (грабитель: склад — `props.service=burglar` на доме карты, магазины — `props.shop`); числа подработок — `data/jobs.json`; больницы — `HOSPITALS` в `js/state.js` |
 | объект на карте (фонарь, столбик…): вид, твёрдость, разрушаемость, свет | ассет — `data/objects.json` (формат — `data/README.md`, «Объекты-ассеты»), код не нужен; расставить — редактор (инструмент «Объект»), `python tools/objects.py along …` или правилом в `objects.json › scatter` + `objects.py scatter butovo`; поведение всех объектов — `js/objects.js` |
 | метро: трасса, станции, поезда, вестибюли | `data/metro.json` (ось и станции в метрах карты; вестибюли — дома OSM `transportation`/`train_station` на оси), рисование, расписание, эскалаторы, пассажиры — `js/metro.js` |
 | сцены за окном метро (кордон, погоня, разборка, поджог, военная колонна на перегоне) | заданные и числа — `data/metro.json › lines › scenes`, `scenes`; код — `js/metroscenes.js` |

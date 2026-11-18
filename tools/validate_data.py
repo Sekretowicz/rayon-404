@@ -69,6 +69,9 @@ def cross_refs(d):
         err.append(f"jobs.json › firefighter › vehicle: нет машины «{ff.get('vehicle')}»")
     elif "water_cannon" not in veh[ff["vehicle"]]:
         err.append(f"jobs.json › firefighter › vehicle: у «{ff['vehicle']}» нет water_cannon")
+    bg = jobs.get("burglar", {})
+    if bg.get("vehicle") not in veh:
+        err.append(f"jobs.json › burglar › vehicle: нет машины «{bg.get('vehicle')}»")
     for vid in ff.get("burning_cars", []):
         if vid not in veh:
             err.append(f"jobs.json › firefighter › burning_cars: нет машины «{vid}»")

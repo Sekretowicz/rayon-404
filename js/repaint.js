@@ -69,7 +69,7 @@ function shopGantryU(S){const back=-S.U+S.wt+6;
 // ---------- рисование ----------
 // пол, подъезд и оборудование на полу — до машин
 function drawShopFloor(L,Rr,Tp,B){
-  for(const S of SHOPS){const b=S.b;if(b.cx+b.rad>L-300&&b.cx-b.rad<Rr+300&&b.cy+b.rad>Tp-300&&b.cy-b.rad<B+300)drawOneShopFloor(S);}}
+  for(const S of SHOPS.concat(DEPOTS)){const b=S.b;if(b.cx+b.rad>L-300&&b.cx-b.rad<Rr+300&&b.cy+b.rad>Tp-300&&b.cy-b.rad<B+300)drawOneShopFloor(S);}}
 function drawOneShopFloor(S){
   const F=S,b=S.b,{U,V}=S,wt=S.wt,iu=U-wt,iv=V-wt,h=S.half;
   // асфальт от ворот до дороги
@@ -88,6 +88,7 @@ function drawOneShopFloor(S){
   ctx.strokeStyle='rgba(0,0,0,.09)';ctx.lineWidth=1;ctx.beginPath();
   for(let u=-iu+18;u<iu;u+=18){ctx.moveTo(u,-iv);ctx.lineTo(u,iv);}for(let v=-iv+18;v<iv;v+=18){ctx.moveTo(-iu,v);ctx.lineTo(iu,v);}ctx.stroke();
   ctx.fillStyle='rgba(30,25,20,.22)';for(const[pu,pv,r]of[[-.5,-.55,7],[.35,.6,9],[-.1,.7,5],[.55,-.4,6]]){ctx.beginPath();ctx.ellipse(pu*iu,pv*iv,r,r*.7,pu*3,0,7);ctx.fill();}
+  if(S.depot){drawDepotProps(S);ctx.restore();return;}   // склад грабителей: свои ящики и разметка (missions/burglar.js)
   // окрасочный пост: решётка в полу и разметка; без работы — мигает синим «вставай сюда»
   const bu=F.bayU,bl=Math.min(iu*.75,40),bw=Math.min(iv*.8,24);
   ctx.fillStyle='#55585c';ctx.fillRect(bu-bl,-bw,2*bl,2*bw);
@@ -109,20 +110,20 @@ function drawOneShopFloor(S){
 }
 // стены, балка, лампы, крыша, ворота, вывеска — вместо обычного дома, поверх машин
 function drawShopShell(b){
-  const S=b.shop,F=S,{U,V}=S,wt=S.wt,h=S.half,kk=.075*b.hgt,ox=(b.cx-cam.x)*kk,oy=(b.cy-cam.y)*kk,ra=S.roofA;
+  const S=b.shop,F=S,{U,V}=S,wt=S.wt,h=S.half,kk=.075*b.hgt,P=b.par||b,ox=(P.cx-cam.x)*kk,oy=(P.cy-cam.y)*kk,ra=S.roofA;   // карман двигается вместе с крышей своего дома (P)
   // наружные стены и внутренние грани — полосы от низа до верха
   const strip=(P,col)=>{ctx.fillStyle=col;ctx.beginPath();
     for(let i=0;i+1<P.length;i++){let a=F.w(...P[i]),c2=F.w(...P[i+1]);if((c2[0]-a[0])*oy-(c2[1]-a[1])*ox<0){const q=a;a=c2;c2=q;}
       ctx.moveTo(a[0],a[1]);ctx.lineTo(c2[0],c2[1]);ctx.lineTo(c2[0]+ox,c2[1]+oy);ctx.lineTo(a[0]+ox,a[1]+oy);ctx.closePath();}
     ctx.fill('nonzero');};
-  strip([[U,h],[U,V],[-U,V],[-U,-V],[U,-V],[U,-h]],b.side);
+  if(!b.pocket)strip([[U,h],[U,V],[-U,V],[-U,-V],[U,-V],[U,-h]],b.side);   // у кармана наружные стены рисует дом
   if(ra<1){ctx.globalAlpha=1-ra;strip([[U-wt,h],[U-wt,V-wt],[-U+wt,V-wt],[-U+wt,-V+wt],[U-wt,-V+wt],[U-wt,-h]],shade(b.c,-.25));ctx.globalAlpha=1;}
   // ворота: рулонная штора опускается, пока идёт покраска
   if(S.gate>0){ctx.globalAlpha=S.gate;strip([[U,-h],[U,h]],'#8a9097');ctx.globalAlpha=1;}
   ctx.save();ctx.translate(b.cx+ox,b.cy+oy);ctx.rotate(F.rot);
   if(S.gate>0){ctx.globalAlpha=S.gate;ctx.fillStyle='#9aa1a8';ctx.fillRect(U-wt,-h,wt,2*h);ctx.strokeStyle='#6c7279';ctx.lineWidth=1;ctx.beginPath();for(let u=U-wt+2;u<U;u+=3){ctx.moveTo(u,-h);ctx.lineTo(u,h);}ctx.stroke();ctx.globalAlpha=1;}
   // под крышей: балка с распылителями и лампы (видны, когда крыша прозрачна)
-  if(ra<1){ctx.globalAlpha=1-ra;const gu=shopGantryU(S),iv=V-wt;
+  if(ra<1&&!S.depot){ctx.globalAlpha=1-ra;const gu=shopGantryU(S),iv=V-wt;
     ctx.fillStyle='#5b6068';ctx.fillRect(-U+wt,-iv,2*(U-wt),3);ctx.fillRect(-U+wt,iv-3,2*(U-wt),3);   // рельсы
     ctx.fillStyle='#e8b923';ctx.fillRect(gu-3,-iv,6,2*iv);ctx.fillStyle='#2a2d31';ctx.fillRect(gu-3,-iv,6,3);ctx.fillRect(gu-3,iv-3,6,3);
     const job=S.job;for(const v of[-.6,0,.6]){const vv=v*Math.min(iv,(job?job.c.spec.h:20)*1.4);ctx.fillStyle='#2a2d31';ctx.beginPath();ctx.arc(gu,vv,3.2,0,7);ctx.fill();
@@ -130,16 +131,17 @@ function drawShopShell(b){
     for(const lu of[-.55,.45])for(const lv of[-.5,.5]){ctx.fillStyle='#fff6d6';ctx.fillRect(lu*U-7,lv*iv-2,14,4);ctx.fillStyle='rgba(255,246,214,.15)';ctx.fillRect(lu*U-14,lv*iv-7,28,14);}
     ctx.globalAlpha=1;}
   // крыша (тает, когда игрок внутри): профнастил, световой фонарь, надпись
-  if(ra>0){ctx.globalAlpha=ra;ctx.fillStyle=b.roof;ctx.fillRect(-U,-V,2*U,2*V);
+  if(ra>0&&b.pocket){ctx.globalAlpha=ra;ctx.fillStyle=b.roof;ctx.fillRect(-U-.7,-V-.7,2*U+1.4,2*V+1.4);ctx.globalAlpha=1;}   // окно в крыше дома: тот же цвет, тает, пока игрок внутри
+  else if(ra>0){ctx.globalAlpha=ra;ctx.fillStyle=b.roof;ctx.fillRect(-U,-V,2*U,2*V);
     ctx.strokeStyle='rgba(0,0,0,.12)';ctx.lineWidth=1.5;ctx.beginPath();for(let u=-U+5;u<U;u+=6){ctx.moveTo(u,-V);ctx.lineTo(u,V);}ctx.stroke();
     ctx.fillStyle='rgba(170,200,220,.55)';ctx.fillRect(-U*.5,-V*.18,U*.6,V*.36);
-    ctx.globalAlpha=clamp((ra-.5)/.5,0,1);textAlong(S.rot,t('hud.shop_sign'),0,V*.55,Math.min(14,V*.22),'#ffffff','rgba(0,0,0,.5)');   // надпись гаснет раньше крыши
+    {ctx.globalAlpha=clamp((ra-.5)/.5,0,1);textAlong(S.rot,(S.depot?t('burglar.depot_sign'):t('hud.shop_sign')),0,V*.55,Math.min(14,V*.22),'#ffffff','rgba(0,0,0,.5)');}   // надпись гаснет раньше крыши (в кармане-гараже её нет — тесно)
     ctx.globalAlpha=1;}
   // верх стен — всегда; ворота — проём
-  ctx.fillStyle=b.edge;ctx.fillRect(-U,-V,wt,2*V);ctx.fillRect(-U,-V,2*U,wt);ctx.fillRect(-U,V-wt,2*U,wt);ctx.fillRect(U-wt,-V,wt,V-h);ctx.fillRect(U-wt,h,wt,V-h);
+  if(!b.pocket){ctx.fillStyle=b.edge;ctx.fillRect(-U,-V,wt,2*V);ctx.fillRect(-U,-V,2*U,wt);ctx.fillRect(-U,V-wt,2*U,wt);ctx.fillRect(U-wt,-V,wt,V-h);ctx.fillRect(U-wt,h,wt,V-h);}   // верх стен (у кармана — крыша дома)
   // вывеска над воротами (снаружи, чтобы не закрывать штору)
   ctx.fillStyle='#1d4fa8';ctx.fillRect(U+1,-h-6,12,2*h+12);ctx.fillStyle='#e8b923';ctx.fillRect(U+11,-h-6,2,2*h+12);   // на фасаде, над въездом
-  ctx.translate(U+6,0);textAlong(S.rot,t('hud.shop_sign'),0,0,8,'#ffffff',null,2*h);
+  ctx.translate(U+6,0);textAlong(S.rot,(S.depot?t('burglar.depot_sign'):t('hud.shop_sign')),0,0,8,'#ffffff',null,2*h);
   ctx.restore();
 }
 // надпись вдоль оси v (в осях «от ворот», rot — их поворот), всегда читается не вверх ногами
@@ -150,5 +152,24 @@ function textAlong(rot,str,u,v,size,col,stroke,maxW){
   if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.strokeText(str,0,0);}ctx.fillStyle=col;ctx.fillText(str,0,0);ctx.restore();}
 // ночью: лампа над воротами и свет внутри
 LIGHT_SOURCES.push(()=>{const L=DAYTIME.garage;if(!L)return;
-  for(const S of SHOPS){const p=S.w(S.U+6,0);addLight(p[0],p[1],L.r,L.col,.9);
+  for(const S of SHOPS.concat(DEPOTS)){const p=S.w(S.U+6,0);addLight(p[0],p[1],L.r,L.col,.9);
     if(S.roofA<.98)for(const lu of[-.55,.45]){const q=S.w(lu*S.U,0);addLight(q[0],q[1],L.r*1.2,L.col,1-S.roofA);}}});
+// дом с гаражами-карманами (props.garages): стены и крыша — как у обычного дома, но у ворот карманов в стене проём, а в крыше «окно»,
+// которое закрывает крыша самого кармана (цвет тот же; тает, когда игрок внутри)
+function drawPocketBuilding(b){
+  const k=b.pk,kk=.075*b.hgt,ox=(b.cx-cam.x)*kk,oy=(b.cy-cam.y)*kk,ca=Math.cos(b.a),sa=Math.sin(b.a),{nx,ny,tx,ty,L,Dn}=k;
+  const wp=(s,d)=>{const u=s*tx+d*nx,v=s*ty+d*ny;return[b.cx+ca*u-sa*v,b.cy+sa*u+ca*v];};
+  const segs=[[[-L/2,-Dn/2],[L/2,-Dn/2]],[[L/2,-Dn/2],[L/2,Dn/2]],[[-L/2,Dn/2],[-L/2,-Dn/2]]];
+  let s0=-L/2;for(const q of k.list.slice().sort((a,c)=>a.s-c.s)){const h=q.shop?q.shop.half:0;segs.push([[s0,Dn/2],[q.s-h,Dn/2]]);s0=q.s+h;}
+  segs.push([[s0,Dn/2],[L/2,Dn/2]]);
+  ctx.fillStyle=b.side;ctx.beginPath();
+  for(const[A,C]of segs){let a=wp(...A),c2=wp(...C);if((c2[0]-a[0])*oy-(c2[1]-a[1])*ox<0){const q=a;a=c2;c2=q;}
+    ctx.moveTo(a[0],a[1]);ctx.lineTo(c2[0],c2[1]);ctx.lineTo(c2[0]+ox,c2[1]+oy);ctx.lineTo(a[0]+ox,a[1]+oy);ctx.closePath();}
+  ctx.fill('nonzero');
+  ctx.save();ctx.translate(b.cx+ox,b.cy+oy);ctx.rotate(b.a);
+  const holes=q=>{const dx=q.cx-b.cx,dy=q.cy-b.cy,u=dx*ca+dy*sa,v=-dx*sa+dy*ca;return[u-q.hw,v-q.hh,2*q.hw,2*q.hh];};
+  const rim=(x,y,w,h)=>{ctx.beginPath();ctx.rect(x,y,w,h);for(const q of k.list){const r=holes(q);ctx.rect(r[0],r[1],r[2],r[3]);}ctx.fill('evenodd');};
+  ctx.fillStyle=b.edge;rim(-k.fhw,-k.fhh,k.fhw*2,k.fhh*2);
+  ctx.fillStyle=b.roof;rim(-k.fhw+5,-k.fhh+5,k.fhw*2-10,k.fhh*2-10);
+  ctx.restore();
+}

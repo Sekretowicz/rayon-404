@@ -22,7 +22,7 @@
     "traction_g": { "fwd": 0.6, "rwd": 0.7, "awd": 0.95, "tracks": 0.7 }
   },
   "delivery_reward": { "base": 120, "per_condition": 150 },
-  "repaint_shop": { "cost": 100, "work_s": 3, "door_m": 7, "wall_m": 1.2, "min_size_m": [8, 11], "roof_alpha": 0.1, "roof_fade_s": 0.35, "refuse_vehicles": ["fire", "ambulance", "heli"] },
+  "repaint_shop": { "cost": 100, "work_s": 3, "door_m": 7, "wall_m": 1.2, "min_size_m": [8, 11], "pocket_m": [8.8, 7.2], "roof_alpha": 0.1, "roof_fade_s": 0.35, "refuse_vehicles": ["fire", "ambulance", "heli"] },
   "water": { "max_speed_kmh": 7, "drag": 0.07, "sink_fraction": 0.85, "sink_shore_m": 8, "sink_time_s": 4 },
   "lane_assist": {
     "max_angle_deg": 20,
@@ -73,6 +73,12 @@
     },
     "van": {
       "length_m": 4.8, "width_m": 2.3, "mass_kg": 2040, "health": 150, "max_speed_kmh": 82, "seats": 4,
+      "colors": "work_van", "steal_bonus": 0,
+      "engine": { "idle_rpm": 700, "max_rpm": 4200, "power_hp": 120, "torque_nm": 280, "gears": 5, "drive": "rwd", "shift_s": 0.5, "cylinders": 4, "tone": 0.6, "rough": 0.4, "volume": 0.95 },
+      "handling": { "brake": 0.22, "turn": 0.04, "grip": 0.86, "steer": 0.3 }
+    },
+    "burglar_van": {
+      "length_m": 4.8, "width_m": 2.3, "mass_kg": 2040, "health": 150, "max_speed_kmh": 82, "seats": 2,
       "colors": "work_van", "steal_bonus": 0,
       "engine": { "idle_rpm": 700, "max_rpm": 4200, "power_hp": 120, "torque_nm": 280, "gears": 5, "drive": "rwd", "shift_s": 0.5, "cylinders": 4, "tone": 0.6, "rough": 0.4, "volume": 0.95 },
       "handling": { "brake": 0.22, "turn": 0.04, "grip": 0.86, "steer": 0.3 }

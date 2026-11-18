@@ -33,7 +33,7 @@ function toggleMission(){
   const c=player.car;
   if(isTaxiCar(c))return toggleTaxi();
   if(isPatrolCar(c))return toggleVig();
-  if(isAmbulance(c)||isFireTruck(c))return toggleJob();
+  if(isAmbulance(c)||isFireTruck(c)||isBurgVan(c))return toggleJob();
   toast(t('toast.no_mission'),'#ccc',1.6);
 }
 // масштаб: +/−, Ctrl+колесо (и щипок на тачпаде), на тач-экране — щипок двумя пальцами (запоминается);
@@ -62,6 +62,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();if(GR.open){GR.scroll+=e.delt
 const ptrs=new Map();let pinch=null;
 const pinchDist=()=>{const[a,b]=[...ptrs.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1;};
 function cvDown(e){if(state==='menu')return;
+  if(burgBusy()){burgClick();e.preventDefault();return;}   // взлом сигнализации: тап и клик — нажатие (missions/burglar.js)
   if(GR.open){try{cv.setPointerCapture(e.pointerId);}catch(_){}GR.drag={id:e.pointerId,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false};e.preventDefault();return;}
   if(BM.open){try{cv.setPointerCapture(e.pointerId);}catch(_){}bmPointerDown(e);e.preventDefault();return;}
   if(e.clientX>=VW-MM-12&&e.clientX<=VW-12&&e.clientY>=12&&e.clientY<=12+MM){openBigMap();e.preventDefault();return;} // тап по миникарте
@@ -134,6 +135,7 @@ function controlPlayer(k){
     player.x=c.x;player.y=c.y;
     return[thr,st,hold&&!c.spec.cannon];   // в танке Пробел — выстрел, а не ручник
   }
+  if(burgBusy()){if(actPress)burgClick();return null;}   // взлом сигнализации: стоим и жмём (missions/burglar.js)
   let mx=0,my=0;const mm=mouse.alt&&!isCoarse();   // зажата ПКМ — прицеливание
   if(mm!==walkAim){walkAim=mm;walkLatch=kb?{a:walkA,up,dn,lf,rt}:null;}
   if(walkLatch&&(!kb||up&&!walkLatch.up||dn&&!walkLatch.dn||lf&&!walkLatch.lf||rt&&!walkLatch.rt))walkLatch=null;
@@ -143,9 +145,10 @@ function controlPlayer(k){
   else if(jm>.15){mx=jx;my=jy;}
   const aim=mm||player.gun!=='fist'&&mouseAim();   // с ПКМ, а со стволом и мышью и без неё смотрим на курсор, а идём куда угодно
   if(mm)player.a=mouseFacing();else if(aim){const[wx,wy]=mouseWorld();player.a=Math.atan2(wy-player.y,wx-player.x);}
-  const sp=2.4*FOOT*(player.swim?FIRE.swim:1);                // в воде — медленнее (data/fire.json › swimming)
+  const sp=2.4*FOOT*(player.swim?FIRE.swim:1)*(player.crate?BURG.carry:1);   // с ящиком в руках — медленнее (jobs.json › burglar › carry_speed)                // в воде — медленнее (data/fire.json › swimming)
   if(mx||my){if(!aim)player.a=Math.atan2(my,mx);player.step+=dt*(player.swim?6:12)*FOOT;moveCircle(player,mx*sp*k,my*sp*k,5,true);}
-  if(actPress){if(player.gun==='fist')punch();else fire();}
+  if(player.crate){}                                // с ящиком в руках не бьют и не стреляют
+  else if(actPress){if(player.gun==='fist')punch();else fire();}
   else if((hold||mouse.down)&&WEAPONS[player.gun].auto)fire(true);   // автомат: стреляет, пока держишь кнопку
   return null;
 }

@@ -106,11 +106,13 @@ function drawFFPointers(){
     ctx.fillStyle=g.col;ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(g.x,y+9);ctx.lineTo(g.x-7,y-3);ctx.lineTo(g.x+7,y-3);ctx.closePath();ctx.fill();ctx.stroke();}
 }
 // общее для подработок: Tab / кнопка, текст кнопки, есть ли сейчас смена
-const jobActive=()=>!!(para||ffj);
-function toggleJob(){if(para||isAmbulance(player.car)&&!ffj)return togglePara();return toggleFF();}
+const jobActive=()=>!!(para||ffj||burg);
+function toggleJob(){if(burg||isBurgVan(player.car)&&!para&&!ffj)return toggleBurg();if(para||isAmbulance(player.car)&&!ffj)return togglePara();return toggleFF();}
 function jobButton(){                                  // что написать на кнопке: null — кнопку не показывать
+  if(burg)return t('buttons.stop')+'\n'+t('buttons.burglar');
   if(para)return t('buttons.stop')+'\n'+t('buttons.paramedic');
   if(ffj)return t('buttons.stop')+'\n'+t('buttons.firefighter');
+  if(isBurgVan(player.car))return t('buttons.burglar');
   if(isAmbulance(player.car))return t('buttons.paramedic');
   if(isFireTruck(player.car))return t('buttons.firefighter');
   return null;
