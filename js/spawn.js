@@ -29,18 +29,23 @@ function spawnCar(minD,maxD,police,force,at){
   const sp=police?3.4:2.1;c.vx=Math.cos(c.a)*sp;c.vy=Math.sin(c.a)*sp;
   cars.push(c);return c;
 }
-function spawnPed(minD,maxD){
+// случайная точка тротуара на расстоянии minD…maxD от игрока: {x,y,e,s,side} (e — id ребра пешеходного графа) или null
+function sidewalkSpot(minD,maxD){
   for(let i=0;i<30;i++){const a=R()*2*PI,dd=minD+R()*(maxD-minD),nx=player.x+Math.cos(a)*dd,ny=player.y+Math.sin(a)*dd;
     let best=null,bd=UM(140);const cx=Math.floor(nx/HC),cy=Math.floor(ny/HC);
     for(let j=-1;j<=1;j++)for(let ii=-1;ii<=1;ii++){const arr=PSH.get(hkey(cx+ii,cy+j));if(arr)for(const si of arr){const sg=PSEG[si],v=segD(nx,ny,sg);if(v<bd){bd=v;best=sg;}}}
     if(!best)continue;const e=PEDGES[best.e],span=e.len-e.ta-e.tb;if(span<10)continue;
     const s=clamp(best.s0+R()*best.len,e.ta,e.len-e.tb),side=R()<.5?1:-1,q=pointAt(e,s),o=side*pedOff(e),x=q[0]-q[3]*o,y=q[1]+q[2]*o,d=Math.hypot(x-player.x,y-player.y);
     if(d<minD||d>maxD||solidCircle(x,y,7))continue;
-    if(R()<TRAFFIC.street_gangs.chance){spawnStreetGang(x,y,pickWeighted(TRAFFIC.street_gangs.factions),e.id,s,side);return;}   // изредка на тротуаре — кучка банды, болтают
-    const p=mkPed(x,y);p.e=e.id;p.s=s;p.side=side;p.dir=R()<.5?1:-1;peds.push(p);
-    if(R()<TALK.pair){const a=R()*7,qx=x+Math.cos(a)*14,qy=y+Math.sin(a)*14;   // иногда — сразу двое, уже болтают
-      if(!solidCircle(qx,qy,6)){const q=mkPed(qx,qy);Object.assign(q,{e:e.id,s,side,dir:-p.dir});peds.push(q);startChat([p,q],TALK.dur0+R()*(TALK.dur1-TALK.dur0));}}
-    return;}   // изредка на тротуаре — «Черепа»
+    return{x,y,e:e.id,s,side};}
+  return null;
+}
+function spawnPed(minD,maxD){
+  const sp=sidewalkSpot(minD,maxD);if(!sp)return;const{x,y,s,side}=sp,e=PEDGES[sp.e];
+  if(R()<TRAFFIC.street_gangs.chance){spawnStreetGang(x,y,pickWeighted(TRAFFIC.street_gangs.factions),e.id,s,side);return;}   // изредка на тротуаре — кучка банды, болтают
+  const p=mkPed(x,y);p.e=e.id;p.s=s;p.side=side;p.dir=R()<.5?1:-1;peds.push(p);
+  if(R()<TALK.pair){const a=R()*7,qx=x+Math.cos(a)*14,qy=y+Math.sin(a)*14;   // иногда — сразу двое, уже болтают
+    if(!solidCircle(qx,qy,6)){const q=mkPed(qx,qy);Object.assign(q,{e:e.id,s,side,dir:-p.dir});peds.push(q);startChat([p,q],TALK.dur0+R()*(TALK.dur1-TALK.dur0));}}
 }
 function newMission(){
   const p=CM?spawnRoadPos(3000,9000)||spawnRoadPos(1500,15000):spawnRoadPos(1100,2800)||spawnRoadPos(600,4000);   // реальная карта: 300–900 м
