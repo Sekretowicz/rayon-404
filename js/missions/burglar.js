@@ -2,7 +2,7 @@
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 'use strict';
 // ---------- ГРАБИТЕЛЬ ----------
-// Склад — дом карты с props.service=burglar (гараж с заездом, DEPOTS в world/buildings.js; на Бутове — Чечёрский проезд, 25).
+// Склады (два на Бутове: Чечёрский проезд, 25 и Академика Семёнова, 19) — гаражи с заездом, DEPOTS в world/buildings.js (props.service=burglar). Фургон — любой из jobs.json › burglar › vehicles, на складе он не стоит.
 // Ночью (data/jobs.json › burglar › night_hours) в фургоне нажал Tab (или кнопку ГРАБИТЕЛЬ) — смена началась; склад нужен, чтобы продать товар. Цель — продуктовый магазин
 // (props.shop у дома карты): подошёл пешком к двери — мини-игра «взлом сигнализации» (кликер: жми в зелёной зоне шкалы). Провал —
 // розыск, пока не снят, взлом не начать. Взломал — у входа ящики: берёшь по одному (скорость ниже, без стрельбы, ударов и посадки в
@@ -10,7 +10,7 @@
 // Наступило утро (morning_hour) — на склад осталось sell_time_s секунд: заехал и встал — товар продан (цена за ящик + надбавка за магазин),
 // не успел — конфискован. Заехать на склад с товаром можно и ночью: продашь и поедешь дальше. Числа — data/jobs.json › burglar.
 let burg=null,burgCrates=[];                          // burgCrates — ящики на земле у входа: {x, y, a}
-const isBurgVan=c=>!!(c&&c.type===BURG.vehicle&&!c.dead&&c.burnT<0);
+const isBurgVan=c=>!!(c&&BURG.vehicles.includes(c.type)&&!c.dead&&c.burnT<0);   // обычный фургон (jobs.json › burglar › vehicles)
 const burgBusy=()=>!!(burg&&burg.mg);                 // идёт взлом: игрок стоит и жмёт
 const burgMorning=()=>(CLOCK.h-BURG.morning+24)%24<12;   // с morning_hour и ещё 12 часов — «утро/день»
 const burgShops=()=>buildings.filter(b=>b.store&&BURG.tags.includes(b.store));
@@ -98,15 +98,6 @@ function updDepots(){
   if(!S)return;
   if(!carCorners(c).every(p=>inShop(S,p[0],p[1],1))||Math.hypot(c.vx,c.vy)>.5)return;
   if(burg&&burg.car===c&&burg.loaded>0){burgSell(S);return;}
-}
-// у каждого склада в боксе стоит фургон: угнали или разбили — новый появляется, когда игрок далеко (как скорые у больниц)
-function depotCars(force){
-  DEPOTS.forEach((S,i)=>{
-    if(cars.some(c=>c.depotCar===i&&!c.dead))return;
-    const p=S.w(S.bayU,0),d=Math.hypot(p[0]-player.x,p[1]-player.y);
-    if(!force&&d<900||d>1700)return;
-    if(cars.some(c=>Math.hypot(c.x-p[0],c.y-p[1])<SPECS[BURG.vehicle].w*.8))return;
-    const c=makeCar(BURG.vehicle,p[0],p[1],S.rot,null);c.depotCar=i;cars.push(c);});
 }
 // ---------- ход смены ----------
 function updBurg(){
