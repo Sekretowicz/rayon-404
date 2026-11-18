@@ -88,37 +88,7 @@ function update(){
   // деньги
   for(const m of cash){m.t+=dt;if(state==='play'&&Math.hypot(m.x-player.x,m.y-player.y)<(player.car?30:22)){money+=m.v;addFloat(m.x,m.y,'+$'+m.v,'#6dff8a');m.v=0;}}
   cash=cash.filter(m=>m.v>0);
-  // полиция
-  if(state==='play'){
-    copT-=dt;
-    const cops=cars.filter(c=>c.police&&!c.dead&&c.driver==='ai');
-    const foot=peds.filter(p=>p.cop&&!p.dead),footCars=new Set(foot.map(p=>p.car));   // машина, чьи копы ушли пешком, — тоже в деле
-    const need=LAW.cars_by_stars[stars()];
-    if(copT<=0&&cops.length+cars.filter(c=>!c.dead&&c.driver!=='ai'&&!c.rb&&footCars.has(c)).length<need){const c=spawnCar(650,1150,true);if(c){c.called=true;if(c.spec.cannon)toast(t('toast.tank_coming'),'#ff6b6b',2.4);}copT=1.2;}   // called — наряд по вызову, не патруль из трафика
-    updRoadblocks();
-    const pv=player.car?Math.hypot(player.car.vx,player.car.vy):0;copChaseT=pv>=1.2?copChaseT+dt:0;   // игрок едет — копы снаружи бегут к машинам (cops.js)
-    for(const c of cops)if(c.redeploy>0)c.redeploy-=dt;
-    if(stars()>=1){let n=foot.filter(p=>!p.rb&&!p.soldier).length;const cap=LAW.foot_cap_by_stars[stars()];   // выходят, если игрок пешком в досягаемости или его машина стоит рядом; столкновения мало
-      for(const c of cops){if(n>=cap)break;if(c.redeploy>0)continue;const d=Math.hypot(c.x-player.x,c.y-player.y),k=crewOf(c);
-        const reach=player.car?pv<1.2&&!heliAir(player.car)&&d<200&&Math.abs(fwdOf(c))<2.2:d<COP.range&&Math.abs(fwdOf(c))<3.5;
-        if(k>0&&reach&&rayClear(c.x,c.y,player.x,player.y)){deployCops(c,k);n+=k;}}}
-    if(stars()>0){
-      const seen=cops.some(c=>Math.hypot(c.x-player.x,c.y-player.y)<SEEN_D)||foot.some(p=>Math.hypot(p.x-player.x,p.y-player.y)<SEEN_D);
-      if(seen)calm=0;else{calm+=dt;if(calm>LAW.lose_star_after_s[stars()]){wanted=Math.max(0,Math.floor(wanted)-1);calm=0;toast(t(wanted<1?'wanted.lost':'wanted.losing'),'#9fe39f',2);}}
-      let near=false;const pspd=player.car?Math.hypot(player.car.vx,player.car.vy):0;
-      // задержание только двумя способами: 1) игрок пешком, без оружия, 1–2 звезды, коп рядом (пеший или в машине);
-      // 2) игрок в машине почти стоит, а у машины — пеший коп. Иначе полоски нет
-      const dP=o=>sameLevel(o,player)?Math.hypot(o.x-player.x,o.y-player.y):1e9;   // задерживают только на том же уровне (world/levels.js)
-      const pcD=player.car&&hasDoor(player.car)?player.car:null;let ds=1;
-      if(pcD){const g=foot.find(p=>{if(p.grabC!==pcD||!sameLevel(p,player))return false;const d=doorPt(pcD,p.grabS,BOARD.stand);return Math.hypot(p.x-d[0],p.y-d[1])<BOARD.grab*1.5;});   // коп у двери тянет игрока наружу
-        near=pspd<1.2&&!!g;if(g)ds=g.grabS;}
-      else if(player.car)near=!heliAir(player.car)&&pspd<1.2&&foot.some(p=>dP(p)<player.car.spec.w/2+22);
-      else near=stars()<=2&&player.gun==='fist'&&(foot.some(p=>dP(p)<26)||cops.some(c=>dP(c)<62&&Math.abs(fwdOf(c))<2.6));
-      if(near&&!METRO_P)bustT+=dt;else bustT=0;     // в метро не задержать
-      if(near&&pcD){pcD.doorS=ds;pcD.door=Math.max(pcD.door||0,Math.min(1,bustT/BOARD.open));}   // дверь открыта, пока тянут
-      if(bustT>(player.car?2.6:1.4)){if(pcD)throwOut(ds);state='busted';stateT=3;bustT=0;if(player.car){player.car.driver=null;}}   // вытащили — кувырок и задержание
-    }else{calm=0;bustT=0;}
-  }
+  updPolice();                                     // розыск: наряды, пешие копы, потеря звёзд, задержание (cops.js)
   if(state==='play'){updTaxi();updVig();updPara();updFF();}
   updGangCars();
   updShop();                                        // автомастерская: перекраска, ремонт, прозрачная крыша (repaint.js)
@@ -150,16 +120,4 @@ function update(){
   let tz=base*zoomMul*heliZoom()*camPreset()*(auto?autoZoomMul(sp):1-Math.min(.3,sp/22));
   if(auto)tz=attackerZoom(tz);
   cam.z+=(tz-cam.z)*Math.min(1,(auto&&tz>cam.z?.03:.08)*k);   // с автоприближением приближается мягче, чем отдаляется
-  // кнопки
-  const lc=t(player.car?'buttons.exit':'buttons.enter'),la=t(tankCar()||heliCar()?'buttons.fire':player.car?'buttons.handbrake':player.gun==='fist'?'buttons.punch':'buttons.fire');
-  if(bCar.textContent!==lc)bCar.textContent=lc;if(bAct.textContent!==la)bAct.textContent=la;
-  {const own=Object.keys(player.weapons).length>0,hc=!!heliCar(),d=own&&!player.car||hc?'block':'none',ids=ownedGuns(),lg=hc?t('buttons.rockets'):WEAPONS[ids[(ids.indexOf(player.gun)+1)%ids.length]].label.toLocaleUpperCase();   // на кнопке — какое оружие возьмём; в вертолёте — ракеты
-    if(bGun.style.display!==d)bGun.style.display=d;if(bGun.textContent!==lg)bGun.textContent=lg;}
-  {const cur=state==='play'&&((player.gun!=='fist'||mouse.alt)&&!player.car||hoseCar()||tankCar())?'crosshair':'';if(cv.style.cursor!==cur)cv.style.cursor=cur;}
-  {const show=!!(taxi||(isTaxiCar(player.car)&&!player.car.dead)),lt=taxi?t('buttons.stop')+String.fromCharCode(10)+t('buttons.shift'):t('buttons.taxi'),d=show?'block':'none';
-    if(bTaxi.style.display!==d)bTaxi.style.display=d;if(bTaxi.textContent!==lt){bTaxi.textContent=lt;bTaxi.style.whiteSpace='pre-line';}}
-  {const lt=jobButton(),d=lt?'block':'none';if(bJob.style.display!==d)bJob.style.display=d;
-    if(lt&&bJob.textContent!==lt){bJob.textContent=lt;bJob.style.whiteSpace='pre-line';bJob.style.background=para||isAmbulance(player.car)&&!ffj?'rgba(200,40,50,.65)':'rgba(220,100,20,.7)';}}
-  {const show=!!(vig||isPatrolCar(player.car)),lt=vig?t('buttons.stop')+String.fromCharCode(10)+t('buttons.patrol'):t('buttons.patrol'),d=show?'block':'none';
-    if(bVig.style.display!==d)bVig.style.display=d;if(bVig.textContent!==lt){bVig.textContent=lt;bVig.style.whiteSpace='pre-line';}}
 }
