@@ -58,7 +58,7 @@ function addFloat(x,y,txt,col,sz=16,life=1.3){floats.push({x,y,txt,col,life,sz})
 function puff(x,y,col,n,spd,life,r){for(let i=0;i<n;i++)parts.push({x,y,vx:(R()-.5)*spd,vy:(R()-.5)*spd,life:life*(.6+R()*.6),ml:life,col,r:r*(.6+R()*.8)});}
 // звёзды по одной: чем выше розыск, тем больше надо натворить, и после новой звезды — пауза,
 // за которую следующая не загорится (прогресс копится, но упирается в потолок текущей звезды)
-let starCD=0;
+let starCD=0,roadKills=0;                          // roadKills — недавно сбитые без свидетелей-копов (law.json › roadkill), гаснут со временем
 const STAR_GAP=LAW.star_cooldown;
 // розыск не ниже n звёзд (стрельба по копам — сразу две)
 function wantedAtLeast(n){if(DEV.noWanted||stars()>=n)return;wanted=n+.05;calm=0;starCD=STAR_GAP[n];toast('★'.repeat(n)+'  '+(t.list('wanted.by_stars')[n]||''),'#ffd23a',2);}
@@ -66,7 +66,7 @@ function wantedAtLeast(n){if(DEV.noWanted||stars()>=n)return;wanted=n+.05;calm=0
 // поднимает розыск только до LAW.minor_max_stars звёзд, дальше лишь не даёт полиции успокоиться
 function addWanted(v,serious=false){if(DEV.noWanted)return;const before=stars();calm=0;
   if(!serious&&before>=MINOR_MAX)return;
-  v/=1+before*.4;
+  v/=LAW.gain_div_by_stars[before];
   let cap=starCD>0?before+.95:before+1.5;        // за одно событие — максимум одна звезда
   if(!serious)cap=Math.min(cap,MINOR_MAX+.95);
   wanted=Math.min(MAXSTARS+.99,cap,wanted+v);if(wanted<before)wanted=before;

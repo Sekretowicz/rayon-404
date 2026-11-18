@@ -177,6 +177,10 @@ function lawType(rb){const s=stars(),r=R();
 const COP=shooter(LAW.shooter,'law.json');
 const SEEN_D=U(LAW.seen_distance);
 dcheck(Number.isFinite(SEEN_D)&&SEEN_D>0,'law.json › seen_distance: нужно число больше 0');
+// свидетели-силовики, наезды на прохожих, копы против стреляющих бандитов, пешие патрульные (law.json)
+const WIT={d:U(LAW.witness.distance),shots:LAW.witness.shots_no_cop},RK=LAW.roadkill,
+  CVG={hostile:LAW.cops_vs_gangs.hostile_s,r:U(LAW.cops_vs_gangs.radius),car:U(LAW.cops_vs_gangs.car_reach)},BEAT=LAW.beat;
+dcheck(LAW.gain_div_by_stars.length>MAXSTARS&&LAW.gain_div_by_stars.every(v=>v>0),'law.json › gain_div_by_stars: нужно '+(MAXSTARS+1)+' чисел больше 0');
 const BLAME_S=LAW.blame_window_s??6;                 // сколько секунд урон от игрока делает его виновником взрыва / пожара
 dcheck(Number.isFinite(BLAME_S)&&BLAME_S>=0,'law.json › blame_window_s: нужно число не меньше 0');
 // экипаж снаружи (law.json › crew_out): минимум секунд снаружи, сколько игрок должен ехать, чтобы все побежали к машинам, пауза до нового выхода
@@ -199,6 +203,7 @@ for(const[id,g]of Object.entries(DATA.weapons.weapons)){
   if(!g.melee)nums(WEAPONS[id],['dmg','carDmg','rate','clip','reload','range','spread','noise','start'],'weapons.json › '+id);}
 dcheck(WEAPONS.fist&&WEAPONS.pistol,'weapons.json: нужны fist и pistol (на них пока ссылается код)');
 const isGun=id=>!!WEAPONS[id]&&!WEAPONS[id].melee;
+dcheck(isGun(BEAT.weapon),'law.json › beat › weapon: нет огнестрельного оружия «'+BEAT.weapon+'»');
 for(const[id,u]of Object.entries(UNITS))dcheck(isGun(u.gun),'law.json › units › '+id+' › weapon: нет огнестрельного оружия «'+u.gun+'»');
 for(const[id,u]of Object.entries(UNITS)){const w='law.json › units › '+id;
   if(u.driverGun)dcheck(isGun(u.driverGun.gun),w+' › driver_weapon: нет огнестрельного оружия «'+u.driverGun.gun+'»');

@@ -64,7 +64,7 @@ for(const p of GAME_SRC.values())p.catch(()=>{});      // ошибку пока�
 function dataFail(msg){const d=document.createElement('pre');d.style.cssText='position:fixed;inset:0;z-index:99;margin:0;padding:24px;background:#1a0d0d;color:#ffb3b3;font:15px/1.5 monospace;white-space:pre-wrap;overflow:auto';
   d.textContent='Ошибка в файлах данных (data):\n\n'+msg;document.body.appendChild(d);}
 const DATA=await(async()=>{
-  const req={vehicles:['palettes','vehicles'],weapons:['weapons'],law:['max_stars','star_cooldown','lose_star_after_s','seen_distance','cars_by_stars','foot_cap_by_stars','dispatch','default_unit','shooter','units'],
+  const req={vehicles:['palettes','vehicles'],weapons:['weapons'],law:['max_stars','star_cooldown','lose_star_after_s','seen_distance','gain_div_by_stars','witness','roadkill','cops_vs_gangs','beat','cars_by_stars','foot_cap_by_stars','dispatch','default_unit','shooter','units'],
     factions:['gangs','bandits'],peds:['health','speed_scale','shirts','skins','temper','talk'],traffic:['civilian_cars','street_gangs'],pickups:['medkit','armor','ammo_box','star'],
     fire:['fires','burning','swimming','dispatch'],daytime:['day_minutes','start_hour','ambient','lights_on_below','lights'],camera:['presets','zoom_limits','mouse_move','auto_zoom'],jobs:['paramedic','firefighter'],metro:['lines','viaduct','train','ride','sound','lights'],objects:['format','version','objects'],levels:['join_m','ramp_entry_m','edge_sight_m','ramp_speed_mps'],edge:['fade_m','max_alpha','text_at','volume','ease_s','damage_hp_s']};
   const out={},err=[];

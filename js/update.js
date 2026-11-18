@@ -80,7 +80,7 @@ function update(){
     const hit=(o)=>{const dx=o.x-c.x,dy=o.y-c.y,lx=dx*ca+dy*sa,ly=-dx*sa+dy*ca;if(Math.abs(lx)>=hw||Math.abs(ly)>=hh)return null;return[lx,ly];};
     const push=(o,lx,ly,r)=>{const px=hw-Math.abs(lx),py=hh-Math.abs(ly);let ox=0,oy=0;if(px<py)ox=Math.sign(lx||1)*px;else oy=Math.sign(ly||1)*py;moveCircle(o,ca*ox-sa*oy,sa*ox+ca*oy,r);};
     for(const p of peds){if(p.dead||p.up)continue;const h=hit(p);if(!h)continue;
-      if(sp>(c.spec.tracks?1.2:c===player.car?2.2:5)){killPed(p,c===player.car,c.vx*.7,c.vy*.7);pedHitSfx(c,p.x,p.y);}  // трафик пешеходов не давит, только толкает; гусеницы давят и медленно
+      if(sp>(c.spec.tracks?1.2:c===player.car?2.2:5)){killPed(p,c===player.car,c.vx*.7,c.vy*.7,'car');pedHitSfx(c,p.x,p.y);}  // трафик пешеходов не давит, только толкает; гусеницы давят и медленно
       else{push(p,h[0],h[1],4.5);if(sp>1&&p.flee<=0){p.flee=1.5;p.fx=c.x;p.fy=c.y;}}}
     if(!player.car&&!player.up&&state==='play'){const h=hit(player);if(h){
       if(sp>(c.spec.tracks?1.2:3.2)&&c.driver){hurtPlayer(sp*(c.spec.tracks?20:5));pedHitSfx(c,player.x,player.y);moveCircle(player,c.vx*3,c.vy*3,5);c.vx*=.6;c.vy*=.6;}else push(player,h[0],h[1],5);}}

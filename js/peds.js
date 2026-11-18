@@ -2,11 +2,12 @@
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 'use strict';
 // ---------- ЛЮДИ ----------
-function killPed(p,byPlayer,vx,vy){
+// how='car' — сбит машиной: звезда, только если видел силовик или игрок давит часто (roadKill в cops.js)
+function killPed(p,byPlayer,vx,vy,how){
   if(p.dead)return;p.dead=true;p.vx=vx;p.vy=vy;p.dt=0;leaveChat(p);p.fight=0;p.gest=0;
   decals.push({k:0,x:p.x+vx*3,y:p.y+vy*3,r:9+R()*6});
   if(R()<.75)cash.push({x:p.x,y:p.y,v:5+(R()*36|0),t:0});
-  if(byPlayer&&!p.bandit&&!(p.gang&&p.angry))addWanted(p.cop?1.6:1,p.cop);      // за бандитов (и за напавших «Черепов») звёзд не дают
+  if(byPlayer&&!p.bandit&&!(p.gang&&p.angry)){if(how==='car'&&!p.cop)roadKill(p);else addWanted(p.cop?1.6:1,p.cop);}   // за бандитов (и за напавших «Черепов») звёзд не дают
   const gun=isGun(p.gun)?p.gun:'pistol';                                   // у силовика — drop_ammo, у бандита — drop_ammo_criminal (weapons.json)
   if(p.bandit||p.gang){p.aim=false;items.push({x:p.x+vx*2,y:p.y+vy*2,kind:'gun',gun,n:WEAPONS[gun].dropCrim});}
   if(p.gang&&byPlayer)gangAlert(p.x,p.y,p.fac);
@@ -46,6 +47,10 @@ function updPed(p,k){
   }
   if(p.chat){updChatter(p,k);return;}
   p.gest=0;tryChat(p);
+  walkRoute(p,k);
+}
+// прогулка по пешеходному графу (прохожие и пешие патрульные копы)
+function walkRoute(p,k){
   if(p.e<0){initPedRoute(p);if(p.e<0)return;}
   const e=PEDGES[p.e],q=pointAt(e,p.s),o=p.side*pedOff(e),tx=q[0]-q[3]*o,ty=q[1]+q[2]*o;
   const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);
@@ -100,7 +105,7 @@ function punch(){
   const F=WEAPONS.fist,ca=Math.cos(player.a),sa=Math.sin(player.a),fx=player.x+ca*12,fy=player.y+sa*12;
   for(const p of peds)if(!p.dead&&Math.hypot(p.x-fx,p.y-fy)<20){
     p.hp-=F.dmg;const vx=ca*3,vy=sa*3;
-    moveCircle(p,vx*4,vy*4,4.5);addWanted(.25);sfxPunch('body');
+    moveCircle(p,vx*4,vy*4,4.5);addWanted(.25);if(p.cop&&!p.soldier)wantedAtLeast(1);sfxPunch('body');
     if(p.cop)bustT=0;                                  // отбился от копа — задержание начинается заново
     if(p.hp<=0)killPed(p,true,vx,vy);else if(p.gang)gangAlert(p.x,p.y,p.fac);else if(p.soldier){wantedAtLeast(1);soldierAlarm(p);}else if(!p.cop&&!p.bandit)civHit(p);
     return;

@@ -11,6 +11,47 @@
     "star_cooldown": { "$ref": "common.schema.json#/$defs/byStars", "description": "Секунд после получения N-й звезды, пока следующая растёт медленнее" },
     "lose_star_after_s": { "$ref": "common.schema.json#/$defs/byStars", "description": "Сколько секунд силовики не должны видеть игрока, чтобы снять одну звезду (при 0…max звёздах)" },
     "seen_distance": { "type": "number", "exclusiveMinimum": 0, "description": "Силовик ближе этого (px до масштаба K) — игрок на виду, звёзды не спадают" },
+    "gain_div_by_stars": { "$ref": "common.schema.json#/$defs/byStars", "description": "Делитель прироста розыска при 0…max звёздах: чем больше, тем медленнее копится следующая звезда" },
+    "witness": {
+      "type": "object", "required": ["distance", "shots_no_cop"],
+      "description": "Свидетели-силовики: стрельба без розыска при копе рядом — сразу 1 звезда",
+      "properties": {
+        "distance": { "type": "number", "exclusiveMinimum": 0, "description": "Силовик (пеший или в патрульной машине) ближе этого (px до масштаба K) и без стен между — видел" },
+        "shots_no_cop": { "type": "number", "minimum": 0, "description": "Прирост розыска за выстрел без копов рядом, когда поблизости есть прохожие (звонят в полицию)" }
+      },
+      "additionalProperties": false
+    },
+    "roadkill": {
+      "type": "object", "required": ["witness", "repeat_count", "repeat", "forget_s"],
+      "description": "Сбитые машиной прохожие: звезда, только если видел силовик или игрок давит часто",
+      "properties": {
+        "witness": { "type": "number", "minimum": 0, "description": "Прирост розыска, если наезд видел силовик" },
+        "repeat_count": { "type": "number", "minimum": 1, "description": "Со скольких недавних наездов без свидетелей розыск растёт" },
+        "repeat": { "type": "number", "minimum": 0, "description": "Прирост розыска за каждый такой наезд" },
+        "forget_s": { "type": "number", "exclusiveMinimum": 0, "description": "Через сколько секунд забывается один наезд" }
+      },
+      "additionalProperties": false
+    },
+    "cops_vs_gangs": {
+      "type": "object", "required": ["hostile_s", "radius", "car_reach"],
+      "description": "Копы открывают огонь по бандитам, которые сами начали стрелять",
+      "properties": {
+        "hostile_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд после своего выстрела бандит считается стрелком" },
+        "radius": { "type": "number", "exclusiveMinimum": 0, "description": "На каком расстоянии пеший коп идёт на стрелка (px до масштаба K)" },
+        "car_reach": { "type": "number", "exclusiveMinimum": 0, "description": "Патрульная машина ближе этого к стрелку — экипаж выходит (px до масштаба K)" }
+      },
+      "additionalProperties": false
+    },
+    "beat": {
+      "type": "object", "required": ["count", "spawn_chance", "weapon"],
+      "description": "Пешие патрульные копы на тротуарах вокруг игрока",
+      "properties": {
+        "count": { "type": "integer", "minimum": 0, "description": "Сколько держать рядом" },
+        "spawn_chance": { "$ref": "common.schema.json#/$defs/chance", "description": "Шанс за проверку населения (раз в 0,5 с) добавить недостающего" },
+        "weapon": { "$ref": "common.schema.json#/$defs/id", "description": "Оружие патрульного (weapons.json)" }
+      },
+      "additionalProperties": false
+    },
     "blame_window_s": { "type": "number", "minimum": 0, "description": "Машина взорвалась или огонь кого-то поджёг — виноват игрок, только если сам бил эту машину (или его взрыв оставил этот огонь) не раньше стольких секунд назад" },
     "crew_out": {
       "type": "object", "required": ["min_out_s", "chase_after_s", "redeploy_after_s"],
