@@ -1,5 +1,6 @@
 {
   "$schema": "schemas/jobs.schema.json",
+  "level_reward_step": 50,
   "paramedic": {
     "vehicle": "ambulance",
     "capacity": 3,
@@ -10,9 +11,6 @@
     "board_distance_m": 11,
     "hospital_radius_m": 9,
     "crash_penalty_s": 0.12,
-    "pay_per_patient": 40,
-    "pay_per_level": 15,
-    "level_bonus": 60,
     "return_time_s": 25,
     "perk_level": 12,
     "perk_max_health": 150
@@ -30,7 +28,6 @@
     "moving_from_level": 6,
     "moving_chance": 0.4,
     "burning_cars": ["sedan", "wagon", "coupe", "sport", "van", "taxi", "lux", "offroad", "post"],
-    "pay_per_level": 120,
     "return_time_s": 25,
     "perk_level": 12
   }

@@ -73,7 +73,7 @@ function updFF(){
   const left=ffCars().length+ffVictims().length;
   if(left<ffj.left&&left>0)toast(t('firefighter.put_out',{n:left}),'#9ecbff',1.6);
   ffj.left=left;
-  if(left===0){const rew=FFJ.pay*ffj.L;money+=rew;addFloat(F.x,F.y-20,'+$'+rew,'#6dff8a');
+  if(left===0){const rew=levelReward(ffj.L);money+=rew;addFloat(F.x,F.y-20,'+$'+rew,'#6dff8a');
     toast(t('firefighter.level_done',{level:ffj.L,n:rew}),'#6dff8a',3.2);
     ffj.retry=3.5;
     if(ffj.L===FFJ.perkL&&!player.fireproof){player.fireproof=true;player.burn=0;ffj.retry=8;   // награда — отдельной надписью после итогов уровня

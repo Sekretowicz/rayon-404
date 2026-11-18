@@ -45,7 +45,7 @@ function togglePara(){                               // Tab / кнопка ПА�
   if(para){paraEnd(t('paramedic.over')+paraDone(),'#ccc');return;}
   if(!isAmbulance(player.car)){toast(t('paramedic.only_ambulance'),'#ccc',1.4);return;}
   paraHinted=player.car;
-  para={L:1,car:player.car,retry:.8,back:PARA.back,wait:[],aboard:[],need:0,saved:0,T:0};
+  para={L:1,car:player.car,retry:.8,back:PARA.back,wait:[],aboard:[],need:0,saved:0,paid:0,T:0};
   toast(t('paramedic.started'),'#ff8a9a',2.2);
 }
 // пострадавший идёт к задним дверям; пока скорая не рядом — лежит (ходьбу двигает updPara)
@@ -87,16 +87,17 @@ function paraBoard(p){
   toast(t('paramedic.boarded',{n:para.aboard.length,cap:PARA.cap,s:Math.round(add)}),'#ff8a9a',2);
 }
 function paraDeliver(A){
-  const n=para.aboard.length,pay=n*(PARA.pay+PARA.payL*para.L);
+  const n=para.aboard.length,done=para.saved+n>=para.need,
+    pay=done?levelReward(para.L)-para.paid:Math.round(levelReward(para.L)*n/para.need);   // награда уровня делится по доставленным; остаток — с последним
+  para.paid+=pay;
   para.aboard.forEach((o,i)=>{const p=paraUnload(A,o,i,false);p.flee=0;});para.aboard=[];
   para.saved+=n;money+=pay;addFloat(A.x,A.y-20,'+$'+pay,'#6dff8a');
   if(para.saved<para.need){toast(t('paramedic.delivered',{n:pay,left:para.need-para.saved}),'#9fe39f',2.4);return;}
-  const bonus=PARA.levelBonus*para.L;money+=bonus;
-  toast(t('paramedic.level_done',{level:para.L,n:pay+bonus}),'#6dff8a',3.2);
+  toast(t('paramedic.level_done',{level:para.L,n:levelReward(para.L)}),'#6dff8a',3.2);
   para.retry=3.5;
   if(para.L===PARA.perkL&&player.maxHp<PARA.perkHp){player.maxHp=PARA.perkHp;player.hp=player.maxHp;para.retry=8;   // награда — отдельной надписью после итогов уровня
     setTimeout(()=>{if(state==='play')toast(t('paramedic.perk',{n:PARA.perkHp}),'#6dff8a',4);},3200);}
-  para.L++;
+  para.L++;para.paid=0;
 }
 // цели для стрелок, миникарты и большой карты: лежащие пострадавшие; есть кто внутри — ещё ближайшая больница
 function paraTargets(){
