@@ -78,6 +78,22 @@ function check() {
       }
     }
   });
+  // конструкция станции метро (plan.station)
+  const SP = pl.station;
+  if (SP) {
+    const cands = S.site.refSt ? S.site.refSt.candidates.map(c => c.id) : null, sgs = [];
+    for (const E of SP.ends || []) {
+      if (E.sg !== -1 && E.sg !== 1) add(0, 'err', 'станция: у конца sg должен быть −1 или 1', null);
+      if (E.vestibule) {
+        if (cands && !cands.includes(E.vestibule)) add(0, 'warn', 'станция: дом «' + E.vestibule + '» не из кандидатов (transportation / train_station рядом)', null);
+        if (!S.bList.some(b => b.id === E.vestibule)) add(0, 'err', 'станция: на карте нет дома «' + E.vestibule + '»', null);
+        if (Math.abs(E.door_u - E.edge_u) < 15) add(0, 'err', 'станция: торцы вестибюля «' + E.vestibule + '» ближе 15 м — это не вестибюль', [E.edge_u, 0]);
+        if (E.sg * E.edge_u < 0) add(0, 'warn', 'станция: сторона конца не совпадает со стороной ровного торца', [E.edge_u, 0]);
+      }
+      sgs.push(E.sg);
+    }
+    if (!(SP.ends || []).length) add(0, 'err', 'станция: нет ни одного конца (вестибюль или будка)', null);
+  }
   // связность этажей и проходимость
   pl.levels.forEach((lv, li) => {
     if (lv.z > .2 && lv.bind !== 'metro' && !stairLinks(li).length) add(li, 'err', 'на этот уровень не ведёт ни одна лестница', null);

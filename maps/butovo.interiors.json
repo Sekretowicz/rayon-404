@@ -705,7 +705,147 @@
       }
      ]
     }
-   ]
+   ],
+   "station": {
+    "ends": [
+     {
+      "sg": 1,
+      "vestibule": "b_1580465_0",
+      "door_u": 89.47,
+      "edge_u": 23.47,
+      "run_m": 10.67,
+      "z_exit": 5.5
+     }
+    ]
+   }
+  },
+  "metro_skobelevskaya": {
+   "name": "Станция skobelevskaya",
+   "anchor": {
+    "metro": "butovo",
+    "station": "skobelevskaya"
+   },
+   "levels": [
+    {
+     "name": "Улица",
+     "z": 0,
+     "walls": [],
+     "rooms": [],
+     "items": [],
+     "stairs": [],
+     "triggers": []
+    },
+    {
+     "name": "Платформа",
+     "z": 8,
+     "bind": "metro",
+     "walls": [],
+     "rooms": [],
+     "items": [],
+     "stairs": [],
+     "triggers": []
+    }
+   ],
+   "station": {
+    "ends": [
+     {
+      "sg": -1,
+      "vestibule": "b_81175777",
+      "door_u": -112.13,
+      "edge_u": -56.93,
+      "run_m": 10.67,
+      "z_exit": 5.5
+     },
+     {
+      "sg": 1,
+      "vestibule": "b_81175790",
+      "door_u": 112.67,
+      "edge_u": 57.07,
+      "run_m": 10.67,
+      "z_exit": 5.5
+     }
+    ]
+   }
+  },
+  "metro_admirala_ushakova": {
+   "name": "Станция admirala_ushakova",
+   "anchor": {
+    "metro": "butovo",
+    "station": "admirala_ushakova"
+   },
+   "levels": [
+    {
+     "name": "Улица",
+     "z": 0,
+     "walls": [],
+     "rooms": [],
+     "items": [],
+     "stairs": [],
+     "triggers": []
+    },
+    {
+     "name": "Платформа",
+     "z": 8,
+     "bind": "metro",
+     "walls": [],
+     "rooms": [],
+     "items": [],
+     "stairs": [],
+     "triggers": []
+    }
+   ],
+   "station": {
+    "ends": [
+     {
+      "sg": 1,
+      "vestibule": "b_1350911282",
+      "door_u": 75.87,
+      "edge_u": 23.87,
+      "run_m": 10.67,
+      "z_exit": 5.5
+     }
+    ]
+   }
+  },
+  "metro_gorchakova": {
+   "name": "Станция gorchakova",
+   "anchor": {
+    "metro": "butovo",
+    "station": "gorchakova"
+   },
+   "levels": [
+    {
+     "name": "Улица",
+     "z": 0,
+     "walls": [],
+     "rooms": [],
+     "items": [],
+     "stairs": [],
+     "triggers": []
+    },
+    {
+     "name": "Платформа",
+     "z": 8,
+     "bind": "metro",
+     "walls": [],
+     "rooms": [],
+     "items": [],
+     "stairs": [],
+     "triggers": []
+    }
+   ],
+   "station": {
+    "ends": [
+     {
+      "sg": -1,
+      "vestibule": "b_81175779",
+      "door_u": -80.53,
+      "edge_u": -23.73,
+      "run_m": 10.67,
+      "z_exit": 5.5
+     }
+    ]
+   }
   }
  }
 }

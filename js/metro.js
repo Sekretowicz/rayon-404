@@ -60,9 +60,31 @@ function metroSide(dir,s){const L=MLINE;if(dir>0)return 1;if(s>=L.x1)return 1;if
 // Нет вестибюля — будка на платформе и отдельный павильон, вход по F (hu, arr). Оси станции: u — вдоль оси, v — вбок, h — высота.
 // высота крыши дома в метрах (обратное к liftK: крыша дома рисуется со сдвигом .075·hgt)
 const bldRoofZ=b=>Math.max(0,(b.hgt-.3)*2.8/.11);
+// Конструкция станции — данные: maps/<карта>.interiors.json › sites › {anchor:{metro, station}, station:{ends:[…], decor:{…}}}
+// (формат — editor/spec/INTERIORS.md, редактор — editor/building.html). Нет блока station — всё выводится из карты, как раньше.
+//  · ends[] — концы станции (sg −1 / +1 — по оси): вестибюль {vestibule: id дома карты, door_u — скошенный торец с дверями, edge_u — ровный торец
+//    (верх эскалатора, там начинается платформа), run_m — длина эскалатора, z_exit — высота выхода из крыши} или будка / павильон
+//    {hut_u — будка на платформе, pavilion:{u, v} — павильон сбоку}. u и v — метры карты в осях станции, как у плана (u вдоль пути, v вбок);
+//  · decor{benches, lamps: false} — не строить скамейки и фонари самому: их ставит план (items).
+// intMetroRef (interiors.js) отдаёт эффективное значение — его можно взять в план одной кнопкой редактора.
+function metroPlan(id){const d=window.INTERIORS_DOC;if(!d||!d.sites)return null;
+  for(const k in d.sites){const a=d.sites[k].anchor;if(a&&a.metro===window.MAP_ID&&a.station===id)return d.sites[k].station||null;}return null;}
 const METRO_VEST=(()=>{if(!MLINE)return null;const M=METRO,V=M.vest,P=DATA_PXM,[hL]=M.hut;
   const cand=buildings.filter(b=>b.kind==='transportation'||b.kind==='train_station');
-  return MLINE.st.map(S=>{const[sx,sy,tx,ty]=metroAt(S.s,0),vs=[];
+  // конец-вестибюль по дому v ({b, r, ur, uf}): эскалатор от прямого края (ut = uf) к скошенному торцу, виден от крыши (uE, zE) до верха
+  const mkEnd=(v,run,zx)=>{const d=-v.r,ut=v.uf,ub=ut-d*(run||V.run),zE=zx??clamp(bldRoofZ(v.b)+.6,2.4,M.h-2.5),uE=ub+(ut-ub)*zE/M.h;
+    return{sg:Math.sign(v.uf)||v.r,v,ur:v.ur,d,ub,ut,uE,zE,top:ut+d*2.4*P,ext:Math.max(0,Math.abs(v.uf)-M.platL/2)};};
+  const mkHut=(sg,hu)=>{hu=hu??sg*(M.platL/2-hL/2-.5*P);return{sg,v:null,hu,arr:hu-sg*(hL/2+1.6*P),ext:0};};
+  return MLINE.st.map(S=>{const[sx,sy,tx,ty]=metroAt(S.s,0),vs=[],SP=metroPlan(S.id);
+    // концы из плана: вестибюль — дом по id, положения торцов заданы; будка — по hut_u
+    if(SP&&Array.isArray(SP.ends)){const ends=[];
+      for(const E of SP.ends){
+        if(E.vestibule){const b=buildings.find(q=>q.id===E.vestibule);
+          if(!b){console.warn('Станция '+S.id+': нет дома «'+E.vestibule+'» (station.ends)');continue;}
+          const ur=E.door_u*PXM,uf=E.edge_u*PXM,v={b,s0:Math.min(ur,uf),s1:Math.max(ur,uf),r:ur>=uf?1:-1,ur,uf};
+          vs.push(v);const e=mkEnd(v,E.run_m!=null?E.run_m*PXM:0,E.z_exit);ends.push(e);}
+        else{const e=mkHut(E.sg,E.hut_u!=null?E.hut_u*PXM:null);if(E.pavilion)e.pavSpec=E.pavilion;ends.push(e);}}
+      return{vs,ends,spec:SP};}
     for(const b of cand){if(Math.hypot(b.cx-sx,b.cy-sy)>2600)continue;let s0=null,s1=null;   // участок оси внутри дома
       for(let u=-2600;u<=2600;u+=MDS*2){const[x,y]=metroAt(S.s+u,0);if(Math.abs(x-b.cx)<b.rad&&Math.abs(y-b.cy)<b.rad&&inPoly(b.pts,x,y)){if(s0===null)s0=u;s1=u;}}
       if(s0===null||s1-s0<=15*P)continue;
@@ -76,9 +98,8 @@ const METRO_VEST=(()=>{if(!MLINE)return null;const M=METRO,V=M.vest,P=DATA_PXM,[
       vs.push({b,s0,s1,r,ur,uf});}
     let ends;
     // эскалатор кончается у прямого края здания (ut = uf, там уже высота платформы); виден от крыши (uE, zE) до верха
-    if(vs.length)ends=vs.map(v=>{const d=-v.r,ut=v.uf,ub=ut-d*V.run,zE=clamp(bldRoofZ(v.b)+.6,2.4,M.h-2.5),uE=ub+(ut-ub)*zE/M.h;
-      return{sg:Math.sign(v.uf)||v.r,v,ur:v.ur,d,ub,ut,uE,zE,top:ut+d*2.4*P,ext:Math.max(0,Math.abs(v.uf)-M.platL/2)};});
-    else ends=[-1,1].map(sg=>{const hu=sg*(M.platL/2-hL/2-.5*P);return{sg,v:null,hu,arr:hu-sg*(hL/2+1.6*P),ext:0};});
+    if(vs.length)ends=vs.map(v=>mkEnd(v));
+    else ends=[-1,1].map(sg=>mkHut(sg));
     return{vs,ends};});})();
 // насколько платформа (с галереей) длиннее с той или другой стороны станции si
 const metroExt=(si,sg)=>Math.max(0,...METRO_VEST[si].ends.filter(e=>e.sg===sg).map(e=>e.ext));
@@ -123,17 +144,17 @@ const METRO_GEO=(()=>{const L=MLINE;if(!L)return null;const M=METRO,P=DATA_PXM,r
     for(let s=s1;s>=s0-.1;s-=MDS){const q=metroAt(s,o1);p.lineTo(q[0],q[1]);}p.closePath();return p;};
   const line=(s0,s1,o)=>{const p=new Path2D();for(let s=s0;s<=s1+.1;s+=MDS){const q=metroAt(s,o);s>s0?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1]);}return p;};
   const pw=M.platW/2,pout=L.htSt+M.trainW/2,cw=pw+.5*P;   // pw — полуширина платформы, pout — до внешнего борта поезда, cw — полуширина навеса
-  const stations=L.st.map((S,idx)=>{const VS=METRO_VEST[idx],a=S.s-M.platL/2,b=S.s+M.platL/2,a2=a-metroExt(idx,-1),b2=b+metroExt(idx,1),[cx,cy,tx,ty]=metroAt(S.s,0);
+  const stations=L.st.map((S,idx)=>{const VS=METRO_VEST[idx],SPd=VS.spec&&VS.spec.decor,a=S.s-M.platL/2,b=S.s+M.platL/2,a2=a-metroExt(idx,-1),b2=b+metroExt(idx,1),[cx,cy,tx,ty]=metroAt(S.s,0);
     const o={...S,idx,x:cx,y:cy,ang:Math.atan2(ty,tx),deck:quad(a2-2*P,b2+2*P,-pout-M.edge,pout+M.edge),
       plat:quad(a2,b2,-pw,pw),edge:new Path2D(),tact:new Path2D(),tiles:new Path2D(),canopy:quad(a+3*P,b-3*P,-cw,cw),ribs:new Path2D(),
       stripe:new Path2D(),shade:new Path2D(),spine:line(a+3*P,b-3*P,0),lamps:[],benches:[],
       ents:VS.ends,vs:VS.vs,doors:[],gal:[],lo:a2-S.s,hi:b2-S.s};
     for(const sg of[-1,1]){o.edge.addPath(line(a2,b2,sg*(pw-.12*P)));o.tact.addPath(line(a2,b2,sg*(pw-.62*P)));
       o.stripe.addPath(line(a+3*P,b-3*P,sg*(cw-.3*P)));o.shade.addPath(line(a+3*P,b-3*P,sg*cw*.66));
-      for(let s=a2+M.plat.step/2;s<b2;s+=M.plat.step)o.lamps.push(metroAt(s,sg*pw/2));}
+      if(!(SPd&&SPd.lamps===false))for(let s=a2+M.plat.step/2;s<b2;s+=M.plat.step)o.lamps.push(metroAt(s,sg*pw/2));}
     for(let s=a2+1.5*P;s<b2;s+=1.5*P){const p=metroAt(s,-pw+.95*P),q=metroAt(s,pw-.95*P);o.tiles.moveTo(p[0],p[1]);o.tiles.lineTo(q[0],q[1]);}   // гранитные плиты
     for(const v of[-pw*.42,pw*.42])o.tiles.addPath(line(a2,b2,v));
-    for(let s=a+7*P;s<=b-7*P;s+=10*P)if(Math.abs(s-S.s)>8*P)o.benches.push(metroAt(s,0));                                                     // скамейки по оси, под навесом
+    if(!(SPd&&SPd.benches===false))for(let s=a+7*P;s<=b-7*P;s+=10*P)if(Math.abs(s-S.s)>8*P)o.benches.push(metroAt(s,0));                                                     // скамейки по оси, под навесом
     for(const e of VS.ends)if(e.ext>0){const s0=S.s+e.sg*M.platL/2,s1=S.s+e.ut;o.gal.push(quad(Math.min(s0,s1),Math.max(s0,s1),-pw*.85,pw*.85));}   // крыша галереи
     // вход вестибюля — двери в скошенном торце на оси; n — наружу
     for(const e of VS.ends)if(e.v){const[x,y,ttx,tty]=metroAt(S.s+e.ur,0),nx=ttx*e.sg,ny=tty*e.sg;
@@ -142,6 +163,7 @@ const METRO_GEO=(()=>{const L=MLINE;if(!L)return null;const M=METRO,P=DATA_PXM,r
     // конец без вестибюля: отдельный павильон сбоку от эстакады на ближайшем свободном месте, вход — по F
     for(const en of VS.ends){if(en.v)continue;const sg=en.sg,[eL,eW]=M.ent,need=Math.max(eL,eW)*.6;
       let e=null;
+      if(en.pavSpec){const[x,y,tx,ty]=metroAt(S.s+en.pavSpec.u*PXM,en.pavSpec.v*PXM);e={x,y,tx,ty,side:en.pavSpec.v>=0?1:-1};}   // положение павильона задано планом
       for(let ds=0;ds<=30*P&&!e;ds+=4*P)
         for(let lat=pout+1.4*P+eW/2;lat<pout+26*P&&!e;lat+=P)
           for(const side of[1,-1]){const ss=S.s+sg*(M.platL/2-eL/2+ds),[x,y,tx,ty]=metroAt(ss,side*lat);

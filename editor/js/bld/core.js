@@ -176,6 +176,7 @@ function cleanPlan(plan) {
   const out = {};
   if (plan.name) out.name = plan.name;
   if (plan.anchor) out.anchor = plan.anchor;
+  if (plan.station) out.station = clone(plan.station);
   if (plan.floor) out.floor = plan.floor;
   out.levels = plan.levels.map(L => {
     const o = { name: L.name, z: fmt(L.z) };

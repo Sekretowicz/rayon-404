@@ -254,5 +254,10 @@ function intMetroRef(){
       escalators:S.ents.filter(e=>e.v).flatMap(e=>[e.up,e.down]).filter(Boolean).map(r=>({a:loc(...r.a),b:loc(...r.b),w:r2(r.w*K),z0:r2(r.z0),z1:r2(r.z1),dir:r.dir})),
       doors:S.doors.map(d=>({p:loc(d.x,d.y),out:loc(d.dx,d.dy)})),
       vestibules:S.vs.map(v=>v.b.pts.map(q=>loc(q[0],q[1]))),
-      pavilions:S.ents.filter(e=>e.pav).map(e=>({p:loc(e.pav.x,e.pav.y),door:loc(e.pav.dx,e.pav.dy)}))});}
+      pavilions:S.ents.filter(e=>e.pav).map(e=>({p:loc(e.pav.x,e.pav.y),door:loc(e.pav.dx,e.pav.dy)})),
+      // конструкция станции в виде, который читает metro.js (metroPlan): её берут в план кнопкой редактора
+      spec:{ends:S.ents.map(e=>{if(e.v)return{sg:e.sg,vestibule:e.v.b.id,door_u:r2(e.ur*K),edge_u:r2(e.ut*K),run_m:r2(Math.abs(e.ub-e.ut)*K),z_exit:r2(e.zE)};
+        const p=e.pav?loc(e.pav.x,e.pav.y):null;return{sg:e.sg,hut_u:r2(e.hu*K),...(p?{pavilion:{u:p[0],v:p[1]}}:{})};})},
+      // дома карты, которые могут быть вестибюлем (OSM transportation / train_station рядом)
+      candidates:buildings.filter(b=>(b.kind==='transportation'||b.kind==='train_station')&&Math.hypot(b.cx-S.x,b.cy-S.y)<2600).map(b=>({id:b.id,pts:b.pts.map(q=>loc(q[0],q[1]))}))});}
   return out;}

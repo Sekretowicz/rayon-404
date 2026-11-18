@@ -127,6 +127,7 @@ function levelProps(box, title) {
   if (b.kind === 'building') put(box, kv('Размер', fmt(b.w) + ' × ' + fmt(b.d) + ' м'), kv('Этажей на карте', b.info.floors), kv('Тип OSM', b.info.kind));
   else if (b.anchor && b.anchor.at) put(box, row('Центр, м', pair(b.anchor.at, () => { S.dirty = true; updDirty(); saveDraft(); }, null, 1)), row('Поворот', num(b.anchor.rot || 0, v => { b.anchor.rot = v; S.dirty = true; updDirty(); saveDraft(); }, 1)));
   put(box, row('Пол по умолчанию', selOf(S.cat.floors, S.plan.floor || S.cat.default_floor, v => { S.plan.floor = v; ch(); })));
+  if (b.kind === 'site' && b.anchor && b.anchor.metro) stationProps(box);
   put(box, el('h3', { style: 'margin-top:10px' }, 'Уровень'),
     row('Название', txt(lv.name, v => { lv.name = v || lv.name; renderTabs(); ch(); })),
     row('Высота z, м', num(lv.z, v => { lv.z = fmt(v); renderTabs(); ch(); }, .1)),
@@ -187,4 +188,42 @@ function paramField(t, a, k, P, ch) {
     return el('div', { class: 'row' }, el('label', {}, P.label), pair(pt, ch, v => { a[k] = v; }, .25), el('button', { class: 'mini', title: 'Указать точку на плане', onclick: () => { S.pick = { cb: p => { a[k] = p; ch(); } }; toast('Щёлкните точку на плане'); } }, '✛'));
   }
   return null;
+}
+
+// ---- конструкция станции метро (plan.station → metro.js › metroPlan): концы станции, вестибюли, будки, декор
+function stationProps(box) {
+  const st = S.site.refSt, SP = S.plan.station, ch = () => commit();
+  put(box, el('h3', { style: 'margin-top:10px' }, 'Конструкция станции'));
+  if (!SP) {
+    put(box, hint('Сейчас станцию выводит игра сама: вестибюли — дома карты, через которые идёт ось, иначе будки на платформе. Чтобы править это здесь, возьмите текущую конструкцию в план.'),
+      el('button', { class: 'mini wide', disabled: !st, onclick: () => { S.plan.station = { ends: clone(st.spec.ends) }; S.dirty = true; ch(); } }, st ? 'Взять конструкцию из игры' : 'Нет подложки: node tools/metro_ref.js'));
+    return;
+  }
+  const ends = SP.ends || (SP.ends = []), cands = st ? st.candidates.map(c => c.id) : [];
+  ends.forEach((E, i) => {
+    const blk = el('div', { class: 'act' });
+    blk.append(el('div', { class: 'row two' }, el('b', {}, 'Конец ' + (E.sg < 0 ? '−' : '+') + ' · ' + (E.vestibule ? 'вестибюль' : 'будка')), el('button', { class: 'mini danger', onclick: () => { ends.splice(i, 1); ch(); } }, '✖')));
+    blk.append(row('Сторона', selOf({ '-1': '− (назад по оси)', '1': '+ (вперёд)' }, String(E.sg), v => { E.sg = +v; ch(); })));
+    if (E.vestibule) {
+      const opts = {}; for (const id of cands) opts[id] = id; if (!(E.vestibule in opts)) opts[E.vestibule] = E.vestibule + ' (нет рядом)';
+      blk.append(el('div', { class: 'row' }, el('label', {}, 'Дом'), selOf(opts, E.vestibule, v => { E.vestibule = v; ch(); }),
+        el('button', { class: 'mini', title: 'Указать дом щелчком на плане', onclick: () => { S.pick = { cb: p => { const c = st.candidates.find(q => inPoly(q.pts, p)); if (c) { E.vestibule = c.id; ch(); } else toast('Здесь нет дома-кандидата (transportation / train_station)'); } }; toast('Щёлкните дом-вестибюль'); } }, '✛')),
+        row('Двери (скошенный торец), u', num(E.door_u, v => { E.door_u = v; ch(); }, .5)), row('Верх эскалатора (ровный торец), u', num(E.edge_u, v => { E.edge_u = v; ch(); }, .5)),
+        row('Длина эскалатора, м', num(E.run_m ?? 10.67, v => { E.run_m = Math.max(3, v); ch(); }, .5)), row('Высота выхода из крыши, м', num(E.z_exit ?? 5.5, v => { E.z_exit = v; ch(); }, .1)),
+        hint('Эскалатор идёт от ровного торца к дверям; ось u — вдоль пути от середины станции. Двери должны быть внутри дома.'));
+    } else {
+      blk.append(row('Будка на платформе, u', num(E.hut_u ?? E.sg * 18, v => { E.hut_u = v; ch(); }, .5)),
+        row('Павильон сбоку', chk(!!E.pavilion, v => { if (v) E.pavilion = { u: E.hut_u ?? E.sg * 18, v: 8 }; else delete E.pavilion; ch(); })));
+      if (E.pavilion) blk.append(row('Павильон u, v', pair([E.pavilion.u, E.pavilion.v], ch, p => { E.pavilion.u = p[0]; E.pavilion.v = p[1]; }, .5)));
+    }
+    put(box, blk);
+  });
+  put(box, el('div', { class: 'row two' },
+    el('button', { class: 'mini', onclick: () => { ends.push({ sg: ends.some(e => e.sg < 0) ? 1 : -1, vestibule: cands[0] || '', door_u: 80, edge_u: 24, run_m: 10.67, z_exit: 5.5 }); ch(); } }, '＋ вестибюль'),
+    el('button', { class: 'mini', onclick: () => { ends.push({ sg: ends.some(e => e.sg < 0) ? 1 : -1, hut_u: 18 }); ch(); } }, '＋ будка')));
+  const dc = SP.decor || {};
+  put(box, el('div', { class: 'row wrap' }, el('label', { class: 'toggle' }, chk(dc.benches !== false, v => { SP.decor = { ...SP.decor }; if (v) delete SP.decor.benches; else SP.decor.benches = false; if (!Object.keys(SP.decor).length) delete SP.decor; ch(); }), 'скамейки игры'),
+      el('label', { class: 'toggle' }, chk(dc.lamps !== false, v => { SP.decor = { ...SP.decor }; if (v) delete SP.decor.lamps; else SP.decor.lamps = false; if (!Object.keys(SP.decor).length) delete SP.decor; ch(); }), 'фонари игры')),
+    hint('Скамейки и фонари можно выключить и расставить свои предметами плана. Игра применяет конструкцию сразу при запуске; подложка (платформа, путь) — после node tools/metro_ref.js.'),
+    el('button', { class: 'mini danger', onclick: () => { if (confirm('Вернуть вывод конструкции из карты? Заданные концы пропадут.')) { delete S.plan.station; ch(); } } }, 'Снова выводить из карты'));
 }

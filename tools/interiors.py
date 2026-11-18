@@ -8,6 +8,8 @@
     python tools/interiors.py butovo check                # проверка всех планов по каталогу и карте (код возврата 1 при ошибках)
     python tools/interiors.py butovo check metro_buninskaya
     python tools/interiors.py butovo rm b_100119138       # убрать план (здание снова обычное)
+    python tools/interiors.py butovo metro-init           # конструкцию станций метро (концы, вестибюли) из maps/<карта>.metro-ref.json — в план
+    python tools/interiors.py butovo metro-init gorchakova --force   # только эту станцию, поверх уже записанной
 
 КАРТА — короткое имя (butovo → citymaps/butovo.citymap.json и maps/butovo.interiors.json) или путь к файлу планов.
 Проверка ловит: неизвестные здания, стили стен, проёмы, покрытия, предметы, действия; проёмы вне стены и перекрывающиеся;
@@ -91,7 +93,7 @@ def levels_of(plan, cat):
     return [dict(L, z=L.get("z", i * h)) for i, L in enumerate(ls)]
 
 
-def check_plan(pid, plan, cat, info, kind):
+def check_plan(pid, plan, cat, info, kind, cmap_ids=None):
     err, warn = [], []
     pr = cat["person_r_m"]
     poly = info["poly"] if info else None
@@ -104,6 +106,27 @@ def check_plan(pid, plan, cat, info, kind):
             err.append("у площадки нет anchor.at (с size) или anchor.metro (с station)")
         elif an.get("at") and not an.get("size"):
             err.append("у площадки с anchor.at нет size")
+    if kind == "sites" and plan.get("station"):
+        sp = plan["station"]
+        if not (plan.get("anchor") or {}).get("metro"):
+            err.append("station есть, а anchor.metro нет: конструкция только у станций метро")
+        sgs = [e.get("sg") for e in sp.get("ends", [])]
+        for e in sp.get("ends", []):
+            if e.get("sg") not in (-1, 1):
+                err.append("station.ends: sg должен быть −1 или 1")
+            if e.get("vestibule"):
+                if cmap_ids is not None and e["vestibule"] not in cmap_ids:
+                    err.append(f"station.ends: нет дома «{e['vestibule']}» на карте")
+                if e.get("door_u") is None or e.get("edge_u") is None:
+                    err.append(f"station.ends «{e['vestibule']}»: нужны door_u и edge_u")
+                elif abs(e["door_u"] - e["edge_u"]) < 15:
+                    err.append(f"station.ends «{e['vestibule']}»: торцы ближе 15 м — это не вестибюль")
+                elif e.get("sg") is not None and (e["edge_u"] > 0) != (e["sg"] > 0) and e["edge_u"] != 0:
+                    warn.append(f"station.ends «{e['vestibule']}»: sg не совпадает со стороной edge_u")
+            elif e.get("hut_u") is None and not e.get("pavilion"):
+                warn.append("station.ends: у будки нет hut_u — возьмётся по умолчанию")
+        if len(set(sgs)) != len(sgs) and all(e.get("vestibule") is None for e in sp.get("ends", [])):
+            err.append("station.ends: два конца-будки на одной стороне")
     if not levels:
         return ["нет levels"], warn
     if plan.get("floor") and plan["floor"] not in cat["floors"]:
@@ -225,7 +248,7 @@ def check_plan(pid, plan, cat, info, kind):
 
 
 def main(argv):
-    if len(argv) < 3 or argv[2] not in ("list", "show", "check", "rm"):
+    if len(argv) < 3 or argv[2] not in ("list", "show", "check", "rm", "metro-init"):
         print(__doc__)
         return 0 if len(argv) < 2 else 2
     path, doc = load_plans(argv[1])
@@ -252,6 +275,33 @@ def main(argv):
         if pl is None:
             sys.exit("укажи id здания или площадки с планом (см. list)")
         print(json.dumps(pl, ensure_ascii=False, indent=1))
+    elif cmd == "metro-init":
+        # конструкция станции — данные плана (editor/spec/INTERIORS.md › «Станции метро»): берём ту, что игра сейчас вывела сама
+        ref_path = ROOT / "maps" / f"{Path(argv[1]).name.split('.')[0]}.metro-ref.json"
+        if not ref_path.exists():
+            sys.exit(f"нет {ref_path.name}: сначала node tools/metro_ref.js")
+        ref = json.loads(ref_path.read_text(encoding="utf-8"))
+        force = "--force" in rest
+        want = [x for x in rest if not x.startswith("--")]
+        cat = json.loads((ROOT / "data" / "interiors.json").read_text(encoding="utf-8"))
+        done = 0
+        for st in ref["stations"]:
+            if want and st["id"] not in want:
+                continue
+            sid = "metro_" + st["id"]
+            site = doc["sites"].get(sid)
+            if site is None:
+                site = doc["sites"][sid] = {"name": "Станция " + st["id"], "anchor": {"metro": ref["map"], "station": st["id"]},
+                                          "levels": [{"name": "Улица", "z": 0, "walls": [], "rooms": [], "items": [], "stairs": [], "triggers": []},
+                                                     {"name": "Платформа", "z": st["z"], "bind": "metro", "walls": [], "rooms": [], "items": [], "stairs": [], "triggers": []}]}
+            if "station" in site and not force:
+                print(f"  {sid}: конструкция уже в плане (--force — перезаписать)")
+                continue
+            site["station"] = {"ends": st["spec"]["ends"]}
+            done += 1
+            print(f"  {sid}: концов {len(st['spec']['ends'])}")
+        path.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(f"— записано станций: {done}")
     elif cmd == "rm":
         if not rest:
             sys.exit("укажи id")
@@ -273,7 +323,7 @@ def main(argv):
                 print(f"✖ {pid}: нет плана")
                 bad += 1
                 continue
-            err, warn = check_plan(pid, pl, cat, info.get(pid) if cmap else None, sec)
+            err, warn = check_plan(pid, pl, cat, info.get(pid) if cmap else None, sec, set(info) if cmap else None)
             if not cmap and sec == "buildings":
                 warn.append("карта не найдена — контуры не проверены")
             print(("✖" if err else "✔") + f" {pid}  {info.get(pid, {}).get('label', pl.get('name', ''))}")

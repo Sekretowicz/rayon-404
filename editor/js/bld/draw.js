@@ -72,10 +72,13 @@ function drawRef(lw) {
   ctx.fillStyle = '#8f949c'; ctx.fillRect(lo, -st.plat.v, hi - lo, 2 * st.plat.v);                             // платформа
   ctx.strokeStyle = 'rgba(180,200,255,.35)'; ctx.lineWidth = lw(1); ctx.strokeRect(-st.plat_len / 2, -st.canopy_v, st.plat_len, 2 * st.canopy_v);   // навес
   for (const vs of st.vestibules || []) { ctx.beginPath(); vs.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fillStyle = 'rgba(80,110,160,.25)'; ctx.fill(); ctx.strokeStyle = 'rgba(120,160,230,.6)'; ctx.stroke(); }
-  for (const e of st.escalators || []) { const dx = e.b[0] - e.a[0], dy = e.b[1] - e.a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L * e.w / 2, ny = dx / L * e.w / 2;
+  const SP = S.plan && S.plan.station;
+  for (const e of SP ? [] : st.escalators || []) { const dx = e.b[0] - e.a[0], dy = e.b[1] - e.a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L * e.w / 2, ny = dx / L * e.w / 2;
     ctx.fillStyle = 'rgba(255,211,77,.35)'; ctx.beginPath(); ctx.moveTo(e.a[0] + nx, e.a[1] + ny); ctx.lineTo(e.b[0] + nx, e.b[1] + ny); ctx.lineTo(e.b[0] - nx, e.b[1] - ny); ctx.lineTo(e.a[0] - nx, e.a[1] - ny); ctx.closePath(); ctx.fill(); }
-  for (const dr of st.doors || []) { ctx.fillStyle = '#ff6b6b'; ctx.beginPath(); ctx.arc(dr.p[0], dr.p[1], lw(5), 0, 7); ctx.fill(); }
+  for (const dr of SP ? [] : st.doors || []) { ctx.fillStyle = '#ff6b6b'; ctx.beginPath(); ctx.arc(dr.p[0], dr.p[1], lw(5), 0, 7); ctx.fill(); }
   for (const p of st.pavilions || []) { ctx.fillStyle = '#6fd08c'; ctx.beginPath(); ctx.arc(p.p[0], p.p[1], lw(6), 0, 7); ctx.fill(); }
+  for (const c of st.candidates || []) { ctx.beginPath(); c.pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.setLineDash([lw(4), lw(4)]); ctx.strokeStyle = 'rgba(120,160,230,.35)'; ctx.lineWidth = lw(1); ctx.stroke(); ctx.setLineDash([]); }
+  if (SP) drawStationSpec(st, SP, lw);
   ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.font = lw(11) + 'px system-ui'; ctx.textAlign = 'left'; ctx.fillText('подложка станции ' + st.id + ' (z=' + st.z + ' м): путь, платформа, эскалаторы — не редактируются', lo, -v - lw(6));
   ctx.restore();
 }
@@ -201,4 +204,25 @@ function drawToolGhost(lw) {
     const [w, h] = itemRect(it); ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.rot * PI / 180); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = lw(1); ctx.strokeRect(-w / 2, -h / 2, w, h); ctx.restore();
   }
   if (!S.walk && (T === 'item' || T === 'wall')) { ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = lw(1); ctx.setLineDash([lw(3), lw(3)]); ctx.beginPath(); ctx.arc(m[0], m[1], S.cat.person_r_m, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+}
+
+// конструкция станции из плана (plan.station): эскалаторы, двери, будки — считаем так же, как metro.js (metroPlan, mkEnd), без выгрузки из игры
+function drawStationSpec(st, SP, lw) {
+  const lane = st.escalators && st.escalators.length ? Math.abs(st.escalators[0].a[1]) : 1.065, ew = st.escalators && st.escalators.length ? st.escalators[0].w : 2.13;
+  for (const E of SP.ends || []) {
+    if (E.vestibule) {
+      const r = E.door_u >= E.edge_u ? 1 : -1, ub = E.edge_u + r * (E.run_m ?? 10.67);
+      ctx.fillStyle = 'rgba(255,211,77,.35)'; for (const sg of [-1, 1]) ctx.fillRect(Math.min(E.edge_u, ub), sg * lane - ew / 2, Math.abs(ub - E.edge_u), ew);
+      ctx.lineWidth = lw(2); ctx.strokeStyle = '#6fd08c'; ctx.beginPath(); ctx.moveTo(E.edge_u, -st.deck_v); ctx.lineTo(E.edge_u, st.deck_v); ctx.stroke();      // ровный торец: верх эскалатора
+      ctx.strokeStyle = '#ff6b6b'; ctx.beginPath(); ctx.moveTo(E.door_u, -st.deck_v); ctx.lineTo(E.door_u, st.deck_v); ctx.stroke();                              // скошенный торец: двери
+      ctx.fillStyle = '#ff6b6b'; ctx.beginPath(); ctx.arc(E.door_u, 0, lw(5), 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = lw(11) + 'px system-ui'; ctx.textAlign = 'center'; ctx.fillText(E.vestibule, (E.edge_u + E.door_u) / 2, -st.deck_v - lw(8));
+      const c = (st.candidates || []).find(q => q.id === E.vestibule);
+      if (c) { ctx.beginPath(); c.pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fillStyle = 'rgba(80,110,160,.28)'; ctx.fill(); ctx.strokeStyle = 'rgba(120,160,230,.8)'; ctx.stroke(); }
+    } else {
+      const hu = E.hut_u ?? E.sg * 18; ctx.fillStyle = 'rgba(111,208,140,.5)'; ctx.fillRect(hu - 2.2, -1.2, 4.4, 2.4);
+      ctx.fillStyle = '#fff'; ctx.font = lw(11) + 'px system-ui'; ctx.textAlign = 'center'; ctx.fillText('будка', hu, -1.6);
+      if (E.pavilion) { ctx.fillStyle = 'rgba(111,208,140,.45)'; ctx.fillRect(E.pavilion.u - 2.5, E.pavilion.v - 1.8, 5, 3.6); ctx.fillText('павильон', E.pavilion.u, E.pavilion.v - 2.2); }
+    }
+  }
 }
