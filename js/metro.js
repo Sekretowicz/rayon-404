@@ -426,7 +426,7 @@ if(MLINE){for(let i=0;i<1500*4;i++)updateMetro(.25);metroFade=1;}
 // вестибюли изнутри (пол, стены, кассы, турникеты, эскалаторы) и люди внизу / на эскалаторах — на земле, до машин и людей улицы;
 // крыша (сам дом) рисуется позже с прозрачностью b.vest.roofA — пока игрок снаружи, она всё это закрывает
 function drawMetroFloors(L,Rr,Tp,B){if(!MLINE)return;const SS=metroStVis(L,Rr,Tp,B);if(!SS.length)return;const h=METRO.h;
-  for(const S of SS){for(const v of S.vs)if(v.b.vest.roofA<.99)drawMetroHall(S,v);
+  for(const S of SS){for(const v of S.vs)if(v.b.vest.roofA<.99)drawMetroHall(S,v);else v.b.vest.hall=null;   // крыша закрыта — холст зала не держим
     for(const o of METRO_NPC)if(o.st===S.idx&&o.z<=0)drawPed(o,o.shirt,o.skin);}}
 // каркас вестибюля — как у мастерской (repaint.js › drawShopShell): стены — полосы от низа до верха (псевдо-3D, как у домов),
 // с проёмом входа; крыша с «М» тает, пока игрок внутри (b.vest.roofA), тогда видны и внутренние грани стен; верх стен — всегда
@@ -442,8 +442,18 @@ function drawVestShell(b){const V=b.vest,ra=V.roofA,kk=.075*b.hgt,ox=(b.cx-cam.x
     ctx.restore();metroBadge(b.cx+ox,b.cy+oy,1.6*DATA_PXM);ctx.globalAlpha=1;}
   ctx.strokeStyle=b.edge;ctx.lineWidth=METRO.vest.wall*1.6;ctx.lineCap='round';ctx.beginPath();                // верх стен (проём — разрыв)
   for(const[ax,ay,cx,cy]of V.walls){ctx.moveTo(ax+ox,ay+oy);ctx.lineTo(cx+ox,cy+oy);}ctx.stroke();ctx.lineCap='butt';}
+// зал вестибюля не меняется: рисуется один раз в свой холст (чёткость — по масштабу камеры, ступенями ×2, как тайлы карты),
+// дальше — одной картинкой. Сетка плитки под клипом прямо в кадр стоила в вестибюле до половины частоты кадров
+function drawMetroHall(S,v){const b=v.b,V=b.vest,lv=Math.pow(2,clamp(Math.ceil(Math.log2(cam.z*DPR)-.15),-2,2));
+  if(!V.hallBox){const m=4*DATA_PXM;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;   // рамка: контур дома и запас на двери и автоматы снаружи
+    for(const[x,y]of b.pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}V.hallBox=[x0-m,y0-m,x1-x0+2*m,y1-y0+2*m];}
+  const[x0,y0,w,h]=V.hallBox,k=Math.min(lv,2048/Math.max(w,h));
+  if(!V.hall||V.hallK!==k){const c=V.hall||document.createElement('canvas');c.width=Math.ceil(w*k);c.height=Math.ceil(h*k);
+    const keep=ctx;ctx=c.getContext('2d');ctx.setTransform(k,0,0,k,-x0*k,-y0*k);
+    try{paintMetroHall(S,v);}finally{ctx=keep;}V.hall=c;V.hallK=k;}
+  ctx.drawImage(V.hall,x0,y0,w,h);}
 // зал вестибюля: гранитный пол плиткой, стены, проёмы дверей, автоматы у дверей, турникеты
-function drawMetroHall(S,v){const b=v.b,P=DATA_PXM,R0=b.rad,ca=Math.cos(S.ang),sa=Math.sin(S.ang);
+function paintMetroHall(S,v){const b=v.b,P=DATA_PXM,R0=b.rad,ca=Math.cos(S.ang),sa=Math.sin(S.ang);
   ctx.save();ctx.translate(b.cx,b.cy);ctx.fillStyle='#c4beb1';ctx.fill(b.path);ctx.clip(b.path);ctx.rotate(S.ang);
   ctx.strokeStyle='rgba(110,100,85,.28)';ctx.lineWidth=1;ctx.beginPath();for(let q=-R0;q<=R0;q+=2*P){ctx.moveTo(q,-R0);ctx.lineTo(q,R0);ctx.moveTo(-R0,q);ctx.lineTo(R0,q);}ctx.stroke();
   ctx.fillStyle='rgba(0,0,0,.08)';ctx.fillRect(-R0,-METRO.vest.escW,2*R0,2*METRO.vest.escW);ctx.restore();   // тёмная дорожка вдоль эскалаторов
