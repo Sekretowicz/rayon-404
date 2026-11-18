@@ -106,6 +106,33 @@
     <s id="taxi_lux">Taxi · luxury · shift with Tab</s>
   </car_roles>
 
+  <car_blurbs>
+    <s id="sedan">For people with nothing to prove. And nothing to spend.</s>
+    <s id="sport">Zero to sixty in four seconds, loan paid off in twenty years.</s>
+    <s id="gang">Swagger costs more than money. Especially other people's money.</s>
+    <s id="van">No rear windows. The neighbors have already called it in.</s>
+    <s id="police">To serve and protect. Mostly the donut shop on the corner.</s>
+    <s id="lux">Longer than the owner's rap sheet. Almost.</s>
+    <s id="mafia">Tint so dark you can't see out either.</s>
+    <s id="taxi">Pine air freshener, talk radio and "a shortcut I know".</s>
+    <s id="swat">Knocking is optional. The door opens itself.</s>
+    <s id="fbi">Black, shiny, government plates. Totally inconspicuous.</s>
+    <s id="army">Goes where there are no roads, and leaves it that way.</s>
+    <s id="jeep">Canvas top, shovel and patriotism come standard.</s>
+    <s id="offroad">Never left the pavement, but the bull bar is ready.</s>
+    <s id="fire">Tons of water and zero sympathy for traffic.</s>
+    <s id="tank">Park anywhere. Literally anywhere.</s>
+    <s id="utility">Digging here today. Here tomorrow too. Guess where next week.</s>
+    <s id="post">Your parcel is on its way. Somewhere. Probably.</s>
+    <s id="cash">An armored wallet on wheels. Everyone wants to open it.</s>
+    <s id="coupe">Two doors, zero child seats and a trunk full of ego.</s>
+    <s id="wagon">Clearly owned by a guy life has chewed up — two divorces in. Seedlings in the trunk.</s>
+    <s id="heli">Traffic? What traffic? Oh, that, down there.</s>
+    <s id="ambulance">Arrives in eight minutes. Or forty. Depends on your luck.</s>
+    <s id="restomod">A true hipster-mobile: grandpa wouldn't recognize it, the barista approves.</s>
+    <s id="taxi_lux">Same taxi, but the driver keeps quiet. Double fare.</s>
+  </car_blurbs>
+
   <weapons>
     <s id="fist">fist</s>
     <s id="pistol">pistol</s>

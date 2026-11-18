@@ -19,7 +19,8 @@
     python tools/new.py rm vehicle bus             # запись, строки, трафик; откажет, если на id ссылаются (--force — всё равно)
 
 Значения --set: JSON (140, 0.5, true, [..]) или строка; вложенные поля — через точку.
---name/--role/--bail: по значению на язык в порядке locales.xml (ru en); без --role/--bail берётся текст образца.
+--name/--role/--blurb/--bail: по значению на язык в порядке locales.xml (ru en kz); без --role/--blurb/--bail берётся текст образца
+(--blurb — шуточное описание машины в справочнике G).
 --look ID: машина рисуется как ID (только для машин с особым видом из CAR_DRAW в js/render/vehicles.js);
 без него новая машина рисуется общим кодом (как седан).
 --no-check: не запускать проверку.
@@ -30,7 +31,7 @@ import sys
 from _textedit import DATA, GAME, display, element_xml, inline, load_json, load_locales, parse_value, read, validate, write
 
 KINDS = {
-    "vehicle": {"file": "vehicles.json", "path": ("vehicles",), "strings": {"name": "cars", "role": "car_roles"}},
+    "vehicle": {"file": "vehicles.json", "path": ("vehicles",), "strings": {"name": "cars", "role": "car_roles", "blurb": "car_blurbs"}},
     "weapon": {"file": "weapons.json", "path": ("weapons",), "strings": {"name": "weapons"}},
     "gang": {"file": "factions.json", "path": ("gangs",), "strings": {"name": "gangs", "bail": "gang_bail"}},
     "unit": {"file": "law.json", "path": ("units",), "strings": {}},

@@ -277,7 +277,7 @@ def check_locales(loc_dir, game_dir, docs):
     need = code_keys(game_dir, groups)
     if docs:
         for vid in docs["vehicles"].get("vehicles", {}):
-            need |= {f"cars.{vid}", f"car_roles.{vid}"}
+            need |= {f"cars.{vid}", f"car_roles.{vid}", f"car_blurbs.{vid}"}
         need |= {f"weapons.{w}" for w in docs["weapons"].get("weapons", {})}
         for gid in docs["factions"].get("gangs", {}):
             need |= {f"gangs.{gid}", f"gang_bail.{gid}"}

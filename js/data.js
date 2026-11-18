@@ -41,7 +41,7 @@ function ptGearbox(s,e,v){
 // accel и coast — только у вертолёта
 const SPECS={};
 for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{},w='vehicles.json › '+id;
-  const s=SPECS[id]={name:t('cars.'+id),role:t('car_roles.'+id),w:Math.round(v.length_m*DATA_PXM),h:Math.round(v.width_m*DATA_PXM),acc:h.accel,brake:h.brake,
+  const s=SPECS[id]={name:t('cars.'+id),role:t('car_roles.'+id),blurb:t('car_blurbs.'+id),w:Math.round(v.length_m*DATA_PXM),h:Math.round(v.width_m*DATA_PXM),acc:h.accel,brake:h.brake,
     max:v.max_speed_kmh/3.6*DATA_PXM/60,turn:h.turn,hp:v.health,seats:v.seats,mass:v.mass_kg/DATA_KG,grip:h.grip,coast:h.coast,steer:h.steer??1,tracks:!!h.tracks,fireOnly:!!v.fire_only_damage,beep:!!v.reverse_beep,colors:paintsOf(v.colors,w+' › colors'),bonus:v.steal_bonus||0};
   nums(s,['w','h','brake','max','turn','hp','seats','mass','grip','steer'],w);
   // такси (смена на Tab), непробиваемые шины, неон под днищем ([r,g,b] — для света ночью), в трафике только после N пассажиров (unlock)
@@ -271,7 +271,7 @@ for(const id in SPECS)if(SPECS[id].unlock)dcheck(TRAFFIC.civilian_cars[id]>0,'ve
 for(const f in TRAFFIC.street_gangs.factions)dcheck(FAC[f],'traffic.json › street_gangs: нет банды «'+f+'»');
 const PICK=DATA.pickups;
 dcheck(WEAPONS[PICK.ammo_box.weapon],'pickups.json › ammo_box: нет оружия «'+PICK.ammo_box.weapon+'»');
-for(const[grp,ids]of[['cars',Object.keys(SPECS)],['car_roles',Object.keys(SPECS)],['weapons',Object.keys(WEAPONS)],['gangs',Object.keys(FAC)],['gang_bail',Object.keys(FAC)]])
+for(const[grp,ids]of[['cars',Object.keys(SPECS)],['car_roles',Object.keys(SPECS)],['car_blurbs',Object.keys(SPECS)],['weapons',Object.keys(WEAPONS)],['gangs',Object.keys(FAC)],['gang_bail',Object.keys(FAC)]])
   for(const id of ids)dcheck(I18N.def.map.has(grp+'.'+id),'locales/'+I18N.def.id+'.xml: нет строки <'+grp+'> › '+id);
 dcheck(t.list('wanted.by_stars').length>MAXSTARS,'locales: в <wanted> › by_stars нужно '+(MAXSTARS+1)+' строк');
 // ---------- ОБЪЕКТЫ-АССЕТЫ КАРТЫ (data/objects.json, экземпляры — CityMap objects[], код — js/objects.js) ----------

@@ -13,12 +13,25 @@ const GR_STATS=[[t('garage.speed'),s=>s.max,s=>t('garage.speed_value',{n:Math.ro
   [t('garage.turn'),s=>s.turn*s.steer**.25,s=>s.steer<.75?t('garage.heavy_steering'):''],
   [t('garage.health'),s=>s.hp,s=>s.hp+''],[t('garage.mass'),s=>s.mass,s=>'×'+s.mass.toFixed(1)],[t('garage.seats'),s=>s.seats,s=>s.seats+'']];
 const grMax=GR_STATS.map(([,f])=>Math.max(...Object.values(SPECS).map(f)));
+// шуточное описание (locales › car_blurbs) — по словам в строки шириной w; кэш на ширину карточки
+const GR_BLURB_FONT='italic 12px system-ui',GR_BLURB_LH=15;
+let grBlurbW=-1,grBlurbs={},grBlurbN=0;
+function grWrapBlurbs(w){
+  if(w===grBlurbW)return;grBlurbW=w;grBlurbs={};grBlurbN=0;
+  ctx.save();ctx.font=GR_BLURB_FONT;
+  for(const[id,s]of Object.entries(SPECS)){const lines=[];let cur='';
+    for(const word of(s.blurb||'').split(/\s+/).filter(Boolean)){const tryS=cur?cur+' '+word:word;
+      if(cur&&ctx.measureText(tryS).width>w){lines.push(cur);cur=word;}else cur=tryS;}
+    if(cur)lines.push(cur);grBlurbs[id]=lines;grBlurbN=Math.max(grBlurbN,lines.length);}
+  ctx.restore();
+}
 function grLayout(){
   const pad=12,cols=clamp(Math.floor((VW-pad)/(250+pad)),1,4),cw=(VW-pad*(cols+1))/cols;
   const maxW=Math.max(...Object.values(SPECS).map(s=>s.w)),maxH=Math.max(...Object.values(SPECS).map(s=>s.h));
-  const s=Math.min(2.6,(cw-36)/maxW),carH=maxH*s+18,ch=52+carH+GR_STATS.length*17+10;
+  grWrapBlurbs(cw-24);const head=52+grBlurbN*GR_BLURB_LH;     // заголовок, роль и описание — одной высоты у всех карточек
+  const s=Math.min(2.6,(cw-36)/maxW),carH=maxH*s+18,ch=head+carH+GR_STATS.length*17+10;
   const rows=Math.ceil(Object.keys(SPECS).length/cols),top=64;
-  return{pad,cols,cw,ch,s,carH,top,total:rows*(ch+pad)+pad};
+  return{pad,cols,cw,ch,s,carH,head,top,total:rows*(ch+pad)+pad};
 }
 function grClamp(){const L=grLayout();GR.scroll=clamp(GR.scroll,0,Math.max(0,L.top+L.total-VH));}
 function openGarage(){
@@ -48,8 +61,10 @@ function drawGarage(){
     ctx.textAlign='left';ctx.fillStyle='#ffd23a';ctx.font='800 15px system-ui';ctx.fillText(s.name,x+12,y+22);
     ctx.fillStyle='#9aa0a8';ctx.font='12px system-ui';ctx.fillText(c.spec.role||c.type,x+12,y+40);
     ctx.textAlign='right';ctx.fillStyle='#5d636b';ctx.fillText(c.type,x+L.cw-12,y+22);
+    ctx.textAlign='left';ctx.fillStyle='#d8c48e';ctx.font=GR_BLURB_FONT;
+    (grBlurbs[c.type]||[]).forEach((ln,k)=>ctx.fillText(ln,x+12,y+58+k*GR_BLURB_LH));
     // асфальт с разметкой и сама машина в масштабе L.s
-    const ay=y+50;ctx.fillStyle='#2b2d31';rr(x+8,ay,L.cw-16,L.carH,6);ctx.fill();
+    const ay=y+L.head-2;ctx.fillStyle='#2b2d31';rr(x+8,ay,L.cw-16,L.carH,6);ctx.fill();
     ctx.fillStyle='rgba(255,255,255,.18)';for(let k=x+16;k<x+L.cw-24;k+=26)ctx.fillRect(k,ay+L.carH-5,14,2);
     ctx.save();ctx.translate(x+L.cw/2,ay+L.carH/2-3);ctx.scale(L.s,L.s);drawCar(c);ctx.restore();
     // характеристики
