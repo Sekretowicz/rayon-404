@@ -21,6 +21,27 @@
         { "kind": "chase", "between": ["buninskaya", "gorchakova"], "street": "r_64003265", "chance": 0.5 },
         { "kind": "chase", "between": ["buninskaya", "gorchakova"], "street": "r_49786198" }
       ]
+    },
+    "butovo_center": {
+      "name": "butovo",
+      "color": "#8fb3e8",
+      "path": [
+        [6400, -110], [6330, 50], [6178, 400], [6042, 784], [5922, 1020], [5800, 1108], [5600, 1252], [5480, 1306], [5409, 1335],
+        [5331, 1369], [5253, 1403], [4667, 1646], [4481, 1725], [4260, 1831], [4216, 1857], [3983, 1993], [3860, 2062], [3710, 2144],
+        [2999, 2453], [2849, 2518], [2650, 2605]
+      ],
+      "stations": [
+        { "id": "skobelevskaya", "at": [5331, 1369] },
+        { "id": "admirala_ushakova", "at": [4581, 1683] },
+        { "id": "gorchakova", "at": [3847, 2069] },
+        { "id": "buninskaya", "at": [2902, 2495] }
+      ],
+      "start_station": "buninskaya",
+      "scenes": [
+        { "kind": "cordon", "between": ["admirala_ushakova", "skobelevskaya"], "street": "Венёвская улица" },
+        { "kind": "chase", "between": ["buninskaya", "gorchakova"], "street": "r_64003265", "chance": 0.5 },
+        { "kind": "chase", "between": ["buninskaya", "gorchakova"], "street": "r_49786198" }
+      ]
     }
   },
   "viaduct": {

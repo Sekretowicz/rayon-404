@@ -33,6 +33,8 @@
     <s id="random">Random city</s>
     <s id="butovo">South Butovo</s>
     <s id="butovo_note">OpenStreetMap · prototype</s>
+    <s id="butovo_center">South Butovo — center</s>
+    <s id="butovo_center_note">no private sector, north of Chechersky Proyezd</s>
   </maps>
 
   <buttons>

@@ -40,6 +40,8 @@
     <s id="random">Случайный город</s>
     <s id="butovo">Южное Бутово</s>
     <s id="butovo_note">OpenStreetMap · прототип</s>
+    <s id="butovo_center">Южное Бутово — центр</s>
+    <s id="butovo_center_note">без частного сектора, севернее Чечёрского проезда</s>
   </maps>
 
   <buttons>
