@@ -41,6 +41,7 @@ Top-down игра в духе GTA. Без сборки и зависимосте
 | нрав прохожих (убежать / дать сдачи), разговоры и жесты | `js/peds.js`, руки — `drawPedArms` в `js/render/world.js`; числа — `data/peds.json › temper`, `talk` |
 | миссии такси / патруля / парамедика / пожарного | `js/missions/*.js`; числа подработок — `data/jobs.json`; больницы — `HOSPITALS` в `js/state.js` |
 | объект на карте (фонарь, столбик…): вид, твёрдость, разрушаемость, свет | ассет — `data/objects.json` (формат — `data/README.md`, «Объекты-ассеты»), код не нужен; расставить — редактор (инструмент «Объект»), `python tools/objects.py along …` или правилом в `objects.json › scatter` + `objects.py scatter butovo`; поведение всех объектов — `js/objects.js` |
+| железная дорога на карте | ставить — редактор (инструмент «Ж/д», L) или `mapedit.py … add railways '{…}'`, формат — `editor/spec/FORMAT.md` §4.10; вид в игре, переезды — `js/world/rails.js` |
 | метро: трасса, станции, поезда, вестибюли | `data/metro.json` (ось и станции в метрах карты; вестибюли — дома OSM `transportation`/`train_station` на оси), рисование, расписание, эскалаторы, пассажиры — `js/metro.js` |
 | текст в игре | только `t('группа.id')`, строку — через `i18n.py set` |
 | новое поле в JSON | ещё схема `data/schemas/*.schema.json`, чтение в `js/data.js`, описание в `data/README.md` |

@@ -85,6 +85,7 @@ const GAME_FILES=[
   'world/buildings.js',
   'world/collision.js',
   'world/levels.js',
+  'world/rails.js',
   'world/paths.js',
   'data.js',
   'state.js',

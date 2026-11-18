@@ -15,6 +15,28 @@ const R = (() => {
   }
 
   const roadSamples = r => Geo.sample(r.points, r.corner, r.radius, false);
+  const railSamples = w => Geo.sample(w.points, w.corner, w.radius, false);
+  const isOn = v => v !== undefined && v !== false && v !== 'no' && v !== '';
+  const railBridge = w => isOn((w.props || {}).bridge);
+  const railTunnel = w => isOn((w.props || {}).tunnel);
+  // Переезды: пересечения осей ж/д и дорог без общего узла. Ж/д на мосту или в тоннеле переездов не даёт,
+  // дорога на мосту или в тоннеле — тоже. half — полудлина настила вдоль ж/д, м.
+  function railCrossings(doc) {
+    const bb = s => { let x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18; for (const p of s) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); } return [x0, y0, x1, y1]; };
+    const roads = doc.roads.filter(r => !isOn((r.props || {}).bridge) && !isOn((r.props || {}).tunnel)).map(r => { const s = roadSamples(r); return { r, s, b: bb(s) }; });
+    const out = [];
+    for (const w of doc.railways || []) {
+      if (railBridge(w) || railTunnel(w)) continue;
+      const s = railSamples(w), b = bb(s);
+      for (const q of roads) {
+        if (q.b[0] > b[2] || q.b[2] < b[0] || q.b[1] > b[3] || q.b[3] < b[1]) continue;
+        const tot = (+q.r.width || 4) + 2 * (+q.r.sidewalk || 0);
+        for (const c of Geo.crossings(s, q.s))
+          out.push({ railway: w.id, road: q.r.id, x: c.x, y: c.y, at: c.da, angle: c.ang, half: Math.min(tot * 2, tot / 2 / Math.sin(Math.max(0.25, c.ang)) + 0.6) });
+      }
+    }
+    return out;
+  }
   const terrainClosed = t => (TERRAIN_KINDS[t.kind] || TERRAIN_KINDS.park).shape === 'polygon';
   const terrainSamples = t => Geo.sample(t.points, t.smooth ? 'spline' : 'sharp', 0, terrainClosed(t));
   const districtSamples = d => Geo.sample(d.points, d.smooth ? 'spline' : 'sharp', 0, true);
@@ -122,6 +144,56 @@ const R = (() => {
       `<g class="nohit" fill="#f4f4f0" fill-opacity=".85">${arrows.join('')}</g>`;
   }
 
+  // Ж/д: насыпь, шпалы, рельсы, опоры контактной сети. При отдалении шпалы и пары рельсов пропадают — остаётся по линии на путь.
+  function railSvg(w, z, s) {
+    const d = pathD(s), bed = railBed(w), offs = railOffsets(w), g = +w.gauge || 1.52, id = w.id;
+    if (railTunnel(w))
+      return `<path d="${d}" fill="none" stroke="#6f6a62" stroke-opacity=".45" stroke-width="${f(bed)}" stroke-dasharray="${f(bed)} ${f(bed * 0.6)}" data-id="${id}"/>` +
+        offs.map(o => `<path d="${pathD(Geo.offset(s, o))}" fill="none" stroke="#4a4d52" stroke-opacity=".5" stroke-width="${f(Math.max(0.3, 1 / z))}" class="nohit"/>`).join('');
+    let o = '';
+    if (railBridge(w)) o += `<path d="${d}" fill="none" stroke="#5e6167" stroke-width="${f(bed + 1.6)}" data-id="${id}"/>`;
+    o += `<path d="${d}" fill="none" stroke="#9a9487" stroke-width="${f(bed + 0.6)}" data-id="${id}"/>` +
+      `<path d="${d}" fill="none" stroke="${railBridge(w) ? '#a9a59c' : '#b9b2a4'}" stroke-width="${f(bed)}" data-id="${id}"/>`;
+    o += railTracksSvg(w, z, s, offs, g);
+    if (w.electrified && z > 0.8) {
+      const L = Geo.length(s), side = bed / 2 + 0.5, r = Math.max(0.25, 1.2 / z);
+      for (let a = 10; a < L; a += 60) {
+        const p = Geo.pointAt(s, a), nx = -Math.sin(p.ang), ny = Math.cos(p.ang);
+        o += `<circle cx="${f(p.x - nx * side)}" cy="${f(p.y - ny * side)}" r="${f(r)}" fill="#4a4d52" class="nohit"/>`;
+      }
+    }
+    return o;
+  }
+  function railTracksSvg(w, z, s, offs, g) {
+    let o = '';
+    for (const off of offs) {
+      const t = Geo.offset(s, off);
+      if (g * z < 2.5) { o += `<path d="${pathD(t)}" fill="none" stroke="#4f5358" stroke-width="${f(Math.max(g, 1.1 / z))}" class="nohit"/>`; continue; }
+      if (z > 2.5) o += `<path d="${pathD(t)}" fill="none" stroke="#7b6450" stroke-width="${f(g + 1)}" stroke-dasharray="0.26 0.34" class="nohit"/>`;
+      else o += `<path d="${pathD(t)}" fill="none" stroke="#8c7a68" stroke-opacity=".55" stroke-width="${f(g + 1)}" class="nohit"/>`;
+      const rw = f(Math.max(0.14, 0.9 / z));
+      for (const k of [-g / 2, g / 2]) o += `<path d="${pathD(Geo.offset(s, off + k))}" fill="none" stroke="#4a4d52" stroke-width="${rw}" class="nohit"/>`;
+      if (w.electrified && z > 3) o += `<path d="${pathD(t)}" fill="none" stroke="#222" stroke-opacity=".45" stroke-width="${f(0.6 / z)}" class="nohit"/>`;
+    }
+    return o;
+  }
+  // Ж/д на земле — под дорогами; мосты и настилы переездов — поверх дорог
+  function railwaysSvg(doc, z, over) {
+    let o = '';
+    for (const w of doc.railways || []) {
+      if (railBridge(w) !== over) continue;
+      const s = railSamples(w);
+      if (s.length >= 2) o += railSvg(w, z, s);
+    }
+    if (over) for (const c of railCrossings(doc)) {
+      const w = (doc.railways || []).find(x => x.id === c.railway), s = railSamples(w), part = Geo.slice(s, c.at - c.half, c.at + c.half);
+      if (part.length < 2) continue;
+      const offs = railOffsets(w), g = +w.gauge || 1.52, span = (offs[offs.length - 1] - offs[0]) + g + 1.2;
+      o += `<path d="${pathD(part)}" fill="none" stroke="#8d8981" stroke-width="${f(span)}" class="nohit"/>` + railTracksSvg(w, Math.min(z, 2.5), part, offs, g);
+    }
+    return `<g stroke-linejoin="round">${o}</g>`;
+  }
+
   function buildingsSvg(doc, z) {
     const sh = [], bd = [];
     for (const b of doc.buildings) {
@@ -206,6 +278,16 @@ const R = (() => {
       defsL += `<path id="${id}" d="${pathD(pts)}"/>`;
       s += `<text class="rlabel" font-size="${f(Math.max(2.2, r.width * 0.42))}" dy="${f(Math.max(2.2, r.width * 0.42) * 0.35)}"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(r.name)}</textPath></text>`;
     }
+    if (L.railways.visible) for (const w of doc.railways || []) {
+      const bed = railBed(w);
+      if (!w.name || bed * z < 7) continue;
+      let pts = railSamples(w);
+      if (pts.length < 2) continue;
+      if (pts[pts.length - 1].x < pts[0].x) pts = pts.slice().reverse();
+      const id = 'lp-' + w.id, fs = Math.max(1.8, bed * 0.3);
+      defsL += `<path id="${id}" d="${pathD(pts)}"/>`;
+      s += `<text class="wlabel" font-size="${f(fs)}" dy="${f(-bed / 2 - fs * 0.5)}"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(w.name)}</textPath></text>`;
+    }
     if (L.terrain.visible) for (const t of doc.terrain) {
       if (!t.name) continue;
       const pts = terrainSamples(t);
@@ -223,7 +305,9 @@ const R = (() => {
     const L = ui.layers;
     let s = '';
     if (L.terrain.visible) s += layerG('terrain', L.terrain, terrainSvg(doc));
+    if (L.railways.visible) s += layerG('railways', L.railways, railwaysSvg(doc, z, false));
     if (L.roads.visible) s += layerG('roads', L.roads, roadsSvg(doc));
+    if (L.railways.visible) s += layerG('railways', L.railways, railwaysSvg(doc, z, true));
     if (L.buildings.visible) s += layerG('buildings', L.buildings, buildingsSvg(doc, z));
     if (L.objects.visible) s += layerG('objects', L.objects, objectsSvg(doc, z));
     if (L.labels.visible) s += layerG('labels', { locked: true }, labelsSvg(doc, z, L));
@@ -244,6 +328,10 @@ const R = (() => {
       if (it.kind === 'road') {
         const s = roadSamples(ob);
         o.push(`<path d="${pathD(s)}" fill="none" stroke="${blue}" stroke-opacity=".3" stroke-width="${f(+ob.width + 2 * (+ob.sidewalk || 0) + 6 / z)}" stroke-linejoin="round" class="nohit"/>`);
+        o.push(`<path d="${pathD(s)}" fill="none" stroke="${blue}" stroke-width="${sw}" class="nohit"/>`);
+      } else if (it.kind === 'railway') {
+        const s = railSamples(ob);
+        o.push(`<path d="${pathD(s)}" fill="none" stroke="${blue}" stroke-opacity=".3" stroke-width="${f(railBed(ob) + 6 / z)}" stroke-linejoin="round" class="nohit"/>`);
         o.push(`<path d="${pathD(s)}" fill="none" stroke="${blue}" stroke-width="${sw}" class="nohit"/>`);
       } else if (it.kind === 'terrain' || it.kind === 'district') {
         const closed = it.kind === 'district' || terrainClosed(ob);
@@ -292,6 +380,11 @@ const R = (() => {
         const p = ROAD_PRESETS[ui.roadPreset] || ROAD_PRESETS.street;
         const s = Geo.sample(pts, p.corner, p.radius, false);
         o.push(`<path d="${pathD(s)}" fill="none" stroke="#5b5f66" stroke-opacity=".45" stroke-width="${p.width + 2 * p.sidewalk}" stroke-linejoin="round" class="nohit"/>`);
+      } else if (dr.tool === 'rail') {
+        const p = RAIL_PRESETS[ui.railPreset] || RAIL_PRESETS.main;
+        const s = Geo.sample(pts, p.corner, p.radius, false);
+        o.push(`<path d="${pathD(s)}" fill="none" stroke="#8a8378" stroke-opacity=".5" stroke-width="${f(railBed(p))}" stroke-linejoin="round" class="nohit"/>`);
+        for (const off of railOffsets(p)) o.push(`<path d="${pathD(Geo.offset(s, off))}" fill="none" stroke="#3d4045" stroke-opacity=".7" stroke-width="${f(Math.max(p.gauge, 1 / z))}" class="nohit"/>`);
       } else if (dr.isLine) {
         o.push(`<path d="${pathD(Geo.sample(pts, 'spline', 0, false))}" fill="none" stroke="#5f9fca" stroke-opacity=".5" stroke-width="30" stroke-linecap="round" class="nohit"/>`);
       } else {
@@ -334,5 +427,5 @@ const R = (() => {
     return o.join('');
   }
 
-  return { defs, ground, grid, scene, overlay, roadSamples, terrainSamples, districtSamples, terrainClosed, shade, esc, pathD };
+  return { defs, ground, grid, scene, overlay, roadSamples, railSamples, railCrossings, railBridge, railTunnel, terrainSamples, districtSamples, terrainClosed, shade, esc, pathD };
 })();

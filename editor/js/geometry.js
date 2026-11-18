@@ -168,6 +168,45 @@ const Geo = (() => {
     return { x: cx / (6 * A), y: cy / (6 * A) };
   }
 
+  // Пересечения двух ломаных: точки, расстояния вдоль каждой (da, db) и угол между ними в точке (0…π/2).
+  function crossings(a, b) {
+    const out = [];
+    let da = 0;
+    for (let i = 0; i + 1 < a.length; i++) {
+      const p1 = a[i], p2 = a[i + 1], r = sub(p2, p1), la = len(r);
+      let db = 0;
+      for (let j = 0; j + 1 < b.length; j++) {
+        const q1 = b[j], q2 = b[j + 1], sv = sub(q2, q1), lb = len(sv), den = cross(r, sv);
+        if (Math.abs(den) > 1e-9) {
+          const qp = sub(q1, p1), t = cross(qp, sv) / den, u = cross(qp, r) / den;
+          if (t >= 0 && t < 1 && u >= 0 && u < 1) {
+            const c = Math.abs(dot(r, sv)) / (la * lb || 1);
+            out.push({ x: p1.x + r.x * t, y: p1.y + r.y * t, da: da + la * t, db: db + lb * u, ang: Math.acos(Math.min(1, c)) });
+          }
+        }
+        db += lb;
+      }
+      da += la;
+    }
+    return out;
+  }
+
+  // Кусок ломаной между расстояниями d0 и d1 от начала
+  function slice(s, d0, d1) {
+    const out = [];
+    let acc = 0;
+    for (let i = 1; i < s.length; i++) {
+      const l = dist(s[i - 1], s[i]), a = acc, b = acc + l;
+      acc = b;
+      if (b < d0 || a > d1 || l < 1e-9) continue;
+      const at = d => { const t = (d - a) / l; return { x: s[i - 1].x + (s[i].x - s[i - 1].x) * t, y: s[i - 1].y + (s[i].y - s[i - 1].y) * t }; };
+      if (!out.length) out.push(at(Math.max(a, d0)));
+      out.push(at(Math.min(b, d1)));
+      if (b >= d1) break;
+    }
+    return out;
+  }
+
   // Прямоугольник здания: центр, ширина (вдоль локальной X), глубина, поворот в градусах.
   function rect(x, y, w, d, rotDeg) {
     const a = rotDeg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
@@ -193,5 +232,5 @@ const Geo = (() => {
   }
 
   return { sub, add, mul, len, dist, norm, dot, cross, sample, fillet, catmull, length, pointAt, offset,
-    segDist, nearestOnPolyline, pointInPoly, area, signedArea, centroid, rect, outline, hull };
+    segDist, nearestOnPolyline, crossings, slice, pointInPoly, area, signedArea, centroid, rect, outline, hull };
 })();

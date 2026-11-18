@@ -8,6 +8,7 @@
     python tools/mapedit.py butovo move b_123 10 -5                  # сдвиг в метрах (x вправо, y вниз)
     python tools/mapedit.py butovo copy d_236232502 300 0            # копия со сдвигом, новый id печатается
     python tools/mapedit.py butovo add districts '{"name": "Полигон", "color": "#6b7a3a", "points": [{"x":0,"y":0},{"x":50,"y":0},{"x":50,"y":50}], "props": {"landuse": "military"}}'
+    python tools/mapedit.py butovo add railways '{"name": "Ветка", "preset": "branch", "tracks": 1, "gauge": 1.52, "spacing": 4.1, "electrified": false, "corner": "fillet", "radius": 150, "points": [{"x":0,"y":0},{"x":400,"y":30}], "props": {}}'
     python tools/mapedit.py butovo rm d_123 d_456
     python tools/mapedit.py butovo set d_1 props.landuse=military --dry   # показать, что изменится, и не записывать
 
@@ -23,7 +24,8 @@ from pathlib import Path
 
 from _textedit import GAME, ROOT, parse_value, read, write
 
-SECTIONS = ("roads", "terrain", "buildings", "districts", "objects")
+SECTIONS = ("roads", "railways", "terrain", "buildings", "districts", "objects")
+PREFIX = {"railways": "rw"}   # префикс id, если в разделе ещё нет объектов (иначе — первая буква)
 
 
 def map_path(arg):
@@ -45,7 +47,7 @@ def find(doc, oid):
 
 def new_id(doc, sec, like=None):
     ids = {o.get("id") for s in SECTIONS for o in doc.get(s) or []}
-    prefix = (like or next((o["id"] for o in doc.get(sec) or [] if o.get("id")), sec[0])).split("_")[0]
+    prefix = (like or next((o["id"] for o in doc.get(sec) or [] if o.get("id")), PREFIX.get(sec, sec[0]))).split("_")[0]
     n = 1
     while f"{prefix}_x{n}" in ids:
         n += 1

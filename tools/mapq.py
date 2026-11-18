@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SECTIONS = ("roads", "terrain", "buildings", "districts", "objects", "buildingTypes", "propDefs")
+SECTIONS = ("roads", "railways", "terrain", "buildings", "districts", "objects", "buildingTypes", "propDefs")
 
 
 def load(arg):

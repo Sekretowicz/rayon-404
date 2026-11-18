@@ -23,7 +23,8 @@
 | `world/buildings.js` | парки, дома вдоль улиц, дома реальной карты, автомастерские `SHOPS` (`makeShop`: полый дом, стены и ворота к дороге), `nearestShop` |
 | `world/collision.js` | маска твёрдых клеток по кускам, `solidAt`, `moveCircle`, где растут деревья (твёрдость и снос — `trees.js`) |
 | `world/levels.js` | уровни: настилы на высоте (`DECKS`, `addDeck`) и переходы между ними (`RAMPS`, `addRamp`: лестницы, эскалаторы), `levelAt` / `deckAt` / `rampAt`, высота людей `o.z` и опора `o.lv` (`levelSolid` и `levelSettle` для `moveCircle`, эскалатор везёт — `levelTick`), рисование на высоте `liftCtx` / `liftPt`, люди на настилах — `drawLevelPeds`; числа — `data/levels.json`, план — [`LEVELS.md`](LEVELS.md) |
-| `world/paths.js` | готовые пути для отрисовки, обрезка по границе карты, миникарта |
+| `world/rails.js` | железные дороги реальной карты (CityMap `railways[]`, ставятся в редакторе инструментом «Ж/д»): ось и пути (кривые — тем же алгоритмом, что в редакторе), переезды через дороги `RAIL_X`; рисование — `railDraw` (насыпь, шпалы, рельсы, опоры сети; на земле — в тайлах до дорог, мосты — ещё и каждый кадр над машинами) и `railCrossDraw` (настилы переездов поверх проезжей части); тоннели не рисуются |
+| `world/paths.js` | готовые пути для отрисовки (и ж/д по регионам: `r.rails`, `r.rx`), обрезка по границе карты, миникарта |
 | `data.js` | таблицы из `data/*.json`: `SPECS`, `UNITS`, `WEAPONS`, `FAC`, `VIG`, `TRAFFIC`, `PICK` |
 | `state.js` | состояние игры, игрок, больницы (`HOSPITALS`, главная `HOSP`, `nearestHospital`)/участок/перекраска, `makeCar`, `mkPed`, `toast`, розыск |
 | `vehicles.js` | физика машин: мотор и автомат (`ptDrive` — передачи, обороты, тяга; `ptDrag` — воздух и качение; `ptAccelTime` — разгон для справочника; механика игрока — `manualBox`, `toggleGearbox` (B), `shiftGear` (E / Q)), столкновения; маршруты и ИИ трафика |

@@ -120,6 +120,7 @@ function propsEditor(obj, title = 'Свойства для движка', inheri
 const TOOLS = [
   { id: 'select', label: 'Выбор', ic: '↖', key: 'V' },
   { id: 'road', label: 'Дорога', ic: '═', key: 'R' },
+  { id: 'rail', label: 'Ж/д', ic: '╫', key: 'L' },
   { id: 'terrain', label: 'Рельеф', ic: '≈', key: 'T' },
   { id: 'building', label: 'Здание', ic: '▣', key: 'B' },
   { id: 'object', label: 'Объект', ic: '✦', key: 'O' },
@@ -162,6 +163,12 @@ function renderToolOptions() {
     box.append(s('Тип дороги', ROAD_PRESETS, () => ui.roadPreset, v => ui.roadPreset = v));
     const p = ROAD_PRESETS[ui.roadPreset];
     box.append(hint(`${p.width} м, полос: ${p.lanes}, тротуар ${p.sidewalk} м, ${DIRECTIONS[p.direction].toLowerCase()}. Клики — точки, двойной клик / Enter / ПКМ — завершить. Shift — угол кратный 15°. Узлы и линии других дорог притягивают — так получаются перекрёстки.`));
+  } else if (t === 'rail') {
+    box.append(s('Тип пути', RAIL_PRESETS, () => ui.railPreset, v => ui.railPreset = v));
+    const p = RAIL_PRESETS[ui.railPreset];
+    box.append(hint(`Путей: ${p.tracks}, колея ${p.gauge} м, насыпь ${railBed(p).toFixed(1)} м, ${p.electrified ? 'с контактной сетью' : 'без контактной сети'}, радиус ${p.radius} м. ` +
+      'Клики — точки, двойной клик / Enter / ПКМ — завершить. Shift — угол кратный 15°. Узлы и линии других ж/д притягивают — так получаются стрелки. ' +
+      'Где ж/д пересекает дорогу, сам собой появляется переезд; чтобы пройти над дорогой или под ней — «Мост» / «Тоннель» в свойствах.'));
   } else if (t === 'terrain') {
     box.append(s('Тип', TERRAIN_KINDS, () => ui.terrainKind, v => ui.terrainKind = v));
     box.append(hint(TERRAIN_KINDS[ui.terrainKind].shape === 'line'
@@ -213,7 +220,7 @@ function renderToolOptions() {
   }
 }
 
-const LAYER_NAMES = { districts: 'Районы (оверлей)', labels: 'Подписи', objects: 'Объекты', buildings: 'Здания', roads: 'Дороги', terrain: 'Рельеф', grid: 'Сетка', underlay: 'Подложка' };
+const LAYER_NAMES = { districts: 'Районы (оверлей)', labels: 'Подписи', objects: 'Объекты', buildings: 'Здания', roads: 'Дороги', railways: 'Железные дороги', terrain: 'Рельеф', grid: 'Сетка', underlay: 'Подложка' };
 
 function renderLayers() {
   const box = $('#layers');
@@ -224,7 +231,7 @@ function renderLayers() {
     const eye = h('button', { class: 'mini icon' + (st.visible ? '' : ' off'), title: 'Показать / скрыть', onclick: () => { st.visible = !st.visible; layerChanged(); } }, st.visible ? '👁' : '—');
     const lock = lockable ? h('button', { class: 'mini icon lock' + (st.locked ? ' on' : ''), title: 'Заблокировать от выбора', onclick: () => { st.locked = !st.locked; layerChanged(); } }, st.locked ? '🔒' : '🔓') : h('span', { class: 'mini-spacer' });
     let count = '';
-    if (k === 'roads') count = App.doc.roads.length; else if (k === 'terrain') count = App.doc.terrain.length;
+    if (k === 'roads') count = App.doc.roads.length; else if (k === 'railways') count = App.doc.railways.length; else if (k === 'terrain') count = App.doc.terrain.length;
     else if (k === 'buildings') count = App.doc.buildings.length; else if (k === 'districts') count = App.doc.districts.length;
     else if (k === 'objects') count = App.doc.objects.length;
     else if (k === 'underlay') count = (App.doc.meta.underlays || []).length;
@@ -279,6 +286,7 @@ function updateHint() {
   const m = {
     select: 'Выбор: клик / рамка · Del — удалить · Ctrl+D — дублировать · стрелки — сдвиг · Q/E — поворот',
     road: App.drawing ? 'Клик — точка · Enter / двойной клик / ПКМ — завершить · Backspace — убрать точку · Esc — отмена' : 'Клик — начать дорогу',
+    rail: App.drawing ? 'Клик — точка · Enter / двойной клик / ПКМ — завершить · Backspace — убрать точку · Esc — отмена' : 'Клик — начать железную дорогу',
     terrain: App.drawing ? 'Клик — точка · Enter — завершить · Backspace — убрать точку · Esc — отмена' : 'Клик — начать контур',
     district: App.drawing ? 'Клик — точка · клик по первой точке / Enter — замкнуть · Esc — отмена' : 'Клик — начать границу района',
     building: 'Клик — поставить здание · Q/E — поворот · Alt — без выравнивания по дороге',
@@ -302,7 +310,7 @@ function renderProps() {
   if (App.sel.length > 1) { title.textContent = `Выбрано объектов: ${App.sel.length}`; return multiPanel(P); }
   const it = App.find(App.sel[0]);
   if (!it) { App.sel = []; return renderProps(); }
-  ({ road: roadPanel, terrain: terrainPanel, building: buildingPanel, object: objectPanel, district: districtPanel, btype: typePanel, underlay: underlayPanel })[it.kind](P, it.obj, title);
+  ({ road: roadPanel, railway: railwayPanel, terrain: terrainPanel, building: buildingPanel, object: objectPanel, district: districtPanel, btype: typePanel, underlay: underlayPanel })[it.kind](P, it.obj, title);
 }
 
 function mapPanel(P) {
@@ -314,6 +322,7 @@ function mapPanel(P) {
     num('Шаг сетки, м', () => m.gridSize, v => m.gridSize = Math.max(0.5, v), { step: 0.5 }),
     sub('Состав'),
     info('Дорог', `${d.roads.length} (${Math.round(d.roads.reduce((s, r) => s + Geo.length(R.roadSamples(r)), 0))} м)`),
+    info('Железных дорог', `${d.railways.length} (${Math.round(d.railways.reduce((s, w) => s + Geo.length(R.railSamples(w)), 0))} м, переездов: ${R.railCrossings(d).length})`),
     info('Объектов рельефа', d.terrain.length),
     info('Зданий / типов', `${d.buildings.length} / ${d.buildingTypes.length}`),
     info('Районов', d.districts.length),
@@ -328,7 +337,7 @@ function mapPanel(P) {
     h('div', { class: 'btns' }, btn('Загрузить файл библиотеки…', () => $('#libInput').click())),
     sub('Горячие клавиши'),
     h('div', { class: 'keys' },
-      ...[['V R T B O D H', 'инструменты'], ['Колесо / ПКМ / пробел', 'масштаб и сдвиг'], ['F', 'вписать карту'], ['G', 'привязка к сетке'],
+      ...[['V R L T B O D H', 'инструменты'], ['Колесо / ПКМ / пробел', 'масштаб и сдвиг'], ['F', 'вписать карту'], ['G', 'привязка к сетке'],
         ['Ctrl+Z / Ctrl+Shift+Z', 'отмена / повтор'], ['Ctrl+D', 'дублировать'], ['Ctrl+A', 'выделить всё'], ['Del', 'удалить объект / узел'],
         ['Q / E (+Shift)', 'поворот на 15° (1°)'], ['Стрелки (+Shift)', 'сдвиг на шаг сетки'], ['Ctrl+S', 'сохранить JSON']]
         .map(([k, v]) => h('div', {}, h('kbd', {}, k), ' ', v))),
@@ -339,7 +348,7 @@ function multiPanel(P) {
   const items = App.sel.map(id => App.find(id)).filter(Boolean);
   const by = {};
   items.forEach(it => by[it.kind] = (by[it.kind] || 0) + 1);
-  const names = { road: 'Дорог', terrain: 'Рельефа', building: 'Зданий', object: 'Объектов', district: 'Районов', btype: 'Типов' };
+  const names = { road: 'Дорог', railway: 'Ж/д', terrain: 'Рельефа', building: 'Зданий', object: 'Объектов', district: 'Районов', btype: 'Типов' };
   for (const [k, n] of Object.entries(by)) P.append(info(names[k], n));
   const bs = items.filter(it => it.kind === 'building');
   if (bs.length && bs.length === items.length) {
@@ -362,7 +371,7 @@ function nodeSection(P, ob, kind) {
   const p = ob.points[i];
   P.append(sub(`Узел №${i + 1} из ${ob.points.length}`));
   P.append(num('X', () => p.x, v => p.x = v, { step: 0.5 }), num('Y', () => p.y, v => p.y = v, { step: 0.5 }));
-  if (kind === 'road' && ob.corner === 'fillet') {
+  if ((kind === 'road' || kind === 'railway') && ob.corner === 'fillet') {
     const own = p.r !== undefined;
     const c = h('input', { type: 'checkbox', checked: own });
     c.addEventListener('change', () => { pushUndo(); if (c.checked) p.r = ob.radius; else delete p.r; changed(); renderProps(); });
@@ -396,6 +405,38 @@ function roadPanel(P, r, title) {
   nodeSection(P, r, 'road');
   P.append(propsEditor(r));
   P.append(h('div', { class: 'btns' }, btn('Дублировать', duplicateSelection), btn('Удалить дорогу', () => { App.activeNode = null; deleteSelection(); }, 'danger')));
+}
+
+function railwayPanel(P, w, title) {
+  title.textContent = 'Железная дорога';
+  const L = Geo.length(R.railSamples(w)), xs = R.railCrossings(App.doc).filter(c => c.railway === w.id);
+  const flag = k => () => { const v = w.props[k]; return v !== undefined && v !== false && v !== 'no' && v !== ''; };
+  const setFlag = (k, other) => v => { if (v) { w.props[k] = 'yes'; delete w.props[other]; } else delete w.props[k]; };
+  P.append(
+    text('Название', () => w.name, v => w.name = v, { placeholder: 'Ж/д …' }),
+    select('Шаблон', Object.assign({ custom: 'Свой' }, RAIL_PRESETS), () => RAIL_PRESETS[w.preset] ? w.preset : 'custom', v => {
+      const p = RAIL_PRESETS[v];
+      w.preset = v;
+      if (p) for (const k of ['tracks', 'gauge', 'spacing', 'electrified', 'corner', 'radius']) w[k] = p[k];
+    }, { after: renderProps }),
+    num('Путей', () => w.tracks, v => w.tracks = Math.max(1, Math.min(8, Math.round(v))), { min: 1, max: 8, after: renderProps }),
+    num('Колея, м', () => w.gauge, v => w.gauge = Math.max(0.3, v), { step: 0.01 }),
+    num('Межпутье, м', () => w.spacing, v => w.spacing = Math.max(0, v), { step: 0.1, after: renderProps }),
+    check('Контактная сеть', () => w.electrified, v => w.electrified = v),
+    info('Ширина насыпи', `${railBed(w).toFixed(1)} м`),
+    sub('Уровень'),
+    check('Мост (над дорогами и водой, без переездов)', flag('bridge'), setFlag('bridge', 'tunnel'), { after: renderProps }),
+    check('Тоннель (в игре не виден)', flag('tunnel'), setFlag('tunnel', 'bridge'), { after: renderProps }),
+    info('Переездов', xs.length ? `${xs.length}: ` + xs.map(c => (App.find(c.road)?.obj.name || c.road)).join(', ') : 'нет'),
+    h('div', { class: 'btns' }, btn('⇄ Развернуть направление точек', () => { pushUndo(); w.points.reverse(); App.activeNode = null; changed(); renderProps(); })),
+    sub('Геометрия'),
+    select('Углы', CORNER_MODES, () => w.corner, v => w.corner = v, { after: renderProps }),
+  );
+  if (w.corner === 'fillet') P.append(num('Радиус, м', () => w.radius, v => w.radius = Math.max(0, v), { step: 5 }));
+  P.append(info('Длина', `${L.toFixed(1)} м`), info('Узлов', w.points.length));
+  nodeSection(P, w, 'railway');
+  P.append(propsEditor(w));
+  P.append(h('div', { class: 'btns' }, btn('Дублировать', duplicateSelection), btn('Удалить ж/д', () => { App.activeNode = null; deleteSelection(); }, 'danger')));
 }
 
 function terrainPanel(P, t, title) {

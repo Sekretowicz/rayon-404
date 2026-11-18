@@ -10,12 +10,12 @@ const ENUMS = {
   corner: ['sharp', 'fillet', 'spline'],
   terrainKind: ['plaza', 'sand', 'hill', 'park', 'forest', 'lake', 'river'],
   roof: ['flat', 'pitched', 'hip'],
-  propEntity: ['road', 'terrain', 'buildingType', 'building', 'district', 'object'],
+  propEntity: ['road', 'railway', 'terrain', 'buildingType', 'building', 'district', 'object'],
   propType: ['string', 'int', 'number', 'bool', 'enum'],
 };
 const LINE_KINDS = ['river'];
 const KEYS = {
-  root: ['format', 'version', 'meta', 'propDefs', 'buildingTypes', 'roads', 'terrain', 'buildings', 'districts', 'objects'],
+  root: ['format', 'version', 'meta', 'propDefs', 'buildingTypes', 'roads', 'railways', 'terrain', 'buildings', 'districts', 'objects'],
   meta: ['name', 'width', 'height', 'gridSize', 'crs', 'underlays'],
   underlay: ['id', 'name', 'src', 'widthPx', 'heightPx', 'x', 'y', 'metersPerPixel', 'rotation', 'opacity', 'visible', 'locked'],
   propDef: ['entity', 'key', 'type', 'values', 'default', 'description'],
@@ -24,6 +24,7 @@ const KEYS = {
   building: ['id', 'typeId', 'x', 'y', 'rot', 'overrides', 'footprint', 'props'],
   overrides: ['width', 'depth', 'floors', 'floorHeight', 'color', 'roof'],
   road: ['id', 'name', 'preset', 'width', 'lanes', 'sidewalk', 'direction', 'surface', 'corner', 'radius', 'points', 'props'],
+  railway: ['id', 'name', 'preset', 'tracks', 'gauge', 'spacing', 'electrified', 'corner', 'radius', 'points', 'props'],
   terrain: ['id', 'kind', 'name', 'smooth', 'width', 'elevation', 'points', 'props'],
   district: ['id', 'name', 'color', 'smooth', 'points', 'props'],
   object: ['id', 'asset', 'x', 'y', 'rot', 'props'],
@@ -58,8 +59,8 @@ function migrateDoc(raw) {
   d.meta = Object.assign({}, base.meta, d.meta);
   if (!Array.isArray(d.meta.underlays)) d.meta.underlays = [];
   if (!Array.isArray(d.propDefs)) d.propDefs = [];
-  for (const k of ['buildingTypes', 'roads', 'terrain', 'buildings', 'districts', 'objects']) if (!Array.isArray(d[k])) d[k] = [];
-  for (const c of [d.roads, d.terrain, d.districts, d.buildingTypes, d.buildings, d.objects]) for (const o of c) if (!o.props || typeof o.props !== 'object') o.props = {};
+  for (const k of ['buildingTypes', 'roads', 'railways', 'terrain', 'buildings', 'districts', 'objects']) if (!Array.isArray(d[k])) d[k] = [];
+  for (const c of [d.roads, d.railways, d.terrain, d.districts, d.buildingTypes, d.buildings, d.objects]) for (const o of c) if (!o.props || typeof o.props !== 'object') o.props = {};
   for (const b of d.buildings) {
     if (!b.overrides || typeof b.overrides !== 'object') b.overrides = {};
     if (typeof b.rot === 'number') b.rot = normRot(b.rot);
@@ -185,6 +186,20 @@ function validateDoc(d) {
     points(r, p, 2);
     props(r, p, 'road');
   });
+
+  (d.railways || []).forEach((r, i) => {
+    const p = `$.railways[${i}]`;
+    if (!isObj(r)) return err(p, 'должен быть объект');
+    keys(r, KEYS.railway, p); idCheck(r, p);
+    str(r, 'name', p); str(r, 'preset', p);
+    num(r, 'tracks', p, { min: 1, int: true }); if (r.tracks > 8) err(`${p}.tracks`, 'должно быть ≤ 8');
+    num(r, 'gauge', p, { gt: 0 }); num(r, 'spacing', p, { min: 0 }); num(r, 'radius', p, { min: 0 });
+    if (r.tracks > 1 && r.spacing < r.gauge + 1) warn(`${p}.spacing`, 'межпутье меньше колеи + 1 м: пути наложатся');
+    bool(r, 'electrified', p); oneOf(r, 'corner', ENUMS.corner, p);
+    points(r, p, 2);
+    props(r, p, 'railway');
+  });
+  if (d.railways !== undefined && !Array.isArray(d.railways)) err('$.railways', 'должен быть массив');
 
   (d.terrain || []).forEach((t, i) => {
     const p = `$.terrain[${i}]`;

@@ -25,6 +25,19 @@ const ROAD_SURFACES = {
   dirt:    { label: 'Грунт', color: '#b39a74' },
 };
 
+// Железные дороги: шаблоны. gauge — колея, spacing — межпутье (между осями соседних путей), м
+const RAIL_PRESETS = {
+  main:   { label: 'Ж/д магистраль',  tracks: 2, gauge: 1.52, spacing: 4.1, electrified: true,  corner: 'fillet', radius: 300 },
+  branch: { label: 'Ж/д ветка',        tracks: 1, gauge: 1.52, spacing: 4.1, electrified: false, corner: 'fillet', radius: 150 },
+  siding: { label: 'Подъездной путь',  tracks: 1, gauge: 1.52, spacing: 4.1, electrified: false, corner: 'fillet', radius: 60 },
+  tram:   { label: 'Трамвай',          tracks: 2, gauge: 1.52, spacing: 3.1, electrified: true,  corner: 'fillet', radius: 20 },
+  narrow: { label: 'Узкоколейка',      tracks: 1, gauge: 0.75, spacing: 3.0, electrified: false, corner: 'spline', radius: 40 },
+};
+// Ширина насыпи (балластной призмы) по верху, м: от крайних рельсов наружу — шпала и обочина
+const railBed = w => Math.max(1, (Math.max(1, w.tracks | 0) - 1) * (+w.spacing || 0) + (+w.gauge || 1.52) + 2.6);
+// Оси путей: смещения от осевой линии, м (положительное — вправо по ходу точек)
+const railOffsets = w => { const n = Math.max(1, w.tracks | 0), sp = +w.spacing || 0; return Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * sp); };
+
 const DIRECTIONS = { 'two-way': 'Двустороннее', forward: 'Одностороннее (по точкам)', backward: 'Одностороннее (против)' };
 const CORNER_MODES = { sharp: 'Острые углы', fillet: 'Скругление радиусом', spline: 'Плавная кривая (сплайн)' };
 
@@ -73,7 +86,7 @@ function newDoc() {
     meta: { name: 'Новый город', width: 1200, height: 800, gridSize: 5, crs: Object.assign({}, CRS), underlays: [] },
     propDefs: [],
     buildingTypes: defaultBuildingTypes(),
-    roads: [], terrain: [], buildings: [], districts: [], objects: [],
+    roads: [], railways: [], terrain: [], buildings: [], districts: [], objects: [],
   };
 }
 
@@ -84,6 +97,13 @@ function makeRoad(points, presetKey, name) {
   const p = ROAD_PRESETS[presetKey] || ROAD_PRESETS.street;
   return { id: uid('r'), name: name || '', preset: presetKey, width: p.width, lanes: p.lanes, sidewalk: p.sidewalk,
     direction: p.direction, surface: p.surface, corner: p.corner, radius: p.radius,
+    points: points.map(q => ({ x: round2(q.x), y: round2(q.y) })), props: {} };
+}
+
+function makeRailway(points, presetKey, name) {
+  const p = RAIL_PRESETS[presetKey] || RAIL_PRESETS.main;
+  return { id: uid('rw'), name: name || '', preset: presetKey, tracks: p.tracks, gauge: p.gauge, spacing: p.spacing,
+    electrified: p.electrified, corner: p.corner, radius: p.radius,
     points: points.map(q => ({ x: round2(q.x), y: round2(q.y) })), props: {} };
 }
 
@@ -167,6 +187,9 @@ function demoDoc() {
   road([[300, 140], [300, 300]], 'lane', 'пер. Тихий');
   road([[420, 460], [700, 460], [820, 360]], 'street', 'ул. Южная', { radius: 30 });
   road([[860, 320], [920, 290], [1000, 300], [1080, 280], [1140, 320]], 'path', 'аллея');
+
+  // Железная дорога: переезд через ул. Центральную (пересечение без общего узла — переезд, а не перекрёсток)
+  d.railways.push(makeRailway(P([[0, 505], [300, 500], [600, 482], [900, 500], [1200, 472]]), 'main', 'Ж/д Северная'));
 
   // Здания
   const B = (t, x, y, rot = 0) => d.buildings.push(makeBuilding(t, x, y, rot));

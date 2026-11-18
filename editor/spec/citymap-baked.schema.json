@@ -45,6 +45,87 @@
         }
       }
     },
+    "railways": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "preset", "tracks", "gauge", "spacing", "electrified", "bed", "level", "length", "centerline", "trackLines", "props"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string" },
+          "preset": { "type": "string" },
+          "tracks": { "type": "integer" },
+          "gauge": { "type": "number" },
+          "spacing": { "type": "number" },
+          "electrified": { "type": "boolean" },
+          "bed": { "type": "number", "description": "Ширина насыпи по верху, м: (tracks−1)·spacing + gauge + 2,6" },
+          "level": { "enum": ["ground", "bridge", "tunnel"] },
+          "length": { "type": "number" },
+          "centerline": { "$ref": "#/$defs/polyline" },
+          "trackLines": { "type": "array", "items": { "$ref": "#/$defs/polyline" }, "description": "Оси путей слева направо по ходу точек" },
+          "props": { "$ref": "#/$defs/props" }
+        }
+      }
+    },
+    "railGraph": {
+      "type": "object",
+      "required": ["nodes", "edges"],
+      "additionalProperties": false,
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "x", "y", "railways", "junction"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "x": { "type": "number" },
+              "y": { "type": "number" },
+              "railways": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+              "junction": { "type": "boolean", "description": "Стрелка: узел принадлежит нескольким ж/д" }
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "railway", "from", "to", "length", "tracks", "points"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "railway": { "$ref": "#/$defs/id" },
+              "from": { "type": "string" },
+              "to": { "type": "string" },
+              "length": { "type": "number" },
+              "tracks": { "type": "integer" },
+              "points": { "$ref": "#/$defs/polyline" }
+            }
+          }
+        }
+      }
+    },
+    "railCrossings": {
+      "type": "array",
+      "description": "Переезды: пересечения ж/д с дорогами без общего узла (ж/д и дорога не на мосту и не в тоннеле)",
+      "items": {
+        "type": "object",
+        "required": ["id", "railway", "road", "x", "y", "at", "angle", "length"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "railway": { "$ref": "#/$defs/id" },
+          "road": { "$ref": "#/$defs/id" },
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "at": { "type": "number", "description": "Расстояние от начала оси ж/д, м" },
+          "angle": { "type": "number", "description": "Угол между ж/д и дорогой, 0…90°" },
+          "length": { "type": "number", "description": "Длина настила вдоль ж/д, м" }
+        }
+      }
+    },
     "roadGraph": {
       "type": "object",
       "required": ["nodes", "edges"],

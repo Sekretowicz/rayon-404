@@ -9,19 +9,19 @@ const App = {
     tool: 'select', zoom: 1, tx: 0, ty: 0,
     snapGrid: true, snapNodes: true, alignToRoad: true,
     layers: {
-      terrain: { visible: true, locked: false }, roads: { visible: true, locked: false },
+      terrain: { visible: true, locked: false }, roads: { visible: true, locked: false }, railways: { visible: true, locked: false },
       buildings: { visible: true, locked: false }, objects: { visible: true, locked: false }, districts: { visible: true, locked: false },
       labels: { visible: true, locked: true }, grid: { visible: true, locked: true },
       underlay: { visible: true, locked: false },
     },
-    roadPreset: 'street', terrainKind: 'lake', currentType: 'bt_khrush', placeRot: 0, districtColor: DISTRICT_COLORS[0],
+    roadPreset: 'street', railPreset: 'main', terrainKind: 'lake', currentType: 'bt_khrush', placeRot: 0, districtColor: DISTRICT_COLORS[0],
     objAsset: 'street_lamp', objCurb: 0.6, objStep: 30, objSides: 'both',
   },
   sel: [], activeNode: null, drawing: null, drag: null, preview: null, ghost: null, snapHint: null, marquee: null,
   calib: null, undo: [], redo: [], spaceDown: false,
   find(id) {
     const d = this.doc;
-    for (const [kind, list] of [['road', d.roads], ['terrain', d.terrain], ['building', d.buildings], ['object', d.objects || []], ['district', d.districts],
+    for (const [kind, list] of [['road', d.roads], ['railway', d.railways || []], ['terrain', d.terrain], ['building', d.buildings], ['object', d.objects || []], ['district', d.districts],
       ['btype', d.buildingTypes], ['underlay', d.meta.underlays || []]]) {
       const obj = list.find(o => o.id === id);
       if (obj) return { kind, obj, list };
@@ -30,7 +30,7 @@ const App = {
   },
 };
 
-const LAYER_OF = { road: 'roads', terrain: 'terrain', building: 'buildings', object: 'objects', district: 'districts', underlay: 'underlay' };
+const LAYER_OF = { road: 'roads', railway: 'railways', terrain: 'terrain', building: 'buildings', object: 'objects', district: 'districts', underlay: 'underlay' };
 const $ = s => document.querySelector(s);
 const svg = $('#canvas'), gGround = $('#gGround'), gScene = $('#gScene'), gOverlay = $('#gOverlay'), gWorld = $('#world');
 const gUnder = $('#gUnder'), gGrid = $('#gGrid');
@@ -139,7 +139,7 @@ function addUnderlayFromFile(file) {
         Object.assign(u, { src, name: file.name, widthPx: im.naturalWidth, heightPx: im.naturalHeight });
         toast('Файл подложки заменён');
       } else {
-        const M = App.doc.meta, empty = !App.doc.roads.length && !App.doc.buildings.length && !App.doc.terrain.length;
+        const M = App.doc.meta, empty = !App.doc.roads.length && !App.doc.railways.length && !App.doc.buildings.length && !App.doc.terrain.length;
         const mpp = Math.min(M.width / im.naturalWidth, M.height / im.naturalHeight);
         const u = { id: uid('u'), name: file.name, src, widthPx: im.naturalWidth, heightPx: im.naturalHeight,
           x: 0, y: 0, metersPerPixel: Math.round(mpp * 1e4) / 1e4, rotation: 0, opacity: 0.6, visible: true, locked: false };
@@ -195,7 +195,7 @@ function finishCalib() {
 function fitMapToUnderlay(u) {
   const c = underlayCorners(u);
   const minX = Math.min(...c.map(p => p.x)), minY = Math.min(...c.map(p => p.y));
-  const hasObjects = App.doc.roads.length || App.doc.buildings.length || App.doc.terrain.length || App.doc.districts.length;
+  const hasObjects = App.doc.roads.length || App.doc.railways.length || App.doc.buildings.length || App.doc.terrain.length || App.doc.districts.length;
   pushUndo();
   if ((minX < 0 || minY < 0) && !hasObjects) { u.x = round2(u.x - Math.min(0, minX)); u.y = round2(u.y - Math.min(0, minY)); }
   else if (minX < 0 || minY < 0) toast('Часть подложки левее/выше начала карты — она останется за границей');
@@ -290,13 +290,14 @@ function snapPoint(p, opts = {}) {
   App.snapHint = null;
   if (App.ui.snapNodes && opts.nodes) {
     let best = null, bd = tol;
-    for (const r of App.doc.roads) r.points.forEach((q, i) => {
+    const lines = opts.rails ? App.doc.railways : App.doc.roads;   // дороги цепляются к дорогам, ж/д — к ж/д
+    for (const r of lines) r.points.forEach((q, i) => {
       if (opts.exclude && opts.exclude.id === r.id && opts.exclude.i === i) return;
       const d = Geo.dist(p, q);
       if (d < bd) { bd = d; best = { x: q.x, y: q.y, type: 'node', roadId: r.id }; }
     });
     if (!best && opts.edges) {
-      for (const r of App.doc.roads) {
+      for (const r of lines) {
         if (opts.exclude && opts.exclude.id === r.id) continue;
         for (let i = 0; i < r.points.length - 1; i++) {
           const h = Geo.segDist(p, r.points[i], r.points[i + 1]);
@@ -423,7 +424,7 @@ svg.addEventListener('pointerdown', e => {
   }
   svg.setPointerCapture(e.pointerId);
   if (tool === 'select') selectDown(e, w);
-  else if (tool === 'road' || tool === 'terrain' || tool === 'district') drawDown(e, w);
+  else if (tool === 'road' || tool === 'rail' || tool === 'terrain' || tool === 'district') drawDown(e, w);
   else if (tool === 'building') placeBuilding(e, w);
   else if (tool === 'object') placeObject(e, w);
 });
@@ -460,10 +461,11 @@ function selectDown(e, w) {
 
 function drawDown(e, w) {
   const tool = App.ui.tool, dr = App.drawing;
-  const isLine = tool === 'road' || (tool === 'terrain' && TERRAIN_KINDS[App.ui.terrainKind].shape === 'line');
+  const isLine = tool === 'road' || tool === 'rail' || (tool === 'terrain' && TERRAIN_KINDS[App.ui.terrainKind].shape === 'line');
   const last = dr && dr.points[dr.points.length - 1];
   if (dr && !isLine && dr.points.length >= 3 && Geo.dist(w, dr.points[0]) < 10 / App.ui.zoom) { finishDrawing(); return; }
-  const p = snapPoint(w, { nodes: tool === 'road', edges: tool === 'road', from: last, shift: e.shiftKey });
+  const lineTool = tool === 'road' || tool === 'rail';
+  const p = snapPoint(w, { nodes: lineTool, edges: lineTool, rails: tool === 'rail', from: last, shift: e.shiftKey });
   const q = { x: round2(p.x), y: round2(p.y) };
   if (!dr) {
     App.drawing = { tool, isLine, points: [q], snaps: [p.snap || null] };
@@ -488,6 +490,15 @@ function finishDrawing() {
       if (s && s.type === 'edge') { const r = App.doc.roads.find(r => r.id === s.roadId); if (r) insertNodeOnRoad(r, dr.points[i]); }
     });
     App.doc.roads.push(obj);
+  } else if (dr.tool === 'rail') {
+    obj = makeRailway(dr.points, App.ui.railPreset);
+    // стрелки (ответвления): узел в ж/д, к линии которой прилипли
+    dr.snaps.forEach((s, i) => {
+      if (s && s.type === 'edge') { const r = App.doc.railways.find(r => r.id === s.roadId); if (r) insertNodeOnRoad(r, dr.points[i]); }
+    });
+    App.doc.railways.push(obj);
+    const nx = R.railCrossings(App.doc).filter(c => c.railway === obj.id).length;
+    if (nx) toast(`Переездов через дороги: ${nx}`);
   } else if (dr.tool === 'terrain') {
     obj = makeTerrain(App.ui.terrainKind, dr.points);
     App.doc.terrain.push(obj);
@@ -536,7 +547,7 @@ svg.addEventListener('pointermove', e => {
       if (!d.started && !moved) return;
       if (!d.started) { pushUndo(); d.started = true; }
       const it = App.find(d.id);
-      const p = snapPoint(w, { nodes: it.kind === 'road', exclude: { id: d.id, i: d.i } });
+      const p = snapPoint(w, { nodes: it.kind === 'road' || it.kind === 'railway', rails: it.kind === 'railway', exclude: { id: d.id, i: d.i } });
       Object.assign(it.obj.points[d.i], { x: round2(p.x), y: round2(p.y) });
       sceneDirty = true;
     } else if (d.type === 'rotate') {
@@ -552,9 +563,9 @@ svg.addEventListener('pointermove', e => {
     requestRender();
     return;
   }
-  if (tool === 'road' || tool === 'terrain' || tool === 'district') {
-    const last = App.drawing && App.drawing.points[App.drawing.points.length - 1];
-    App.preview = snapPoint(w, { nodes: tool === 'road', edges: tool === 'road', from: last, shift: e.shiftKey });
+  if (tool === 'road' || tool === 'rail' || tool === 'terrain' || tool === 'district') {
+    const last = App.drawing && App.drawing.points[App.drawing.points.length - 1], lineTool = tool === 'road' || tool === 'rail';
+    App.preview = snapPoint(w, { nodes: lineTool, edges: lineTool, rails: tool === 'rail', from: last, shift: e.shiftKey });
   } else App.snapHint = null;
   App.ghost = tool === 'building' ? placementFor(w, e.altKey) : tool === 'object' ? objPlacementFor(w, e.altKey) : null;
   requestRender();
@@ -575,6 +586,7 @@ svg.addEventListener('pointerup', e => {
       const found = [];
       const L = App.ui.layers, ok = k => L[k].visible && !L[k].locked;
       if (ok('roads')) App.doc.roads.forEach(o => o.points.every(inside) && found.push(o.id));
+      if (ok('railways')) App.doc.railways.forEach(o => o.points.every(inside) && found.push(o.id));
       if (ok('terrain')) App.doc.terrain.forEach(o => o.points.every(inside) && found.push(o.id));
       if (ok('buildings')) App.doc.buildings.forEach(o => inside(o) && found.push(o.id));
       if (ok('objects')) App.doc.objects.forEach(o => inside(o) && found.push(o.id));
@@ -608,7 +620,7 @@ svg.addEventListener('dblclick', e => {
 });
 
 // ---------- операции ----------
-function minPoints(it) { return it.kind === 'road' || (it.kind === 'terrain' && !R.terrainClosed(it.obj)) ? 2 : 3; }
+function minPoints(it) { return it.kind === 'road' || it.kind === 'railway' || (it.kind === 'terrain' && !R.terrainClosed(it.obj)) ? 2 : 3; }
 
 function deleteNode(it, i) {
   if (it.obj.points.length <= minPoints(it)) return toast('Меньше узлов нельзя — удалите объект целиком');
@@ -699,7 +711,7 @@ window.addEventListener('keydown', e => {
   if (ctrl && c === 'KeyA') {
     e.preventDefault();
     const L = App.ui.layers, ok = k => L[k].visible && !L[k].locked;
-    App.sel = [].concat(ok('roads') ? App.doc.roads : [], ok('terrain') ? App.doc.terrain : [], ok('buildings') ? App.doc.buildings : [], ok('objects') ? App.doc.objects : [], ok('districts') ? App.doc.districts : []).map(o => o.id);
+    App.sel = [].concat(ok('roads') ? App.doc.roads : [], ok('railways') ? App.doc.railways : [], ok('terrain') ? App.doc.terrain : [], ok('buildings') ? App.doc.buildings : [], ok('objects') ? App.doc.objects : [], ok('districts') ? App.doc.districts : []).map(o => o.id);
     selectionChanged(); return;
   }
   if (c === 'Space') { if (!App.spaceDown) { App.spaceDown = true; svg.classList.add('grab'); } e.preventDefault(); return; }
@@ -708,6 +720,7 @@ window.addEventListener('keydown', e => {
   switch (c) {
     case 'KeyV': setTool('select'); break;
     case 'KeyR': setTool('road'); break;
+    case 'KeyL': setTool('rail'); break;
     case 'KeyT': setTool('terrain'); break;
     case 'KeyB': setTool('building'); break;
     case 'KeyO': setTool('object'); break;
@@ -761,7 +774,7 @@ function cmdSvg() {
   const M = App.doc.meta;
   const ui = Object.assign({}, App.ui, { layers: Object.assign({}, App.ui.layers, { grid: { visible: false } }) });
   const s = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${M.width} ${M.height}" width="${M.width}" height="${M.height}">` +
-    `<style>text{font-family:Segoe UI,Arial,sans-serif;text-anchor:middle;dominant-baseline:middle}.rlabel{fill:#fff;font-weight:600}.tlabel{font-style:italic}.dlabel{font-weight:700;text-transform:uppercase;letter-spacing:.15em}</style>` +
+    `<style>text{font-family:Segoe UI,Arial,sans-serif;text-anchor:middle;dominant-baseline:middle}.rlabel{fill:#fff;font-weight:600}.wlabel{fill:#3d3a35;font-style:italic;font-weight:600}.tlabel{font-style:italic}.dlabel{font-weight:700;text-transform:uppercase;letter-spacing:.15em}</style>` +
     `<defs>${R.defs}</defs>${R.ground(App.doc, ui, null)}${R.scene(App.doc, ui, 1)}</svg>`;
   download(fileBase() + '.svg', s, 'image/svg+xml');
 }

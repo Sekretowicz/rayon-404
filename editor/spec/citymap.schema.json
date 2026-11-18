@@ -13,6 +13,7 @@
     "propDefs": { "type": "array", "items": { "$ref": "#/$defs/propDef" } },
     "buildingTypes": { "type": "array", "items": { "$ref": "#/$defs/buildingType" } },
     "roads": { "type": "array", "items": { "$ref": "#/$defs/road" } },
+    "railways": { "type": "array", "items": { "$ref": "#/$defs/railway" }, "description": "Железные дороги (необязательно)" },
     "terrain": { "type": "array", "items": { "$ref": "#/$defs/terrain" } },
     "buildings": { "type": "array", "items": { "$ref": "#/$defs/building" } },
     "districts": { "type": "array", "items": { "$ref": "#/$defs/district" } },
@@ -89,7 +90,7 @@
       "required": ["entity", "key", "type"],
       "additionalProperties": false,
       "properties": {
-        "entity": { "enum": ["road", "terrain", "buildingType", "building", "district", "object"] },
+        "entity": { "enum": ["road", "railway", "terrain", "buildingType", "building", "district", "object"] },
         "key": { "type": "string", "minLength": 1, "maxLength": 64 },
         "type": { "enum": ["string", "int", "number", "bool", "enum"] },
         "values": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Допустимые значения для type=enum" },
@@ -189,6 +190,24 @@
         "radius": { "$ref": "#/$defs/meters", "description": "Радиус скругления по умолчанию для corner=fillet" },
         "points": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/point" } },
         "props": { "$ref": "#/$defs/props" }
+      }
+    },
+    "railway": {
+      "type": "object",
+      "required": ["id", "name", "preset", "tracks", "gauge", "spacing", "electrified", "corner", "radius", "points", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "preset": { "type": "string", "description": "main | branch | siding | tram | narrow | custom (или свой ключ)" },
+        "tracks": { "type": "integer", "minimum": 1, "maximum": 8, "description": "Число путей" },
+        "gauge": { "type": "number", "exclusiveMinimum": 0, "description": "Ширина колеи, м" },
+        "spacing": { "$ref": "#/$defs/meters", "description": "Межпутье: расстояние между осями соседних путей, м" },
+        "electrified": { "type": "boolean", "description": "Контактная сеть" },
+        "corner": { "enum": ["sharp", "fillet", "spline"] },
+        "radius": { "$ref": "#/$defs/meters", "description": "Радиус скругления по умолчанию для corner=fillet" },
+        "points": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/point" } },
+        "props": { "$ref": "#/$defs/props", "description": "bridge / tunnel = \"yes\" — мост (без переездов) / тоннель" }
       }
     },
     "terrain": {

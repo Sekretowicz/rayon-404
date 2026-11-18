@@ -91,6 +91,7 @@ function drawStatic(g,x0=0,y0=0,x1=W,y1=W){
   g.lineWidth=2*(UM(26)+SW)+10*WS;g.stroke(BRIDGE);
   for(const r of R)for(const[hw,p]of r.rbr){g.lineWidth=2*(hw+SW)+10*WS;g.stroke(p);}
   for(const r of R)for(const M of[r.fbr,r.fbf])for(const[w,p]of M){g.lineWidth=w+10;g.stroke(p);}
+  for(const r of R)for(const L of r.rails)if(L.br){g.lineWidth=L.bed+10*WS;g.stroke(L.P.c);}   // ж/д мосты
   g.restore();
   // 2) суша — под воду, снизу вверх (destination-over рисует под уже нарисованным)
   g.globalCompositeOperation='destination-over';
@@ -102,6 +103,7 @@ function drawStatic(g,x0=0,y0=0,x1=W,y1=W){
   // 3) дорожки, дороги; мосты — после обычных дорог, чтобы дорога под мостом не легла поверх него
   g.strokeStyle='#a39d8c';for(const r of R)for(const[w,p]of r.foot){g.lineWidth=w;g.stroke(p);}
   g.strokeStyle='#7a766c';g.lineWidth=UM(12);g.stroke(BANKS);
+  railDraw(g,R,false);                                 // ж/д на земле — под дорогами (world/rails.js)
   const roads=(M,dash,ave,rail)=>{
     if(rail){g.strokeStyle='#4d5054';for(const r of R)for(const[hw,p]of r[M]){g.lineWidth=2*(hw+SW)+10*WS;g.stroke(p);}}   // мосты: кант-перила
     g.strokeStyle='#a3a6a9';for(const r of R)for(const[hw,p]of r[M]){g.lineWidth=2*(hw+SW);g.stroke(p);}
@@ -113,10 +115,12 @@ function drawStatic(g,x0=0,y0=0,x1=W,y1=W){
     const cap=g.lineCap;g.lineCap='butt';g.strokeStyle='#d8d8c8';g.lineWidth=2.5*WS;g.setLineDash([18*WS,16*WS]);for(const r of R)g.stroke(r[dash]);g.setLineDash([]);
     g.strokeStyle='#d9c25a';g.lineWidth=2*WS;for(const r of R)g.stroke(r[ave]);g.lineCap=cap;};
   roads('roads','dash','ave',false);
+  railCrossDraw(g,R);                                  // переезды — поверх проезжей части
   g.fillStyle='rgba(235,235,235,.55)';for(const r of R)g.fill(r.zeb);
   g.strokeStyle='#55595e';for(const r of R)for(const[w,p]of r.fbf){g.lineWidth=w+10;g.stroke(p);}   // мостики на уровне земли: тротуары вдоль мостов, через ручьи
   g.strokeStyle='#bdb6a6';for(const r of R)for(const[w,p]of r.fbf){g.lineWidth=w;g.stroke(p);}
   if(R.some(r=>r.rbr.size)){g.lineCap='butt';roads('rbr','bdash','bave',true);}   // концы моста — встык с дорогой, без скруглений поверх неё
+  railDraw(g,R,true);                                  // ж/д мосты — и в тайлах (для большой карты), и каждый кадр поверх машин (ниже, в draw)
   g.lineCap='butt';g.strokeStyle='#8c8f93';g.lineWidth=3*WS;g.stroke(RAIL);
   g.lineJoin='miter';
   clipOutside(g,x0,y0,x1,y1);
@@ -204,6 +208,7 @@ function draw(){
     if(p.fare&&!(taxi&&taxi.walk)){const a=p.a-PI/2,w=Math.sin(time*9)*3;ctx.fillStyle=p.skin;ctx.beginPath();ctx.arc(p.x+Math.cos(p.a)*4+Math.cos(a)*(9+w),p.y+Math.sin(p.a)*4+Math.sin(a)*(9+w),3,0,7);ctx.fill();}}  // клиент машет рукой
   if(!player.car&&!jackIn()&&!metroHidden()&&!(player.z>0)&&state!=='menu'&&!(state==='dead'))drawPed(player,'#f4f4f4','#c68642',true);
   if(state==='dead'&&!player.car)drawPed({x:player.x,y:player.y,a:player.a,dead:true},'#f4f4f4','#c68642');
+  railDraw(ctx,regionsIn(L,Tp,Rr,B),true);          // ж/д мосты — путепровод над машинами и людьми (world/rails.js)
   drawObjectsUp(L,Rr,Tp,B);                         // объекты карты: стойки и головы фонарей — над людьми и машинами
   // деревья (их список нужен и теням)
   let TV=trees;
