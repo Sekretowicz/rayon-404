@@ -30,5 +30,31 @@
     "burning_cars": ["sedan", "wagon", "coupe", "sport", "van", "taxi", "lux", "offroad", "post"],
     "return_time_s": 25,
     "perk_level": 12
+  },
+  "burglar": {
+    "vehicle": "burglar_van",
+    "night_hours": [22, 6],
+    "morning_hour": 6,
+    "sell_time_s": 150,
+    "shop_tags": ["supermarket", "convenience", "greengrocer", "grocery"],
+    "target_pool": 4,
+    "target_distance_m": [150, 2500],
+    "crates_per_store": [3, 5],
+    "entrance_offset_m": 2.5,
+    "alarm_radius_m": 7,
+    "alarm_time_s": 9,
+    "alarm_hits": 5,
+    "alarm_max_misses": 3,
+    "alarm_zone": 0.2,
+    "alarm_speed": 1.1,
+    "alarm_fail_stars": 2,
+    "carry_speed": 0.45,
+    "pickup_radius_m": 2.2,
+    "load_radius_m": 3.2,
+    "cop_sight_stars": 2,
+    "crate_price": 90,
+    "store_bonus": 120,
+    "return_time_s": 40,
+    "away_distance_m": 80
   }
 }
