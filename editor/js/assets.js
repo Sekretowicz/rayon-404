@@ -4,14 +4,17 @@
 // Формат каталога: data/README.md («Объекты-ассеты») и data/schemas/objects.schema.json.
 
 const ObjLib = {
-  url: '../data/objects.json', source: '', assets: {}, view: {}, loaded: false, error: '',
+  url: '../data/objects.json', source: '', assets: {}, view: {}, loaded: false, error: '', text: '', version: 0,   // text — последний прочитанный файл; version — растёт при каждой загрузке (сцена перерисует объекты)
   LS: 'citymap.objlib.v1',
   // Загрузка: сначала каталог рядом (сервер из корня репозитория), иначе последняя копия, загруженная вручную
   async load() {
     try {
       const r = await fetch(this.url, { cache: 'no-cache' });
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      this.set(await r.json(), this.url);
+      const text = await r.text();
+      if (text === this.text) return true;               // не изменился — сцену не трогаем
+      this.set(JSON.parse(text), this.url);
+      this.text = text;
       return true;
     } catch (e) {
       try { const s = localStorage.getItem(this.LS); if (s) { const j = JSON.parse(s); this.set(j.lib, j.source + ' (сохранённая копия)'); return true; } } catch (_) { /* ignore */ }
@@ -21,7 +24,7 @@ const ObjLib = {
   },
   set(lib, source) {
     if (!lib || lib.format !== 'r404-objects' || typeof lib.objects !== 'object') throw new Error('это не каталог ассетов (нужен format "r404-objects")');
-    this.assets = lib.objects; this.view = lib.view || {}; this.source = source; this.loaded = true; this.error = '';
+    this.assets = lib.objects; this.view = lib.view || {}; this.source = source; this.loaded = true; this.error = ''; this.version++;
   },
   fromFile(text, name) {
     const lib = JSON.parse(text);

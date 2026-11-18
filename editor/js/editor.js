@@ -1,7 +1,7 @@
 'use strict';
 // Состояние редактора, ввод мышью/клавиатурой, undo/redo, файлы.
 
-const LS_DOC = 'citymap.doc.v1', LS_UI = 'citymap.ui.v1';
+const LS_DOC = 'citymap.doc.v1', LS_UI = 'citymap.ui.v1', DOC_KEY = 'current';
 
 const App = {
   doc: null,
@@ -19,14 +19,29 @@ const App = {
   },
   sel: [], activeNode: null, drawing: null, drag: null, preview: null, ghost: null, snapHint: null, marquee: null,
   calib: null, undo: [], redo: [], spaceDown: false,
-  find(id) {
+  // Поиск по id через индекс: запись проверяется (тот же список, тот же объект на том же месте), устаревший индекс строится заново
+  _idx: null,
+  _lists() {
     const d = this.doc;
-    for (const [kind, list] of [['road', d.roads], ['terrain', d.terrain], ['building', d.buildings], ['object', d.objects || []], ['district', d.districts],
-      ['btype', d.buildingTypes], ['underlay', d.meta.underlays || []]]) {
-      const obj = list.find(o => o.id === id);
-      if (obj) return { kind, obj, list };
+    return [['road', d.roads], ['terrain', d.terrain], ['building', d.buildings], ['object', d.objects || []], ['district', d.districts],
+      ['btype', d.buildingTypes], ['underlay', d.meta.underlays || []]];
+  },
+  find(id) {
+    let e = this._idx && this._idx.get(id);
+    if (e && e.list[e.i] === e.obj && e.obj.id === id && this._lists().some(([, l]) => l === e.list)) return e;
+    if (e || !this._idx || this._idx.doc !== this.doc) e = this._reindex().get(id);
+    if (e) return e;
+    for (const [kind, list] of this._lists()) {                 // только что добавленный объект, которого нет в индексе
+      const i = list.findIndex(o => o.id === id);
+      if (i >= 0) { e = { kind, obj: list[i], list, i }; this._idx.set(id, e); return e; }
     }
     return null;
+  },
+  _reindex() {
+    const m = new Map();
+    for (const [kind, list] of this._lists()) list.forEach((obj, i) => { if (!m.has(obj.id)) m.set(obj.id, { kind, obj, list, i }); });
+    m.doc = this.doc;
+    return this._idx = m;
   },
 };
 
@@ -46,23 +61,26 @@ const IDB = {
   open() {
     if (this.db) return Promise.resolve(this.db);
     return new Promise((res, rej) => {
-      const rq = indexedDB.open('citymap', 1);
-      rq.onupgradeneeded = () => rq.result.createObjectStore('images');
+      const rq = indexedDB.open('citymap', 2);
+      rq.onupgradeneeded = () => {               // images — картинки подложек, docs — автосохранение карты
+        for (const st of ['images', 'docs']) if (!rq.result.objectStoreNames.contains(st)) rq.result.createObjectStore(st);
+      };
       rq.onsuccess = () => res(this.db = rq.result);
       rq.onerror = () => rej(rq.error);
     });
   },
-  async tx(mode, fn) {
+  async tx(mode, fn, store = 'images') {
     const db = await this.open();
     return new Promise((res, rej) => {
-      const t = db.transaction('images', mode), st = t.objectStore('images');
+      const t = db.transaction(store, mode), st = t.objectStore(store);
       const out = fn(st);
       t.oncomplete = () => res(out && 'result' in out ? out.result : undefined);
       t.onerror = () => rej(t.error);
     });
   },
-  put(key, val) { return this.tx('readwrite', st => st.put(val, key)).catch(() => {}); },
-  del(key) { return this.tx('readwrite', st => st.delete(key)).catch(() => {}); },
+  put(key, val, store) { return this.tx('readwrite', st => st.put(val, key), store).then(() => true, () => false); },
+  get(key, store) { return this.tx('readonly', st => st.get(key), store).catch(() => undefined); },
+  del(key, store) { return this.tx('readwrite', st => st.delete(key), store).catch(() => {}); },
   async all() {
     const db = await this.open();
     return new Promise((res, rej) => {
@@ -206,7 +224,8 @@ function fitMapToUnderlay(u) {
 }
 
 // ---------- рендер-цикл ----------
-let rafPending = false, sceneDirty = true, lastSceneZoom = null;
+// Сцена (js/scene.js) перерисовывает только изменившиеся объекты; сетка, подложки и оверлей — каждый кадр (они маленькие)
+let rafPending = false, groundSig = '';
 function requestRender() {
   if (rafPending) return;
   rafPending = true;
@@ -216,45 +235,73 @@ function requestRender() {
     gWorld.setAttribute('transform', `translate(${ui.tx} ${ui.ty}) scale(${ui.zoom})`);
     gGrid.innerHTML = ui.layers.grid.visible ? R.grid(App.doc.meta, { zoom: ui.zoom, tx: ui.tx, ty: ui.ty, vw: r.width, vh: r.height }) : '';
     renderUnderlays();
-    if (sceneDirty || lastSceneZoom !== ui.zoom) {
-      gGround.innerHTML = R.ground(App.doc, ui, null);
-      gScene.innerHTML = R.scene(App.doc, ui, ui.zoom);
-      sceneDirty = false; lastSceneZoom = ui.zoom;
-    }
+    const gs = App.doc.meta.width + 'x' + App.doc.meta.height;
+    if (gs !== groundSig) { groundSig = gs; gGround.innerHTML = R.ground(App.doc, ui, null); }
+    Scene.update(App.doc, ui, { zoom: ui.zoom, tx: ui.tx, ty: ui.ty, vw: r.width, vh: r.height });
     gOverlay.innerHTML = R.overlay(App);
     $('#stZoom').textContent = Math.round(ui.zoom * 100) + '%';
   });
 }
 
+// Документ изменился. ids — какие объекты (перетаскивание, сдвиг стрелками): тогда сцена не ищет изменения во всей карте
 let saveTimer = null;
-function changed() {
-  sceneDirty = true;
+function changed(ids) {
+  Scene.touch(ids);
   requestRender();
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(saveLocal, 400);
+  saveTimer = setTimeout(saveLocal, 600);
+}
+// Вид (зум, сдвиг, слои, инструмент) — маленький, в localStorage; документ — в IndexedDB (карта Бутово больше квоты localStorage)
+function saveUi() {
+  try { localStorage.setItem(LS_UI, JSON.stringify(App.ui)); } catch (e) { /* квота/приватный режим — не критично */ }
 }
 function saveLocal() {
-  try {
-    localStorage.setItem(LS_DOC, JSON.stringify(App.doc));
-    localStorage.setItem(LS_UI, JSON.stringify(App.ui));
-  } catch (e) { /* квота/приватный режим — не критично */ }
+  saveUi();
+  IDB.put(DOC_KEY, JSON.stringify(App.doc), 'docs').then(ok => {
+    if (ok === false) try { localStorage.setItem(LS_DOC, JSON.stringify(App.doc)); } catch (e) { /* нет места */ }
+  });
 }
 
+// История отмены: снимок — строки JSON по объектам; неизменившиеся строки берутся из предыдущего снимка,
+// поэтому 200 шагов по большой карте занимают не 200 копий карты, а одну плюс правки
+function snapshotDoc(doc, prev) {
+  const snap = {};
+  for (const k of Object.keys(doc)) {
+    const v = doc[k];
+    if (!Array.isArray(v)) { const j = JSON.stringify(v); snap[k] = prev && prev[k] === j ? prev[k] : j; continue; }
+    const pa = prev && Array.isArray(prev[k]) ? prev[k] : null;
+    let pm = null;
+    snap[k] = v.map((o, i) => {
+      const j = JSON.stringify(o);
+      if (!pa) return j;
+      if (pa[i] === j) return pa[i];
+      if (!pm) pm = new Map(pa.map(x => [x, x]));
+      return pm.get(j) || j;
+    });
+  }
+  return snap;
+}
+function restoreDoc(snap) {
+  const d = {};
+  for (const k of Object.keys(snap)) d[k] = Array.isArray(snap[k]) ? snap[k].map(j => JSON.parse(j)) : JSON.parse(snap[k]);
+  return d;
+}
+const lastSnap = () => App.undo[App.undo.length - 1] || App.redo[App.redo.length - 1] || null;
 function pushUndo() {
-  App.undo.push(JSON.stringify(App.doc));
+  App.undo.push(snapshotDoc(App.doc, lastSnap()));
   if (App.undo.length > 200) App.undo.shift();
   App.redo.length = 0;
 }
 function undo() {
   if (!App.undo.length) return toast('Нечего отменять');
-  App.redo.push(JSON.stringify(App.doc));
-  App.doc = JSON.parse(App.undo.pop());
+  App.redo.push(snapshotDoc(App.doc, App.undo[App.undo.length - 1]));
+  App.doc = restoreDoc(App.undo.pop());
   afterDocReplace();
 }
 function redo() {
   if (!App.redo.length) return;
-  App.undo.push(JSON.stringify(App.doc));
-  App.doc = JSON.parse(App.redo.pop());
+  App.undo.push(snapshotDoc(App.doc, App.redo[App.redo.length - 1]));
+  App.doc = restoreDoc(App.redo.pop());
   afterDocReplace();
 }
 function afterDocReplace() {
@@ -276,12 +323,13 @@ function fit() {
   App.ui.ty = (r.height - M.height * App.ui.zoom) / 2;
   requestRender();
 }
+let uiTimer = null;
 function zoomAt(sx, sy, factor) {
   const ui = App.ui, nz = Math.max(0.05, Math.min(40, ui.zoom * factor));
   const wx = (sx - ui.tx) / ui.zoom, wy = (sy - ui.ty) / ui.zoom;
   ui.zoom = nz; ui.tx = sx - wx * nz; ui.ty = sy - wy * nz;
   requestRender();
-  clearTimeout(saveTimer); saveTimer = setTimeout(saveLocal, 400);
+  clearTimeout(uiTimer); uiTimer = setTimeout(saveUi, 400);
 }
 
 // ---------- привязка ----------
@@ -403,6 +451,7 @@ svg.addEventListener('contextmenu', e => e.preventDefault());
 svg.addEventListener('wheel', e => {
   e.preventDefault();
   const r = svg.getBoundingClientRect();
+  Scene.quiet();                       // пока крутят колесо, сцену не пересобираем — только масштабируем
   zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.0015));
 }, { passive: false });
 
@@ -531,21 +580,21 @@ svg.addEventListener('pointermove', e => {
         if (o.g.points) ob.points = o.g.points.map(p => ({ ...p, x: round2(p.x + dx), y: round2(p.y + dy) }));
         else { ob.x = round2(o.g.x + dx); ob.y = round2(o.g.y + dy); }
       }
-      sceneDirty = true;
+      Scene.touch(d.orig.map(o => o.id));
     } else if (d.type === 'node') {
       if (!d.started && !moved) return;
       if (!d.started) { pushUndo(); d.started = true; }
       const it = App.find(d.id);
       const p = snapPoint(w, { nodes: it.kind === 'road', exclude: { id: d.id, i: d.i } });
       Object.assign(it.obj.points[d.i], { x: round2(p.x), y: round2(p.y) });
-      sceneDirty = true;
+      Scene.touch([d.id]);
     } else if (d.type === 'rotate') {
       if (!d.started) { pushUndo(); d.started = true; }
       const b = App.find(d.id).obj;
       let a = Math.atan2(w.y - b.y, w.x - b.x) * 180 / Math.PI + 90;
       a = e.shiftKey ? a : Math.round(a / 15) * 15;
       b.rot = normRot(a);
-      sceneDirty = true;
+      Scene.touch([d.id]);
     } else if (d.type === 'marquee') {
       App.marquee.b = w;
     }
@@ -565,7 +614,7 @@ svg.addEventListener('pointerup', e => {
   App.drag = null;
   svg.classList.remove('panning');
   if (!d) return;
-  if (d.type === 'pan') { saveLocal(); return; }
+  if (d.type === 'pan') { saveUi(); return; }
   if (d.type === 'marquee') {
     const { a, b } = App.marquee;
     App.marquee = null;
@@ -585,7 +634,7 @@ svg.addEventListener('pointerup', e => {
     requestRender();
     return;
   }
-  if (d.started) { changed(); renderProps(); }
+  if (d.started) { changed(d.type === 'move' ? d.orig.map(o => o.id) : [d.id]); renderProps(); }
 });
 
 svg.addEventListener('pointerleave', () => { App.ghost = null; App.snapHint = null; requestRender(); });
@@ -603,7 +652,7 @@ svg.addEventListener('dblclick', e => {
   pushUndo();
   pts.splice(h.i + 1, 0, { x: round2(h.q.x), y: round2(h.q.y) });
   App.sel = [it.obj.id]; App.activeNode = h.i + 1;
-  selectionChanged(); changed();
+  selectionChanged(); changed([it.obj.id]);
   toast('Узел добавлен');
 });
 
@@ -615,7 +664,7 @@ function deleteNode(it, i) {
   pushUndo();
   it.obj.points.splice(i, 1);
   App.activeNode = null;
-  changed(); renderProps();
+  changed([it.obj.id]); renderProps();
 }
 
 function deleteSelection() {
@@ -664,7 +713,7 @@ function nudge(dx, dy) {
     if (it.obj.points) it.obj.points.forEach(p => { p.x = round2(p.x + dx); p.y = round2(p.y + dy); });
     else { it.obj.x = round2(it.obj.x + dx); it.obj.y = round2(it.obj.y + dy); }
   }
-  changed(); renderProps();
+  changed(items.map(it => it.obj.id)); renderProps();
 }
 
 function rotateSelected(da) {
@@ -676,7 +725,7 @@ function rotateSelected(da) {
   if (!bs.length) return;
   pushUndo();
   bs.forEach(it => { it.obj.rot = normRot(it.obj.rot + da); });
-  changed(); renderProps();
+  changed(bs.map(it => it.obj.id)); renderProps();
 }
 
 function setTool(t) {
@@ -809,11 +858,25 @@ function toast(msg) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
+// Библиотека ассетов объектов (js/assets.js): без неё объекты видны красными метками
+function reloadLib(verbose) {
+  const v = ObjLib.version;
+  return ObjLib.load().then(ok => {
+    if (!ok) return toast('Библиотека ассетов: ' + ObjLib.error);
+    if (ObjLib.version !== v) { renderAllPanels(); requestRender(); if (v) toast(`Библиотека ассетов обновлена: ${ObjLib.ids().length} шт.`); }
+    else if (verbose) toast('Библиотека ассетов не изменилась');
+  });
+}
+
 // ---------- старт ----------
-function boot() {
+async function boot() {
   $('#defs').innerHTML = R.defs;
+  Scene.init(gScene);
+  // Автосохранение: IndexedDB (раньше — localStorage; старую копию переносим и удаляем, она занимала всю квоту)
   let doc = null;
-  try { const s = localStorage.getItem(LS_DOC); if (s) doc = normalizeDoc(JSON.parse(s)); } catch (e) { doc = null; }
+  try { const s = await IDB.get(DOC_KEY, 'docs'); if (s) doc = normalizeDoc(JSON.parse(s)); } catch (e) { doc = null; }
+  if (!doc) try { const s = localStorage.getItem(LS_DOC); if (s) doc = normalizeDoc(JSON.parse(s)); } catch (e) { doc = null; }
+  try { if (localStorage.getItem(LS_DOC) && await IDB.put(DOC_KEY, JSON.stringify(doc || demoDoc()), 'docs')) localStorage.removeItem(LS_DOC); } catch (e) { /* ignore */ }
   App.doc = inflateImages(doc || demoDoc());
   // Картинки подложек из IndexedDB; заодно удаляем те, на которые карта больше не ссылается
   IDB.all().then(all => {
@@ -833,18 +896,19 @@ function boot() {
   } catch (e) { /* ignore */ }
   $('#snapGrid').checked = App.ui.snapGrid;
   $('#snapNodes').checked = App.ui.snapNodes;
-  $('#snapGrid').addEventListener('change', e => { App.ui.snapGrid = e.target.checked; saveLocal(); });
-  $('#snapNodes').addEventListener('change', e => { App.ui.snapNodes = e.target.checked; saveLocal(); });
+  $('#snapGrid').addEventListener('change', e => { App.ui.snapGrid = e.target.checked; saveUi(); });
+  $('#snapNodes').addEventListener('change', e => { App.ui.snapNodes = e.target.checked; saveUi(); });
   svg.dataset.tool = 'select';
   renderAllPanels(); updateHint();
-  // Библиотека ассетов объектов (js/assets.js): без неё объекты видны красными метками
-  ObjLib.load().then(ok => { if (!ok) toast('Библиотека ассетов: ' + ObjLib.error); sceneDirty = true; renderAllPanels(); requestRender(); });
+  reloadLib(false);
+  // вернулись из редактора ассетов — перечитать каталог (если файл не менялся, ничего не перерисуется)
+  window.addEventListener('focus', () => { if (!ObjLib.loaded || ObjLib.source === ObjLib.url) reloadLib(false); });
   $('#libInput').addEventListener('change', async e => {
     const file = e.target.files[0];
     e.target.value = '';
     if (!file) return;
     try { ObjLib.fromFile(await file.text(), file.name); } catch (err) { return alert('Не удалось загрузить библиотеку ассетов:\n' + err.message); }
-    sceneDirty = true; renderAllPanels(); requestRender();
+    renderAllPanels(); requestRender();
     toast(`Библиотека ассетов: ${ObjLib.ids().length} шт. из ${file.name}`);
   });
   // Вписываем после раскладки, иначе размер холста ещё нулевой

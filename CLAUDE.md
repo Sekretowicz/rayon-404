@@ -8,7 +8,7 @@ Top-down игра в духе GTA. Без сборки и зависимосте
 `tools/` — утилиты, `previews/` — отдельные витрины машин.
 
 Запуск: `play.bat` / `python tools/play.py` (сервер + браузер), `python -m http.server` из корня или конфигурации `rayon404*` в `.claude/launch.json`;
-игра — `/` (без `?map` — Южное Бутово, `DEFAULT_MAP` в `index.html`; `?map=random` — процедурный город), `?dev=1` включает режим разработчика; редактор — `/editor/`.
+игра — `/` (без `?map` — Южное Бутово, `DEFAULT_MAP` в `index.html`; `?map=random` — процедурный город), `?dev=1` включает режим разработчика; редактор карт — `/editor/` (сцена — `editor/js/scene.js`: кэш по объектам и отсечение), редактор ассетов — `/editor/assets.html`.
 
 ## Не читать целиком
 
@@ -16,7 +16,7 @@ Top-down игра в духе GTA. Без сборки и зависимосте
   для чтения в `.claude/settings.json`. Для запросов к карте:
   `python tools/mapq.py butovo` (сводка), `… id <id>`, `… find landuse=military`, `… find name~Бутов --in districts`.
   Правка — `python tools/mapedit.py butovo set|unset|move|copy|add|rm …` (игровая копия пересобирается сама).
-- Большие JS (`js/render/vehicles.js`, `js/world/roads.js`, `js/render/world.js`, в редакторе `editor/js/editor.js`, `editor/js/panels.js`):
+- Большие JS (`js/render/vehicles.js`, `js/world/roads.js`, `js/render/world.js`, в редакторе `editor/js/editor.js`, `editor/js/panels.js`, `editor/js/asset-editor.js`):
   сначала `Grep` по имени функции, потом `Read` с `offset`/`limit`.
 
 ## Где что в «Районе 404»
@@ -40,7 +40,7 @@ Top-down игра в духе GTA. Без сборки и зависимосте
 | банда (и её боевой дух, кучки на тротуаре) | `js/gangs.js`; числа — `data/factions.json › morale`, `street_group` |
 | нрав прохожих (убежать / дать сдачи), разговоры и жесты | `js/peds.js`, руки — `drawPedArms` в `js/render/world.js`; числа — `data/peds.json › temper`, `talk` |
 | миссии такси / патруля / парамедика / пожарного | `js/missions/*.js`; числа подработок — `data/jobs.json`; больницы — `HOSPITALS` в `js/state.js` |
-| объект на карте (фонарь, столбик…): вид, твёрдость, разрушаемость, свет | ассет — `data/objects.json` (формат — `data/README.md`, «Объекты-ассеты»), код не нужен; расставить — редактор (инструмент «Объект»), `python tools/objects.py along …` или правилом в `objects.json › scatter` + `objects.py scatter butovo`; поведение всех объектов — `js/objects.js` |
+| объект на карте (фонарь, столбик…): вид, твёрдость, разрушаемость, свет | ассет — `data/objects.json` (формат — `data/README.md`, «Объекты-ассеты»; человеку — редактор ассетов `/editor/assets.html`, `play.py --assets`), код не нужен; расставить — редактор (инструмент «Объект»), `python tools/objects.py along …` или правилом в `objects.json › scatter` + `objects.py scatter butovo`; поведение всех объектов — `js/objects.js` |
 | метро: трасса, станции, поезда, вестибюли | `data/metro.json` (ось и станции в метрах карты; вестибюли — дома OSM `transportation`/`train_station` на оси), рисование, расписание, эскалаторы, пассажиры — `js/metro.js` |
 | текст в игре | только `t('группа.id')`, строку — через `i18n.py set` |
 | новое поле в JSON | ещё схема `data/schemas/*.schema.json`, чтение в `js/data.js`, описание в `data/README.md` |

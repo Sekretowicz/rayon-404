@@ -136,7 +136,7 @@ function renderTools() {
   }
 }
 
-function setUi(fn) { return v => { fn(v); saveLocal(); requestRender(); }; }
+function setUi(fn) { return v => { fn(v); saveUi(); requestRender(); }; }
 
 function renderToolOptions() {
   const box = $('#toolOptions');
@@ -145,14 +145,14 @@ function renderToolOptions() {
   const s = (label, options, get, set) => {
     const el = h('select', {}, Object.entries(options).map(([k, v]) => h('option', { value: k }, typeof v === 'string' ? v : (v.label || v.name))));
     el.value = get();
-    el.addEventListener('change', () => { set(el.value); saveLocal(); requestRender(); renderToolOptions(); });
+    el.addEventListener('change', () => { set(el.value); saveUi(); requestRender(); renderToolOptions(); });
     return row(label, el);
   };
   const hint = txt => h('p', { class: 'hint' }, txt);
   // число настройки инструмента (не документа: без undo)
   const uiNum = (label, get, set, step) => {
     const inp = h('input', { type: 'number', value: fmt(get()), step });
-    inp.addEventListener('change', () => { const v = parseFloat(inp.value); if (!isNaN(v)) { set(v); saveLocal(); } inp.value = fmt(get()); });
+    inp.addEventListener('change', () => { const v = parseFloat(inp.value); if (!isNaN(v)) { set(v); saveUi(); } inp.value = fmt(get()); });
     return row(label, inp);
   };
   box.append(h('h3', {}, 'Параметры инструмента'));
@@ -171,7 +171,7 @@ function renderToolOptions() {
     const types = Object.fromEntries(App.doc.buildingTypes.map(x => [x.id, x.name]));
     box.append(s('Тип здания', types, () => ui.currentType, v => ui.currentType = v));
     const c = h('input', { type: 'checkbox', checked: ui.alignToRoad });
-    c.addEventListener('change', () => { ui.alignToRoad = c.checked; saveLocal(); });
+    c.addEventListener('change', () => { ui.alignToRoad = c.checked; saveUi(); });
     box.append(h('label', { class: 'row check' }, c, h('span', {}, 'Фасадом к ближайшей дороге')));
     box.append(hint(`Поворот без дороги: ${ui.placeRot}° (Q / E). Alt — ставить без выравнивания.`));
   } else if (t === 'object') {
@@ -188,7 +188,7 @@ function renderToolOptions() {
       const grid = h('div', { class: 'asset-grid' });
       for (const id of ids) {
         const a = ObjLib.get(id), b = h('button', { class: 'asset' + (ui.objAsset === id ? ' active' : ''), type: 'button', title: `${a.name} (${id})`,
-          onclick: () => { ui.objAsset = id; saveLocal(); renderToolOptions(); } });
+          onclick: () => { ui.objAsset = id; saveUi(); renderToolOptions(); } });
         b.innerHTML = assetIcon(id, 30);
         b.append(h('span', {}, a.name));
         grid.append(b);
@@ -196,7 +196,7 @@ function renderToolOptions() {
       box.append(grid);
     }
     const c = h('input', { type: 'checkbox', checked: ui.alignToRoad });
-    c.addEventListener('change', () => { ui.alignToRoad = c.checked; saveLocal(); });
+    c.addEventListener('change', () => { ui.alignToRoad = c.checked; saveUi(); });
     box.append(h('label', { class: 'row check' }, c, h('span', {}, 'У бордюра ближайшей дороги, лицом к ней')));
     box.append(uiNum('От края дороги, м', () => ui.objCurb, v => ui.objCurb = v, 0.1));
     box.append(hint(`Поворот без дороги: ${ui.placeRot}° (Q / E). Alt — ставить без выравнивания.`));
@@ -206,7 +206,7 @@ function renderToolOptions() {
     box.append(h('div', { class: 'btns' }, btn('Расставить вдоль дорог', placeAlongSelectedRoads, 'primary')));
     box.append(hint('Выделите дороги инструментом «Выбор» (Shift — несколько), затем нажмите кнопку. Точки на проезжей части других дорог и внутри зданий пропускаются.'));
   } else if (t === 'district') {
-    box.append(row('Цвет', (() => { const c = h('input', { type: 'color', value: ui.districtColor }); c.addEventListener('input', () => { ui.districtColor = c.value; saveLocal(); }); return c; })()));
+    box.append(row('Цвет', (() => { const c = h('input', { type: 'color', value: ui.districtColor }); c.addEventListener('input', () => { ui.districtColor = c.value; saveUi(); }); return c; })()));
     box.append(hint('Обведите район. Районы — оверлей: не мешают выбирать объекты под ними, выбираются за границу или подпись.'));
   } else if (t === 'pan') {
     box.append(hint('Перетаскивание карты. Также работает средняя / правая кнопка мыши и пробел.'));
@@ -228,7 +228,7 @@ function renderLayers() {
     else if (k === 'buildings') count = App.doc.buildings.length; else if (k === 'districts') count = App.doc.districts.length;
     else if (k === 'objects') count = App.doc.objects.length;
     else if (k === 'underlay') count = (App.doc.meta.underlays || []).length;
-    box.append(h('div', { class: 'layer-row' + (st.visible ? '' : ' hidden') }, eye, h('span', { class: 'lname' }, name), h('span', { class: 'cnt' }, count), lock));
+    box.append(h('div', { class: 'layer-row' + (st.visible ? '' : ' hidden') }, eye, h('span', { class: 'lname', title: k === 'objects' ? `Объекты видны на масштабе от ${Math.round(R.OBJ_MIN_ZOOM * 100)}%` : null }, name), h('span', { class: 'cnt' }, count), lock));
     if (k === 'underlay') {
       for (const u of App.doc.meta.underlays || []) {
         box.append(h('div', { class: 'ul-item' + (App.sel.includes(u.id) ? ' active' : ''), title: 'Открыть настройки подложки',
@@ -240,9 +240,8 @@ function renderLayers() {
   }
 }
 function layerChanged() {
-  sceneDirty = true;
   App.sel = App.sel.filter(id => { const it = App.find(id); return it && (it.kind === 'btype' || App.ui.layers[LAYER_OF[it.kind]].visible); });
-  renderLayers(); renderProps(); saveLocal(); requestRender();
+  renderLayers(); renderProps(); saveUi(); requestRender();
 }
 
 function renderTypes() {
@@ -325,7 +324,9 @@ function mapPanel(P) {
     h('div', { class: 'btns' }, btn('＋ Подложка…', () => cmdAddUnderlay())),
     sub('Библиотека ассетов объектов'),
     info('Источник', ObjLib.loaded ? `${ObjLib.source} · ${ObjLib.ids().length} шт.` : (ObjLib.error || 'не загружена')),
-    h('div', { class: 'btns' }, btn('Загрузить файл библиотеки…', () => $('#libInput').click())),
+    h('div', { class: 'btns' }, btn('Редактор ассетов ↗', () => window.open('assets.html', 'r404-assets')),
+      btn('Перечитать', () => reloadLib(true)), btn('Загрузить файл…', () => $('#libInput').click())),
+    h('p', { class: 'hint' }, 'Ассеты (фонари, скамейки…) рисуются и настраиваются в редакторе ассетов; после сохранения там карта подхватит их сама.'),
     sub('Горячие клавиши'),
     h('div', { class: 'keys' },
       ...[['V R T B O D H', 'инструменты'], ['Колесо / ПКМ / пробел', 'масштаб и сдвиг'], ['F', 'вписать карту'], ['G', 'привязка к сетке'],

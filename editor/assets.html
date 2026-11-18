@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Ассеты — Район 404</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="editor.css">
+<link rel="stylesheet" href="assets.css">
+</head>
+<body class="assets">
+<!-- Редактор ассетов объектов карты (data/objects.json): вид, твёрдость, разрушаемость, свет. Код — js/asset-view.js, js/asset-editor.js -->
+<header id="topbar">
+  <div class="brand">◈ Ассеты</div>
+  <a class="navlink" href="./" title="Редактор карт">▦ Карта</a>
+  <div class="sep"></div>
+  <button data-cmd="new" title="Новый ассет">＋ Новый</button>
+  <button data-cmd="dup" title="Копия выбранного ассета">⧉ Копия</button>
+  <button data-cmd="del" class="danger" title="Удалить ассет (нельзя, если он стоит на карте)">Удалить</button>
+  <div class="sep"></div>
+  <button data-cmd="undo" title="Отменить (Ctrl+Z)">↶</button>
+  <button data-cmd="redo" title="Повторить (Ctrl+Shift+Z)">↷</button>
+  <div class="spacer"></div>
+  <span id="state"></span>
+  <button data-cmd="revert" title="Перечитать файл, отбросив правки">Отбросить</button>
+  <button data-cmd="download" title="Скачать objects.json">Скачать</button>
+  <button id="saveBtn" data-cmd="save" class="primary">Сохранить</button>
+</header>
+<main>
+  <aside id="left">
+    <section><input id="search" type="search" placeholder="Поиск: название, id, группа"></section>
+    <section class="grow" id="list"></section>
+  </aside>
+  <div id="stage">
+    <div id="viewbar"></div>
+    <div id="canvasWrap">
+      <canvas id="cv"></canvas>
+      <div id="campad" title="Откуда смотрит камера: так объект выглядит в разных местах экрана (псевдо-3D). Двойной клик — сверху."><div class="dot"></div><span>камера</span></div>
+      <div id="help">Колесо — масштаб · тянуть пустое место / ПКМ — сдвиг · клик — выбрать фигуру, тянуть — двигать, ручки — размер ·
+        стрелки — сдвиг на 5 см (Shift — 50) · Del — удалить · Ctrl+D — копия · [ ] — порядок · F — вписать</div>
+      <div id="coords"></div>
+    </div>
+  </div>
+  <aside id="right"><div id="props"></div></aside>
+</main>
+<div id="toast"></div>
+<dialog id="report"><h3></h3><pre></pre><form method="dialog"><button class="primary">Понятно</button></form></dialog>
+<script src="js/asset-view.js"></script>
+<script src="js/asset-editor.js"></script>
+</body>
+</html>
