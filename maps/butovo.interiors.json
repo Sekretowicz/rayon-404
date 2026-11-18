@@ -1,12 +1,12 @@
 {
  "format": "r404-interiors",
- "version": 1,
+ "version": 2,
  "map": "butovo",
  "buildings": {
   "b_100119138": {
-   "floors": [
+   "levels": [
     {
-     "name": "1",
+     "name": "Первый",
      "walls": [
       {
        "a": [
@@ -90,7 +90,8 @@
        "open": [
         {
          "t": 0.2,
-         "kind": "door"
+         "kind": "door",
+         "auto": true
         },
         {
          "t": 0.5,
@@ -98,7 +99,9 @@
         },
         {
          "t": 0.8,
-         "kind": "door"
+         "kind": "door",
+         "uid": "staff_door",
+         "locked": false
         }
        ]
       },
@@ -250,7 +253,8 @@
        "id": "lamp",
        "x": 6.0,
        "y": -3.0,
-       "rot": 0
+       "rot": 0,
+       "uid": "lamp_entry"
       },
       {
        "id": "lamp",
@@ -359,6 +363,345 @@
        "x": 7,
        "y": 4.2,
        "rot": 0
+      }
+     ],
+     "z": 0,
+     "stairs": [
+      {
+       "a": [
+        -11.0,
+        -3.2
+       ],
+       "b": [
+        -5.0,
+        -3.2
+       ],
+       "kind": "stairs",
+       "to": 1
+      }
+     ],
+     "triggers": [
+      {
+       "uid": "welcome",
+       "name": "Вход",
+       "shape": "rect",
+       "rect": [
+        4.8,
+        -6.0,
+        7.2,
+        -4.2
+       ],
+       "on": "enter",
+       "who": "player",
+       "preset": "message",
+       "cooldown_s": 20,
+       "actions": [
+        {
+         "do": "toast",
+         "text": "Добро пожаловать!",
+         "color": "#ffffff"
+        }
+       ]
+      },
+      {
+       "uid": "btn_staff",
+       "name": "Кнопка двери персонала",
+       "shape": "circle",
+       "circle": [
+        6.0,
+        2.0,
+        0.8
+       ],
+       "on": "use",
+       "who": "player",
+       "preset": "button",
+       "cooldown_s": 0.5,
+       "actions": [
+        {
+         "do": "door",
+         "target": "staff_door",
+         "op": "toggle"
+        },
+        {
+         "do": "item",
+         "target": "lamp_entry",
+         "op": "toggle"
+        }
+       ]
+      },
+      {
+       "uid": "wc_hazard",
+       "name": "Протечка",
+       "shape": "rect",
+       "rect": [
+        -2.3,
+        5.0,
+        1.8,
+        5.9
+       ],
+       "on": "stay",
+       "who": "any",
+       "preset": "hazard",
+       "cooldown_s": 0,
+       "actions": [
+        {
+         "do": "hurt",
+         "dps": 6
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Офис",
+     "z": 3.2,
+     "walls": [
+      {
+       "a": [
+        -5.0,
+        -6.01
+       ],
+       "b": [
+        11.66,
+        -6.01
+       ],
+       "style": "outer"
+      },
+      {
+       "a": [
+        11.66,
+        -6.01
+       ],
+       "b": [
+        11.66,
+        2.5
+       ],
+       "style": "outer"
+      },
+      {
+       "a": [
+        -5.0,
+        -2.0
+       ],
+       "b": [
+        3.0,
+        -2.0
+       ],
+       "style": "inner",
+       "open": [
+        {
+         "t": 0.8,
+         "kind": "door",
+         "auto": true,
+         "uid": "office_door"
+        }
+       ]
+      },
+      {
+       "a": [
+        3.0,
+        -6.01
+       ],
+       "b": [
+        3.0,
+        -2.0
+       ],
+       "style": "inner"
+      }
+     ],
+     "rooms": [
+      {
+       "rect": [
+        -5.0,
+        -6.01,
+        11.66,
+        2.5
+       ],
+       "floor": "carpet",
+       "name": "Офис"
+      }
+     ],
+     "items": [
+      {
+       "id": "desk",
+       "x": 6.5,
+       "y": -4.6,
+       "rot": 0
+      },
+      {
+       "id": "desk",
+       "x": 9.8,
+       "y": -4.6,
+       "rot": 0
+      },
+      {
+       "id": "shelf",
+       "x": 10.9,
+       "y": 0.4,
+       "rot": 270
+      },
+      {
+       "id": "desk",
+       "x": -2.0,
+       "y": -4.2,
+       "rot": 0
+      },
+      {
+       "id": "armchair",
+       "x": -2.0,
+       "y": -3.0,
+       "rot": 0
+      },
+      {
+       "id": "plant",
+       "x": -4.3,
+       "y": 1.6
+      },
+      {
+       "id": "lamp",
+       "x": 6,
+       "y": -1.0
+      },
+      {
+       "id": "lamp",
+       "x": -1.0,
+       "y": -4.0
+      }
+     ],
+     "stairs": [],
+     "triggers": [
+      {
+       "uid": "office_msg",
+       "name": "Офис",
+       "shape": "rect",
+       "rect": [
+        3.0,
+        -2.0,
+        11.0,
+        2.0
+       ],
+       "on": "enter",
+       "who": "player",
+       "cooldown_s": 30,
+       "actions": [
+        {
+         "do": "toast",
+         "text": "Второй этаж: офис",
+         "color": "#ffd34d"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "sites": {
+  "metro_buninskaya": {
+   "name": "Станция «Бунинская аллея»",
+   "anchor": {
+    "metro": "butovo",
+    "station": "buninskaya"
+   },
+   "levels": [
+    {
+     "name": "Улица",
+     "z": 0,
+     "walls": [],
+     "rooms": [],
+     "items": [],
+     "stairs": [],
+     "triggers": []
+    },
+    {
+     "name": "Платформа",
+     "z": 8,
+     "bind": "metro",
+     "walls": [],
+     "rooms": [],
+     "items": [
+      {
+       "id": "shop_counter",
+       "x": -14,
+       "y": 1.25,
+       "rot": 180
+      },
+      {
+       "id": "plant",
+       "x": -9,
+       "y": 1.55,
+       "rot": 0
+      },
+      {
+       "id": "lamp",
+       "x": -12,
+       "y": 0,
+       "rot": 0
+      },
+      {
+       "id": "lamp",
+       "x": 12,
+       "y": 0,
+       "rot": 0,
+       "uid": "plat_lamp"
+      },
+      {
+       "id": "barrel",
+       "x": 16,
+       "y": -1.6,
+       "rot": 0
+      },
+      {
+       "id": "bench",
+       "x": 8,
+       "y": 1.65,
+       "rot": 0
+      }
+     ],
+     "stairs": [],
+     "triggers": [
+      {
+       "uid": "plat_welcome",
+       "name": "Станция «Бунинская аллея»",
+       "shape": "rect",
+       "rect": [
+        -24,
+        -2.3,
+        24,
+        2.3
+       ],
+       "preset": "message",
+       "on": "enter",
+       "who": "player",
+       "cooldown_s": 60,
+       "actions": [
+        {
+         "do": "toast",
+         "text": "Бунинская аллея. Конечная: поезда дальше не идут",
+         "color": "#bcd3ff"
+        }
+       ]
+      },
+      {
+       "uid": "plat_light",
+       "name": "Выключатель света (F)",
+       "shape": "circle",
+       "circle": [
+        10,
+        0,
+        0.9
+       ],
+       "preset": "workplace",
+       "on": "use",
+       "who": "player",
+       "cooldown_s": 0.5,
+       "actions": [
+        {
+         "do": "item",
+         "target": "plat_lamp",
+         "op": "toggle"
+        }
+       ]
       }
      ]
     }

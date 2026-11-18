@@ -60,7 +60,9 @@ function levelSolid(o,x,y,r,swim){const lv=o.lv;
     if(ze<=LVL.join)return solidPt(x,y,swim);
     return !deckAt(x,y,ze)&&!rampAt(x,y,ze);}
   // настил: центр и точки вокруг (на 0.6 радиуса) должны быть на настиле или на переходе той же высоты
-  const z=lv.z,rr=r*.6,ok=(px,py)=>deckAt(px,py,z)||rampAt(px,py,z);
+  // у настила могут быть свои стены и мебель (lv.segs — отрезки с полутолщиной m, открытая дверь q.dr не мешает; interiors.js)
+  const z=lv.z,rr=r*.6,sg=lv.segs,wl=(px,py)=>{if(sg)for(const q of sg)if(segD(px,py,q)<q.m&&!(q.dr&&q.dr.open>.5))return true;return false;},
+    ok=(px,py)=>(deckAt(px,py,z)||rampAt(px,py,z))&&!wl(px,py);
   if(!ok(x,y))return true;for(const[u,v]of CIRC)if(!ok(x+u*rr,y+v*rr))return true;return false;}
 // после шага: на чём человек теперь стоит, его высота. Земля → переход — только у его торца на той же высоте
 function levelSettle(o){const lv=o.lv;

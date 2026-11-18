@@ -1,18 +1,19 @@
-"""Планы интерьеров зданий (maps/<карта>.interiors.json) без открытия редактора.
+"""Планы интерьеров и площадок (maps/<карта>.interiors.json) без открытия редактора.
 
 Рисует планы редактор зданий (`python tools/play.py --buildings`, editor/building.html); формат — editor/spec/INTERIORS.md,
-каталог стен, проёмов, полов и мебели — data/interiors.json. Здесь — то, что удобно из консоли и для проверок:
+каталог стен, проёмов, полов, мебели, лестниц, действий и заготовок триггеров — data/interiors.json. Здесь — то, что удобно из консоли и для проверок:
 
-    python tools/interiors.py butovo list                 # у каких зданий есть план: id, адрес, этажи, стен / комнат / предметов
-    python tools/interiors.py butovo show b_100119138     # план одного здания (JSON)
+    python tools/interiors.py butovo list                 # здания и площадки с планом: id, название, уровни, стен / комнат / предметов / лестниц / триггеров
+    python tools/interiors.py butovo show b_100119138     # план одного здания или площадки (JSON)
     python tools/interiors.py butovo check                # проверка всех планов по каталогу и карте (код возврата 1 при ошибках)
-    python tools/interiors.py butovo check b_100119138    # проверка одного плана
-    python tools/interiors.py butovo rm b_100119138       # убрать план (дом снова обычный)
+    python tools/interiors.py butovo check metro_buninskaya
+    python tools/interiors.py butovo rm b_100119138       # убрать план (здание снова обычное)
 
 КАРТА — короткое имя (butovo → citymaps/butovo.citymap.json и maps/butovo.interiors.json) или путь к файлу планов.
-Проверка ловит: неизвестные здания, стили стен, проёмы, покрытия и предметы; проёмы вне стены и перекрывающиеся;
-двери уже человека; предметы и концы стен вне контура здания; этаж 1 без входа. Проходимость комнат считает редактор («Проверить»).
-Только стандартная библиотека Python.
+Проверка ловит: неизвестные здания, стили стен, проёмы, покрытия, предметы, действия; проёмы вне стены и перекрывающиеся;
+двери уже человека; предметы и концы стен вне контура здания; здание без входа; повторяющиеся uid; лестницы в никуда и слишком крутые;
+триггеры без действий, с неизвестным событием и ссылками на несуществующие двери, предметы и триггеры; площадки без якоря.
+Проходимость комнат и лестниц считает редактор («Проверить»). Только стандартная библиотека Python.
 """
 import json
 import math
@@ -21,6 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.stdout.reconfigure(encoding="utf-8")
+SECTIONS = ("buildings", "sites")
 
 
 def plans_path(arg):
@@ -35,6 +37,7 @@ def load_plans(arg):
     doc = json.loads(p.read_text(encoding="utf-8"))
     if doc.get("format") != "r404-interiors" or not isinstance(doc.get("buildings"), dict):
         sys.exit(f'{p}: нужен format "r404-interiors" и поле buildings')
+    doc.setdefault("sites", {})
     return p, doc
 
 
@@ -44,9 +47,7 @@ def load_map(arg):
         p = ROOT / "citymaps" / (p.name.replace(".interiors.json", "") + ".citymap.json")
     elif p.suffix != ".json":
         p = ROOT / "citymaps" / f"{arg}.citymap.json"
-    if not p.exists():
-        return None
-    return json.loads(p.read_text(encoding="utf-8"))
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
 
 def building_info(cmap):
@@ -84,30 +85,62 @@ def edge_dist(poly, x, y):
     return best
 
 
-def check_plan(bid, plan, cat, info):
+def levels_of(plan, cat):
+    ls = plan.get("levels") or plan.get("floors") or []
+    h = cat["levels"]["height_m"]
+    return [dict(L, z=L.get("z", i * h)) for i, L in enumerate(ls)]
+
+
+def check_plan(pid, plan, cat, info, kind):
     err, warn = [], []
     pr = cat["person_r_m"]
-    if info is None:
+    poly = info["poly"] if info else None
+    levels = levels_of(plan, cat)
+    if kind == "buildings" and info is None:
         err.append("здания нет на карте")
-    floors = plan.get("floors")
-    if not isinstance(floors, list) or not floors:
-        return ["нет floors"], warn
+    if kind == "sites":
+        an = plan.get("anchor") or {}
+        if not (an.get("at") or an.get("metro")):
+            err.append("у площадки нет anchor.at (с size) или anchor.metro (с station)")
+        elif an.get("at") and not an.get("size"):
+            err.append("у площадки с anchor.at нет size")
+    if not levels:
+        return ["нет levels"], warn
     if plan.get("floor") and plan["floor"] not in cat["floors"]:
         err.append(f"floor: нет покрытия «{plan['floor']}»")
-    for fi, fl in enumerate(floors):
-        tag = f"этаж {fl.get('name', fi + 1)}: "
-        poly = info["poly"] if info else None
+    # uid всех дверей, предметов и триггеров
+    uids = {}
+    for li, L in enumerate(levels):
+        for w in L.get("walls", []):
+            for o in w.get("open", []):
+                if o.get("uid"):
+                    uids.setdefault(o["uid"], []).append("door")
+        for it in L.get("items", []):
+            if it.get("uid"):
+                uids.setdefault(it["uid"], []).append("item")
+        for t in L.get("triggers", []):
+            if t.get("uid"):
+                uids.setdefault(t["uid"], []).append("trigger")
+    for u, k in uids.items():
+        if len(k) > 1:
+            err.append(f"uid «{u}» повторяется ({len(k)} раза)")
+    zs = [L["z"] for L in levels]
+    if len(set(zs)) != len(zs):
+        err.append("два уровня на одной высоте z")
+    for li, L in enumerate(levels):
+        tag = f"уровень «{L.get('name', li + 1)}»: "
+        ground = L["z"] <= 0.2
         entrance = False
-        for wi, w in enumerate(fl.get("walls", [])):
+        for wi, w in enumerate(L.get("walls", [])):
             if w.get("style") not in cat["walls"]:
                 err.append(f"{tag}стена {wi}: нет стиля «{w.get('style')}»")
                 continue
             a, b = w["a"], w["b"]
-            L = math.hypot(b[0] - a[0], b[1] - a[1])
-            if L < 0.05:
+            n = math.hypot(b[0] - a[0], b[1] - a[1])
+            if n < 0.05:
                 err.append(f"{tag}стена {wi}: нулевой длины")
                 continue
-            if poly:
+            if poly and kind == "buildings":
                 for p in (a, b):
                     if not in_poly(poly, *p) and edge_dist(poly, *p) > 0.3:
                         warn.append(f"{tag}стена {wi}: конец ({p[0]}, {p[1]}) вне контура здания")
@@ -120,31 +153,73 @@ def check_plan(bid, plan, cat, info):
                 ww = o.get("w", O["w_m"])
                 if not 0 <= o["t"] <= 1:
                     err.append(f"{tag}стена {wi}, проём {oi}: t вне 0…1")
-                s0, s1 = o["t"] * L - ww / 2, o["t"] * L + ww / 2
-                if s0 < -0.01 or s1 > L + 0.01:
-                    err.append(f"{tag}стена {wi}, проём {oi}: выходит за стену (длина {L:.2f} м, ширина проёма {ww} м)")
+                s0, s1 = o["t"] * n - ww / 2, o["t"] * n + ww / 2
+                if s0 < -0.01 or s1 > n + 0.01:
+                    err.append(f"{tag}стена {wi}, проём {oi}: выходит за стену (длина {n:.2f} м, ширина проёма {ww} м)")
                 if not O["solid"]:
                     if ww < 2 * pr + 0.1:
                         err.append(f"{tag}стена {wi}: «{O['name']}» {ww} м — человек не пройдёт (нужно от {2 * pr + 0.1:.2f} м)")
-                    if fi == 0 and w["style"] == "outer" and O["draw"] != "window":
+                    if ground and w["style"] == "outer" and O["draw"] != "window":
                         entrance = True
+                elif o.get("uid") or o.get("auto"):
+                    warn.append(f"{tag}стена {wi}: окно не может быть управляемой дверью")
                 spans.append((s0, s1))
             spans.sort()
             for p, q in zip(spans, spans[1:]):
                 if q[0] < p[1] - 0.01:
                     err.append(f"{tag}стена {wi}: проёмы перекрываются")
-        for ri, r in enumerate(fl.get("rooms", [])):
+        for ri, r in enumerate(L.get("rooms", [])):
             if r.get("floor") not in cat["floors"]:
                 err.append(f"{tag}комната {ri}: нет покрытия «{r.get('floor')}»")
             x0, y0, x1, y1 = r["rect"]
             if x1 <= x0 or y1 <= y0:
                 err.append(f"{tag}комната {ri}: пустой прямоугольник")
-        for ii, it in enumerate(fl.get("items", [])):
+        for ii, it in enumerate(L.get("items", [])):
             if it.get("id") not in cat["items"]:
                 err.append(f"{tag}предмет {ii}: нет «{it.get('id')}» в каталоге")
-            elif poly and not in_poly(poly, it["x"], it["y"]):
+            elif poly and kind == "buildings" and not in_poly(poly, it["x"], it["y"]):
                 warn.append(f"{tag}предмет {ii} «{it['id']}» вне контура здания")
-        if fi == 0 and not entrance:
+        for si, st in enumerate(L.get("stairs", [])):
+            if st.get("kind") not in cat["stairs"]:
+                err.append(f"{tag}лестница {si}: нет вида «{st.get('kind')}»")
+                continue
+            to = st.get("to")
+            if not isinstance(to, int) or not 0 <= to < len(levels) or to == li:
+                err.append(f"{tag}лестница {si}: to — несуществующий уровень")
+                continue
+            run = math.hypot(st["b"][0] - st["a"][0], st["b"][1] - st["a"][1])
+            dz = abs(levels[to]["z"] - L["z"])
+            if st["kind"] == "stairs" and run < dz * cat["levels"]["min_stairs_run_per_m"] - 0.01:
+                warn.append(f"{tag}лестница {si}: слишком крутая (подъём {dz:.1f} м, длина {run:.1f} м)")
+            if st.get("w", cat["stairs"][st["kind"]]["w_m"]) < 2 * pr + 0.1:
+                err.append(f"{tag}лестница {si}: уже человека")
+        for ti, t in enumerate(L.get("triggers", [])):
+            nm = t.get("name") or t.get("uid") or f"триггер {ti}"
+            if t.get("shape") not in ("rect", "circle") or not t.get(t.get("shape", "rect")):
+                err.append(f"{tag}{nm}: нет формы (shape: rect + rect, circle + circle)")
+            if t.get("on") not in cat["events"]:
+                err.append(f"{tag}{nm}: неизвестное событие «{t.get('on')}»")
+            if t.get("who") not in cat["who"]:
+                err.append(f"{tag}{nm}: неизвестно, кто запускает («{t.get('who')}»)")
+            if t.get("on") == "event" and not t.get("event"):
+                err.append(f"{tag}{nm}: не указан сигнал event")
+            if not t.get("actions"):
+                warn.append(f"{tag}{nm}: нет действий")
+            for a in t.get("actions", []):
+                A = cat["actions"].get(a.get("do"))
+                if A is None:
+                    err.append(f"{tag}{nm}: нет действия «{a.get('do')}» в каталоге")
+                    continue
+                for k, P in A["params"].items():
+                    if P["type"] == "ref":
+                        v = a.get(k)
+                        if not v:
+                            err.append(f"{tag}{nm}: «{A['name']}» — не выбран {P['label'].lower()}")
+                        elif P["ref"] not in uids.get(v, []):
+                            err.append(f"{tag}{nm}: «{A['name']}» ссылается на несуществующий {P['ref']} «{v}»")
+                    if P["type"] == "level" and a.get(k) is not None and not 0 <= a[k] < len(levels):
+                        err.append(f"{tag}{nm}: нет уровня {a[k]}")
+        if kind == "buildings" and ground and not entrance:
             err.append(f"{tag}нет входа: нужна дверь или проём в наружной стене (outer)")
     return err, warn
 
@@ -157,38 +232,51 @@ def main(argv):
     cmd, rest = argv[2], argv[3:]
     cmap = load_map(argv[1])
     info = building_info(cmap) if cmap else {}
+
+    def find(pid):
+        for sec in SECTIONS:
+            if pid in doc[sec]:
+                return sec, doc[sec][pid]
+        return None, None
+
     if cmd == "list":
-        for bid, pl in doc["buildings"].items():
-            fl = pl["floors"]
-            lab = info.get(bid, {}).get("label", "?")
-            print(f"{bid}  {lab}  этажей {len(fl)}  стен {sum(len(f.get('walls', [])) for f in fl)}  комнат {sum(len(f.get('rooms', [])) for f in fl)}  предметов {sum(len(f.get('items', [])) for f in fl)}")
-        print(f"— планов: {len(doc['buildings'])}")
+        for sec in SECTIONS:
+            for pid, pl in doc[sec].items():
+                lv = pl.get("levels") or pl.get("floors") or []
+                lab = info.get(pid, {}).get("label", pl.get("name", "?"))
+                c = lambda k: sum(len(L.get(k, [])) for L in lv)
+                print(f"{pid}  {lab}  [{'здание' if sec == 'buildings' else 'площадка'}]  уровней {len(lv)}  стен {c('walls')}  комнат {c('rooms')}  предметов {c('items')}  лестниц {c('stairs')}  триггеров {c('triggers')}")
+        print(f"— зданий: {len(doc['buildings'])}, площадок: {len(doc['sites'])}")
     elif cmd == "show":
-        if not rest or rest[0] not in doc["buildings"]:
-            sys.exit("укажи id здания с планом (см. list)")
-        print(json.dumps(doc["buildings"][rest[0]], ensure_ascii=False, indent=1))
+        sec, pl = find(rest[0]) if rest else (None, None)
+        if pl is None:
+            sys.exit("укажи id здания или площадки с планом (см. list)")
+        print(json.dumps(pl, ensure_ascii=False, indent=1))
     elif cmd == "rm":
         if not rest:
-            sys.exit("укажи id здания")
-        for bid in rest:
-            if doc["buildings"].pop(bid, None) is None:
-                print(f"нет плана {bid}")
+            sys.exit("укажи id")
+        for pid in rest:
+            sec, pl = find(pid)
+            if pl is None:
+                print(f"нет плана {pid}")
             else:
-                print(f"убран план {bid}")
+                del doc[sec][pid]
+                print(f"убран план {pid}")
         path.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     else:
         cat = json.loads((ROOT / "data" / "interiors.json").read_text(encoding="utf-8"))
-        ids = rest or list(doc["buildings"])
+        ids = rest or [p for sec in SECTIONS for p in doc[sec]]
         bad = 0
-        for bid in ids:
-            if bid not in doc["buildings"]:
-                print(f"✖ {bid}: нет плана")
+        for pid in ids:
+            sec, pl = find(pid)
+            if pl is None:
+                print(f"✖ {pid}: нет плана")
                 bad += 1
                 continue
-            err, warn = check_plan(bid, doc["buildings"][bid], cat, info.get(bid) if cmap else None)
-            if not cmap:
+            err, warn = check_plan(pid, pl, cat, info.get(pid) if cmap else None, sec)
+            if not cmap and sec == "buildings":
                 warn.append("карта не найдена — контуры не проверены")
-            print(("✖" if err else "✔") + f" {bid}  {info.get(bid, {}).get('label', '')}")
+            print(("✖" if err else "✔") + f" {pid}  {info.get(pid, {}).get('label', pl.get('name', ''))}")
             for e in err:
                 print("   ошибка:", e)
             for w in warn:

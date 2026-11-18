@@ -38,3 +38,11 @@ section[hidden] { display: none; }
 .hint { color: var(--muted); font-size: 12px; margin: 6px 0; }
 .kv { display: flex; justify-content: space-between; color: var(--muted); margin: 2px 0; }
 .kv b { color: var(--text); font-weight: 500; }
+
+.act { border: 1px solid var(--line); border-radius: 6px; padding: 6px; margin: 6px 0; background: #191c22; }
+.act .row { margin: 4px 0; }
+.pal.tp { grid-template-columns: 1fr 1fr; }
+.pal.tp button { flex-direction: row; justify-content: flex-start; min-height: 34px; text-align: left; padding: 4px 6px; gap: 6px; }
+.pal.tp .ic { font-size: 16px; }
+.row > label.toggle { width: auto; margin-right: 8px; }
+.row.wrap { flex-wrap: wrap; }

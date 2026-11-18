@@ -30,6 +30,50 @@
     "dark_tile": { "name": "Тёмная плитка", "color": "#4f565e", "line": "#3d434a", "pattern": "tiles" }
   },
   "default_floor": "linoleum",
+  "px_per_m": 15,
+  "levels": {
+    "height_m": 3.2,
+    "min_stairs_run_per_m": 1.6
+  },
+  "stairs": {
+    "stairs": { "name": "Лестница", "w_m": 1.4, "color": "#b3ab9c", "edge": "#7a7468" },
+    "ramp": { "name": "Пандус", "w_m": 2, "color": "#9aa0a8", "edge": "#6c7279" },
+    "escalator": { "name": "Эскалатор", "w_m": 1.2, "color": "#6e7480", "edge": "#3d424a", "speed_mps": 0.75 }
+  },
+  "doors": { "auto_m": 1.6, "open_s": 0.5, "close_delay_s": 1.2, "leaf": "#7a5230", "locked": "#a33a2a" },
+  "events": {
+    "enter": "Вошёл в зону",
+    "leave": "Вышел из зоны",
+    "stay": "Находится в зоне",
+    "use": "Нажал F в зоне",
+    "event": "Пришёл сигнал"
+  },
+  "who": {
+    "player": "Игрок пешком",
+    "car": "Машина игрока",
+    "ped": "Прохожие",
+    "any": "Любой"
+  },
+  "actions": {
+    "toast": { "name": "Сообщение", "params": { "text": { "type": "string", "label": "Текст (или ключ перевода)", "default": "" }, "color": { "type": "color", "label": "Цвет", "default": "#ffffff" } } },
+    "door": { "name": "Дверь", "params": { "target": { "type": "ref", "ref": "door", "label": "Какая" }, "op": { "type": "enum", "values": ["open", "close", "toggle", "lock", "unlock"], "label": "Что сделать", "default": "toggle" } } },
+    "item": { "name": "Предмет (свет, механизм)", "params": { "target": { "type": "ref", "ref": "item", "label": "Какой" }, "op": { "type": "enum", "values": ["on", "off", "toggle"], "label": "Что сделать", "default": "toggle" } } },
+    "emit": { "name": "Послать сигнал", "params": { "event": { "type": "string", "label": "Имя сигнала", "default": "signal" } } },
+    "teleport": { "name": "Перенести", "params": { "to": { "type": "point", "label": "Куда (x, y)", "default": [0, 0] }, "level": { "type": "level", "label": "Уровень", "default": 0 } } },
+    "hurt": { "name": "Урон в секунду", "params": { "dps": { "type": "number", "label": "Урон/с", "default": 10 } } },
+    "heal": { "name": "Лечение", "params": { "amount": { "type": "number", "label": "Сколько", "default": 25 } } },
+    "money": { "name": "Деньги", "params": { "amount": { "type": "number", "label": "Сколько ($)", "default": 10 } } },
+    "wanted": { "name": "Розыск", "params": { "stars": { "type": "number", "label": "Звёзд (+/−)", "default": 1 } } }
+  },
+  "trigger_presets": {
+    "message": { "name": "Сообщение", "icon": "💬", "color": "#6fb3ff", "shape": "rect", "on": "enter", "who": "player", "actions": [ { "do": "toast", "text": "Сообщение", "color": "#ffffff" } ] },
+    "workplace": { "name": "Рабочее место (F)", "icon": "🛠", "color": "#ffb454", "shape": "circle", "on": "use", "who": "player", "actions": [ { "do": "emit", "event": "work" } ] },
+    "hazard": { "name": "Опасная зона", "icon": "☢", "color": "#ff5b5b", "shape": "rect", "on": "stay", "who": "any", "cooldown_s": 0, "actions": [ { "do": "hurt", "dps": 10 } ] },
+    "heal_point": { "name": "Аптечка (F)", "icon": "➕", "color": "#6fd08c", "shape": "circle", "on": "use", "who": "player", "cooldown_s": 5, "actions": [ { "do": "heal", "amount": 25 } ] },
+    "teleport": { "name": "Телепорт", "icon": "🌀", "color": "#b48aff", "shape": "circle", "on": "enter", "who": "player", "cooldown_s": 1, "actions": [ { "do": "teleport", "to": [0, 0], "level": 0 } ] },
+    "button": { "name": "Кнопка (F): дверь", "icon": "🔘", "color": "#e0b84a", "shape": "circle", "on": "use", "who": "player", "cooldown_s": 0.5, "actions": [ { "do": "door", "target": "", "op": "toggle" } ] },
+    "listener": { "name": "Ждёт сигнал", "icon": "📡", "color": "#9aa0a8", "shape": "rect", "on": "event", "event": "signal", "who": "any", "actions": [ { "do": "toast", "text": "Сигнал получен", "color": "#ffffff" } ] }
+  },
   "items": {
     "bed": {
       "name": "Кровать", "category": "Жильё", "icon": "🛏", "size_m": [2.2, 3], "solid": true,

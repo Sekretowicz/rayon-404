@@ -102,17 +102,20 @@ function maskAt(x,y){
 }
 // полый дом с любым контуром (b.hollow — его задаёт metro.js для вестибюлей): {segs:[{x1,y1,x2,y2,m}] — стены и перила
 // полутолщиной m, gaps:[{x,y,r}] — проёмы, car — для машин дом сплошной}. Точка твёрдая, если ближе m к отрезку и не в проёме
-function hollowSolid(H,x,y){for(const g of H.gaps)if(Math.hypot(x-g.x,y-g.y)<g.r)return false;for(const q of H.segs)if(segD(x,y,q)<q.m)return true;return false;}
+function hollowSolid(H,x,y){for(const g of H.gaps)if(Math.hypot(x-g.x,y-g.y)<g.r)return false;for(const q of H.segs)if(segD(x,y,q)<q.m&&!(q.dr&&q.dr.open>.5))return true;return false;}
 // для машин: быстрая сетка
 function solidAt(x,y){const m=maskAt(x,y);return m===1||m===2;}
 // объекты-ассеты карты (js/objects.js грузится позже и вешает сюда свои проверки): solid(x,y) — твёрдый объект в точке,
 // ray(x0,y0,dx,dy,range) — первый объект на луче пули {o, s}
 // any(x,y,r) — есть ли объект (любой, и проходимый) ближе r: деревья не растут на скамейках и клумбах
 const OBJ_HOOK={solid:null,ray:null,any:null};
+// площадки без дома (interiors.js): твёрдые стены на земле, где нет дома с b.hollow
+let INT_SOLID=null;
 // для людей: у стен — точная проверка по контуру дома; swim — вода проходима (игрок плывёт); объекты-ассеты тоже твёрдые
 function solidPt(x,y,swim){
   if(x<0||y<0||x>=W||y>=W)return true;const m=maskAt(x,y);
   if(OBJ_HOOK.solid&&OBJ_HOOK.solid(x,y))return true;
+  if(INT_SOLID&&INT_SOLID(x,y))return true;
   if(m===0||m===4)return false;if(m===2)return !swim;
   if(!CM&&Math.hypot(x-C.x,y-C.y)<UM(42))return true;
   const a=BH.get(hkey(Math.floor(x/BHC),Math.floor(y/BHC)));

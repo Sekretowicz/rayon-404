@@ -35,6 +35,32 @@ def load_registry(schemas_dir):
     return registry, schemas
 
 
+def interiors_refs(c):
+    """interiors.json: заготовки триггеров, цвета мебели, действия и их код."""
+    err = []
+    if c["default_floor"] not in c["floors"]:
+        err.append(f"interiors.json › default_floor: нет покрытия «{c['default_floor']}»")
+    for iid, it in c["items"].items():
+        for d in it["draw"]:
+            for k in ("fill", "stroke"):
+                v = d.get(k)
+                if isinstance(v, str) and v.startswith("$") and v[1:] not in it["colors"]:
+                    err.append(f"interiors.json › items › {iid}: цвет «{v}» не объявлен в colors")
+    for pid, p in c["trigger_presets"].items():
+        if p["on"] not in c["events"]:
+            err.append(f"interiors.json › trigger_presets › {pid}: нет события «{p['on']}» в events")
+        if p["who"] not in c["who"]:
+            err.append(f"interiors.json › trigger_presets › {pid}: нет «{p['who']}» в who")
+        for a in p["actions"]:
+            if a["do"] not in c["actions"]:
+                err.append(f"interiors.json › trigger_presets › {pid}: нет действия «{a['do']}» в actions")
+    code = "".join(f.read_text(encoding="utf-8") for f in (DATA.parent / "js").rglob("*.js"))
+    for aid in c["actions"]:
+        if f"INT_ACTIONS.{aid}=" not in code and f"INT_ACTIONS['{aid}']" not in code:
+            err.append(f"interiors.json › actions › {aid}: в js/ нет INT_ACTIONS.{aid}=…")
+    return err
+
+
 def cross_refs(d):
     """Ссылки между файлами — то, что схема выразить не может."""
     err = []
@@ -186,6 +212,7 @@ def cross_refs(d):
         err.append(f"pickups.json › ammo_box: нет оружия «{w}»")
     err += object_refs(d["objects"].get("objects", {}))
     err += scatter_refs(d["objects"])
+    err += interiors_refs(d["interiors"])
     return err
 
 

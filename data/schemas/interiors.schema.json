@@ -3,94 +3,301 @@
   "$id": "https://gorodok.local/data/schemas/interiors.schema.json",
   "title": "Каталог интерьеров: стены, проёмы, полы, мебель (data/interiors.json; планы зданий — maps/<карта>.interiors.json, редактор — editor/building.html, код — js/interiors.js)",
   "type": "object",
-  "required": ["format", "version", "view", "grid_m", "person_r_m", "walls", "openings", "floors", "default_floor", "items"],
+  "required": [
+    "format",
+    "version",
+    "view",
+    "grid_m",
+    "person_r_m",
+    "walls",
+    "openings",
+    "floors",
+    "default_floor",
+    "items",
+    "px_per_m",
+    "levels",
+    "stairs",
+    "doors",
+    "events",
+    "who",
+    "actions",
+    "trigger_presets"
+  ],
   "properties": {
-    "$schema": { "type": "string" },
-    "format": { "const": "r404-interiors-catalog" },
-    "version": { "const": 1 },
+    "$schema": {
+      "type": "string"
+    },
+    "format": {
+      "const": "r404-interiors-catalog"
+    },
+    "version": {
+      "const": 1
+    },
     "view": {
       "type": "object",
-      "required": ["roof_alpha", "roof_fade_s", "wall_lift", "floor_alpha"],
+      "required": [
+        "roof_alpha",
+        "roof_fade_s",
+        "wall_lift",
+        "floor_alpha"
+      ],
       "properties": {
-        "roof_alpha": { "type": "number", "minimum": 0, "maximum": 1, "description": "Прозрачность крыши, когда игрок внутри" },
-        "roof_fade_s": { "type": "number", "exclusiveMinimum": 0, "description": "За сколько секунд крыша тает и возвращается" },
-        "wall_lift": { "type": "number", "minimum": 0, "maximum": 2, "description": "Насколько стены «вырастают» к краю экрана: доля от параллакса крыши" },
-        "floor_alpha": { "type": "number", "minimum": 0, "maximum": 1 }
+        "roof_alpha": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Прозрачность крыши, когда игрок внутри"
+        },
+        "roof_fade_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "За сколько секунд крыша тает и возвращается"
+        },
+        "wall_lift": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "Насколько стены «вырастают» к краю экрана: доля от параллакса крыши"
+        },
+        "floor_alpha": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
       },
       "additionalProperties": false
     },
-    "grid_m": { "type": "number", "exclusiveMinimum": 0, "description": "Шаг привязки в редакторе, м" },
-    "person_r_m": { "type": "number", "exclusiveMinimum": 0, "description": "Радиус человека, м: проверка проходимости и тест ходьбы в редакторе" },
+    "grid_m": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Шаг привязки в редакторе, м"
+    },
+    "person_r_m": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Радиус человека, м: проверка проходимости и тест ходьбы в редакторе"
+    },
     "walls": {
-      "type": "object", "minProperties": 1,
+      "type": "object",
+      "minProperties": 1,
       "additionalProperties": {
-        "type": "object", "required": ["name", "thick_m", "color", "top"],
+        "type": "object",
+        "required": [
+          "name",
+          "thick_m",
+          "color",
+          "top"
+        ],
         "properties": {
-          "name": { "type": "string" },
-          "thick_m": { "type": "number", "exclusiveMinimum": 0 },
-          "color": { "$ref": "#/$defs/color" },
-          "top": { "$ref": "#/$defs/color" }
+          "name": {
+            "type": "string"
+          },
+          "thick_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "color": {
+            "$ref": "#/$defs/color"
+          },
+          "top": {
+            "$ref": "#/$defs/color"
+          }
         },
         "additionalProperties": false
       }
     },
     "openings": {
-      "type": "object", "minProperties": 1,
+      "type": "object",
+      "minProperties": 1,
       "additionalProperties": {
-        "type": "object", "required": ["name", "w_m", "solid", "color", "draw"],
+        "type": "object",
+        "required": [
+          "name",
+          "w_m",
+          "solid",
+          "color",
+          "draw"
+        ],
         "properties": {
-          "name": { "type": "string" },
-          "w_m": { "type": "number", "exclusiveMinimum": 0 },
-          "solid": { "type": "boolean", "description": "true — проём непроходим (окно)" },
-          "color": { "type": "string" },
-          "draw": { "enum": ["door", "gap", "window"] }
+          "name": {
+            "type": "string"
+          },
+          "w_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "solid": {
+            "type": "boolean",
+            "description": "true — проём непроходим (окно)"
+          },
+          "color": {
+            "type": "string"
+          },
+          "draw": {
+            "enum": [
+              "door",
+              "gap",
+              "window"
+            ]
+          }
         },
         "additionalProperties": false
       }
     },
     "floors": {
-      "type": "object", "minProperties": 1,
+      "type": "object",
+      "minProperties": 1,
       "additionalProperties": {
-        "type": "object", "required": ["name", "color", "line", "pattern"],
+        "type": "object",
+        "required": [
+          "name",
+          "color",
+          "line",
+          "pattern"
+        ],
         "properties": {
-          "name": { "type": "string" },
-          "color": { "$ref": "#/$defs/color" },
-          "line": { "$ref": "#/$defs/color" },
-          "pattern": { "enum": ["none", "planks", "tiles"] }
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "$ref": "#/$defs/color"
+          },
+          "line": {
+            "$ref": "#/$defs/color"
+          },
+          "pattern": {
+            "enum": [
+              "none",
+              "planks",
+              "tiles"
+            ]
+          }
         },
         "additionalProperties": false
       }
     },
-    "default_floor": { "type": "string" },
+    "default_floor": {
+      "type": "string"
+    },
     "items": {
-      "type": "object", "minProperties": 1,
+      "type": "object",
+      "minProperties": 1,
       "additionalProperties": {
-        "type": "object", "required": ["name", "category", "icon", "size_m", "solid", "colors", "draw"],
+        "type": "object",
+        "required": [
+          "name",
+          "category",
+          "icon",
+          "size_m",
+          "solid",
+          "colors",
+          "draw"
+        ],
         "properties": {
-          "name": { "type": "string" },
-          "category": { "type": "string" },
-          "icon": { "type": "string" },
-          "size_m": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "minItems": 2, "maxItems": 2, "description": "Ширина и глубина, м" },
-          "solid": { "type": "boolean", "description": "Твёрдая мебель не пускает человека (капсула по длинной оси)" },
-          "ceiling": { "type": "boolean", "description": "Висит под потолком: не мешает ходить и ставится поверх мебели" },
-          "colors": { "type": "object", "additionalProperties": { "$ref": "#/$defs/color" } },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "size_m": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "Ширина и глубина, м"
+          },
+          "solid": {
+            "type": "boolean",
+            "description": "Твёрдая мебель не пускает человека (капсула по длинной оси)"
+          },
+          "ceiling": {
+            "type": "boolean",
+            "description": "Висит под потолком: не мешает ходить и ставится поверх мебели"
+          },
+          "colors": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/color"
+            }
+          },
           "light": {
-            "type": "object", "required": ["radius_m", "color", "intensity"],
-            "properties": { "radius_m": { "type": "number", "exclusiveMinimum": 0 }, "color": { "$ref": "#/$defs/color" }, "intensity": { "type": "number", "minimum": 0, "maximum": 1 } },
+            "type": "object",
+            "required": [
+              "radius_m",
+              "color",
+              "intensity"
+            ],
+            "properties": {
+              "radius_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "color": {
+                "$ref": "#/$defs/color"
+              },
+              "intensity": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
             "additionalProperties": false
           },
           "draw": {
-            "type": "array", "minItems": 1,
+            "type": "array",
+            "minItems": 1,
             "items": {
               "type": "object",
               "properties": {
-                "rect": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4, "description": "[центр x, центр y, ширина, высота], м" },
-                "circle": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "[x, y, радиус], м" },
-                "line": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4, "description": "[x1, y1, x2, y2], м" },
-                "fill": { "type": "string" },
-                "stroke": { "type": "string" },
-                "lw": { "type": "number", "exclusiveMinimum": 0 },
-                "r": { "type": "number", "minimum": 0, "description": "Скругление прямоугольника, м" }
+                "rect": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "description": "[центр x, центр y, ширина, высота], м"
+                },
+                "circle": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "description": "[x, y, радиус], м"
+                },
+                "line": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "description": "[x1, y1, x2, y2], м"
+                },
+                "fill": {
+                  "type": "string"
+                },
+                "stroke": {
+                  "type": "string"
+                },
+                "lw": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "r": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Скругление прямоугольника, м"
+                }
               },
               "additionalProperties": false
             }
@@ -98,8 +305,256 @@
         },
         "additionalProperties": false
       }
+    },
+    "px_per_m": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Пикселей игры на метр карты (Бутово: 10 × WS = 15): нужен редактору, чтобы пересчитать геометрию метро (она в метрах игры — 10 px)"
+    },
+    "levels": {
+      "type": "object",
+      "required": [
+        "height_m",
+        "min_stairs_run_per_m"
+      ],
+      "properties": {
+        "height_m": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Высота этажа по умолчанию, м (z нового уровня = номер × это)"
+        },
+        "min_stairs_run_per_m": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Проверка: лестница длиной меньше (подъём × это) слишком крутая, м на метр подъёма"
+        }
+      },
+      "additionalProperties": false
+    },
+    "stairs": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "name",
+          "w_m",
+          "color",
+          "edge"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "w_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "color": {
+            "$ref": "#/$defs/color"
+          },
+          "edge": {
+            "$ref": "#/$defs/color"
+          },
+          "speed_mps": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Только у эскалатора: скорость ленты, м/с"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "doors": {
+      "type": "object",
+      "required": [
+        "auto_m",
+        "open_s",
+        "close_delay_s",
+        "leaf",
+        "locked"
+      ],
+      "properties": {
+        "auto_m": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Автоматическая дверь открывается, когда человек ближе, м"
+        },
+        "open_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "close_delay_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "leaf": {
+          "$ref": "#/$defs/color"
+        },
+        "locked": {
+          "$ref": "#/$defs/color"
+        }
+      },
+      "additionalProperties": false
+    },
+    "events": {
+      "type": "object",
+      "required": [
+        "enter",
+        "leave",
+        "stay",
+        "use",
+        "event"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Когда срабатывает триггер: ключ — значение поля on, текст — подпись в редакторе"
+    },
+    "who": {
+      "type": "object",
+      "required": [
+        "player",
+        "car",
+        "ped",
+        "any"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Кто запускает триггер: ключ — значение поля who"
+    },
+    "actions": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Действия триггеров. Код действия — INT_ACTIONS[id] в js/triggers.js (или регистрируется из любого файла игры)",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "name",
+          "params"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "type",
+                "label"
+              ],
+              "properties": {
+                "type": {
+                  "enum": [
+                    "string",
+                    "number",
+                    "bool",
+                    "enum",
+                    "color",
+                    "ref",
+                    "point",
+                    "level"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "default": {},
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "ref": {
+                  "enum": [
+                    "door",
+                    "item",
+                    "trigger"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "trigger_presets": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Заготовки триггеров в палитре редактора",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "name",
+          "icon",
+          "color",
+          "shape",
+          "on",
+          "who",
+          "actions"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "color": {
+            "$ref": "#/$defs/color"
+          },
+          "shape": {
+            "enum": [
+              "rect",
+              "circle"
+            ]
+          },
+          "on": {
+            "type": "string"
+          },
+          "who": {
+            "type": "string"
+          },
+          "event": {
+            "type": "string"
+          },
+          "cooldown_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "once": {
+            "type": "boolean"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "do"
+              ],
+              "properties": {
+                "do": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "additionalProperties": false
+      }
     }
   },
-  "$defs": { "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$" } },
+  "$defs": {
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+    }
+  },
   "additionalProperties": false
 }

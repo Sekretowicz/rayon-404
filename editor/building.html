@@ -14,7 +14,7 @@
   <select id="mapSel" title="Карта (citymaps/…)"></select>
   <button data-cmd="openMapFile" title="Открыть файл *.citymap.json с диска">Карта…</button>
   <div class="sep"></div>
-  <span id="bTitle" class="b-title">здание не выбрано</span>
+  <span id="bTitle" class="b-title">ничего не выбрано</span>
   <div class="sep"></div>
   <button data-cmd="undo" title="Отменить (Ctrl+Z)">↶</button>
   <button data-cmd="redo" title="Повторить (Ctrl+Shift+Z)">↷</button>
@@ -32,7 +32,7 @@
 <main>
   <aside id="left">
     <section id="secPick">
-      <h3>Здание</h3>
+      <h3>Здания и площадки</h3>
       <input id="bSearch" placeholder="адрес, название, id…" spellcheck="false">
       <div class="row"><select id="bKind"></select><label class="toggle"><input type="checkbox" id="bOnly"> с планом</label></div>
       <div id="bList" class="blist"></div>
@@ -43,7 +43,7 @@
       <div id="toolOpts"></div>
     </section>
     <section id="secPal" hidden class="grow">
-      <h3>Мебель</h3>
+      <h3 id="palTitle">Мебель</h3>
       <div id="palette"></div>
     </section>
   </aside>
@@ -55,6 +55,12 @@
   </div>
   <aside id="right"><section class="grow"><h3 id="propTitle">Свойства</h3><div id="props"></div></section></aside>
 </main>
-<script src="js/building.js"></script>
+<script src="js/bld/core.js"></script>
+<script src="js/bld/sites.js"></script>
+<script src="js/bld/check.js"></script>
+<script src="js/bld/draw.js"></script>
+<script src="js/bld/tools.js"></script>
+<script src="js/bld/panels.js"></script>
+<script src="js/bld/main.js"></script>
 </body>
 </html>

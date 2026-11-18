@@ -220,6 +220,7 @@
     <s id="box_manual">Manual: E — gear up, Q — down, S — brake (B — automatic)</s>
     <s id="box_auto">Automatic (B — manual)</s>
     <s id="owner_back">The owner wants the car back!</s>
+    <s id="int_use">F — use</s>
   </toast>
 
   <taxi>

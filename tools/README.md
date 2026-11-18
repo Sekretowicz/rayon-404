@@ -12,7 +12,8 @@
 | `mapq.py` | запросы к карте: сводка, объект по id, поиск по свойствам; `--near X Y R` — рядом с точкой (м), `--limit N` — сколько показать (0 — все) |
 | `objects.py` | объекты-ассеты на карте (`data/objects.json`): `list`, `along` — расставить вдоль дорог рядом с точкой, `scatter` / `unscatter` — мелочь по правилам `objects.json › scatter`, `clear`, `count` |
 | `mapedit.py` | правка карты по id: `set`, `unset`, `move`, `copy`, `add`, `rm`; игровая копия пересобирается сама |
-| `interiors.py` | планы интерьеров зданий (`maps/<карта>.interiors.json`): `list`, `show`, `check` — проверка по каталогу и карте, `rm`; рисует планы редактор зданий (`play.py --buildings`) |
+| `metro_ref.js` | выгрузка геометрии станций метро из игры в `maps/<карта>.metro-ref.json` — подложка для плана станции в редакторе зданий (Node + Playwright, сервер поднимается сам) |
+| `interiors.py` | планы интерьеров зданий (`maps/<карта>.interiors.json`): `list`, `show`, `check` — проверка зданий и площадок по каталогу и карте, `rm`; рисует планы редактор зданий (`play.py --buildings`) |
 | `validate_data.py` | проверка `data` и `locales` (то же делает игра при запуске); ещё предупреждает о локальной переменной `t` в `js/` |
 | `smoke.js` | смоук-тест в браузере без окна (Node + Playwright): загрузка, игра днём / ночью / в сумерках, ошибки консоли, не копятся ли надписи, частицы и следы; время кадра. `node tools/smoke.js [--map random] [--phone]` |
 | `osm2citymap.py` | карта из OpenStreetMap → CityMap |
