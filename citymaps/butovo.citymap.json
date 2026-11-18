@@ -223856,10 +223856,8 @@
     "osm": "way/40121191",
     "addr_street": "Чечёрский проезд",
     "addr_housenumber": "25",
-    "footprint_fill": 1.0,
-    "service": "burglar"
-   },
-   "name": "Склад грабителей"
+    "footprint_fill": 1.0
+   }
   },
   {
    "id": "b_40121771",
@@ -247551,8 +247549,11 @@
     "osm": "way/90867544",
     "addr_street": "улица Академика Семёнова",
     "addr_housenumber": "19",
-    "footprint_fill": 1.0
-   }
+    "footprint_fill": 1.0,
+    "garages": "repaint,burglar",
+    "garage_door": "east"
+   },
+   "name": "Гаражи: мастерская и склад"
   },
   {
    "id": "b_90898912",

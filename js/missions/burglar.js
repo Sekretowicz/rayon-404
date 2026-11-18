@@ -3,7 +3,7 @@
 'use strict';
 // ---------- ГРАБИТЕЛЬ ----------
 // Склад — дом карты с props.service=burglar (гараж с заездом, DEPOTS в world/buildings.js; на Бутове — Чечёрский проезд, 25).
-// Ночью (data/jobs.json › burglar › night_hours) заехал на фургоне внутрь и встал — смена началась. Цель — продуктовый магазин
+// Ночью (data/jobs.json › burglar › night_hours) в фургоне нажал Tab (или кнопку ГРАБИТЕЛЬ) — смена началась; склад нужен, чтобы продать товар. Цель — продуктовый магазин
 // (props.shop у дома карты): подошёл пешком к двери — мини-игра «взлом сигнализации» (кликер: жми в зелёной зоне шкалы). Провал —
 // розыск, пока не снят, взлом не начать. Взломал — у входа ящики: берёшь по одному (скорость ниже, без стрельбы, ударов и посадки в
 // машину) и несёшь к задним дверям фургона. Силовик увидел тебя с ящиком — розыск. Вынес всё — следующий магазин.
@@ -51,7 +51,8 @@ function toggleBurg(){                               // Tab / кнопка ГР�
   if(state!=='play')return;
   if(burg){burgEnd(t('burglar.over'),'#ccc');return;}
   if(!isBurgVan(player.car)){toast(t('burglar.need_van'),'#ccc',2);return;}
-  toast(burgNight()?t('burglar.how_to_start'):t('burglar.only_night',{a:BURG.night[0],b:BURG.night[1]}),'#c9a0ff',2.6);
+  if(!burgNight()){toast(t('burglar.only_night',{a:BURG.night[0],b:BURG.night[1]}),'#c9a0ff',3);return;}
+  burgStart(player.car);
 }
 // ---------- взлом сигнализации ----------
 function burgStartMg(){
@@ -94,14 +95,9 @@ function updDepots(){
   const c=player.car;
   if(!c||c.dead||state!=='play')return;
   const S=DEPOTS.find(q=>inShop(q,c.x,c.y,-q.wt-UM(40)));
-  if(!S){c.burgHint=false;return;}
+  if(!S)return;
   if(!carCorners(c).every(p=>inShop(S,p[0],p[1],1))||Math.hypot(c.vx,c.vy)>.5)return;
   if(burg&&burg.car===c&&burg.loaded>0){burgSell(S);return;}
-  if(c.burgHint)return;c.burgHint=true;              // остальное — один раз за заезд
-  if(burg)return;
-  if(!isBurgVan(c)){toast(t('burglar.need_van'),'#ccc',2.4);return;}
-  if(!burgNight()){toast(t('burglar.only_night',{a:BURG.night[0],b:BURG.night[1]}),'#c9a0ff',3);return;}
-  burgStart(c);
 }
 // у каждого склада в боксе стоит фургон: угнали или разбили — новый появляется, когда игрок далеко (как скорые у больниц)
 function depotCars(force){
@@ -116,7 +112,7 @@ function depotCars(force){
 function updBurg(){
   updDepots();
   const c=player.car;
-  if(!burg){if(isBurgVan(c)&&!c.burgSeen&&!c.burgHint){c.burgSeen=true;toast(t(isCoarse()?'burglar.hint_touch':'burglar.hint_keys'),'#c9a0ff',3.2);}return;}
+  if(!burg){if(isBurgVan(c)&&!c.burgSeen){c.burgSeen=true;toast(t(isCoarse()?'burglar.hint_touch':'burglar.hint_keys'),'#c9a0ff',3.2);}return;}
   const A=burg.car;
   if(A.dead||A.burnT>0||A.sink||!cars.includes(A)){burgFail(t('burglar.van_lost'));return;}
   // утро: новых магазинов нет — на склад
