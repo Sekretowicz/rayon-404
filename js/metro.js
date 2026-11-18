@@ -349,6 +349,10 @@ function metroDoorsWalk(P,dt){const tr=P.tr;if(trains.includes(tr)&&tr.wait>0)tr
   P.mode='ride';player.lv=null;player.z=METRO.h;delete P.path;
   if(metroDepot(tr)){const st=tr.stops[tr.k-1];P.warned=true;P.term=st.st;toast(t('toast.metro_depot'),'#ffb36b',3.5);}   // сел в депо — сам напросился
   else toast(t('toast.metro_board',{st:t('metro.'+metroDest(tr))}),'#bcd3ff',2.5);}
+// камера в поезде смотрит вперёд по ходу на camera.json › metro_look_s секунд пути: смещение от игрока, px
+function metroLook(){const P=METRO_P;if(!P||P.mode!=='ride'||!trains.includes(P.tr))return[0,0];
+  const tr=P.tr,q=metroAt(tr.s,0),v=tr.v*CAMERA.metroLook*tr.dir,w=typeof sceneLeanV==='number'?sceneLeanV:0;   // w — вбок, к сцене за окном (metroscenes.js)
+  return[q[2]*v-q[3]*w,q[3]*v+q[2]*w];}
 // виден ли игрок (в поезде — нет; пока заходит и выходит — да)
 const metroHidden=()=>!!METRO_P&&METRO_P.mode==='ride';
 // каждый кадр, пока игрок в поезде

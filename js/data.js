@@ -136,6 +136,15 @@ const METRO=(()=>{const M=DATA.metro,w='metro.json',V=M.viaduct,T=M.train,L=M.li
   nums(o,['h','edge','track','split','pillarStep','pillarW','platL','platW','canopyH','xover','fade','secs','secL','trainW','vmax','acc','dec','dwell','rev','headway'],w);
   for(const[id,ln]of Object.entries(o.lines||{}))dcheck(Array.isArray(ln.path)&&ln.path.length>=2&&Array.isArray(ln.stations)&&ln.stations.length>=1,w+' › lines › '+id+': нужны path (≥ 2 точек) и stations');
   for(const[id,ln]of Object.entries(o.lines||{}))dcheck(ln.start_station==null||ln.stations.some(q=>q.id===ln.start_station),w+' › lines › '+id+' › start_station: нет станции «'+ln.start_station+'»');
+  // сцены за окном (js/metroscenes.js): расстояния — метры масштаба машин → px; нет раздела — сцен нет
+  const sc=M.scenes;o.scenes=null;
+  if(sc){const K=sc.kinds||{},m=v=>v*px;
+    o.scenes={chance:sc.random_chance,view:sc.view_share,maxOff:m(sc.max_offset_m),minOff:m(sc.min_offset_m),extra:m(sc.stage_extra_m),dmg:sc.damage,lean:sc.camera_lean,keep:sc.keep_s,maxT:sc.max_s,kinds:{}};
+    nums(o.scenes,['chance','view','maxOff','minOff','extra','dmg','lean','keep','maxT'],w+' › scenes');
+    for(const[id,k]of Object.entries(K)){const q={...k,w:k.weight,gap:m(k.gap_m||0),behind:m(k.behind_m||0),lead:m(k.lead_m||0)};
+      o.scenes.kinds[id]=q;}
+    for(const[id,ln]of Object.entries(o.lines||{}))for(const q of ln.scenes||[])
+      dcheck(o.scenes.kinds[q.kind]&&q.between.every(b=>ln.stations.some(st=>st.id===b)),w+' › lines › '+id+' › scenes: нет вида «'+q.kind+'» или станций '+q.between.join(', '));}
   return o;})();
 // уровни (data/levels.json, js/world/levels.js): высоты — метры как есть, длины — px, скорость — px/с
 const LVL=(()=>{const L=DATA.levels,o={join:L.join_m,entry:L.ramp_entry_m*DATA_PXM,sight:L.edge_sight_m*DATA_PXM,speed:L.ramp_speed_mps*DATA_PXM};
@@ -237,6 +246,12 @@ for(const[id,g]of Object.entries(DATA.factions.gangs)){const w='factions.json �
   dcheck(isGun(FAC[id].gun),w+' › weapon: нет огнестрельного оружия «'+FAC[id].gun+'»');
   FAC[id].st.band=g.bandana||'#8e3fd6';}
 dcheck(FAC.skull,'factions.json › gangs: нужна skull (на неё пока ссылается код)');
+// сцены за окном метро (metro.json › scenes): ссылки на банды, отряды и машины — здесь, когда известны FAC и UNITS
+if(METRO.scenes)for(const[id,k]of Object.entries(METRO.scenes.kinds)){const ww='metro.json › scenes › kinds › '+id;
+  for(const f of[k.gang,...(k.gangs||[])])if(f!=null)dcheck(FAC[f],ww+': нет банды «'+f+'»');
+  if(k.law!=null)dcheck(UNITS[k.law]&&SPECS[k.law],ww+' › law: нет отряда с машиной «'+k.law+'»');
+  if(k.runner!=null)dcheck(SPECS[k.runner],ww+' › runner: нет машины «'+k.runner+'»');
+}
 const GANG=FAC.skull?FAC.skull.st:{};
 // бандиты из патруля (Tab): сколько на машину, сколько машин максимум, сколько секунд можно быть вне полицейской машины
 const BAN=DATA.factions.bandits;
@@ -269,7 +284,8 @@ const CAMERA=(()=>{const C=DATA.camera,w='camera.json',A=C.auto_zoom||{},M=C.mou
   nums(A,['stand','walk','stand_delay_s','ease_s','car_slow','car_fast','car_fast_kmh','attacker_hold_s','attacker_margin','attacker_min_zoom'],w+' › auto_zoom');
   nums(M,['dead_zone_px'],w+' › mouse_move');const P=C.presets||{},L=C.zoom_limits||{};nums(L,['min','max'],w+' › zoom_limits');nums(P,['near','mid','far','manual'],w+' › presets');
   return{presets:{near:P.near,mid:P.mid,far:P.far,manual:P.manual},zoomMin:L.min,zoomMax:L.max,dead:M.dead_zone_px,stand:A.stand,walk:A.walk,standDelay:A.stand_delay_s,ease:A.ease_s,carSlow:A.car_slow,carFast:A.car_fast,
-    carFastV:A.car_fast_kmh/3.6*DATA_PXM/60,hitHold:A.attacker_hold_s,hitMargin:A.attacker_margin,hitMinZ:A.attacker_min_zoom};})();
+    carFastV:A.car_fast_kmh/3.6*DATA_PXM/60,hitHold:A.attacker_hold_s,hitMargin:A.attacker_margin,hitMinZ:A.attacker_min_zoom,
+    metroRide:A.metro_ride??1,metroLook:A.metro_look_s??0};})();   // в поезде метро: масштаб «из окна» и взгляд вперёд по ходу
 const TRAFFIC=DATA.traffic;
 const POP=TRAFFIC.population||{cars:20,peds:38};   // сколько машин и людей держать вокруг игрока (traffic.json › population)
 for(const tv in TRAFFIC.civilian_cars)dcheck(SPECS[tv],'traffic.json › civilian_cars: нет машины «'+tv+'»');

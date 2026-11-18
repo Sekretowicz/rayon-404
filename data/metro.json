@@ -15,7 +15,11 @@
         { "id": "gorchakova", "at": [3847, 2069] },
         { "id": "buninskaya", "at": [2902, 2495] }
       ],
-      "start_station": "buninskaya"
+      "start_station": "buninskaya",
+      "scenes": [
+        { "kind": "cordon", "between": ["admirala_ushakova", "skobelevskaya"], "street": "Венёвская улица" },
+        { "kind": "chase", "between": ["buninskaya", "gorchakova"], "street": "Черневская улица" }
+      ]
     }
   },
   "viaduct": {
@@ -81,6 +85,23 @@
     "voices": 2,
     "rail_joint_m": 25,
     "whine": 0.35
+  },
+  "scenes": {
+    "random_chance": 0.75,
+    "view_share": 0.8,
+    "max_offset_m": 40,
+    "min_offset_m": 4,
+    "stage_extra_m": 12,
+    "damage": 2,
+    "camera_lean": 0.5,
+    "keep_s": 15,
+    "max_s": 120,
+    "kinds": {
+      "cordon": { "weight": 3, "law": "swat", "law_cars": 2, "law_crew": 4, "gang": "mafia", "gang_cars": 2, "gang_crew": 3, "gap_m": 30 },
+      "gangwar": { "weight": 3, "gangs": ["skull", "mafia"], "size": [3, 5], "gap_m": 22, "damage": 0.35 },
+      "chase": { "weight": 3, "runner": "sport", "gang": "mafia", "crew": 2, "law": "police", "chasers": 2, "gap_m": 9, "behind_m": 25, "lead_m": 25 },
+      "arson": { "weight": 2, "gang": "skull", "cars": 2, "size": [3, 5], "burn_s": [3, 14] }
+    }
   },
   "lights": {
     "headlight": { "range_m": 26, "spread_deg": 22, "color": "#fff1c4" },

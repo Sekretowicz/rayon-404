@@ -7,7 +7,8 @@ const AZ={z:1,still:0,px:0,py:0};
 const DECALS_MAX=700;                              // сколько следов на земле помнить (рисуются только видимые)
 function autoZoomMul(sp){
   const C=CAMERA;let tgt;
-  if(player.car)tgt=heliCar()?1:C.carSlow+(C.carFast-C.carSlow)*Math.min(1,sp/C.carFastV);   // у вертолёта свой масштаб (heliZoom)
+  if(METRO_P&&METRO_P.mode==='ride')tgt=C.metroRide;   // в поезде метро — вид «из окна» (camera.json › metro_ride)
+  else if(player.car)tgt=heliCar()?1:C.carSlow+(C.carFast-C.carSlow)*Math.min(1,sp/C.carFastV);   // у вертолёта свой масштаб (heliZoom)
   else{const mv=Math.hypot(player.x-AZ.px,player.y-AZ.py)>.3*dt*60;AZ.still=mv?0:AZ.still+dt;
     tgt=AZ.still>C.standDelay?C.stand:C.walk;}
   AZ.px=player.x;AZ.py=player.y;
@@ -33,7 +34,7 @@ function update(){
   for(const p of peds)if(p.lv&&!p.dead)levelTick(p,dt);
   player.up=!player.car&&(player.z>0||onFootBridge(player.x,player.y));
   actPress=false;player.punch=Math.max(0,player.punch-dt);
-  updWeapons();updWater();updTanks();updHelis();updFire();updSinking();updateMetro(dt);
+  updWeapons();updWater();updTanks();updHelis();updFire();updSinking();updateMetro(dt);metroScenes(dt);   // metroScenes — сцены за окном метро (metroscenes.js)
 
   for(const c of cars){
     let thr=0,st=0,hb=false;
@@ -114,7 +115,8 @@ function update(){
   // камера
   const sp=player.car?Math.hypot(player.car.vx,player.car.vy):0;
   const look=player.car?18:0;
-  const tx=player.x+(player.car?player.car.vx*look:0),ty=player.y+(player.car?player.car.vy*look:0);
+  const[mx,my]=metroLook();                         // в поезде — вперёд по ходу (metro.js)
+  const tx=player.x+(player.car?player.car.vx*look:mx),ty=player.y+(player.car?player.car.vy*look:my);
   cam.x+=(tx-cam.x)*Math.min(1,.12*k);cam.y+=(ty-cam.y)*Math.min(1,.12*k);
   const base=clamp(Math.min(VW,VH)/520,.62,1.25),auto=!camManual();   // ручной режим (колесо) — без автоприближения
   let tz=base*zoomMul*heliZoom()*camPreset()*(auto?autoZoomMul(sp):1-Math.min(.3,sp/22));

@@ -582,4 +582,12 @@
     <s id="title">404: DISTRICT NOT FOUND</s>
     <s id="hint">There is nothing out there. Turn back.</s>
   </edge>
+
+  <scenes>
+    <s id="cordon">📻 News: police cordon, shots fired — {street}</s>
+    <s id="gangwar">📻 News: {a} and {b} fight over the turf — {street}</s>
+    <s id="chase">📻 News: car chase, a {a} is running from the police — {street}</s>
+    <s id="arson">📻 News: arson, cars on fire — {street}</s>
+    <s id="somewhere">by the metro line</s>
+  </scenes>
 </locale>

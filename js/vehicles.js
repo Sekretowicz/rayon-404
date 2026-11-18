@@ -188,6 +188,8 @@ function chooseNext(c,chase){
   const legal=cand.filter(o=>!o.f.ow||o.d===o.f.ow);if(legal.length&&chase!=='goal')cand=legal;   // спецмашина на вызове может и против одностороннего   // против одностороннего — только если иначе тупик
   let pick=cand[0];
   if(chase==='flee'){let bd=-1;for(const o of cand){const fn=NODES[o.d>0?o.f.b:o.f.a],dd=((fn.x-player.x)**2+(fn.y-player.y)**2)*(.55+R()*.9)*(o.turn<.5?1.2:1);if(dd>bd){bd=dd;pick=o;}}}   // бандиты: подальше от игрока, но не всегда предсказуемо
+  else if(chase==='scene'){const T=c.hunt;let bd=1e18;for(const o of cand){const fn=NODES[o.d>0?o.f.b:o.f.a];   // сцена за окном метро: погоня — к цели, удирающий — вдоль линии (metroscenes.js)
+    const dd=T?(fn.x-T.x)**2+(fn.y-T.y)**2:-((fn.x-c.x)*c.runX+(fn.y-c.y)*c.runY)*(.8+R()*.4)+o.turn*60;if(dd<bd){bd=dd;pick=o;}}}
   else if(chase==='goal'&&c.goal){const D=goalDist(c.goal);let bd=1e18;for(const o of cand){const fn=o.d>0?o.f.b:o.f.a,dd=(o.id===D.e?0:D.d[fn])+o.turn*5;if(dd<bd){bd=dd;pick=o;}}}   // по кратчайшему пути
   else if(chase){const T=player;let bd=1e18;for(const o of cand){const fn=NODES[o.d>0?o.f.b:o.f.a],dd=(fn.x-T.x)**2+(fn.y-T.y)**2;if(dd<bd){bd=dd;pick=o;}}}
   else{let tw=0;for(const o of cand){o.w=o.turn<.5?2.4:1;tw+=o.w;}let r=R()*tw;for(const o of cand){r-=o.w;if(r<=0){pick=o;break;}}}
@@ -247,8 +249,8 @@ function blocked(c){
   return false;
 }
 function updAI(c){
-  const chase=c.goal?'goal':c.bandit&&state==='play'?'flee':c.police&&stars()>0&&state==='play';
-  const dpl=Math.hypot(player.x-c.x,player.y-c.y);
+  const chase=c.goal?'goal':c.sceneCar?'scene':c.bandit&&state==='play'?'flee':c.police&&stars()>0&&state==='play';
+  const dpl=Math.hypot(player.x-c.x,player.y-c.y),T=chase==='scene'?c.hunt:player,dT=T?Math.hypot(T.x-c.x,T.y-c.y):1e9;   // T — кого догоняют (сцена метро — свою цель)
   let tx,ty,tsp;
   if(chase==='goal'){                                  // пожарная машина едет на пожар: по улицам, вблизи — напрямую; достаёт струёй — встаёт и тушит
     const g=c.goal,dg=Math.hypot(g.x-c.x,g.y-c.y);c.hoseAt=dg<c.spec.water.range*1.6?flameInReach(c,g):null;
@@ -256,15 +258,17 @@ function updAI(c){
     if(dg<220){tx=g.x;ty=g.y;c.routeOk=false;c.chaseMode=null;tsp=Math.max(.8,Math.min(2,dg/40));}
   }
   if(tx!==undefined){/* пожар рядом — едем прямо на него (выше) */}
-  else if(chase===true&&dpl<270){
-    tx=player.x;ty=player.y;c.routeOk=false;
+  else if(chase===true&&dpl<270||chase==='scene'&&dT<230){
+    tx=T.x;ty=T.y;c.routeOk=false;
     const da=Math.abs(angDiff(Math.atan2(ty-c.y,tx-c.x),c.a));
     tsp=c.spec.max*(da>1.1?.45:1);
-    if(!player.car&&dpl<80)tsp=.6;
-  }else{
+    if(chase===true&&!player.car&&dpl<80)tsp=.6;
+    if(chase==='scene')tsp=T.caught?(dT<110?0:Math.min(tsp,2.5)):dT<90?Math.min(tsp,fwdOf(T)+.7):tsp;   // вплотную — прижимается, а не таранит насмерть; зажали — встаёт рядом
+  }else if(chase==='scene'&&c.track){[tx,ty,tsp]=sceneTrackStep(c);c.routeOk=false;}   // погоня сцены метро — по треку вдоль линии (metroscenes.js)
+  else{
     if(!c.routeOk||c.chaseMode!==chase){c.chaseMode=chase;initRoute(c,chase);}
     followRoute(c,chase);tx=c.wx;ty=c.wy;
-    tsp=chase==='flee'?Math.min(c.spec.max*.92,4.7)*(dpl<1100?1:.75):chase?c.spec.max*.9:(c.police?2.4:2.1);
+    tsp=chase==='flee'?Math.min(c.spec.max*.92,4.7)*(dpl<1100?1:.75):chase==='scene'?sceneSpeed(c):chase?c.spec.max*.9:(c.police?2.4:2.1);
     const tp=c.path[c.tIdx],dl=Math.hypot(tp.x-c.x,tp.y-c.y);
     if(c.turnAng>.5&&(c.pi>c.tIdx||dl<150))tsp=Math.min(tsp,chase&&chase!=='goal'?3.2:(c.turnAng>1.2?1.7:2));   // пожарная — тяжёлая, в поворот как обычный трафик
     if(c.ign>0){c.ign-=dt;tsp=Math.min(tsp,1.6);}                              // проползаем, взаимная блокировка
@@ -276,7 +280,7 @@ function updAI(c){
   let thr=fw<tsp-.2?Math.min(1,.35+(tsp-fw)*.45):(fw>tsp+.4?-1:0);   // газ по отставанию: трафик спокойно, погоня — в пол (автомат переключает раньше или позже)
   if(tsp===0)thr=fw>.15?-1:0;
   if(thr>0&&Math.abs(fw)<.4){c.stuck+=dt;if(c.stuck>(chase?1.2:2)){c.stuck=0;c.rev=.75;
-    if(++c.revN>=3){c.revN=0;if(dpl>700&&!c.bandit&&!c.goal)c.gone=true;else c.routeOk=false;}}}   // застрял намертво: за кадром убираем, на виду — новый маршрут
+    if(++c.revN>=3){c.revN=0;if(dpl>700&&!c.bandit&&!c.goal&&!c.scene)c.gone=true;else c.routeOk=false;}}}   // застрял намертво: за кадром убираем, на виду — новый маршрут
   else c.stuck=Math.max(0,c.stuck-dt);
   return[thr,steer,false];
 }

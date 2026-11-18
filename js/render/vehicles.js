@@ -16,7 +16,7 @@ function drawCar(c){
   if(c.type==='fire'&&c.siren){const f=(time*9|0)%2===0;ctx.fillStyle=f?'rgba(255,40,40,.14)':'rgba(255,240,240,.07)';ctx.beginPath();ctx.arc(c.x,c.y,58,0,7);ctx.fill();}
   if(c.type==='ambulance'&&c.siren){const f=(time*8|0)%2===0;ctx.fillStyle=f?'rgba(60,110,255,.14)':'rgba(240,245,255,.07)';ctx.beginPath();ctx.arc(c.x,c.y,52,0,7);ctx.fill();}
   if(c.type==='utility'&&c.driver){ctx.fillStyle=(time*6|0)%2?'rgba(255,160,30,.05)':'rgba(255,160,30,.12)';ctx.beginPath();ctx.arc(c.x,c.y,50,0,7);ctx.fill();}
-  if(c.police&&(SIREN_HALO.has(c.type)||!CAR_DRAW[c.type])&&(c.driver==='ai'||c.rb)&&stars()>0){const f=(time*8|0)%2===0;ctx.fillStyle=f?'rgba(255,40,40,.13)':'rgba(60,90,255,.13)';ctx.beginPath();ctx.arc(c.x,c.y,52,0,7);ctx.fill();}
+  if(c.police&&(SIREN_HALO.has(c.type)||!CAR_DRAW[c.type])&&((c.driver==='ai'||c.rb)&&stars()>0||c.sceneLights)){const f=(time*8|0)%2===0;ctx.fillStyle=f?'rgba(255,40,40,.13)':'rgba(60,90,255,.13)';ctx.beginPath();ctx.arc(c.x,c.y,52,0,7);ctx.fill();}
 }
 // открытая дверь водителя (посадка и выход, player.js): тёмный проём в борту и откинутая на петле створка цвета кузова со стеклом.
 // Общая накладка поверх любого вида машины; c.doorS — борт (1 — левый, -y в осях машины), c.door — насколько открыта (0…1)

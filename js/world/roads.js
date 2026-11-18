@@ -52,7 +52,7 @@ if(CM){
     // тоннели пропускаем, кроме арок под домами (building_passage): по ним ходят и ездят
     const arch=p.tunnel==='building_passage',br=!!p.bridge&&p.bridge!=='no';
     if(p.tunnel&&p.tunnel!=='no'&&!arch)continue;
-    if(r.preset==='path'||r.preset==='alley'){FOOTS.push({pts,w:clamp(r.width*PXM*.6,10,UM(14)),br,arch});continue;}
+    if(r.preset==='path'||r.preset==='alley'){FOOTS.push({pts,w:clamp(r.width*PXM*.6,10,UM(14)),br,arch,name:r.name||''});continue;}
     const pr=PR[r.preset];if(pr===undefined)continue;
     const hw=Math.round(clamp(r.width*PXM/2,UM(16),UM(60)));
     const yard=!!YARD_DRV&&YARD_DRV.presets.has(r.preset);

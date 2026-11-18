@@ -34,7 +34,22 @@
               "additionalProperties": false
             }
           },
-          "start_station": { "$ref": "common.schema.json#/$defs/id", "description": "id станции из stations: стартовая точка «метро» (вход станции) — место старта по умолчанию на этой карте" }
+          "start_station": { "$ref": "common.schema.json#/$defs/id", "description": "id станции из stations: стартовая точка «метро» (вход станции) — место старта по умолчанию на этой карте" },
+          "scenes": {
+            "description": "Заданные сцены за окном поезда (js/metroscenes.js): на перегоне между двумя станциями (в любую сторону) — эта сцена, иначе случайная (scenes › random_chance)",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["kind", "between"],
+              "properties": {
+                "kind": { "enum": ["cordon", "gangwar", "chase", "arson"], "description": "Вид сцены — ключ из scenes › kinds" },
+                "between": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" }, "minItems": 2, "maxItems": 2, "description": "Перегон: id двух соседних станций" },
+                "street": { "type": "string", "description": "Улица (name дороги на карте; ё = е): сцена — на ней, там, где её видно из поезда. Нет поля или улица далеко — любая улица у линии" },
+                "chance": { "type": "number", "minimum": 0, "maximum": 1, "description": "Вероятность сцены за проезд перегона (нет поля — 1); не выпала — как на обычном перегоне" }
+              },
+              "additionalProperties": false
+            }
+          }
         },
         "additionalProperties": false
       }
@@ -136,6 +151,85 @@
         "voices": { "type": "integer", "minimum": 1, "maximum": 4, "description": "Сколько ближайших поездов слышно одновременно" },
         "rail_joint_m": { "type": "number", "exclusiveMinimum": 0, "description": "Длина рельса: через столько каждая колёсная пара стучит на стыке" },
         "whine": { "type": "number", "minimum": 0, "description": "Громкость воя двигателей при разгоне и торможении (доля от грохота)" }
+      },
+      "additionalProperties": false
+    },
+    "scenes": {
+      "description": "Сцены за окном (js/metroscenes.js): пока игрок едет в поезде, на перегоне впереди, за краем экрана, у линии ставится криминальная сцена — перестрелка, погоня, поджог. Расстояния — метры масштаба машин. Нет поля — сцен нет",
+      "type": "object",
+      "required": ["random_chance", "view_share", "max_offset_m", "min_offset_m", "stage_extra_m", "damage", "camera_lean", "keep_s", "max_s", "kinds"],
+      "properties": {
+        "random_chance": { "type": "number", "minimum": 0, "maximum": 1, "description": "Вероятность случайной сцены на перегоне без заданной (lines › scenes)" },
+        "view_share": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Сцена не дальше от оси линии, чем эта доля полуэкрана (по меньшей стороне) — чтобы её было видно из вагона" },
+        "max_offset_m": { "type": "number", "exclusiveMinimum": 0, "description": "И не дальше этого от оси линии" },
+        "min_offset_m": { "type": "number", "minimum": 0, "description": "Не ближе этого к краю эстакады (под пролётом не видно)" },
+        "stage_extra_m": { "type": "number", "minimum": 0, "description": "Сцена появляется, когда до неё по ходу поезда — полдиагонали экрана плюс столько (за краем экрана, но вот-вот в кадре)" },
+        "damage": { "type": "number", "minimum": 0, "description": "Множитель урона выстрелов в сценах — чтобы бой длился, пока поезд проезжает" },
+        "camera_lean": { "type": "number", "minimum": 0, "maximum": 1, "description": "Камера в поезде смотрит в окно на сцену: сдвигается вбок на эту долю её отступа от оси (не дальше 45% полуэкрана). Трек погони поэтому может уходить от оси дальше видимого — на столько же (×(1 + camera_lean))" },
+        "keep_s": { "type": "number", "minimum": 0, "description": "Поезд проехал сцену — ещё столько секунд её участники ведут себя по сценарию, потом — как обычные копы, бандиты и машины" },
+        "max_s": { "type": "number", "exclusiveMinimum": 0, "description": "Дольше этого сцена не длится" },
+        "kinds": {
+          "type": "object",
+          "properties": {
+            "cordon": {
+              "description": "Кордон: машины силовиков поперёк улицы, за ними бойцы; напротив, через gap_m, машины банды, за ними бандиты — перестрелка из-за укрытий",
+              "type": "object",
+              "required": ["weight", "law", "law_cars", "law_crew", "gang", "gang_cars", "gang_crew", "gap_m"],
+              "properties": {
+                "weight": { "type": "number", "minimum": 0, "description": "Вес среди случайных сцен" }, "damage": { "type": "number", "minimum": 0, "description": "Свой множитель урона (нет поля — scenes › damage)" },
+                "law": { "$ref": "common.schema.json#/$defs/id", "description": "Отряд силовиков (law.json › units)" },
+                "law_cars": { "type": "integer", "minimum": 1 }, "law_crew": { "type": "integer", "minimum": 1, "description": "Бойцов всего" },
+                "gang": { "$ref": "common.schema.json#/$defs/id", "description": "Банда (factions.json › gangs)" },
+                "gang_cars": { "type": "integer", "minimum": 1 }, "gang_crew": { "type": "integer", "minimum": 1, "description": "Бандитов всего" },
+                "gap_m": { "type": "number", "exclusiveMinimum": 0, "description": "Между линиями машин вдоль улицы" }
+              },
+              "additionalProperties": false
+            },
+            "gangwar": {
+              "description": "Разборка: две банды стенка на стенку посреди улицы",
+              "type": "object",
+              "required": ["weight", "gangs", "size", "gap_m"],
+              "properties": {
+                "weight": { "type": "number", "minimum": 0 }, "damage": { "type": "number", "minimum": 0, "description": "Свой множитель урона (нет поля — scenes › damage)" },
+                "gangs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" }, "minItems": 2, "maxItems": 2, "description": "Две банды (factions.json › gangs)" },
+                "size": { "$ref": "common.schema.json#/$defs/pair", "description": "Сколько человек в каждой [от, до]" },
+                "gap_m": { "type": "number", "exclusiveMinimum": 0, "description": "Между кучками вдоль улицы" }
+              },
+              "additionalProperties": false
+            },
+            "chase": {
+              "description": "Погоня: машина банды удирает по улицам вдоль линии (в ту же сторону, что и поезд), за ней — машины полиции с мигалками; догнали и зажали — бандиты выскакивают и отстреливаются",
+              "type": "object",
+              "required": ["weight", "runner", "gang", "crew", "law", "chasers", "gap_m", "behind_m", "lead_m"],
+              "properties": {
+                "weight": { "type": "number", "minimum": 0 }, "damage": { "type": "number", "minimum": 0, "description": "Свой множитель урона (нет поля — scenes › damage)" },
+                "runner": { "$ref": "common.schema.json#/$defs/id", "description": "Кто удирает: машина (vehicles.json)" },
+                "gang": { "$ref": "common.schema.json#/$defs/id", "description": "Чьи бандиты в ней (factions.json › gangs)" },
+                "crew": { "type": "integer", "minimum": 1, "description": "Сколько их" },
+                "law": { "$ref": "common.schema.json#/$defs/id", "description": "Отряд погони (law.json › units, его машина)" },
+                "chasers": { "type": "integer", "minimum": 1, "description": "Машин погони" },
+                "gap_m": { "type": "number", "exclusiveMinimum": 0, "description": "Между машинами колонны" },
+                "behind_m": { "type": "number", "minimum": 0, "description": "Погоня появляется позади поезда за краем экрана, ещё на столько дальше — и обгоняет его" },
+                "lead_m": { "type": "number", "minimum": 0, "description": "Удирающий не уходит от поезда вперёд дальше этого (плюс полэкрана) — сбавляет до скорости поезда" }
+              },
+              "additionalProperties": false
+            },
+            "arson": {
+              "description": "Поджог: банда подожгла машины у тротуара и смотрит, как они горят; машины взрываются, огонь, приезжают пожарные",
+              "type": "object",
+              "required": ["weight", "gang", "cars", "size", "burn_s"],
+              "properties": {
+                "weight": { "type": "number", "minimum": 0 }, "damage": { "type": "number", "minimum": 0, "description": "Свой множитель урона (нет поля — scenes › damage)" },
+                "gang": { "$ref": "common.schema.json#/$defs/id", "description": "Банда (factions.json › gangs)" },
+                "cars": { "type": "integer", "minimum": 1, "description": "Сколько машин горит" },
+                "size": { "$ref": "common.schema.json#/$defs/pair", "description": "Сколько бандитов [от, до]" },
+                "burn_s": { "$ref": "common.schema.json#/$defs/pair", "description": "Через сколько секунд [от, до] после появления каждая машина взрывается" }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
       },
       "additionalProperties": false
     },

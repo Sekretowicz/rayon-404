@@ -190,7 +190,7 @@ function sfxExplosion(vol=1){
 // сверху (платформа метро) — только по людям на той же высоте: дома, машины и объекты внизу она не задевает
 function bulletRay(x0,y0,dx,dy,range,byCop,z=0){
   const hi=z>.5,on=p=>hi?Math.abs((p.z||0)-z)<1:!p.up&&!((p.z||0)>.5);
-  const R2=(range+60)**2,np=peds.filter(p=>!p.dead&&on(p)&&!(byCop&&(byCop==='bandit'?p.bandit:byCop==='gang'?p.gang:p.cop))&&(p.x-x0)**2+(p.y-y0)**2<R2),nc=hi?[]:cars.filter(c=>(c.x-x0)**2+(c.y-y0)**2<R2);
+  const R2=(range+60)**2,np=peds.filter(p=>!p.dead&&on(p)&&!(byCop&&(byCop==='bandit'?p.bandit:byCop==='gang'?p.gang:byCop.fac?p.gang&&(p.fac||'skull')===byCop.fac:p.cop))&&(p.x-x0)**2+(p.y-y0)**2<R2),nc=hi?[]:cars.filter(c=>(c.x-x0)**2+(c.y-y0)**2<R2);
   const pl=byCop&&!player.car&&on(player)&&!metroHidden()&&state==='play';
   const ob=!hi&&OBJ_HOOK.ray&&OBJ_HOOK.ray(x0,y0,dx,dy,range);   // объект-ассет на пути (фонарь): пуля в него — как в стену, плюс урон (obj)
   let x=x0,y=y0;

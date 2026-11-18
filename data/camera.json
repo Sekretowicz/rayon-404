@@ -32,6 +32,8 @@
     "car_fast_kmh": 110,
     "attacker_hold_s": 3,
     "attacker_margin": 0.8,
-    "attacker_min_zoom": 0.3
+    "attacker_min_zoom": 0.3,
+    "metro_ride": 0.35,
+    "metro_look_s": 1.5
   }
 }

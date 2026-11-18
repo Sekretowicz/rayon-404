@@ -42,6 +42,7 @@ const GAME_FILES=[
   'missions/paramedic.js',
   'missions/firefighter.js',
   'gangs.js',
+  'metroscenes.js',
   'population.js',
   'input.js',
   'update.js',

@@ -39,9 +39,9 @@ function copFire(p,tx,ty,S=COP,by=true,m=1){
 // стрелок жмёт на спуск: пистолет — одиночный выстрел и пауза S.rate; автомат — очередь из burst патронов
 // с паузой оружия, потом пауза S.rate×pause; кончился магазин — перезарядка. jit — разброс паузы
 function npcShoot(p,tx,ty,S,by,jit){
-  if(!levelMate(p)||metroHidden()){p.cd=.4;return;}   // игрок на другом уровне (платформа метро над головой, в поезде) — не стреляют
+  if(!p.scene&&(!levelMate(p)||metroHidden())){p.cd=.4;return;}   // игрок на другом уровне (платформа метро над головой, в поезде) — не стреляют; сцена за окном метро стреляет не в игрока
   const wp=WEAPONS[p.gun]||WEAPONS.pistol,N=wp.npc;
-  if(by==='gang'||by==='bandit')p.shotAt=time;      // бандит сам открыл огонь — копы рядом стреляют по нему (copFoe)
+  if(by==='gang'||by==='bandit'||by&&by.fac)p.shotAt=time;      // бандит сам открыл огонь — копы рядом стреляют по нему (copFoe)
   if(!N||!N.burst){copFire(p,tx,ty,S,by,N?N.dmg:1);p.cd=Math.max(S.rate,wp.rate)*(.8+R()*jit);return;}   // одиночными (пистолет, дробовик)
   if(p.clip==null)p.clip=wp.clip;
   if(!(p.burst>0))p.burst=N.burst[0]+(R()*(N.burst[1]-N.burst[0]+1)|0);

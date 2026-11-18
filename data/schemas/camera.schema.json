@@ -65,7 +65,9 @@
         "car_fast_kmh": { "type": "number", "exclusiveMinimum": 0 },
         "attacker_hold_s": { "type": "number", "minimum": 0, "description": "сколько секунд после попадания камера показывает стрелка" },
         "attacker_margin": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "доля полуэкрана, в которую вписывается стрелок" },
-        "attacker_min_zoom": { "type": "number", "exclusiveMinimum": 0, "description": "дальше этого масштаба камера ради стрелка не отдаляется" }
+        "attacker_min_zoom": { "type": "number", "exclusiveMinimum": 0, "description": "дальше этого масштаба камера ради стрелка не отдаляется" },
+        "metro_ride": { "type": "number", "exclusiveMinimum": 0, "description": "игрок едет в поезде метро: вид «из окна» — город вдоль линии (и сцены за окном, metro.json › scenes). Нет поля — 1" },
+        "metro_look_s": { "type": "number", "minimum": 0, "description": "в поезде камера смотрит вперёд по ходу: на столько секунд пути поезда. Нет поля — 0" }
       },
       "additionalProperties": false
     }

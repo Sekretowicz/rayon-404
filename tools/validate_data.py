@@ -121,6 +121,30 @@ def cross_refs(d):
         if f not in gangs:
             err.append(f"traffic.json › street_gangs: нет банды «{f}»")
 
+    # сцены за окном метро (metro.json › scenes, lines › scenes)
+    sc = d["metro"].get("scenes", {})
+    for kid, k in sc.get("kinds", {}).items():
+        w = f"metro.json › scenes › kinds › {kid}"
+        for f in [k.get("gang"), *k.get("gangs", [])]:
+            if f is not None and f not in gangs:
+                err.append(f"{w}: нет банды «{f}»")
+        for key in ("law",):
+            if k.get(key) is not None and (k[key] not in units or k[key] not in veh):
+                err.append(f"{w} › {key}: нет отряда с машиной «{k[key]}»")
+        if k.get("runner") is not None and k["runner"] not in veh:
+            err.append(f"{w} › runner: нет машины «{k['runner']}»")
+    for lid, ln in d["metro"].get("lines", {}).items():
+        ids = [st.get("id") for st in ln.get("stations", [])]
+        for i, s in enumerate(ln.get("scenes", [])):
+            w = f"metro.json › lines › {lid} › scenes[{i}]"
+            if s.get("kind") not in sc.get("kinds", {}):
+                err.append(f"{w}: нет вида сцены «{s.get('kind')}» в scenes › kinds")
+            b = s.get("between", [])
+            if any(x not in ids for x in b):
+                err.append(f"{w} › between: нет таких станций на линии ({', '.join(b)})")
+            elif len(b) == 2 and abs(ids.index(b[0]) - ids.index(b[1])) != 1:
+                err.append(f"{w} › between: станции не соседние ({', '.join(b)})")
+
     weapons = d["weapons"].get("weapons", {})
     for where, ent in [*((f"law.json › units › {k}", v) for k, v in units.items()),
                        *((f"factions.json › gangs › {k}", v) for k, v in gangs.items())]:
