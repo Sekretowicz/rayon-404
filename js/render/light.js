@@ -151,7 +151,7 @@ function drawLighting(){
   const m=ctx.getTransform(),W=cv.width,Hh=cv.height,lw=Math.ceil(W*LS),lh=Math.ceil(Hh*LS);
   if(lcv.width!==lw||lcv.height!==lh){lcv.width=lw;lcv.height=lh;}
   // видимые источники
-  const vis=lights.filter(L=>{const sx=m.a*L.x+m.e,sy=m.d*L.y+m.f,rs=L.r*m.a;return sx>-rs&&sx<W+rs&&sy>-rs&&sy<Hh+rs;});
+  const vis=compact(lights,L=>{const sx=m.a*L.x+m.e,sy=m.d*L.y+m.f,rs=L.r*m.a;return sx>-rs&&sx<W+rs&&sy>-rs&&sy<Hh+rs;});   // видимые — в том же списке
   const g=lctx;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;
   g.fillStyle=`rgb(${AMB[0]},${AMB[1]},${AMB[2]})`;g.fillRect(0,0,lw,lh);
   g.globalCompositeOperation='destination-out';

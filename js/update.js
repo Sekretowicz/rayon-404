@@ -73,7 +73,7 @@ function update(){
   if(player.car){player.x=player.car.x;player.y=player.car.y;}
   // люди
   for(const p of peds)updPed(p,k);
-  peds=peds.filter(p=>!p.boarded);                   // копы, севшие обратно в машину
+  compact(peds,p=>!p.boarded);                   // копы, севшие обратно в машину
   bumpPeds();                                       // люди не проходят друг сквозь друга (peds.js)
   for(const c of cars){if(heliAir(c))continue;
     const sp=Math.hypot(c.vx,c.vy),ca=Math.cos(c.a),sa=Math.sin(c.a),hw=c.spec.w/2+4,hh=c.spec.h/2+4;
@@ -103,10 +103,10 @@ function update(){
   }
   // частицы
   for(const p of parts){p.x+=p.vx*k;p.y+=p.vy*k;p.vx*=Math.pow(.93,k);p.vy*=Math.pow(.93,k);p.life-=dt;}
-  parts=parts.filter(p=>p.life>0);
+  compact(parts,p=>p.life>0);
   if(decals.length>DECALS_MAX)decals.splice(0,decals.length-DECALS_MAX);   // следы шин, кровь, гарь: старые стираются
   for(const f of floats){f.y-=.7*k*(f.sz||16)/16;f.life-=dt;}   // мелкие реплики всплывают медленнее
-  floats=floats.filter(f=>f.life>0);
+  compact(floats,f=>f.life>0);
   updObjects();                                     // сломанные объекты за краем экрана снова целые (objects.js)
   popT-=dt;if(popT<=0){population();popT=.5;
     const q=nearest(player.x,player.y),e=EDGES[q.e];streetName=q.d<e.hw+SW+UM(30)?e.name:streetName&&q.d<e.hw+SW+UM(120)?streetName:'';}

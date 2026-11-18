@@ -33,5 +33,7 @@ const PED_S=.55;
 function angDiff(a,b){let d=a-b;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;return d;}
 function shade(hex,p){const n=parseInt(hex.slice(1),16);const f=v=>clamp(Math.round(p<0?v*(1+p):v+(255-v)*p),0,255);return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`;}
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+// оставить в массиве только то, для чего keep(x) истинно, — на месте, без нового массива (меньше работы сборщику мусора в каждом кадре)
+function compact(a,keep){let j=0;for(let i=0;i<a.length;i++){const x=a[i];if(keep(x))a[j++]=x;}a.length=j;return a;}
 const hkey=(cx,cy)=>(cx+8)*8192+(cy+8);
 const isCoarse=()=>matchMedia('(pointer:coarse)').matches;   // телефон/планшет: подсказки про кнопки, а не клавиши

@@ -149,6 +149,10 @@ function drawMap(L,Rr,Tp,B){
     if(kids.every(k=>k[0])){for(const[k,i,j]of kids){k.used=tClock;ctx.drawImage(k.c,(tx*2+i)*w4-1/l4,(ty*2+j)*w4-1/l4,w4+2/l4,w4+2/l4);}continue;}
     tv=makeTile(lv,tx,ty);ctx.drawImage(tv.c,tx*ws-1/lv,ty*ws-1/lv,ws+2/lv,ws+2/lv);
   }
+  // в этом кадре новых тайлов не строили — заранее строим один там, куда едем (через ~0,7 с), чтобы на скорости не было рывков
+  if(budget===3&&player.car){const k=42,dx=player.car.vx*k,dy=player.car.vy*k;
+    if(Math.abs(dx)+Math.abs(dy)>ws*.25){const px0=Math.max(0,Math.floor((L+dx)/ws)),px1=Math.min(Math.ceil(W/ws)-1,Math.floor((Rr+dx)/ws)),py0=Math.max(0,Math.floor((Tp+dy)/ws)),py1=Math.min(Math.ceil(W/ws)-1,Math.floor((B+dy)/ws));
+      find:for(let ty=py0;ty<=py1;ty++)for(let tx=px0;tx<=px1;tx++)if(!tiles.has(lv+':'+tx+':'+ty)){makeTile(lv,tx,ty).used=tClock;break find;}}}
   if(CM)return;
   // фонтан на центральной площади
   ctx.fillStyle='#9aa3a8';ctx.beginPath();ctx.arc(C.x,C.y,UM(44),0,7);ctx.fill();
@@ -156,6 +160,7 @@ function drawMap(L,Rr,Tp,B){
   ctx.fillStyle='rgba(220,240,255,.7)';for(let i=0;i<6;i++){const a=i/6*2*PI+time*.6,r=UM(14+Math.sin(time*3+i)*4);ctx.beginPath();ctx.arc(C.x+Math.cos(a)*r,C.y+Math.sin(a)*r,UM(3),0,7);ctx.fill();}
   ctx.fillStyle='#c9ced1';ctx.beginPath();ctx.arc(C.x,C.y,UM(8),0,7);ctx.fill();
 }
+const TVBUF=[];                                    // деревья на экране (реальная карта) — один массив на все кадры
 function draw(){
   lvFrame++;                                        // люди на высоте рисуются по одному разу за кадр (world/levels.js)
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#22331f';ctx.fillRect(0,0,cv.width,cv.height);
@@ -207,7 +212,7 @@ function draw(){
   drawObjectsUp(L,Rr,Tp,B);                         // объекты карты: стойки и головы фонарей — над людьми и машинами
   // деревья (их список нужен и теням)
   let TV=trees;
-  if(CM){TV=[];for(let i=Math.max(0,Math.floor((L-40)/CSP));i<=Math.min(NCH-1,Math.floor((Rr+40)/CSP));i++)for(let j=Math.max(0,Math.floor((Tp-40)/CSP));j<=Math.min(NCH-1,Math.floor((B+40)/CSP));j++)for(const tv of chunkTrees(chunk(i,j)))TV.push(tv);}
+  if(CM){TV=TVBUF;TV.length=0;for(let i=Math.max(0,Math.floor((L-40)/CSP));i<=Math.min(NCH-1,Math.floor((Rr+40)/CSP));i++)for(let j=Math.max(0,Math.floor((Tp-40)/CSP));j<=Math.min(NCH-1,Math.floor((B+40)/CSP));j++)for(const tv of chunkTrees(chunk(i,j)))TV.push(tv);}
   drawSunShadows(L,Rr,Tp,B);                        // тени от солнца (render/light.js): дома, деревья, эстакада — на землю, машины и людей
   for(const tv of TV){if(tv.broken||tv.x<L-40||tv.x>Rr+40||tv.y<Tp-40||tv.y>B+40)continue;   // сломанное — drawTreesDown (trees.js)
     const ox=(tv.x-cam.x)*.05,oy=(tv.y-cam.y)*.05;

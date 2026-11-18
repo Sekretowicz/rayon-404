@@ -116,7 +116,7 @@ function updWeapons(){
   player.cd=Math.max(0,player.cd-dt);player.flash=Math.max(0,player.flash-dt);
   if(player.rl>0){player.rl-=dt;if(player.rl<=0){player.rl=0;const g=player.weapons[player.gun],wp=WEAPONS[player.gun];
     if(g){const n=Math.min(wp.clip-g.clip,g.ammo);g.clip+=n;g.ammo-=n;}}}
-  for(const tv of tracers)tv.life-=dt;tracers=tracers.filter(tv=>tv.life>0);
+  for(const tv of tracers)tv.life-=dt;compact(tracers,tv=>tv.life>0);
   if(state!=='play')return;
   const pc=player.car;if(pc&&(pc.alt||0)>0)return;   // из взлетевшего вертолёта ничего не подобрать
   for(const it of items){if(Math.hypot(it.x-player.x,it.y-player.y)>(pc?Math.max(22,pc.spec.w*.5):22))continue;
