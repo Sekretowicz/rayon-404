@@ -217,13 +217,14 @@
             "convoy": {
               "description": "Военная колонна: машины vehicles по порядку едут по улице, пересекающей линию, — из-за края кадра на другую сторону; середина колонны на перекрёстке, когда над ним проходит поезд",
               "type": "object",
-              "required": ["weight", "vehicles", "gap_m", "speed_kmh", "cross_m"],
+              "required": ["weight", "vehicles", "gap_m", "speed_kmh", "cross_m", "min_rank"],
               "properties": {
                 "weight": { "type": "number", "minimum": 0 },
                 "vehicles": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" }, "minItems": 1, "description": "Машины колонны по порядку, от головы (vehicles.json)" },
                 "gap_m": { "type": "number", "minimum": 0, "description": "Между машинами" },
                 "speed_kmh": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость колонны (подстраивается к поезду в пределах ×0.6…1.4)" },
-                "cross_m": { "type": "number", "exclusiveMinimum": 0, "description": "Улица пересекает линию: на столько по обе стороны от точки обе её части видно из вагона" }
+                "cross_m": { "type": "number", "exclusiveMinimum": 0, "description": "Улица пересекает линию: на столько по обе стороны от точки (не меньше, чем до края пролёта с учётом ширины улицы) обе её части видно из вагона" },
+                "min_rank": { "type": "integer", "minimum": 0, "description": "Только дороги с трафиком не мельче этого ранга (0 — переулок, 1 — улица, 3 — проспект, 5 — магистраль; крупнее — лучше), не дворы и не дорожки парка. Нет такой дороги на перегоне — выпадает другая сцена" }
               },
               "additionalProperties": false
             },

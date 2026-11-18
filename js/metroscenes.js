@@ -61,15 +61,18 @@ const sceneSees=(q,hw,far=1)=>{const av=Math.abs(q.v);return av>=sceneDeckHw(q.s
 // street — только эта улица; need — сколько улицы нужно по обе стороны от точки (px); ends — сцена из двух групп в ends
 // по обе стороны вдоль улицы: из вагона должно быть видно обе (середина может быть и под эстакадой — поезд проедет над боем),
 // иначе — саму точку. Дороги лучше дорожек, ближе к линии лучше
-function sceneSpot(s0,s1,street,need,ends,cross){   // cross — улица пересекает линию: концы ends — по разные стороны от неё
+// cross — улица пересекает линию: концы ends — по разные стороны от неё; rank — только дороги с трафиком не мельче этого ранга
+// (e.pr: 0 — переулок, 1 — улица, 3 — проспект, 5 — магистраль), чем крупнее, тем лучше
+function sceneSpot(s0,s1,street,need,ends,cross,rank){
   const reach=sceneReach();let best=null,bs=1e18;
-  for(const e of scenePolys(street?sceneName(street):null,s0,s1)){if(e.len-e.ta-e.tb<need*2)continue;
+  for(const e of scenePolys(street?sceneName(street):null,s0,s1)){if(e.len-e.ta-e.tb<need*2||rank!=null&&(e.foot||!(e.pr>=rank)))continue;
     scenePolyWalk(e,14,(x,y,es,q)=>{if(q.s<s0||q.s>s1||es<e.ta+need||es>e.len-e.tb-need)return;
       let far=Math.abs(q.v);
-      if(ends){far=0;let sg=0;for(const k of[-1,1]){const p=pointAt(e,es+k*ends),g=metroLocal(p[0],p[1]);if(!g||!sceneSees(g,e.hw))return;far=Math.max(far,Math.abs(g.v));sg+=Math.sign(g.v);}
+      if(ends){far=0;let sg=0;const en=cross?Math.max(ends,sceneDeckHw(q.s)+SCN.minOff+e.hw*.5+30):ends;   // поперёк линии: концы — за пролётом с учётом ширины улицы
+        for(const k of[-1,1]){const p=pointAt(e,es+k*en),g=metroLocal(p[0],p[1]);if(!g||!sceneSees(g,e.hw))return;far=Math.max(far,Math.abs(g.v));sg+=Math.sign(g.v);}
         if(cross&&sg!==0)return;}
       else if(!sceneSees(q,e.hw))return;
-      const sc=far+(e.foot?reach*.5:0)+R()*reach*.3;
+      const sc=far+(e.foot?reach*.5:0)-(rank!=null?e.pr*reach*.3:0)+R()*reach*.3;
       if(sc<bs){const p=pointAt(e,es);bs=sc;best={e,s:es,x:p[0],y:p[1],tx:p[2],ty:p[3],ls:q.s,v:q.v};}});}
   return best;}
 // трек погони: точки улиц с именем nm (или одной улицы e) по ходу поезда dir с осью s от sA до sB, по одну сторону линии
@@ -91,10 +94,10 @@ function sceneLegRange(tr){const a=tr.stops[tr.k-1],b=tr.stops[tr.k];if(!a||!b||
   const A=MLINE.st[a.st],B=MLINE.st[b.st],m=METRO.platL/2+METRO.split;
   return{a:A,b:B,s0:Math.min(A.s,B.s)+m,s1:Math.max(A.s,B.s)-m};}
 // бросок: какая сцена на этом перегоне (заданная по паре станций или случайная по весам) — {kind, K, street} или null
-function scenePick(a,b){
+function scenePick(a,b,any){   // any — сразу случайная (повторный бросок: заданной или выпавшей негде встать)
   const ln=METRO.lines[MLINE.id]||{};
-  for(const q of ln.scenes||[])if(q.between.includes(a.id)&&q.between.includes(b.id)&&R()<(q.chance??1))return{kind:q.kind,K:SCN.kinds[q.kind],street:q.street};
-  if(R()>=SCN.chance)return null;
+  if(!any)for(const q of ln.scenes||[])if(q.between.includes(a.id)&&q.between.includes(b.id)&&R()<(q.chance??1))return{kind:q.kind,K:SCN.kinds[q.kind],street:q.street};
+  if(!any&&R()>=SCN.chance)return null;
   const ids=Object.keys(SCN.kinds).filter(k=>SCN.kinds[k].w>0);if(!ids.length)return null;
   let r=R()*ids.reduce((v,k)=>v+SCN.kinds[k].w,0);for(const k of ids){r-=SCN.kinds[k].w;if(r<=0)return{kind:k,K:SCN.kinds[k]};}
   return{kind:ids[0],K:SCN.kinds[ids[0]]};}
@@ -219,10 +222,13 @@ function sceneChaseTick(sc){
 // скорость подобрана так, чтобы середина колонны была на перекрёстке, когда над ним проходит поезд
 // трек колонны: точки улицы sp (и её продолжений с тем же именем) вдоль неё в пределах half от точки, через ~30 px; dir — куда едет
 function sceneStreetTrack(sp,half,dir){const pts=[],nx=-sp.ty,ny=sp.tx;
-  for(const e of sp.e.name?scenePolys(sceneName(sp.e.name)):[sp.e])scenePolyWalk(e,20,(x,y)=>{const u=(x-sp.x)*sp.tx+(y-sp.y)*sp.ty,w=(x-sp.x)*nx+(y-sp.y)*ny;
+  for(const e of sp.e.name?[...scenePolys(sceneName(sp.e.name))].filter(q=>!q.foot):[sp.e])scenePolyWalk(e,20,(x,y)=>{const u=(x-sp.x)*sp.tx+(y-sp.y)*sp.ty,w=(x-sp.x)*nx+(y-sp.y)*ny;
     if(Math.abs(u)<half&&Math.abs(w)<Math.max(80,Math.abs(u)*.35))pts.push([x,y,u*dir]);});
   pts.sort((a,b)=>a[2]-b[2]);const out=[];for(const p of pts){const l=out[out.length-1];if(!l||p[2]-l[2]>=30)out.push(p);}
-  return out.length>=8?out:null;}
+  if(out.length<8)return null;
+  const o=sp.e.foot?0:sp.e.hw*.4;   // по своей (правой) половине дороги, а не по осевой
+  return out.map((p,i)=>{const a=out[Math.max(0,i-1)],b=out[Math.min(out.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;
+    return[p[0]-(b[1]-a[1])/l*o,p[1]+(b[0]-a[0])/l*o,p[2]];});}
 const sceneSpan=K=>K.vehicles.reduce((v,id)=>v+SPECS[id].w+K.gap,0);
 // поезд подъезжает: колонна должна успеть доехать до перекрёстка из-за края кадра
 function sceneConvoyStage(P){const q=metroLocal(player.x,player.y),K=P.K;if(!q)return;
@@ -251,11 +257,11 @@ function sceneConvoySpeed(c){const L=c.convoyLead;let v=c.convoyV;
 // ---------- ХОД СЦЕН ----------
 // поезд отошёл от станции — задумать сцену на перегон; погоня — когда поезд разгонится (sceneChaseStage)
 function sceneDepart(tr){const R0=sceneLegRange(tr);if(!R0||R0.s1-R0.s0<200)return;
-  const pick=scenePick(R0.a,R0.b);if(!pick)return;const K=pick.K;
-  if(pick.kind==='chase'){scenePlan={kind:'chase',K,tr,street:pick.street,a:R0.a.s,b:R0.b.s};return;}   // погоня — когда поезд отъедет от станции
-  const two=pick.kind==='cordon'||pick.kind==='gangwar',cv=pick.kind==='convoy',need=two?K.gap/2+40:60,ends=two?K.gap/2:cv?K.cross:0;
-  const sp=(pick.street&&sceneSpot(R0.s0,R0.s1,pick.street,need,ends,cv))||sceneSpot(R0.s0,R0.s1,null,need,ends,cv);
-  if(sp)scenePlan={kind:pick.kind,K,sp,tr};}
+  for(let n=0;n<4;n++){const pick=n?scenePick(R0.a,R0.b,true):scenePick(R0.a,R0.b);if(!pick)return;const K=pick.K;   // места для сцены нет — другая случайная
+    if(pick.kind==='chase'){scenePlan={kind:'chase',K,tr,street:pick.street,a:R0.a.s,b:R0.b.s};return;}   // погоня — когда поезд отъедет от станции
+    const two=pick.kind==='cordon'||pick.kind==='gangwar',cv=pick.kind==='convoy',need=two?K.gap/2+40:60,ends=two?K.gap/2:cv?K.cross:0,rank=cv?K.min_rank:undefined;
+    const sp=(pick.street&&sceneSpot(R0.s0,R0.s1,pick.street,need,ends,cv,rank))||sceneSpot(R0.s0,R0.s1,null,need,ends,cv,rank);
+    if(sp){scenePlan={kind:pick.kind,K,sp,tr};return;}}}
 // погоня: поезд отъехал от станции на полдиагонали экрана + behind_m + колонну — ставится позади него, за кадром, по улице вдоль линии
 function sceneChaseStage(P){const q=metroLocal(player.x,player.y),K=P.K,d=P.tr.dir;if(!q)return;
   const hd=sceneHalfDiag(),back=hd+K.behind+K.chasers*(K.gap+SPECS[K.law].w)+120;
