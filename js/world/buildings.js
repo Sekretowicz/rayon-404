@@ -65,11 +65,12 @@ if(CM){
       const cs=gl.map((sv,i)=>-L/2+L*(i+.5)/n),out=[[-L/2,-Dn/2],[L/2,-Dn/2],[L/2,Dn/2]];
       for(let i=n-1;i>=0;i--)out.push([cs[i]+pw/2,Dn/2],[cs[i]+pw/2,Dn/2-pd],[cs[i]-pw/2,Dn/2-pd],[cs[i]-pw/2,Dn/2]);
       out.push([-L/2,Dn/2]);
+      b.pk={nx,ny,tx,ty,L,Dn,fhw:b.hw,fhh:b.hh,list:[]};   // для рисования цельной крыши с окнами над карманами (repaint.js › drawPocketBuilding)
       b.pts=out.map(([s_,d])=>toW(s_,d));b.poly=true;b.path=new Path2D();
       b.pts.forEach((pt,i)=>i?b.path.lineTo(pt[0]-b.cx,pt[1]-b.cy):b.path.moveTo(pt[0]-b.cx,pt[1]-b.cy));b.path.closePath();
       gl.forEach((sv,i)=>{const c=toW(cs[i],Dn/2-pd/2),hw=nx?pd/2:pw/2,hh=nx?pw/2:pd/2;
-        parts.push(Object.assign({},b,{cx:c[0],cy:c[1],hw,hh,rad:Math.hypot(hw,hh),service:sv,pocket:true,doorSide:[nx,ny],poly:false,path:null,
-          pts:[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[c[0]+ca*u*hw-sa*v*hh,c[1]+sa*u*hw+ca*v*hh])}));});
+        parts.push(Object.assign({},b,{cx:c[0],cy:c[1],hw,hh,rad:Math.hypot(hw,hh),service:sv,pocket:true,par:b,s:cs[i],doorSide:[nx,ny],poly:false,path:null,pk:null,
+          pts:[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[c[0]+ca*u*hw-sa*v*hh,c[1]+sa*u*hw+ca*v*hh])}));b.pk.list.push(parts[parts.length-1]);});
     }
     for(const q of parts){buildings.push(q);bCells(q,k=>{let a=BH.get(k);if(!a)BH.set(k,a=[]);a.push(q);});}
   }
