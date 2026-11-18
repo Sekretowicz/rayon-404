@@ -229,14 +229,8 @@ function drawBurgHud(){
 // склад изнутри (оси «от ворот», см. repaint.js › drawOneShopFloor): штабеля ящиков у стен и бокс для продажи
 function drawDepotProps(S){
   const{U,V,wt}=S,iu=U-wt,iv=V-wt,bu=S.bayU,bl=Math.min(iu*.75,40),bw=Math.min(iv*.8,24);
-  // стеллажи по бокам и у задней стены
-  ctx.fillStyle='#4f5560';
-  for(const sg of[-1,1])ctx.fillRect(-iu+10,sg*(iv-9)-4,Math.max(0,2*iu-60),8);
-  ctx.fillRect(-iu,-iv+10,9,Math.max(0,2*iv-20));
-  // ящики на стеллажах и штабелями
-  let n=0;
-  for(let u=-iu+14;u<iu-40;u+=11)for(const sg of[-1,1]){if((n++*7)%5===3)continue;drawCrate(u,sg*(iv-9),0,.85);}
-  for(let v=-iv+16;v<iv-14;v+=12){if((n++*5)%4===1)continue;drawCrate(-iu+4.5,v,0,.8);drawCrate(-iu+14,v,0,.7);}
+  // в маленьком кармане — только штабеля ящиков в задних углах и у боковых стен
+  for(const sg of[-1,1]){drawCrate(-iu+5,sg*(iv-5),0,.8);drawCrate(-iu+5,sg*(iv-14),.1,.7);drawCrate(-iu+15,sg*(iv-5),-.1,.7);}
   // бокс разгрузки: жёлтая пунктирная рамка; зелёная, когда можно продавать
   ctx.setLineDash([6,4]);ctx.lineWidth=2.5;ctx.strokeStyle='#e8b923';ctx.strokeRect(bu-bl-4,-bw-4,2*bl+8,2*bw+8);ctx.setLineDash([]);
   const sell=burg&&burg.loaded>0;

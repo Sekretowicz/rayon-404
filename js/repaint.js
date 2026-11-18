@@ -134,7 +134,7 @@ function drawShopShell(b){
   if(ra>0){ctx.globalAlpha=ra;ctx.fillStyle=b.roof;ctx.fillRect(-U,-V,2*U,2*V);
     ctx.strokeStyle='rgba(0,0,0,.12)';ctx.lineWidth=1.5;ctx.beginPath();for(let u=-U+5;u<U;u+=6){ctx.moveTo(u,-V);ctx.lineTo(u,V);}ctx.stroke();
     ctx.fillStyle='rgba(170,200,220,.55)';ctx.fillRect(-U*.5,-V*.18,U*.6,V*.36);
-    ctx.globalAlpha=clamp((ra-.5)/.5,0,1);textAlong(S.rot,(S.depot?t('burglar.depot_sign'):t('hud.shop_sign')),0,V*.55,Math.min(14,V*.22),'#ffffff','rgba(0,0,0,.5)');   // надпись гаснет раньше крыши
+    if(!b.pocket){ctx.globalAlpha=clamp((ra-.5)/.5,0,1);textAlong(S.rot,(S.depot?t('burglar.depot_sign'):t('hud.shop_sign')),0,V*.55,Math.min(14,V*.22),'#ffffff','rgba(0,0,0,.5)');}   // надпись гаснет раньше крыши (в кармане-гараже её нет — тесно)
     ctx.globalAlpha=1;}
   // верх стен — всегда; ворота — проём
   ctx.fillStyle=b.edge;ctx.fillRect(-U,-V,wt,2*V);ctx.fillRect(-U,-V,2*U,wt);ctx.fillRect(-U,V-wt,2*U,wt);ctx.fillRect(U-wt,-V,wt,V-h);ctx.fillRect(U-wt,h,wt,V-h);
