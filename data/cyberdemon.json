@@ -2,11 +2,11 @@
   "$schema": "schemas/cyberdemon.schema.json",
   "hp": 1800,
   "radius_m": 2.2,
-  "speed_mps": 3.2,
+  "speed_mps": 9,
   "turn_rad_s": 1.7,
   "reward": 5000,
   "stomp": { "car_damage_s": 220, "push": 2.2 },
-  "spawn": { "first_s": 75, "every_s": 240, "min_m": 140, "max_m": 460, "inset_m": 7, "portal_s": 1.6 },
+  "spawn": { "charge_s": 30, "decay_s": 20, "skull_floor": 0.3, "min_m": 35, "max_m": 70, "portal_s": 1.6 },
   "fire": { "range_m": 100, "stand_m": 42, "burst": 3, "burst_gap_s": 0.34, "reload_s": 2.6, "aim_deg": 7, "lead": 0.7, "spread_deg": 2.5 },
   "rocket": { "speed_mps": 36, "range_m": 140, "blast_radius_m": 5.5, "car_damage": 260, "player_damage": 60, "push": 8 }
 }
