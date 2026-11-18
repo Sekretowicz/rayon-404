@@ -18,14 +18,15 @@
         "push": { "type": "number", "minimum": 0, "description": "Как сильно он расталкивает машины (делится на массу), px/кадр" }
       }, "additionalProperties": false },
     "spawn": {
-      "type": "object", "required": ["first_s", "every_s", "min_m", "max_m", "inset_m", "portal_s"],
+      "type": "object", "required": ["charge_s", "decay_s", "skull_floor", "min_m", "max_m", "portal_s", "cooldown_s"],
       "properties": {
-        "first_s": { "type": "number", "minimum": 0, "description": "Через сколько секунд игры появится первый" },
-        "every_s": { "type": "number", "minimum": 0, "description": "Через сколько секунд после смерти (или ухода) придёт следующий" },
-        "min_m": { "type": "number", "minimum": 0, "description": "Край карты выбирается не ближе этого расстояния от игрока, м" },
-        "max_m": { "type": "number", "exclusiveMinimum": 0, "description": "…и не дальше, м (не нашёлся — берётся ближайший к игроку)" },
-        "inset_m": { "type": "number", "minimum": 0, "description": "Насколько внутрь от границы карты он выходит из портала, м" },
-        "portal_s": { "type": "number", "minimum": 0, "description": "Сколько секунд длится портал: он выходит из огня и пока не стреляет" }
+        "charge_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд на самом краю карты (за границей, у полной силы черепа) набирается заряд; набрался — череп гаснет и появляется демон. Слабее край — медленнее" },
+        "decay_s": { "type": "number", "exclusiveMinimum": 0, "description": "За сколько секунд полный заряд стекает, пока игрок не на краю" },
+        "skull_floor": { "type": "number", "minimum": 0, "maximum": 1, "description": "Какую долю силы черепа (edge.json) показывать при пустом заряде: с набором заряда череп растёт от этой доли до полной" },
+        "min_m": { "type": "number", "minimum": 0, "description": "Демон появляется не ближе этого расстояния от игрока, м" },
+        "max_m": { "type": "number", "exclusiveMinimum": 0, "description": "…и не дальше, м (на свободной точке внутри карты; не нашлась — кольцо расширяется)" },
+        "portal_s": { "type": "number", "minimum": 0, "description": "Сколько секунд длится портал: он выходит из огня и пока не стреляет" },
+        "cooldown_s": { "type": "number", "minimum": 0, "description": "После убийства демона заряд не копится столько секунд (череп края остаётся на уровне skull_floor); 0 — демон больше не придёт" }
       }, "additionalProperties": false },
     "fire": {
       "type": "object", "required": ["range_m", "stand_m", "burst", "burst_gap_s", "reload_s", "aim_deg", "lead", "spread_deg"],

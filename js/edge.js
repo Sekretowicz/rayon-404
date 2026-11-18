@@ -32,14 +32,16 @@ function edgeVoice(){engBus();const out=AC.createGain(),ws=AC.createWaveShaper()
 function updEdge(on){
   const tg=on?edgeTarget():0;EDGE_S.k+=(tg-EDGE_S.k)*Math.min(1,dt/EDGE.ease);if(EDGE_S.k<1e-3&&!tg)EDGE_S.k=0;
   if(tg>0&&EDGE_S.k>0)hurtPlayer(EDGE.dps*EDGE_S.k*dt,null,true);
-  if(!AC)return;const k=EDGE_S.k,now=AC.currentTime;
+  if(!AC)return;const k=edgeShown(),now=AC.currentTime;
   if(!EDGE_S.snd){if(!k)return;EDGE_S.snd=edgeVoice();}
   const S=EDGE_S.snd,live=!document.hidden;
   S.out.gain.setTargetAtTime(live?EDGE.vol*k**1.5:0,now,.08);
   EDGE_S.snd.osc.forEach((o,i)=>o.frequency.setTargetAtTime(EDGE_F[i]*(.6+.9*k),now,.1));
   S.bp.frequency.setTargetAtTime(700+1900*k,now,.1);}
+// сила черепа на экране: расстояние за краем × заряд кибердемона (cyberdemon.js): пустой заряд — доля CYBER.floor, полный — всё
+const edgeShown=()=>Math.min(1,EDGE_S.k*3)*(CYBER.floor+(1-CYBER.floor)*clamp(cyberVis,0,1));   // k×3: уже на небольшом заходе за край череп набирает полную силу вместе с зарядом
 // поверх кадра (перед HUD): пелена, череп, красная виньетка, рябь и надпись — всё по силе k
-function drawEdge(){const k=EDGE_S.k;if(k<=0||state==='menu')return;const a=EDGE.alpha*k,rnd=Math.random;
+function drawEdge(){const k=edgeShown();if(k<=0||state==='menu')return;const a=EDGE.alpha*k,rnd=Math.random;
   ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.fillStyle=`rgba(12,0,0,${a*.55})`;ctx.fillRect(0,0,VW,VH);
   const R=Math.min(VW,VH)*.36*(.85+.15*k),j=R*.05*k*k,fl=k>.6&&rnd()<(k-.6)*.4?.6:1;   // ближе к полной силе — трясётся и мерцает

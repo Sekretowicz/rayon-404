@@ -343,7 +343,7 @@ for(const id in DATA.objects.objects)OBJASSETS[id]=parseObjAsset(DATA.objects.ob
 // кибердемон (data/cyberdemon.json, js/cyberdemon.js): метры → px, скорости — px/кадр (как у ракет вертолёта)
 const CYBER=(()=>{const C=DATA.cyberdemon,f=C.fire,r=C.rocket,s=C.spawn,w='cyberdemon.json',m=DATA_PXM;
   const o={hp:C.hp,rad:C.radius_m*m,speed:C.speed_mps*m/60,turn:C.turn_rad_s,reward:C.reward,stompDmg:C.stomp.car_damage_s,stompPush:C.stomp.push,
-    first:s.first_s,every:s.every_s,minD:s.min_m*m,maxD:s.max_m*m,inset:s.inset_m*m,portal:s.portal_s,
+    charge:s.charge_s,decay:s.decay_s,cool:s.cooldown_s,floor:s.skull_floor,minD:s.min_m*m,maxD:s.max_m*m,portal:s.portal_s,
     range:f.range_m*m,stand:f.stand_m*m,burst:f.burst,gap:f.burst_gap_s,reload:f.reload_s,aim:f.aim_deg*PI/180,lead:f.lead,spread:f.spread_deg*PI/180,
     rk:{speed:r.speed_mps*m/60,range:r.range_m*m,radius:r.blast_radius_m*m,carDmg:r.car_damage,plDmg:r.player_damage,push:r.push,demon:true}};
   nums(o,Object.keys(o).filter(k=>k!=='rk'),w);nums(o.rk,Object.keys(o.rk).filter(k=>k!=='demon'),w+' › rocket');return o;})();

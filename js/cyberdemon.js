@@ -2,29 +2,45 @@
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 'use strict';
 // ---------- КИБЕРДЕМОН ----------
-// Один на карте. Появляется через CYBER.first секунд от начала игры, а после смерти — через CYBER.every: на краю карты (граница BOUND
-// или прямоугольник мира) в кольце minD…maxD от игрока выбирается точка, и там из портала выходит демон (CYBER.portal с — ещё не стреляет
-// и неуязвим). Идёт на игрока напрямую, обходит стены боком; ближе CYBER.stand останавливается и стреляет залпом из пусковой на правой руке.
-// Рука наводится на цель (с упреждением) независимо от корпуса. Топчет людей и машины под ногами.
+// Один на карте. Приходит за тем, кто слишком долго бродит по краю мира: пока игрок за границей карты (edge.js), копится заряд
+// (CYBER.charge с на полной силе края; слабее край — медленнее, вернулся — заряд стекает за CYBER.decay с), и чем он полнее,
+// тем сильнее проступает череп края (`edgeShown` в edge.js) — это индикатор. Заряд полон — череп гаснет, а в кольце minD…maxD от игрока
+// на свободной точке внутри карты из портала выходит демон (CYBER.portal с — ещё не стреляет и неуязвим). Идёт на игрока напрямую,
+// обходит стены боком; ближе CYBER.stand останавливается и стреляет залпом из пусковой на правой руке. Рука наводится на цель
+// (с упреждением) независимо от корпуса. Топчет людей и машины под ногами. Из убитого выпадает BFG (bfg.js).
 // Пули игрока и взрывы (blast в tank.js) ранят его; числа — data/cyberdemon.json (CYBER в data.js).
-// Устройство: cyber — сам демон (или null), cyberRk — его ракеты, cyberT — сколько ждать до следующего.
-let cyber=null,cyberRk=[],cyberT=CYBER.first;
-try{if(new URLSearchParams(location.search).get('cyber')==='1')cyberT=.5;}catch(_){}      // ?cyber=1 — сразу, для отладки
+// Устройство: cyber — сам демон (или null), cyberRk — его ракеты, cyberCh — заряд (с), cyberVis — доля заряда, плавно, для черепа.
+let cyber=null,cyberRk=[],cyberCh=0,cyberVis=0,cyberCool=0;   // cyberCool — сколько ещё секунд после убийства демон не придёт
+try{if(new URLSearchParams(location.search).get('cyber')==='1')cyberCh=CYBER.charge;}catch(_){}      // ?cyber=1 — сразу, для отладки
 const cyberInside=(x,y)=>BOUND.length?inBound(x,y):x>0&&y>0&&x<MW&&y<MH;
-// точка у края карты, откуда выйдет демон: в кольце minD…maxD от игрока; не нашлась — самая близкая к нему
-function cyberEdgeSpot(){
-  const C=CYBER,polys=BOUND.length?BOUND:[[[0,0],[MW,0],[MW,MH],[0,MH]]];let best=null,bd=1e18;
-  for(let i=0;i<120;i++){
-    const P=polys[R()*polys.length|0],j=R()*P.length|0,a=P[j],b=P[(j+1)%P.length],u=R(),vx=b[0]-a[0],vy=b[1]-a[1],L=Math.hypot(vx,vy)||1;
-    const qx=a[0]+vx*u,qy=a[1]+vy*u;let sp=null;
-    for(const s of[1,-1]){const x=qx-vy/L*C.inset*s,y=qy+vx/L*C.inset*s;if(cyberInside(x,y)){sp={x,y};break;}}
-    if(!sp||solidCircle(sp.x,sp.y,C.rad*1.3))continue;
-    const d=Math.hypot(sp.x-player.x,sp.y-player.y);
-    if(d>=C.minD&&d<=C.maxD)return sp;
-    if(d<bd){bd=d;best=sp;}}
+// свободная точка внутри карты в кольце minD…maxD от игрока (кольцо понемногу расширяется); null — не нашлась
+function cyberNearSpot(){
+  const C=CYBER;
+  // пробуем точки в кольце, оно понемногу расширяется (игрок стоит за краем — внутри карты кольцо найдёт точки только на 70+ м);
+  // из подошедших берём ближайшую к игроку, чтобы демона было видно
+  let best=null,bd=1e18,first=-1;
+  for(let i=0;i<300;i++){
+    if(first>=0&&i>=first+30)break;                                      // первую подходящую нашли — ещё 30 проб ищем ближе
+    const a=R()*2*PI,d=(C.minD+R()*(C.maxD-C.minD))*(1+i/40),x=player.x+Math.cos(a)*d,y=player.y+Math.sin(a)*d;
+    if(!cyberInside(x,y)||solidCircle(x,y,C.rad*1.3))continue;
+    if(first<0)first=i;
+    const dd=Math.hypot(x-player.x,y-player.y);if(dd<bd){bd=dd;best={x,y};}}
+  if(best&&bd>C.minD){                                                   // подтягиваем к игроку, пока точка остаётся внутри карты и свободна
+    let lo=0,hi=1;for(let i=0;i<8;i++){const u=(lo+hi)/2,x=best.x+(player.x-best.x)*u,y=best.y+(player.y-best.y)*u;
+      if(cyberInside(x,y)&&!solidCircle(x,y,C.rad*1.3)&&Math.hypot(x-player.x,y-player.y)>=C.minD)lo=u;else hi=u;}
+    best={x:best.x+(player.x-best.x)*lo,y:best.y+(player.y-best.y)*lo};}
   return best;}
+// заряд края: растёт, пока игрок за границей карты (на полной силе — 1 с за секунду), иначе стекает; на каждом кадре сглаживает долю для черепа
+function cyberCharge(can){
+  const C=CYBER;
+  if(!can||cyberCool>0){cyberCh=0;if(can&&state==='play')cyberCool-=dt;}          // идёт таймаут после убийства: заряд не копится, череп на минимуме
+  else if(state==='play'&&!METRO_P){
+    if(cyberCh>=C.charge&&spawnCyber())cyberCh=0;   // заряд полон (набрался на краю или ?cyber=1) — череп гаснет, демон вышел
+    else if(EDGE_S.k>.02)cyberCh=Math.min(C.charge,cyberCh+dt*EDGE_S.k);
+    else cyberCh=Math.max(0,cyberCh-dt*C.charge/C.decay);}
+  cyberVis+=(cyberCh/C.charge-cyberVis)*Math.min(1,dt*(cyberCh>0?2:3));}
 function spawnCyber(){
-  if(cyber)return cyber;const C=CYBER,sp=cyberEdgeSpot();if(!sp)return null;
+  if(cyber)return cyber;const C=CYBER,sp=cyberNearSpot();if(!sp)return null;
   cyber={cyber:true,x:sp.x,y:sp.y,a:Math.atan2(player.y-sp.y,player.x-sp.x),ga:0,hp:C.hp,mhp:C.hp,r:C.rad,step:0,flash:0,portalT:C.portal,pt0:C.portal,
     burst:0,gapT:0,reloadT:1.2,recoil:0,mflash:0,stuckT:0,side:0,sideT:0,dying:0,pvx:0,pvy:0,lx:player.x,ly:player.y,ramT:0,stepSfx:0,seen:false};
   cyber.ga=cyber.a;
@@ -32,7 +48,7 @@ function spawnCyber(){
   sfxCyberRoar(clamp(1-Math.hypot(sp.x-player.x,sp.y-player.y)/2400,.25,1));shake=Math.max(shake,5);
   return cyber;}
 // отладка из консоли: devCyber() — выпустить сейчас
-function devCyber(){cyberT=0;return spawnCyber();}
+function devCyber(){return spawnCyber();}
 // плечо ракетной руки в мире (точка, из которой вытянута пусковая) и дуло по текущему углу руки ga
 function cyberShoulder(c){const ca=Math.cos(c.a),sa=Math.sin(c.a),lx=c.r*.1,ly=c.r*.85;return{x:c.x+ca*lx-sa*ly,y:c.y+sa*lx+ca*ly};}
 function cyberMuzzle(c){const s=cyberShoulder(c),L=c.r*1.95-c.recoil*c.r*.25;return{x:s.x+Math.cos(c.ga)*L,y:s.y+Math.sin(c.ga)*L};}
@@ -81,7 +97,7 @@ function updCyber(){
         blast(wall?r.x-sx:r.x,wall?r.y-sy:r.y,C.rk,false,sfxRocketBoom);r.done=true;}}}
   cyberRk=cyberRk.filter(r=>!r.done);
   // появление
-  if(!cyber){if(state==='play'&&!METRO_P){cyberT-=dt;if(cyberT<=0){cyberT=5;spawnCyber();}}return;}
+  cyberCharge(!cyber);if(!cyber)return;
   const c=cyber;c.flash=Math.max(0,c.flash-dt);c.recoil=Math.max(0,c.recoil-dt*2.5);c.mflash=Math.max(0,c.mflash-dt);c.ramT=Math.max(0,c.ramT-dt);
   // скорость цели (сглаженная) — для упреждения
   const tg=cyberTarget(),pc=player.car||player;
@@ -101,7 +117,7 @@ function updCyber(){
       decals.push({k:2,x:c.x,y:c.y,r:c.r*2});
       money+=C.reward;addFloat(c.x,c.y,'+$'+C.reward,'#6dff8a',24,2.2);toast(t('cyber.killed',{n:C.reward}),'#6dff8a',4);
       items.push({x:c.x,y:c.y,kind:'gun',gun:'bfg',n:WEAPONS.bfg.start});   // из кибердемона выпадает BFG, как у Doom
-      cyber=null;cyberT=C.every;}
+      cyber=null;cyberCool=C.cool>0?C.cool:1e12;}   // cooldown_s=0 — больше не придёт
     return;}
   // прицел и ход
   let d=1e9,hasLos=false,ta=c.a;
