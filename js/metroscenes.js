@@ -34,9 +34,10 @@ const sceneDeckHw=s=>metroHt(s)+METRO.trainW/2+METRO.edge;
 // ---------- МЕСТО ----------
 // «Улица» сцены — ломаная с длиной по точкам (cum), как ребро дороги EDGES (pointAt в world/roads.js): либо само ребро,
 // либо пешеходная дорожка FOOTS (аллея вдоль линии — для погони и разборки годится и она; полуширина — не меньше проезда).
+// f — дорожка FOOTS или проезд DROADS (у обоих pts, имя, rid; ширина — w или hw)
 function footPoly(f){if(f.poly)return f.poly;const c=[0];
   for(let i=1;i<f.pts.length;i++)c.push(c[i-1]+Math.hypot(f.pts[i][0]-f.pts[i-1][0],f.pts[i][1]-f.pts[i-1][1]));
-  return f.poly={pts:f.pts,cum:c,len:c[c.length-1],hw:Math.max(f.w/2,UM(16)),ta:0,tb:0,nl:1,name:f.name||'',foot:true};}
+  return f.poly={pts:f.pts,cum:c,len:c[c.length-1],hw:Math.max(f.hw||f.w/2,UM(16)),ta:0,tb:0,nl:1,name:f.name||'',foot:true};}
 // дорожки по ячейкам HC (строится при первой сцене)
 let FOOT_IDX=null;
 function footsNear(x,y,cb){
@@ -46,7 +47,8 @@ function footsNear(x,y,cb){
 // улицы-кандидаты: с именем nm — все его куски (дороги и дорожки); без имени — всё у оси линии в [s0, s1]
 function scenePolys(nm,s0,s1){const out=new Set();
   if(nm){for(const e of EDGES)if(sceneName(e.name)===nm||e.raw&&e.raw.rid===nm)out.add(e);   // nm — имя улицы или id дороги карты (r_…)
-    for(const f of FOOTS)if(f.name&&sceneName(f.name)===nm||f.rid===nm)out.add(footPoly(f));}
+    for(const f of FOOTS)if(f.name&&sceneName(f.name)===nm||f.rid===nm)out.add(footPoly(f));
+    if(!out.size)for(const r of DROADS)if(r.rid===nm)out.add(footPoly(r));}   // проезд без трафика (двор, служебный) — только по id: по нему ездят лишь сцены
   else for(let s=Math.max(0,s0);s<=Math.min(MLINE.len,s1);s+=HC*.8){const[x,y]=metroAt(s,0);forSegsNear(x,y,g=>out.add(EDGES[g.e]));footsNear(x,y,f=>out.add(f));}
   return out;}
 // обойти точки улицы e через каждые step px: cb(x, y, s по улице, ось линии q = {s, v})
@@ -74,9 +76,10 @@ function sceneSpot(s0,s1,street,need,ends,cross){   // cross — улица пе
 // и в поле зрения из вагона, через ~30 px; первый по ходу сплошной кусок — [[x, y, s оси, v], …] или null;
 // за концом улицы трек продолжается вдоль эстакады (по пустырям и дворам) до конца перегона или первого дома
 function sceneTrack(nm,e0,sA,sB,dir){const pts=[];
-  for(const e of nm?scenePolys(nm):[e0])scenePolyWalk(e,20,(x,y,es,q)=>{if((q.s-sA)*dir<0||(q.s-sB)*dir>0||!sceneSees(q,0,1+SCN.lean))return;pts.push([x,y,q.s,q.v]);});
+  const far=sceneReach()*(1+SCN.lean),near=q=>Math.abs(q.v)<sceneDeckHw(q.s)+SCN.minOff;   // near — у самой эстакады или под ней: годится с любой стороны
+  for(const e of nm?scenePolys(nm):[e0])scenePolyWalk(e,20,(x,y,es,q)=>{if((q.s-sA)*dir<0||(q.s-sB)*dir>0||Math.abs(q.v)>far)return;pts.push([x,y,q.s,q.v,near(q)]);});
   if(pts.length<6)return null;
-  pts.sort((a,b)=>(a[2]-b[2])*dir);const side=Math.sign(pts[0][3]),P=pts.filter(p=>Math.sign(p[3])===side);   // сторона — та, где улица начинается
+  pts.sort((a,b)=>(a[2]-b[2])*dir);const st=pts.find(p=>!p[4]),side=st?Math.sign(st[3]):1,P=pts.filter(p=>p[4]||Math.sign(p[3])===side);   // сторона — та, где улица начинается
   const out=[];for(const p of P){const l=out[out.length-1];if(!l||Math.hypot(p[0]-l[0],p[1]-l[1])>=30&&(p[2]-l[2])*dir>=12)out.push(p);}
   const runs=[[]];for(const p of out){const l=runs[runs.length-1].slice(-1)[0];if(l&&Math.hypot(p[0]-l[0],p[1]-l[1])>400)runs.push([]);runs[runs.length-1].push(p);}
   const run=runs.find(r=>r.length>=12);if(!run)return null;

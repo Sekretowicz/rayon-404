@@ -18,6 +18,7 @@
       "start_station": "buninskaya",
       "scenes": [
         { "kind": "cordon", "between": ["admirala_ushakova", "skobelevskaya"], "street": "Венёвская улица" },
+        { "kind": "chase", "between": ["buninskaya", "gorchakova"], "street": "r_64003265", "chance": 0.5 },
         { "kind": "chase", "between": ["buninskaya", "gorchakova"], "street": "r_49786198" }
       ]
     }

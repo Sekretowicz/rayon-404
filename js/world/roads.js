@@ -56,7 +56,7 @@ if(CM){
     const pr=PR[r.preset];if(pr===undefined)continue;
     const hw=Math.round(clamp(r.width*PXM/2,UM(16),UM(60)));
     const yard=!!YARD_DRV&&YARD_DRV.presets.has(r.preset);
-    DROADS.push({pts,hw,br,yard,sw:yard?YARD_DRV.sw:SW});
+    DROADS.push({pts,hw,br,yard,sw:yard?YARD_DRV.sw:SW,name:r.name||'',rid:r.id});   // name, rid — для сцен метро (проезды без трафика)
     if(NOCAR[p.service]||yard&&!YARD_DRV.traffic)continue;   // парковки, заезды, дворы рисуем, но трафик по ним не ездит
     polys.push({pts,hw,pr,br,name:r.name||'',rid:r.id,ow:r.direction==='forward'?1:r.direction==='backward'?-1:0,ln:r.lanes||0});
   }
