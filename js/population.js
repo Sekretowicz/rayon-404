@@ -33,7 +33,6 @@ function population(){
   const civ=cars.filter(c=>c.driver==='ai'&&!c.police&&!c.bandit&&!c.gang).length;
   for(const f of Object.keys(FAC))if(cars.filter(c=>c.gang&&c.crew>0&&(c.fac||'skull')===f).length<(CM?2:1)&&R()<FAC[f].spawnChance)spawnGangCar(f);   // банды иногда выезжают в город
   stationCars(false);
-  depotCars(false);                                  // фургон грабителей в боксе склада (missions/burglar.js)
   hospitalCars(false);                               // скорые у больниц (missions/paramedic.js)
   baseLife();                                        // солдаты и джипы у военной части (army.js)
   for(let i=civ;i<POP.cars;i++)spawnCar(720,1400,false);

@@ -50,12 +50,12 @@
       "additionalProperties": false
     },
     "burglar": {
-      "type": "object", "description": "Грабитель (по Burglary из GTA SA): склад — дом карты с props.service=burglar (гараж с заездом, как автомастерская); ночью заехал на фургоне — смена. Цели — продуктовые магазины (props.shop), взломать сигнализацию, вынести ящики в фургон, утром — на склад продать",
-      "required": ["vehicle", "night_hours", "morning_hour", "sell_time_s", "shop_tags", "target_pool", "target_distance_m", "crates_per_store", "entrance_offset_m",
+      "type": "object", "description": "Грабитель (по Burglary из GTA SA): склад — дом карты с props.service=burglar (гараж с заездом, как автомастерская); ночью сел в обычный фургон и нажал Tab — смена. Цели — продуктовые магазины (props.shop), взломать сигнализацию, вынести ящики в фургон, утром — на склад продать",
+      "required": ["vehicles", "night_hours", "morning_hour", "sell_time_s", "shop_tags", "target_pool", "target_distance_m", "crates_per_store", "entrance_offset_m",
                    "alarm_radius_m", "alarm_time_s", "alarm_hits", "alarm_max_misses", "alarm_zone", "alarm_speed", "alarm_fail_stars", "carry_speed",
                    "pickup_radius_m", "load_radius_m", "cop_sight_stars", "crate_price", "store_bonus", "return_time_s", "away_distance_m"],
       "properties": {
-        "vehicle": { "type": "string", "description": "Фургон грабителей (vehicles.json): без него смена не начнётся" },
+        "vehicles": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Машины, на которых можно начать смену (vehicles.json): обычные фургоны, новую машину не заводим" },
         "night_hours": { "$ref": "#/$defs/hours", "description": "Когда можно начать смену, игровые часы [с, до): [22, 6] — с 22:00 до 06:00 (через полночь)" },
         "morning_hour": { "type": "number", "minimum": 0, "exclusiveMaximum": 24, "description": "Наступило утро: новых магазинов нет, надо ехать на склад (таймер sell_time_s)" },
         "sell_time_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько реальных секунд после наступления утра есть, чтобы заехать на склад; не успел — товар конфискован" },

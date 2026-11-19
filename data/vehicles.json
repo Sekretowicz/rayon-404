@@ -77,12 +77,6 @@
       "engine": { "idle_rpm": 700, "max_rpm": 4200, "power_hp": 120, "torque_nm": 280, "gears": 5, "drive": "rwd", "shift_s": 0.5, "cylinders": 4, "tone": 0.6, "rough": 0.4, "volume": 0.95 },
       "handling": { "brake": 0.22, "turn": 0.04, "grip": 0.86, "steer": 0.3 }
     },
-    "burglar_van": {
-      "length_m": 4.8, "width_m": 2.3, "mass_kg": 2040, "health": 150, "max_speed_kmh": 82, "seats": 2,
-      "colors": "work_van", "steal_bonus": 0,
-      "engine": { "idle_rpm": 700, "max_rpm": 4200, "power_hp": 120, "torque_nm": 280, "gears": 5, "drive": "rwd", "shift_s": 0.5, "cylinders": 4, "tone": 0.6, "rough": 0.4, "volume": 0.95 },
-      "handling": { "brake": 0.22, "turn": 0.04, "grip": 0.86, "steer": 0.3 }
-    },
     "ambulance": {
       "length_m": 4.8, "width_m": 2.3, "mass_kg": 2040, "health": 170, "max_speed_kmh": 95, "seats": 4,
       "colors": [["#f2f2ee", "#d42a2a"]], "steal_bonus": 120,

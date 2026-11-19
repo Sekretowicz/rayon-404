@@ -32,7 +32,7 @@
     "perk_level": 12
   },
   "burglar": {
-    "vehicle": "burglar_van",
+    "vehicles": ["van", "post"],
     "night_hours": [22, 6],
     "morning_hour": 6,
     "sell_time_s": 150,

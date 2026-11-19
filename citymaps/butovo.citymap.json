@@ -223856,8 +223856,10 @@
     "osm": "way/40121191",
     "addr_street": "Чечёрский проезд",
     "addr_housenumber": "25",
-    "footprint_fill": 1.0
-   }
+    "footprint_fill": 1.0,
+    "service": "burglar"
+   },
+   "name": "Склад грабителей"
   },
   {
    "id": "b_40121771",
