@@ -189,6 +189,7 @@ function draw(){
   if(waypoint)drawMarker(waypoint.x,waypoint.y,'#c45cff',t('hud.marker_waypoint'));
   if(!SHOPS.length)drawMarker(GARAGE.x,GARAGE.y,'#3d8bff',t('hud.marker_repaint'));   // у мастерской — свои стрелки и вывеска
   {const tv=taxiTarget();if(tv)drawMarker(tv.x,tv.y,'#ffd23a',tv.label);}
+  for(const m of STORY.marks)drawMarker(m.x,m.y,m.col,m.label);   // сюжет: цель шага и точки запуска миссий (story.js)
   for(const h of HOSPITALS)if(h.x>L&&h.x<Rr&&h.y>Tp&&h.y<B){   // у входа каждой больницы — табличка с крестом на тротуаре
     ctx.fillStyle='#1d5fa8';rr(h.x-9,h.y-9,18,18,3);ctx.fill();ctx.fillStyle='#fff';rr(h.x-7,h.y-7,14,14,2);ctx.fill();
     ctx.fillStyle='#d8262f';ctx.fillRect(h.x-5,h.y-1.7,10,3.4);ctx.fillRect(h.x-1.7,h.y-5,3.4,10);}

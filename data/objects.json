@@ -18,6 +18,18 @@
     "colors": { "trunk": "#5b3d22", "stump": "#8a6440", "crown": "#2a6224", "light": "#3a7e31" }
   },
   "objects": {
+    "story_point": {
+      "name": "Точка сюжета",
+      "category": "Сюжет",
+      "icon": "📍",
+      "editor_only": true,
+      "colors": { "mark": "#ff9f1c" },
+      "draw": [
+        { "circle": [0, 0, 0.6], "fill": "$mark" },
+        { "line": [-1.2, 0, 1.2, 0], "stroke": "$mark", "lw": 0.2 },
+        { "line": [0, -1.2, 0, 1.2], "stroke": "$mark", "lw": 0.2 }
+      ]
+    },
     "street_lamp": {
       "name": "Фонарный столб",
       "category": "Улица",

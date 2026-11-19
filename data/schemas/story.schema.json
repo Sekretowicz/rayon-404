@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gorodok.local/data/schemas/story.schema.json",
+  "title": "Сюжет: миссии и кат-сцены как списки шагов (data/story.json, код — js/story.js; шаги и места — data/README.md › «Сюжет»)",
+  "type": "object",
+  "required": ["version", "missions", "cutscenes"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "missions": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": { "$ref": "#/$defs/mission" }
+    },
+    "cutscenes": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": { "$ref": "#/$defs/cutscene" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "key": { "type": "string", "pattern": "^[a-z_]+\\.[A-Za-z0-9_]+$", "description": "Ключ строки перевода «группа.id» (locales/*.xml)" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "loc": {
+      "description": "Место: \"player\"; { place } — id из PLACES (start.js); { m: [x, y] } — метры карты (только реальная карта); { point } — объект story_point на карте (props.story); { tag } — тот, кого создал шаг spawn_*. dx_m / dy_m — сдвиг в метрах.",
+      "oneOf": [
+        { "const": "player" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "place": { "$ref": "#/$defs/id" },
+            "m": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+            "point": { "type": "string", "minLength": 1 },
+            "tag": { "$ref": "#/$defs/id" },
+            "dx_m": { "type": "number" },
+            "dy_m": { "type": "number" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "mission": {
+      "type": "object",
+      "required": ["title", "steps"],
+      "properties": {
+        "title": { "$ref": "#/$defs/key", "description": "Название — показывается плашкой при старте" },
+        "map": { "description": "Только на этих картах (id из maps/maps.json; random — процедурный город). Нет поля — на любой", "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "array", "items": { "$ref": "#/$defs/id" }, "minItems": 1 }] },
+        "start": { "description": "Точка запуска: игрок вошёл в круг r_m — миссия началась. null — только вручную (панель разработчика, ?mission=, storyStart())", "oneOf": [{ "type": "null" }, { "type": "object", "required": ["at"], "properties": { "at": { "$ref": "#/$defs/loc" }, "r_m": { "type": "number", "exclusiveMinimum": 0 } }, "additionalProperties": false }] },
+        "repeat": { "type": "boolean", "description": "Можно запускать снова после прохождения (по умолчанию — нет)" },
+        "steps": { "$ref": "#/$defs/steps" }
+      },
+      "additionalProperties": false
+    },
+    "cutscene": {
+      "type": "object",
+      "required": ["steps"],
+      "properties": {
+        "letterbox": { "type": "boolean", "description": "Чёрные полосы сверху и снизу (по умолчанию да)" },
+        "skippable": { "type": "boolean", "description": "Можно пропустить (Esc / Enter, тап на телефоне); по умолчанию да" },
+        "steps": { "$ref": "#/$defs/steps" }
+      },
+      "additionalProperties": false
+    },
+    "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } },
+    "step": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+        "say": { "type": "object", "required": ["who", "text"], "properties": { "who": { "$ref": "#/$defs/key" }, "text": { "$ref": "#/$defs/key" }, "s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд показывать (по умолчанию — по длине текста)" }, "wait": { "type": "boolean", "description": "false — не ждать конца реплики" } }, "additionalProperties": false },
+        "wait": { "type": "number", "minimum": 0, "description": "Пауза, с" },
+        "objective": { "$ref": "#/$defs/key", "description": "Цель вверху экрана без ожидания" },
+        "goto": { "type": "object", "required": ["at", "label"], "properties": { "at": { "$ref": "#/$defs/loc" }, "label": { "$ref": "#/$defs/key" }, "r_m": { "type": "number", "exclusiveMinimum": 0 }, "in": { "enum": ["car", "foot"], "description": "Прийти именно на машине или пешком (по умолчанию — как угодно)" } }, "additionalProperties": false },
+        "cutscene": { "$ref": "#/$defs/id", "description": "Проиграть кат-сцену и дождаться конца" },
+        "cam": { "type": "object", "required": ["at"], "properties": { "at": { "$ref": "#/$defs/loc" }, "zoom": { "type": "number", "exclusiveMinimum": 0, "description": "Масштаб (1 — обычный)" }, "s": { "type": "number", "minimum": 0, "description": "За сколько секунд плавно переехать (0 — рывком)" }, "wait": { "type": "boolean", "description": "false — не ждать конца переезда" } }, "additionalProperties": false },
+        "fade": { "type": "object", "required": ["to"], "properties": { "to": { "type": "number", "minimum": 0, "maximum": 1, "description": "Затемнение: 0 — нет, 1 — чёрный экран" }, "s": { "type": "number", "minimum": 0 }, "wait": { "type": "boolean" } }, "additionalProperties": false },
+        "spawn_car": { "type": "object", "required": ["type", "at"], "properties": { "type": { "$ref": "#/$defs/id" }, "at": { "$ref": "#/$defs/loc" }, "tag": { "$ref": "#/$defs/id" }, "driver": { "enum": ["ai"], "description": "ai — поедет сама; нет — стоит у тротуара пустая" }, "ds": { "type": "number", "description": "Сдвиг вдоль улицы, px" } }, "additionalProperties": false },
+        "spawn_ped": { "type": "object", "required": ["at"], "properties": { "at": { "$ref": "#/$defs/loc" }, "n": { "type": "integer", "minimum": 1, "maximum": 20 }, "gang": { "$ref": "#/$defs/id", "description": "Банда из factions.json (без поля — обычные прохожие)" }, "angry": { "type": "boolean", "description": "Банда сразу враждебна" }, "tag": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
+        "wait_dead": { "type": "object", "required": ["tag"], "properties": { "tag": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
+        "give": { "type": "object", "minProperties": 1, "properties": { "money": { "type": "integer" }, "weapon": { "$ref": "#/$defs/id" }, "ammo": { "type": "integer", "minimum": 1 }, "heal": { "type": "boolean" } }, "additionalProperties": false },
+        "set": { "type": "object", "minProperties": 1, "properties": { "clock": { "type": "number", "minimum": 0, "maximum": 24 }, "stars": { "type": "integer", "minimum": 0, "maximum": 6 }, "flag": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
+        "wait_flag": { "$ref": "#/$defs/id", "description": "Ждать, пока флаг поднимут (шагом set или storyFlag('имя') из кода)" },
+        "wait_stars": { "type": "object", "required": ["max"], "properties": { "max": { "type": "integer", "minimum": 0, "maximum": 6 }, "label": { "$ref": "#/$defs/key" } }, "additionalProperties": false },
+        "teleport": { "$ref": "#/$defs/loc" },
+        "toast": { "$ref": "#/$defs/key" },
+        "time_limit": { "type": "object", "required": ["s", "fail"], "properties": { "s": { "type": "number", "exclusiveMinimum": 0 }, "fail": { "$ref": "#/$defs/key", "description": "Что показать, если время вышло" } }, "additionalProperties": false },
+        "call": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$", "description": "Глобальная функция из кода; вернула функцию — шаг ждёт, пока та вернёт true" },
+        "win": { "type": "object", "properties": { "reward": { "type": "integer", "minimum": 0 }, "text": { "$ref": "#/$defs/key" } }, "additionalProperties": false },
+        "fail": { "$ref": "#/$defs/key" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

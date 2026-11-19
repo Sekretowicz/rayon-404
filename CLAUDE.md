@@ -12,8 +12,8 @@ Top-down игра в духе GTA. Без сборки и зависимосте
 
 ## Не читать целиком
 
-- `citymaps/*.citymap.json` (Бутово — 5 МБ) и `maps/*.js` (сгенерированные копии карт) закрыты
-  для чтения в `.claude/settings.json`. Для запросов к карте:
+- `citymaps/*.citymap.json` (Бутово — 5 МБ) и `maps/*.js` (сгенерированные копии карт) не читать
+  (запрет должен стоять в `.claude/settings.json › permissions.deny`; если его там нет — всё равно не читать). Для запросов к карте:
   `python tools/mapq.py butovo` (сводка), `… id <id>`, `… find landuse=military`, `… find name~Бутов --in districts`.
   Правка — `python tools/mapedit.py butovo set|unset|move|copy|add|rm …` (игровая копия пересобирается сама).
 - Большие JS (`js/render/vehicles.js`, `js/world/roads.js`, `js/render/world.js`, в редакторе `editor/js/editor.js`, `editor/js/panels.js`):
@@ -43,9 +43,17 @@ Top-down игра в духе GTA. Без сборки и зависимосте
 | объект на карте (фонарь, столбик…): вид, твёрдость, разрушаемость, свет | ассет — `data/objects.json` (формат — `data/README.md`, «Объекты-ассеты»), код не нужен; расставить — редактор (инструмент «Объект»), `python tools/objects.py along …` или правилом в `objects.json › scatter` + `objects.py scatter butovo`; поведение всех объектов — `js/objects.js` |
 | метро: трасса, станции, поезда, вестибюли | `data/metro.json` (ось и станции в метрах карты; вестибюли — дома OSM `transportation`/`train_station` на оси), рисование, расписание, эскалаторы, пассажиры — `js/metro.js` |
 | сцены за окном метро (кордон, погоня, разборка, поджог, военная колонна на перегоне) | заданные и числа — `data/metro.json › lines › scenes`, `scenes`; код — `js/metroscenes.js` |
+| миссия, кат-сцена, диалог | **данные**: `data/story.json` (шаги `say`, `goto`, `cutscene`, `cam`, `spawn_*`, `win`… — формат в `data/README.md › «Сюжет»`), движок `js/story.js`; навык `story-mission`; смотреть — `py tools/story.py show <id>`; место действия — метка `story_point` на карте |
 | текст в игре | только `t('группа.id')`, строку — через `i18n.py set` |
 | новое поле в JSON | ещё схема `data/schemas/*.schema.json`, чтение в `js/data.js`, описание в `data/README.md` |
 | новый JS-файл | `GAME_FILES` в `js/boot.js` (порядок важен) + строка в `js/README.md` |
+
+## Отладка (навык `debug-game`)
+
+- Игра из адреса без кликов: `/?dev=1&play=1&at=x,y&clock=12&stars=2&car=sport&mission=id&cutscene=id&pause=1&seed=7` (`at` — метры карты).
+- В консоли — объект `dbg` (`js/debug.js`, `dbg.help()`): `state()`, `near(r)`, `tp`, `place`, `pause` / `step(n)`, `log()`, `perf()`, `autoplay(id)`, `selfcheck()`.
+- Навыки проекта (`.claude/skills/`): `story-mission` (миссии и кат-сцены), `debug-game`, `map-edit`, `verify`.
+- На этой машине Python — `py` (в PATH `python` — заглушка Магазина). Если окно браузера скрыто, канвас 0×0 — см. `debug-game`.
 
 ## Правила кода
 

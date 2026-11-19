@@ -1,5 +1,6 @@
 // Смоук-тест «Района 404» в браузере без окна: загрузить игру, нажать «Играть», прожить несколько секунд днём и ночью,
-// проверить, что в консоли нет ошибок и временные списки (надписи, частицы, следы) не растут без конца; напечатать время кадра.
+// проверить, что в консоли нет ошибок и временные списки (надписи, частицы, следы) не растут без конца; напечатать время кадра;
+// пройти все сюжетные миссии и кат-сцены (data/story.json) автоматически.
 //
 //   node tools/smoke.js                 # Бутово (карта по умолчанию)
 //   node tools/smoke.js --map random    # процедурный город
@@ -38,6 +39,11 @@ const freePort=()=>new Promise(ok=>{const s=net.createServer();s.listen(0,()=>{c
     console.log(`загрузка: ${Date.now()-t0} мс`+(PHONE?' (телефон)':''));
     if(PHONE){const cdp=await ctx.newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});}
     await page.click('#play');
+    {   // сюжет: все миссии автопрохождением, все кат-сцены до конца (dbg.selfcheck, js/debug.js); итог игры при этом меняется — это нормально
+      const sc=JSON.parse(await page.evaluate(()=>dbg.selfcheck()));
+      console.log('сюжет: '+(sc.all.map(r=>r.id+(r.ok?' ✔':' ✖')).join(', ')||'миссий нет'));
+      for(const b of sc.bad)bad.push(`сюжет «${b.id}»: ${b.why}`);
+    }
     for(const[name,h]of[['день',13],['ночь',23],['сумерки',19.6]]){
       const r=await page.evaluate(async h=>{
         setClock(h);CLOCK.speed=0;
@@ -57,6 +63,7 @@ const freePort=()=>new Promise(ok=>{const s=net.createServer();s.listen(0,()=>{c
       if(r.parts>3000)bad.push(`${name}: частиц ${r.parts}`);
       if(r.decals>2000)bad.push(`${name}: следов ${r.decals}`);
     }
+    for(const e of await page.evaluate(()=>dbg.errors))bad.push('ошибка страницы: '+e);
   }catch(e){bad.push('сбой теста: '+e.message);}
   finally{if(browser)await browser.close();srv.kill();}
   if(bad.length){console.log('\nОШИБКИ:\n'+[...new Set(bad)].join('\n'));process.exit(1);}

@@ -1,0 +1,29 @@
+{
+  "$schema": "schemas/story.schema.json",
+  "version": 1,
+  "missions": {
+    "example": {
+      "title": "story.example_title",
+      "start": null,
+      "steps": [
+        { "say": { "who": "story.who_dispatcher", "text": "story.example_1" } },
+        { "goto": { "at": { "place": "police" }, "label": "story.example_goto", "r_m": 15 } },
+        { "cutscene": "example_pan" },
+        { "give": { "money": 100 } },
+        { "win": { "reward": 200, "text": "story.example_win" } }
+      ]
+    }
+  },
+  "cutscenes": {
+    "example_pan": {
+      "steps": [
+        { "fade": { "to": 1, "s": 0.6 } },
+        { "cam": { "at": { "place": "police" }, "zoom": 1.5, "s": 0 } },
+        { "fade": { "to": 0, "s": 0.6 } },
+        { "say": { "who": "story.who_dispatcher", "text": "story.example_2", "s": 3 } },
+        { "cam": { "at": "player", "zoom": 1, "s": 2 } },
+        { "wait": 0.4 }
+      ]
+    }
+  }
+}

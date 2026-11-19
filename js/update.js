@@ -22,7 +22,7 @@ function attackerZoom(tz){
   return Math.min(tz,Math.max(C.hitMinZ,fit));
 }
 function update(){
-  chTick++;devTick();
+  chTick++;devTick();storyTick();                   // сюжет: миссии и кат-сцены (story.js)
   const k=dt*60;time+=dt;tickClock(dt);
   if(state==='dead'||state==='busted'){stateT-=dt;if(stateT<=0){if(state==='dead'){money=Math.max(0,money-100);respawn(nearestHospital(player.x,player.y));toast(t('toast.hospital'),'#ff6b6b');}else{const armed=Object.keys(player.weapons).length>0;player.weapons={};player.gun='fist';player.rl=0;   // при задержании ствол изымают
     money=Math.floor(money*.7);respawn(COPS);toast(t(armed?'toast.released_armed':'toast.released'),'#7fb4ff');}}}
@@ -122,4 +122,5 @@ function update(){
   let tz=base*zoomMul*heliZoom()*camPreset()*(auto?autoZoomMul(sp):1-Math.min(.3,sp/22));
   if(auto)tz=attackerZoom(tz);
   cam.z+=(tz-cam.z)*Math.min(1,(auto&&tz>cam.z?.03:.08)*k);   // с автоприближением приближается мягче, чем отдаляется
+  cutCamApply();                                    // кат-сцена ведёт камеру сама (story.js)
 }

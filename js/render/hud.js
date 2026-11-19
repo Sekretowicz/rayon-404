@@ -7,6 +7,7 @@ const gunHudHit=(x,y)=>Object.keys(player.weapons).length>0&&!player.car&&x>=VW-
 function drawHUD(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   if(state==='menu')return;
+  if(CUT.on){drawStoryHud();return;}                // кат-сцена: только полосы, реплики и затемнение (story.js)
   if(waypoint&&Math.hypot(waypoint.x-player.x,waypoint.y-player.y)<UM(60)){waypoint=null;toast(t('toast.waypoint_reached'),'#d9a3ff',1.6);}
   if(waypoint)edgeArrow(waypoint.x,waypoint.y,'#c45cff');
   if(mission)edgeArrow(mission.x,mission.y,'#2ee66b');
@@ -14,6 +15,7 @@ function drawHUD(){
   const tt=taxiTarget();if(tt)edgeArrow(tt.x,tt.y,'#ffd23a');
   const jt=paraTargets().concat(ffTargets(),burgTargets());for(const g of jt.slice(0,5))edgeArrow(g.x,g.y,g.col);
   const vt=vigTargets();for(const tv of vt.slice(0,4))edgeArrow(tv.x,tv.y,'#ff3a3a');
+  for(const m of STORY.marks)edgeArrow(m.x,m.y,m.col);   // цель сюжетного шага и точки запуска миссий (story.js)
   ctx.textAlign='left';ctx.font='900 26px system-ui';
   outlined('$'+String(money).padStart(7,'0'),14,38,'#5fe37a');
   ctx.font='900 24px system-ui';
@@ -55,6 +57,7 @@ function drawHUD(){
   // pin — прижать к краю миникарты, если цель за её пределами
   const dot=(x,y,c,r,pin)=>{let px=((x-mmOrg.x)*mmSc-sx0)*k,py=((y-mmOrg.y)*mmSc-sy0)*k;if(px<0||py<0||px>MM||py>MM){if(!pin)return;px=clamp(px,3,MM-3);py=clamp(py,3,MM-3);}ctx.fillStyle=c;ctx.beginPath();ctx.arc(mx+px,my+py,r,0,7);ctx.fill();};
   if(mission)dot(mission.x,mission.y,'#2ee66b',4,true);
+  for(const m of STORY.marks)dot(m.x,m.y,m.col,4,true);
   if(tt)dot(tt.x,tt.y,'#ffd23a',4,true);
   for(const h of HOSPITALS)dot(h.x,h.y,'#ff5a5a',2.5);   // больницы — красные точки
   for(const g of jt)dot(g.x,g.y,g.col,g.car===false?3:4,true);
@@ -88,6 +91,7 @@ function drawHUD(){
   }
   if(joy){const[jx,jy]=joyVec();ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(joy.ox,joy.oy,60,0,7);ctx.stroke();
     ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(joy.ox+jx*60,joy.oy+jy*60,24,0,7);ctx.fill();}
+  drawStoryHud();                                   // цель, таймер, реплика, плашка миссии, затемнение (story.js)
 }
 
 // кнопки на экране (input.js): подписи и какие видны — раз в кадр из main.js, а не в каждом шаге update()

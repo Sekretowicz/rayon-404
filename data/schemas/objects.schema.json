@@ -175,6 +175,7 @@
         "name": { "type": "string", "minLength": 1, "description": "Название для редактора карт" },
         "category": { "type": "string", "description": "Группа в палитре редактора" },
         "icon": { "type": "string", "description": "Значок в палитре редактора (эмодзи)" },
+        "editor_only": { "type": "boolean", "description": "Метка только для редактора: в игре не рисуется и не твёрдая (js/objects.js › MAPMARKS); её props читает код — например story_point для сюжета (js/story.js)" },
         "colors": {
           "type": "object", "description": "Именованные цвета для фигур ($имя)",
           "propertyNames": { "$ref": "common.schema.json#/$defs/id" },

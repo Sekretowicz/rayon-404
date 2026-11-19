@@ -399,6 +399,9 @@
     <s id="sc_hint">Click a car to zoom in, click again for all. Esc closes.</s>
     <s id="heli">Helicopter</s>
     <s id="time">Time of day</s>
+    <s id="story">Story</s>
+    <s id="story_stop">Abort</s>
+    <s id="story_skip">Skip</s>
   </dev>
 
   <map>
@@ -608,10 +611,24 @@
   <cyber>
     <s id="name">CYBERDEMON</s>
     <s id="m">m</s>
-    <s id="arrives">A CYBERDEMON has stepped out of a portal at the edge of the map!</s>
-    <s id="killed">Cyberdemon down! +${n}</s>
+    <s id="arrives">The skull fades — a CYBERDEMON steps out nearby!</s>
+    <s id="killed">Cyberdemon down! +${n} and a BFG 9000</s>
   </cyber>
 
+  <story>
+    <s id="who_dispatcher">Dispatcher</s>
+    <s id="example_title">Example mission</s>
+    <s id="example_1">Hi! This is a test mission: get to the police station.</s>
+    <s id="example_goto">Head to the police station</s>
+    <s id="example_2">Good, you made it. Now back to business.</s>
+    <s id="example_win">Example complete: +${n}</s>
+    <s id="done">Mission complete</s>
+    <s id="failed">Mission failed</s>
+    <s id="aborted">Mission aborted</s>
+    <s id="broken">Mission script error (see console)</s>
+    <s id="skip_keys">Esc / Enter — skip</s>
+    <s id="skip_touch">Tap to skip</s>
+  </story>
   <burglar>
     <s id="depot_sign">WAREHOUSE</s>
     <s id="depot_pin">Burglar warehouse</s>
