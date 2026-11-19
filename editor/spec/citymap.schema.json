@@ -155,6 +155,23 @@
             "properties": { "x": { "type": "number", "minimum": -0.5, "maximum": 0.5 }, "y": { "type": "number", "minimum": -0.5, "maximum": 0.5 } }
           }
         },
+        "bays": {
+          "type": "array",
+          "description": "Въезды-гаражи: ниши в цельном прямоугольном здании (снаружи здание не меняется). Каждая — прямоугольник у одной из стен, открытый наружу. Что это за гараж, решает движок через props (в игре «Район 404» — props.service: repaint, burglar)",
+          "items": { "$ref": "#/$defs/bay" }
+        },
+        "props": { "$ref": "#/$defs/props" }
+      }
+    },
+    "bay": {
+      "type": "object",
+      "required": ["side", "offset", "width", "depth", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "side": { "enum": ["front", "back", "left", "right"], "description": "Стена здания в его локальных осях: front — −Y (фасад), back — +Y, right — +X, left — −X. Въезд открыт наружу через эту стену" },
+        "offset": { "type": "number", "description": "Смещение центра ниши вдоль стены от её середины, м: для front/back — по +X, для left/right — по +Y" },
+        "width": { "type": "number", "exclusiveMinimum": 0, "description": "Ширина ниши вдоль стены, м" },
+        "depth": { "type": "number", "exclusiveMinimum": 0, "description": "Глубина ниши внутрь здания, м (меньше размера здания в этом направлении)" },
         "props": { "$ref": "#/$defs/props" }
       }
     },

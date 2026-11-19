@@ -7,6 +7,7 @@ const GENERATOR = 'CityMap Editor 0.2';
 const CRS = Object.freeze({ units: 'm', axes: 'x-right-y-down', rotation: 'deg-cw', origin: 'top-left' });
 
 const uid = p => p + '_' + Math.random().toString(36).slice(2, 9);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const round2 = v => Math.round(v * 100) / 100;
 const normRot = a => round2(((a % 360) + 360) % 360) % 360; // [0, 360)
 
@@ -50,6 +51,24 @@ const BUILDING_FIELDS = {
   color:       { label: 'Цвет', type: 'color' },
   roof:        { label: 'Крыша', type: 'select', options: ROOF_TYPES },
 };
+
+// Въезды-гаражи (building.bays, FORMAT.md §4.4): стороны здания в его локальных осях и назначения (props.service — договорённость игры «Район 404»)
+const BAY_SIDES = { front: 'Фасад (−Y)', back: 'Тыл (+Y)', right: 'Справа (+X)', left: 'Слева (−X)' };
+const BAY_SERVICES = { '': 'Пустой гараж', repaint: 'Автомастерская', burglar: 'Склад грабителей' };
+const BAY_ICONS = { repaint: '🔧', burglar: '📦' };
+const makeBay = over => Object.assign({ side: 'front', offset: 0, width: 5, depth: 6, props: {} }, over);
+// Свободное место для новой ниши на стене side: ближайшее к середине смещение без пересечений с другими нишами той же стены (или null)
+function freeBayOffset(e, bays, side, width) {
+  const vertical = side === 'left' || side === 'right', L = vertical ? e.depth : e.width, lim = L / 2 - width / 2;
+  if (lim < 0) return null;
+  const same = bays.filter(y => y.side === side);
+  for (let k = 0; k <= lim * 2 + 1; k++) {
+    for (const o of k ? [k * 0.5, -k * 0.5] : [0]) {
+      if (Math.abs(o) <= lim && same.every(y => Math.abs(y.offset - o) >= (y.width + width) / 2 + 1)) return o;
+    }
+  }
+  return null;
+}
 
 const DISTRICT_COLORS = ['#e0603a', '#3a7be0', '#8a4fd8', '#1f9e6e', '#d4a017', '#d63a84', '#2aa3b8'];
 

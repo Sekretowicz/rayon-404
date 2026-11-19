@@ -40,6 +40,8 @@
     <s id="random">Случайный город</s>
     <s id="butovo">Южное Бутово</s>
     <s id="butovo_note">OpenStreetMap · прототип</s>
+    <s id="garage_test">Тест: гаражи</s>
+    <s id="garage_test_note">пустая карта для въездов в здания</s>
   </maps>
 
   <buttons>

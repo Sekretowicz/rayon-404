@@ -477,8 +477,36 @@ function buildingPanel(P, b, title) {
       App.sel = [b.id]; selectionChanged(); changed();
       toast(`Создан тип «${nt.name}», здание переведено на него`);
     })));
+  baysSection(P, b, e);
   P.append(propsEditor(b, 'Свойства экземпляра', t && t.props));
   P.append(h('div', { class: 'btns' }, btn('Дублировать', duplicateSelection), btn('Удалить', deleteSelection, 'danger')));
+}
+
+// Въезды-гаражи здания (building.bays): здание снаружи остаётся цельным прямоугольником, ниши — места заезда внутрь (в игре — мастерская, склад)
+function baysSection(P, b, e) {
+  const list = b.bays || [];
+  P.append(sub('Въезды (гаражи)'));
+  list.forEach((y, i) => {
+    const card = h('div', { class: 'baycard' + (App.activeNode === i ? ' act' : '') },
+      h('div', { class: 'baytitle', onclick: () => { App.activeNode = App.activeNode === i ? null : i; renderProps(); requestRender(); } }, `Въезд ${i + 1} — ${BAY_SERVICES[(y.props && y.props.service) || ''] || y.props.service}`),
+      select('Стена', BAY_SIDES, () => y.side, v => { y.side = v; y.offset = 0; }, { after: renderProps }),
+      num('Смещение, м', () => y.offset, v => y.offset = round2(v), { step: 0.5 }),
+      num('Ширина, м', () => y.width, v => y.width = Math.max(0.5, round2(v)), { step: 0.5 }),
+      num('Глубина, м', () => y.depth, v => y.depth = Math.max(0.5, round2(v)), { step: 0.5 }),
+      select('Назначение', Object.assign({}, BAY_SERVICES, y.props && y.props.service && !(y.props.service in BAY_SERVICES) ? { [y.props.service]: y.props.service } : {}),
+        () => (y.props && y.props.service) || '', v => { y.props = y.props || {}; if (v) y.props.service = v; else delete y.props.service; }, { after: renderProps }),
+      h('div', { class: 'btns' }, btn('Убрать въезд', () => { pushUndo(); b.bays.splice(i, 1); if (!b.bays.length) delete b.bays; App.activeNode = null; changed(); renderProps(); }, 'danger')));
+    P.append(card);
+  });
+  P.append(h('div', { class: 'btns' }, btn('＋ Добавить въезд', () => {
+    const y = makeBay({ depth: Math.min(6, Math.max(1, Math.floor(e.depth * 0.6))), props: list.length ? {} : { service: 'repaint' } });
+    let side = 'front', off = freeBayOffset(e, list, side, y.width);
+    for (const sd of ['back', 'right', 'left']) { if (off !== null) break; side = sd; off = freeBayOffset(e, list, side, y.width); }
+    if (off === null) { toast('На стенах нет свободного места'); return; }
+    Object.assign(y, { side, offset: off });
+    pushUndo(); (b.bays = b.bays || []).push(y); App.activeNode = b.bays.length - 1; changed(); renderProps();
+  })));
+  P.append(h('p', { class: 'hint' }, 'Ниша — прямоугольник у стены, открытый наружу: снаружи здание остаётся цельным. Жёлтую ручку на стене можно тянуть вдоль неё и на другую стену. «Назначение» — props.service для игры (мастерская, склад).'));
 }
 
 // Объект-ассет: ассет, положение, сводка поведения из библиотеки и переопределения (props с путями light.color, breakable.hp…)

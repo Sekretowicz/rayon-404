@@ -90,7 +90,7 @@ function burgSell(S){
   toast(t('burglar.sold',{c:n,n:pay}),'#6dff8a',3);
 }
 function updDepots(){
-  for(const S of DEPOTS){const cfg=S.cfg,fade=dt/cfg.roof_fade_s,inside=inShop(S,player.x,player.y,-S.wt);
+  for(const S of DEPOTS.concat(IDLEBAYS)){const cfg=S.cfg,fade=dt/cfg.roof_fade_s,inside=inShop(S,player.x,player.y,-S.wt);
     S.roofA=clamp(S.roofA+(inside?-fade:fade),cfg.roof_alpha,1);}
   const c=player.car;
   if(!c||c.dead||state!=='play')return;

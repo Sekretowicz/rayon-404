@@ -232,7 +232,7 @@ function draw(){
   // до неё, чтобы путь и поезда были поверх крыши, остальные — после: эстакада под крышами домов
   const drawBld=b=>{
     if(b.cx+b.rad<L-200||b.cx-b.rad>Rr+200||b.cy+b.rad<Tp-200||b.cy-b.rad>B+200)return;
-    if(b.pk){drawPocketBuilding(b);return;}         // дом с гаражами-карманами: цельная крыша, окна над карманами (repaint.js)
+    if(b.bays&&b.bays.length){drawBayBuilding(b);return;}   // цельный дом с нишами-гаражами: окна в крыше над нишами (repaint.js)
     if(b.shop){drawShopShell(b);return;}            // автомастерская: полая, крыша тает (repaint.js)
     const kk=.075*b.hgt,ox=(b.cx-cam.x)*kk,oy=(b.cy-cam.y)*kk,P=b.pts;
     ctx.fillStyle=b.side;

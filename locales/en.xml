@@ -33,6 +33,8 @@
     <s id="random">Random city</s>
     <s id="butovo">South Butovo</s>
     <s id="butovo_note">OpenStreetMap · prototype</s>
+    <s id="garage_test">Test: garages</s>
+    <s id="garage_test_note">empty map for building bays</s>
   </maps>
 
   <buttons>

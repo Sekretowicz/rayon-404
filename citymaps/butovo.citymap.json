@@ -223858,8 +223858,7 @@
     "addr_housenumber": "25",
     "footprint_fill": 1.0,
     "service": "burglar"
-   },
-   "name": "Склад грабителей"
+   }
   },
   {
    "id": "b_40121771",
@@ -247551,11 +247550,28 @@
     "osm": "way/90867544",
     "addr_street": "улица Академика Семёнова",
     "addr_housenumber": "19",
-    "footprint_fill": 1.0,
-    "garages": "repaint,burglar",
-    "garage_door": "east"
+    "footprint_fill": 1.0
    },
-   "name": "Гаражи: мастерская и склад"
+   "bays": [
+    {
+     "side": "front",
+     "offset": -12.6,
+     "width": 5,
+     "depth": 6,
+     "props": {
+      "service": "repaint"
+     }
+    },
+    {
+     "side": "front",
+     "offset": 12.6,
+     "width": 5,
+     "depth": 6,
+     "props": {
+      "service": "burglar"
+     }
+    }
+   ]
   },
   {
    "id": "b_90898912",
