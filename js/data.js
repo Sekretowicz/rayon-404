@@ -25,14 +25,21 @@ function shooter(s,where,gang){const o={hp:s.health,dmg:s.damage,carDmg:s.car_da
   if(gang){o.calm=U(s.calm_distance);o.alert=U(s.alert_radius);}nums(o,Object.keys(o),where+' › shooter');return o;}
 // силовой агрегат (js/vehicles.js, ptDrive): общие правила — доли как есть, тяга в м/с², g → м/с²
 const PT=(()=>{const p=DATA.vehicles.powertrain||{},w='vehicles.json › powertrain',tg=p.traction_g||{},dn=p.downshift||[];
-  const o={eff:p.efficiency,topRpm:p.top_gear_rpm,gov:p.governor,spread:p.gear_spread,rev:p.reverse_ratio,tqIdle:p.torque_at_idle,tqPeak:p.torque_peak_at,
+  const o={eff:p.efficiency,topRpm:p.top_gear_rpm,gov:p.governor,spread:p.gear_spread,lin:p.gear_linear,rev:p.reverse_ratio,tqIdle:p.torque_at_idle,tqPeak:p.torque_peak_at,
     launch:p.launch_rpm,upLight:p.upshift_light,down0:dn[0],down1:dn[1],hold:p.shift_hold_s,ebrake:p.engine_brake,air:p.air_drag,roll:p.rolling,rollTracks:p.rolling_tracks};
   nums(o,Object.keys(o),w);o.traction={};for(const k of['fwd','rwd','awd','tracks']){o.traction[k]=tg[k]*9.81;dcheck(Number.isFinite(o.traction[k]),w+' › traction_g: нет «'+k+'»');}
   return o;})();
+// занос и дрифт (js/vehicles.js, carPhysics): пороги — доли максимальной скорости машины, скорости — км/ч → px/кадр
+const DRIFT=(()=>{const d=DATA.vehicles.drift||{},w='vehicles.json › drift';
+  const o={limit:d.slip_limit,regain:d.regain,ease:d.grip_ease,slideGrip:d.slide_grip,hbGrip:d.handbrake_grip,massGrip:d.mass_grip,yaw:d.yaw_boost,hbYaw:d.handbrake_yaw,
+    scrub:d.scrub,hbBrake:d.handbrake_brake,hbMinV:d.handbrake_min_kmh/3.6*DATA_PXM/60,power:d.power_slide,smoke:d.smoke_slip};
+  nums(o,Object.keys(o),w);return o;})();
 // передаточные числа (об/мин мотора на 1 м/с) и сопротивление воздуха для машины s с мотором e
 function ptGearbox(s,e,v){
-  const vmax=v.max_speed_kmh/3.6,n=e.gears,top=PT.topRpm*e.max/vmax,step=Math.pow(1+PT.spread*(n-1),1/Math.max(1,n-1));
-  e.ratios=[];for(let i=0;i<n;i++)e.ratios.push(top*Math.pow(step,n-1-i));   // первая — самая короткая
+  // скорость, на которой i-я передача упирается в max_rpm, — доля f от высшей: геометрически (шаг везде одинаков в разах — низкие
+  // передачи тесные) и поровну по скорости (шаг одинаков в км/ч), PT.lin — доля второго; первая в любом случае 1/(1+spread×(n−1))
+  const vmax=v.max_speed_kmh/3.6,n=e.gears,top=PT.topRpm*e.max/vmax,f0=1/(1+PT.spread*(n-1));
+  e.ratios=[];for(let i=0;i<n;i++){const u=n>1?i/(n-1):1,geo=Math.pow(f0,1-u),lin=f0+(1-f0)*u;e.ratios.push(top/((1-PT.lin)*geo+PT.lin*lin));}   // первая — самая короткая
   e.vmax=vmax;e.kg=v.mass_kg;e.cd=PT.air*v.width_m*v.width_m;   // Н на (м/с)²
   e.grip=PT.traction[e.drive];e.rollA=(e.drive==='tracks'?PT.rollTracks:PT.roll)*9.81;   // м/с²
 }

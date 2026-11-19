@@ -163,13 +163,27 @@ function carPhysics(c,thr,steer,hb,k){
   fw+=ptDrive(c,pthr,fw/MPS_PX,run,k/60,man)*A_PX*k;
   fw=Math.sign(fw)*Math.max(0,Math.abs(fw)-ptDrag(e,fw/MPS_PX)*A_PX*k);   // воздух и качение: до нуля, не назад
   fw=clamp(fw,-s.max*.45,c.flat&&!s.tracks?s.max*RBLK.flat:s.max);   // пробитые шипами шины (гусеницам шипы не страшны)
-  if(hb)fw*=Math.pow(s.mass>2?.985:.965,k);       // ручник тяжёлую машину почти не тормозит
-  lt*=Math.pow(hb?.975:s.grip,k);
+  // Занос: пока боковая скорость lt мала, шины держат (s.grip гасит её за кадр). Когда lt выше порога (резкий руль на скорости,
+  // газ в пол на заднем приводе, ручник) — шины срываются в скольжение: сцепление падает (DRIFT.slideGrip), машину ведёт боком,
+  // а руль доворачивает её сильнее — это и есть дрифт. Назад к сцеплению — когда lt упала ниже DRIFT.regain порога.
+  // Ручник запирает задние колёса: срыв сразу, чуть тормозит, но не гасит скорость в ноль (с газом дрифт можно держать).
+  const DR=DRIFT,L=DR.limit*s.max;let slide=0;
+  if(!s.tracks&&!c.dead){
+    const al=Math.abs(lt);let want=c.slide>.5?(al>L*DR.regain?1:0):(al>L?1:0);
+    if(hb&&Math.abs(fw)>DR.hbMinV)want=1;
+    else if(!want&&e.drive!=='fwd'&&c.eload>.85&&fw>0&&Math.abs(steer)>.5&&al>L*DR.power)want=1;   // газ в пол + руль на заднем/полном приводе: задок идёт в занос
+    slide=c.slide=(c.slide||0)+(want-(c.slide||0))*Math.min(1,DR.ease*k);
+  }else c.slide=0;
+  const gs=hb?DR.hbGrip:DR.slideGrip,heavy=clamp((s.mass-1)*DR.massGrip,0,.7);   // тяжёлые машины скользят неохотно
+  const grip=s.grip+(gs+(s.grip-gs)*heavy-s.grip)*slide;
+  if(slide>.05)fw*=Math.pow(1-DR.scrub*Math.min(3,Math.abs(lt)/L)*slide,k);   // боковое скольжение съедает скорость
+  if(hb)fw*=Math.pow(s.mass>2?.985:DR.hbBrake,k);  // ручник тяжёлую машину почти не тормозит
+  lt*=Math.pow(grip,k);
   c.vx=ca*fw-sa*lt;c.vy=sa*fw+ca*lt;
   carInWater(c,k);                                 // в воде вязнет и тонет (sink.js)
   // гусеницы: разворот на месте (назад — руль наоборот, как у машины)
   const tf=s.tracks?(fw<-.2||(fw<.2&&thr<0)?-1:1)*Math.max(Math.abs(clamp(fw/3,-1,1)),.7):clamp(fw/3,-1,1);
-  const na=c.a+steer*s.turn*tf*k*(hb?1.4:1)/(1+(s.mass-1)*.12*Math.abs(fw)/s.max)   // на скорости тяжёлые поворачивают шире
+  const na=c.a+steer*s.turn*tf*k*(1+DR.yaw*slide+(hb&&!s.tracks?DR.hbYaw:hb?.4:0))/(1+(s.mass-1)*.12*Math.abs(fw)/s.max)   // на скорости тяжёлые поворачивают шире; в заносе руль доворачивает сильнее
     +(c.av||0)*k;                                   // закрутка от удара
   c.av=(c.av||0)*Math.pow(.86,k);
   if(!carHits(c,c.x,c.y,na))c.a=na;else c.av=0;
@@ -178,7 +192,8 @@ function carPhysics(c,thr,steer,hb,k){
   const nx=c.x+c.vx*k;if(!carHits(c,nx,c.y,c.a))c.x=nx;else{imp+=Math.abs(c.vx);c.vx*=bn;}
   const ny=c.y+c.vy*k;if(!carHits(c,c.x,ny,c.a))c.y=ny;else{imp+=Math.abs(c.vy);c.vy*=bn;}
   if(imp>1.6){damageCar(c,(imp-1.6)*12);carCrashSfx(c,c.x,c.y,imp);if(c===player.car)shake=Math.min(12,imp*1.6*Math.sqrt(s.mass));puff(c.x+Math.cos(c.a)*c.spec.w/2,c.y+Math.sin(c.a)*c.spec.w/2,'#ccc',3,2,.4,4);}
-  if(c===player.car&&Math.abs(lt)>2.3){const hw=s.w/2-6,hh=s.h/2-3;for(const sgn of[-1,1]){decals.push({k:1,x:c.x-ca*hw-sa*hh*sgn,y:c.y-sa*hw+ca*hh*sgn});}}
+  if(c===player.car&&(Math.abs(lt)>2.3||slide>.5&&Math.abs(lt)>L*DR.smoke)){   // следы и дым из-под задних колёс
+    const hw=s.w/2-6,hh=s.h/2-3;for(const sgn of[-1,1]){const wx=c.x-ca*hw-sa*hh*sgn,wy=c.y-sa*hw+ca*hh*sgn;decals.push({k:1,x:wx,y:wy});if(R()<.35)puff(wx,wy,'rgba(225,225,225,.55)',1,.6,.7,6);}}
 }
 // выбор следующей улицы на перекрёстке
 function chooseNext(c,chase){

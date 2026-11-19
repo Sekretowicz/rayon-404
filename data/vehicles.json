@@ -21,11 +21,18 @@
   "engine_sound": { "voices": 4, "range_m": 70, "volume": 0.18, "traffic_volume": 0.45,
     "reverse_beep": { "hz": 1150, "on_s": 0.45, "off_s": 0.45, "volume": 0.5, "voices": 3, "range_m": 60 } },
   "powertrain": {
-    "efficiency": 0.85, "top_gear_rpm": 0.95, "governor": 0.04, "gear_spread": 0.66, "reverse_ratio": 1.1,
+    "efficiency": 0.85, "top_gear_rpm": 0.95, "governor": 0.04, "gear_spread": 0.3, "gear_linear": 0.6, "reverse_ratio": 1.1,
     "torque_at_idle": 0.65, "torque_peak_at": 0.35, "launch_rpm": 0.4,
-    "upshift_light": 0.4, "downshift": [0.15, 0.5], "shift_hold_s": 0.4, "engine_brake": 0.15,
+    "upshift_light": 0.55, "downshift": [0.2, 0.55], "shift_hold_s": 0.8, "engine_brake": 0.15,
     "air_drag": 0.2, "rolling": 0.015, "rolling_tracks": 0.06,
-    "traction_g": { "fwd": 0.6, "rwd": 0.7, "awd": 0.95, "tracks": 0.7 }
+    "traction_g": { "fwd": 0.45, "rwd": 0.5, "awd": 0.75, "tracks": 0.7 }
+  },
+  "drift": {
+    "slip_limit": 0.25, "regain": 0.45, "grip_ease": 0.25,
+    "slide_grip": 0.955, "handbrake_grip": 0.972, "mass_grip": 0.25,
+    "yaw_boost": 0.5, "handbrake_yaw": 0.4, "scrub": 0.006,
+    "handbrake_brake": 0.975, "handbrake_min_kmh": 12, "power_slide": 0.3,
+    "smoke_slip": 0.5
   },
   "delivery_reward": { "base": 120, "per_condition": 150 },
   "repaint_shop": { "cost": 100, "work_s": 3, "door_m": 7, "wall_m": 1.2, "min_size_m": [8, 11], "roof_alpha": 0.1, "roof_fade_s": 0.35, "refuse_vehicles": ["fire", "ambulance", "heli"] },
@@ -111,13 +118,13 @@
     "lux": {
       "length_m": 5.2, "width_m": 2.1, "mass_kg": 1620, "health": 140, "max_speed_kmh": 108, "seats": 4,
       "colors": "lux", "steal_bonus": 260,
-      "engine": { "idle_rpm": 600, "max_rpm": 6500, "power_hp": 545, "torque_nm": 650, "gears": 8, "drive": "rwd", "shift_s": 0.2, "cylinders": 12, "tone": 0.7, "rough": 0.05, "volume": 0.7 },
+      "engine": { "idle_rpm": 550, "max_rpm": 4800, "power_hp": 545, "torque_nm": 650, "gears": 8, "drive": "rwd", "shift_s": 0.2, "cylinders": 12, "tone": 0.7, "rough": 0.05, "volume": 0.7 },
       "handling": { "brake": 0.33, "turn": 0.046, "grip": 0.84, "steer": 0.7 }
     },
     "taxi_lux": {
       "length_m": 5.2, "width_m": 2.1, "mass_kg": 2000, "health": 320, "max_speed_kmh": 118, "seats": 5,
       "colors": [["#f2c21b", "#111111"]], "steal_bonus": 0,
-      "engine": { "idle_rpm": 600, "max_rpm": 6500, "power_hp": 570, "torque_nm": 680, "gears": 8, "drive": "rwd", "shift_s": 0.2, "cylinders": 12, "tone": 0.7, "rough": 0.05, "volume": 0.7 },
+      "engine": { "idle_rpm": 550, "max_rpm": 4800, "power_hp": 570, "torque_nm": 680, "gears": 8, "drive": "rwd", "shift_s": 0.2, "cylinders": 12, "tone": 0.7, "rough": 0.05, "volume": 0.7 },
       "handling": { "brake": 0.33, "turn": 0.046, "grip": 0.84, "steer": 0.7 },
       "taxi_job": true,
       "bulletproof_tires": true,

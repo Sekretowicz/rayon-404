@@ -39,12 +39,13 @@
     },
     "powertrain": {
       "type": "object", "description": "Общие правила моторов и автомата (js/vehicles.js, ptDrive): тяга = момент × передаточное число × КПД, не больше сцепления шин; сопротивление — воздух и качение",
-      "required": ["efficiency", "top_gear_rpm", "governor", "gear_spread", "reverse_ratio", "torque_at_idle", "torque_peak_at", "launch_rpm", "upshift_light", "downshift", "shift_hold_s", "engine_brake", "air_drag", "rolling", "rolling_tracks", "traction_g"],
+      "required": ["efficiency", "top_gear_rpm", "governor", "gear_spread", "gear_linear", "reverse_ratio", "torque_at_idle", "torque_peak_at", "launch_rpm", "upshift_light", "downshift", "shift_hold_s", "engine_brake", "air_drag", "rolling", "rolling_tracks", "traction_g"],
       "properties": {
         "efficiency": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "КПД трансмиссии: доля момента, дошедшая до колёс" },
         "top_gear_rpm": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Обороты на высшей передаче на max_speed_kmh, доля max_rpm" },
         "governor": { "type": "number", "exclusiveMinimum": 0, "description": "Ограничитель скорости: тяга плавно спадает до нуля на последних (эта доля × max_speed_kmh)" },
-        "gear_spread": { "type": "number", "minimum": 0, "description": "Диапазон коробки: первая короче высшей в 1 + gear_spread × (передач − 1) раз, между ними — геометрически" },
+        "gear_spread": { "type": "number", "minimum": 0, "description": "Диапазон коробки: первая короче высшей в 1 + gear_spread × (передач − 1) раз" },
+        "gear_linear": { "type": "number", "minimum": 0, "maximum": 1, "description": "Как распределены передачи между первой и высшей: 0 — геометрически (низкие тесные, переключения чаще), 1 — поровну по скорости (низкие передачи тянут дольше)" },
         "reverse_ratio": { "type": "number", "exclusiveMinimum": 0, "description": "Задняя передача относительно первой" },
         "torque_at_idle": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Момент на холостых, доля torque_nm" },
         "torque_peak_at": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Где момент выходит на полку: доля пути от холостых до max_rpm" },
@@ -83,6 +84,26 @@
       "type": "object", "description": "Награда за пригнанную машину: base + per_condition × (прочность / макс.) + steal_bonus",
       "required": ["base", "per_condition"],
       "properties": { "base": { "type": "number" }, "per_condition": { "type": "number" } },
+      "additionalProperties": false
+    },
+    "drift": {
+      "type": "object", "description": "Занос и дрифт (js/vehicles.js, carPhysics): срыв сцепления на скорости, с ручником (пробел) или газом на заднем приводе",
+      "required": ["slip_limit", "regain", "grip_ease", "slide_grip", "handbrake_grip", "mass_grip", "yaw_boost", "handbrake_yaw", "scrub", "handbrake_brake", "handbrake_min_kmh", "power_slide", "smoke_slip"],
+      "properties": {
+        "slip_limit": { "type": "number", "minimum": 0, "description": "Порог срыва в занос: боковая скорость, доля максимальной скорости машины" },
+        "regain": { "type": "number", "minimum": 0, "description": "Шины снова держат, когда боковая скорость упала ниже этой доли порога (гистерезис)" },
+        "grip_ease": { "type": "number", "minimum": 0, "description": "Как быстро сцепление уходит и возвращается (доля за кадр)" },
+        "slide_grip": { "type": "number", "minimum": 0, "description": "Гашение бокового скольжения за кадр в заносе (ближе к 1 — дольше скользит)" },
+        "handbrake_grip": { "type": "number", "minimum": 0, "description": "То же с ручником" },
+        "mass_grip": { "type": "number", "minimum": 0, "description": "Насколько тяжёлые машины скользят неохотно (доля сцепления за каждые 1200 кг сверх седана)" },
+        "yaw_boost": { "type": "number", "minimum": 0, "description": "Прибавка к повороту руля в заносе (доля)" },
+        "handbrake_yaw": { "type": "number", "minimum": 0, "description": "Прибавка к повороту руля с ручником (доля)" },
+        "scrub": { "type": "number", "minimum": 0, "description": "Сколько скорости съедает боковое скольжение за кадр" },
+        "handbrake_brake": { "type": "number", "minimum": 0, "description": "Множитель скорости за кадр с ручником (меньше — тормозит сильнее; у тяжёлых — свой)" },
+        "handbrake_min_kmh": { "type": "number", "minimum": 0, "description": "Ручник даёт занос только быстрее этой скорости, км/ч" },
+        "power_slide": { "type": "number", "minimum": 0, "description": "Газ в пол + руль на заднем/полном приводе срывают сцепление при боковой скорости выше этой доли порога" },
+        "smoke_slip": { "type": "number", "minimum": 0, "description": "Дым и следы из-под колёс при боковой скорости выше этой доли порога (только у машины игрока)" }
+      },
       "additionalProperties": false
     },
     "water": {
