@@ -37,6 +37,8 @@
     <s id="garage_test_note">empty map for building bays</s>
     <s id="butovo_center">South Butovo — center</s>
     <s id="butovo_center_note">no private sector, north of Chechersky Proyezd</s>
+    <s id="parking_test">Test: parking</s>
+    <s id="parking_test_note">empty map for parking lots</s>
   </maps>
 
   <buttons>

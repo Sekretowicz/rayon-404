@@ -44,6 +44,8 @@
     <s id="garage_test_note">пустая карта для въездов в здания</s>
     <s id="butovo_center">Южное Бутово — центр</s>
     <s id="butovo_center_note">без частного сектора, севернее Чечёрского проезда</s>
+    <s id="parking_test">Тест: парковка</s>
+    <s id="parking_test_note">пустая карта для парковок</s>
   </maps>
 
   <buttons>

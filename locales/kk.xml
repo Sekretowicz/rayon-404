@@ -40,6 +40,8 @@
     <s id="garage_test_note">ғимарат кіреберістері үшін бос карта</s>
     <s id="butovo_center">Оңтүстік Бутово — орталық</s>
     <s id="butovo_center_note">жеке секторсыз, Чечёр өтпесінен солтүстікке қарай</s>
+    <s id="parking_test">Тест: тұрақ</s>
+    <s id="parking_test_note">тұраққа арналған бос карта</s>
   </maps>
 
   <buttons>
