@@ -7,7 +7,7 @@
 // ---------- ТАБЛИЦЫ ИЗ data/*.json ----------
 // В файлах — понятные единицы (км/ч, кг, метры), здесь они переводятся во внутренние: px/кадр, масса седана = 1, px.
 // Дистанции (range, calm_distance, alert_radius) в файлах — в px до масштаба мира K, как раньше U(…).
-const DATA_PXM=10,DATA_KG=1200;                    // 1 м = 10 px (масштаб реальной карты); масса 1 — седан 1200 кг
+const DATA_PXM=10,DATA_KG=1200;                    // 1 м = 10 px (масштаб машин; на реальной карте PXM = 10·WS — при WS = 1 совпадает); масса 1 — седан 1200 кг
 const DERR=[],dcheck=(ok,msg)=>{if(!ok)DERR.push(msg);return ok;};
 const pickOne=a=>a[R()*a.length|0];
 function pickWeighted(w){let tv=0;for(const k in w)tv+=w[k];let r=R()*tv;for(const k in w){r-=w[k];if(r<0)return k;}return Object.keys(w)[0];}
