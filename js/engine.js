@@ -9,6 +9,7 @@
 //  - звучит петля вспышек (engRattle), записанная на 60 Гц и проигрываемая быстрее/медленнее по оборотам: у каждого цилиндра
 //    своя сила, у каждой вспышки — случайный разброс силы и момента, щелчок клапанов/впрыска и редкие пропуски.
 //    Чем больше rough, тем сильнее разброс — отсюда тарахтение дизеля и бурление V8; у гладкого V12 петля почти ровная;
+//  - growl (vehicles.json › engine) — рычание: больше разброс вспышек и щелчок, плюс гул коленвала пропущен через перегруз (v.sh);
 //  - фильтр открывается под нагрузкой (tone — насколько ярко); гул коленвала на октаву ниже; шум выхлопа/впуска;
 //  - пока игрок в своей машине, чужие моторы молчат — звук не накладывается;
 //  - у гусениц (танк) — ещё лязг траков, растущий со скоростью;
@@ -31,8 +32,8 @@ const ENG_REF=60;
 function engRattle(id,e){
   if(ENG_RATTLE[id])return ENG_RATTLE[id];
   const sr=AC.sampleRate,P=Math.max(16,e.cyl*8),per=sr/ENG_REF,n=Math.round(P*per),buf=AC.createBuffer(1,n,sr),d=buf.getChannelData(0);
-  const r=e.rough,cyl=[];for(let i=0;i<e.cyl;i++)cyl.push(1-r*.55*Math.random());   // цилиндры немного разные: «хромающий» ритм
-  const clack=.15+r*.9;                                                               // щелчок: у дизеля громкий
+  const g=e.growl||0,r=Math.min(.75,e.rough+g*.5),cyl=[];for(let i=0;i<e.cyl;i++)cyl.push(1-r*.55*Math.random());   // цилиндры немного разные: «хромающий» ритм
+  const clack=.15+r*.9+g*.25;                                                               // щелчок: у дизеля громкий
   for(let p=0;p<P;p++){
     let amp=cyl[p%e.cyl]*(1-r*.4*Math.random());
     if(Math.random()<r*.05)amp*=.25;                                                  // пропуск зажигания
@@ -44,6 +45,12 @@ function engRattle(id,e){
   let m=0;for(let i=0;i<n;i++)m=Math.max(m,Math.abs(d[i]));for(let i=0;i<n;i++)d[i]/=m;
   return ENG_RATTLE[id]=buf;
 }
+let ENG_CURVE=null;
+function engGrowlCurve(){
+  if(ENG_CURVE)return ENG_CURVE;
+  const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(x*4.5)*.8+x*.2;}
+  return ENG_CURVE=c;
+}
 function engVoice(){
   const v={car:null,rpm:0},now=AC.currentTime;
   v.amp=AC.createGain();v.amp.gain.value=0;           // громкость голоса (сюда же модуляция неровности)
@@ -54,7 +61,8 @@ function engVoice(){
   v.noise=AC.createBufferSource();v.noise.buffer=NOISE;v.noise.loop=true;
   v.bp=AC.createBiquadFilter();v.bp.type='bandpass';v.bp.Q.value=1.4;v.nG=AC.createGain();v.nG.gain.value=0;
   v.lfo=AC.createOscillator();v.lfo.type='triangle';v.lfoG=AC.createGain();v.lfoG.gain.value=0;
-  v.sub.connect(v.subG);v.subG.connect(v.lp);v.lp.connect(v.amp);
+  v.sh=AC.createWaveShaper();v.sh.curve=engGrowlCurve();v.sh.oversample='2x';v.shG=AC.createGain();v.shG.gain.value=0;   // рык: гул коленвала, пропущенный через «перегруз»
+  v.sub.connect(v.subG);v.subG.connect(v.lp);v.sub.connect(v.sh);v.sh.connect(v.shG);v.shG.connect(v.lp);v.lp.connect(v.amp);
   v.noise.connect(v.bp);v.bp.connect(v.nG);v.nG.connect(v.amp);
   v.lfo.connect(v.lfoG);v.lfoG.connect(v.amp.gain);
   v.amp.connect(v.pan);v.pan.connect(engBus());
@@ -98,8 +106,10 @@ function updEngines(on){
     const base=e.vol*dist*(.5+.5*st.load)*(.75+.25*(v.rpm-e.idle)/(e.max-e.idle));
     v.src.playbackRate.setTargetAtTime(f/ENG_REF,now,.02);v.sub.frequency.setTargetAtTime(f/2,now,.02);v.lfo.frequency.setTargetAtTime(crank,now,.02);
     v.lp.frequency.setTargetAtTime(Math.min(9000,e.tone*(f*3.5+220+1600*st.load)),now,.03);
+    const gr=e.growl||0;
+    v.shG.gain.setTargetAtTime(gr*(.45+.55*st.load)*.9,now,.05);       // рык сильнее под газом, на сбросе — тарахтение
     v.amp.gain.setTargetAtTime(base,now,.04);
-    v.lfoG.gain.setTargetAtTime(base*e.rough*.35,now,.04);          // поверх петли громкость слегка «качается» с каждым оборотом
+    v.lfoG.gain.setTargetAtTime(base*Math.min(.9,e.rough+gr*.5)*.35,now,.04);          // поверх петли громкость слегка «качается» с каждым оборотом
     const tracks=c.spec.tracks;                                    // гусеницы лязгают тем громче, чем быстрее
     v.bp.frequency.setTargetAtTime(tracks?700+500*st.s:Math.min(6000,f*4*e.tone+300),now,.05);
     v.nG.gain.setTargetAtTime((.08+.3*st.load)*(.25+e.rough)*e.tone+(tracks?1.4*st.s:0),now,.05);

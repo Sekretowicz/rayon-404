@@ -62,8 +62,8 @@ for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{}
     dcheck(Object.keys(s.variants).length>0,w+' › variants: пусто');}
   // мотор и автомат (разгон — ptDrive в js/vehicles.js, звук — js/engine.js); у вертолёта записи нет — звук как у седана, разгон свой (heli.js)
   const en=v.engine;
-  s.engine=en?{idle:en.idle_rpm,max:en.max_rpm,hp:en.power_hp,nm:en.torque_nm,gears:en.gears,shift:en.shift_s,cyl:en.cylinders,tone:en.tone,rough:en.rough,vol:en.volume}
-    :{idle:750,max:6000,hp:120,nm:170,gears:4,shift:.45,cyl:4,tone:.8,rough:.15,vol:.8};
+  s.engine=en?{idle:en.idle_rpm,max:en.max_rpm,hp:en.power_hp,nm:en.torque_nm,gears:en.gears,shift:en.shift_s,cyl:en.cylinders,tone:en.tone,rough:en.rough,vol:en.volume,growl:en.growl||0}
+    :{idle:750,max:6000,hp:120,nm:170,gears:4,shift:.45,cyl:4,tone:.8,rough:.15,vol:.8,growl:0};
   nums(s.engine,Object.keys(s.engine),w+' › engine');dcheck(s.engine.max>s.engine.idle,w+' › engine: max_rpm должно быть больше idle_rpm');
   s.engine.drive=en?en.drive:'fwd';s.engine.kw=s.engine.hp*.7355;   // л.с. → кВт для расчёта тяги
   dcheck(s.engine.drive in PT.traction,w+' › engine › drive: fwd, rwd, awd или tracks');
