@@ -15,6 +15,7 @@
 | `story.py` | сюжет (`data/story.json`): `list`, `show <id>` — шаги с русскими текстами, `points <карта>` — метки `story_point`, `check <карта>` — все ли `{point}` из сюжета расставлены на карте |
 | `validate_data.py` | проверка `data` и `locales` (то же делает игра при запуске); ещё предупреждает о локальной переменной `t` в `js/` |
 | `smoke.js` | смоук-тест в браузере без окна (Node + Playwright): загрузка, игра днём / ночью / в сумерках, ошибки консоли, не копятся ли надписи, частицы и следы; время кадра. `node tools/smoke.js [--map random] [--phone]` |
+| `mapgrow.py` | раздвинуть границу усечённой карты вдоль застройки (полоса вокруг домов за границей) и вернуть из полной карты дома, объекты, дороги, землю: `mapgrow.py butovo_center --from butovo --bbox X0 Y0 X1 Y1`, `--dry --png` — посмотреть |
 | `osm2citymap.py` | карта из OpenStreetMap → CityMap |
 | `citymap2js.py` | CityMap → `maps/*.js` для игры |
 | `validate.py` | проверка файла CityMap по схеме |
