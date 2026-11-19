@@ -119,11 +119,13 @@ function propsEditor(obj, title = 'Свойства для движка', inheri
 // ---------- левая панель ----------
 const TOOLS = [
   { id: 'select', label: 'Выбор', ic: '↖', key: 'V' },
+  { id: 'lasso', label: 'Лассо', ic: '➰', key: 'L' },
   { id: 'road', label: 'Дорога', ic: '═', key: 'R' },
   { id: 'terrain', label: 'Рельеф', ic: '≈', key: 'T' },
   { id: 'building', label: 'Здание', ic: '▣', key: 'B' },
   { id: 'object', label: 'Объект', ic: '✦', key: 'O' },
   { id: 'district', label: 'Район', ic: '⬡', key: 'D' },
+  { id: 'ruler', label: 'Линейка', ic: '📏', key: 'M' },
   { id: 'pan', label: 'Рука', ic: '✋', key: 'H' },
 ];
 
@@ -156,8 +158,15 @@ function renderToolOptions() {
     return row(label, inp);
   };
   box.append(h('h3', {}, 'Параметры инструмента'));
-  if (t === 'select') {
-    box.append(hint('Клик — выбрать, Shift — добавить, рамка — выделить несколько. Тяните узлы; двойной клик по линии — новый узел; Alt+клик по узлу — удалить его.'));
+  if (t === 'select' || t === 'lasso') {
+    box.append(s('Что считать попавшим', { inside: 'целиком внутри (дома и объекты — по центру)', touch: 'хоть частью (дороги, контуры, дома)' }, () => ui.selMode || 'inside', v => ui.selMode = v));
+    box.append(h('div', { class: 'btns' }, btn('Инвертировать', () => Sel.invert()), btn('Такие же', () => Sel.selectSimilar()),
+      btn('Внутри контура', () => Sel.selectInsideShape()), btn('К выделению', () => Sel.zoomToSelection())));
+    box.append(hint(t === 'lasso'
+      ? 'Обведите область, не отпуская кнопку, — или щёлкайте по точкам: клик у первой точки, Enter или двойной щелчок замыкают контур. Shift — добавить, Alt — вычесть, Backspace — убрать точку, Esc — отмена.'
+      : 'Клик — выбрать, Shift — добавить, рамка — выделить несколько (Alt — вычесть). Ctrl+перетаскивание — лассо. Тяните узлы; двойной клик по линии — новый узел; Alt+клик по узлу — удалить его.'));
+  } else if (t === 'ruler') {
+    box.append(hint('Щелчками отмечайте точки — показываются длины звеньев и общая длина. Esc или Рука — очистить.'));
   } else if (t === 'road') {
     box.append(s('Тип дороги', ROAD_PRESETS, () => ui.roadPreset, v => ui.roadPreset = v));
     const p = ROAD_PRESETS[ui.roadPreset];
@@ -277,7 +286,9 @@ function addType(from) {
 function updateHint() {
   if (App.calib) { $('#stHint').textContent = 'Калибровка: две точки с известным расстоянием · Esc — отмена'; return; }
   const m = {
-    select: 'Выбор: клик / рамка · Del — удалить · Ctrl+D — дублировать · стрелки — сдвиг · Q/E — поворот',
+    select: 'Выбор: клик / рамка (Alt — вычесть) · Ctrl+перетаскивание — лассо · Del — удалить · Ctrl+D/C/V — дублировать/копировать/вставить · Ctrl+I — инверсия · Z — к выделению',
+    lasso: App.lasso && App.lasso.mode === 'poly' ? 'Лассо по точкам: клик — точка · клик у первой точки / Enter / двойной щелчок — замкнуть · Backspace — назад · Esc — отмена' : 'Лассо: ведите с зажатой кнопкой или щёлкайте по точкам · Shift — добавить · Alt — вычесть',
+    ruler: App.ruler ? `Линейка: ${Sel.rulerLength().toFixed(1)} м · клик — следующая точка · Esc — очистить` : 'Линейка: клик — первая точка',
     road: App.drawing ? 'Клик — точка · Enter / двойной клик / ПКМ — завершить · Backspace — убрать точку · Esc — отмена' : 'Клик — начать дорогу',
     terrain: App.drawing ? 'Клик — точка · Enter — завершить · Backspace — убрать точку · Esc — отмена' : 'Клик — начать контур',
     district: App.drawing ? 'Клик — точка · клик по первой точке / Enter — замкнуть · Esc — отмена' : 'Клик — начать границу района',
@@ -328,8 +339,8 @@ function mapPanel(P) {
     h('div', { class: 'btns' }, btn('Загрузить файл библиотеки…', () => $('#libInput').click())),
     sub('Горячие клавиши'),
     h('div', { class: 'keys' },
-      ...[['V R T B O D H', 'инструменты'], ['Колесо / ПКМ / пробел', 'масштаб и сдвиг'], ['F', 'вписать карту'], ['G', 'привязка к сетке'],
-        ['Ctrl+Z / Ctrl+Shift+Z', 'отмена / повтор'], ['Ctrl+D', 'дублировать'], ['Ctrl+A', 'выделить всё'], ['Del', 'удалить объект / узел'],
+      ...[['V L R T B O D M H', 'инструменты (L — лассо, M — линейка)'], ['Колесо / ПКМ / пробел', 'масштаб и сдвиг'], ['F', 'вписать карту'], ['G', 'привязка к сетке'],
+        ['Ctrl+Z / Ctrl+Shift+Z', 'отмена / повтор'], ['Ctrl+D', 'дублировать'], ['Ctrl+C / X / V', 'копировать / вырезать / вставить к курсору'], ['Ctrl+A / Ctrl+I', 'выделить всё / инвертировать'], ['Shift+A', 'выделить такие же'], ['I', 'выделить всё внутри выбранного контура'], ['Z', 'приблизить к выделению'], ['Ctrl+перетаскивание', 'лассо из «Выбора»'], ['1–7', 'слои: рельеф, дороги, здания, объекты, районы, подписи, сетка'], ['Del', 'удалить объект / узел'],
         ['Q / E (+Shift)', 'поворот на 15° (1°)'], ['Стрелки (+Shift)', 'сдвиг на шаг сетки'], ['Ctrl+S', 'сохранить JSON']]
         .map(([k, v]) => h('div', {}, h('kbd', {}, k), ' ', v))),
   );
@@ -340,6 +351,7 @@ function multiPanel(P) {
   const by = {};
   items.forEach(it => by[it.kind] = (by[it.kind] || 0) + 1);
   const names = { road: 'Дорог', terrain: 'Рельефа', building: 'Зданий', object: 'Объектов', district: 'Районов', btype: 'Типов' };
+  P.append(h('div', { class: 'btns' }, btn('Инвертировать', () => Sel.invert()), btn('Такие же', () => Sel.selectSimilar()), btn('К выделению', () => Sel.zoomToSelection())));
   for (const [k, n] of Object.entries(by)) P.append(info(names[k], n));
   const bs = items.filter(it => it.kind === 'building');
   if (bs.length && bs.length === items.length) {
@@ -353,7 +365,7 @@ function multiPanel(P) {
     P.append(h('div', { class: 'btns' }, btn('⟲ 15°', () => rotateSelected(-15)), btn('⟳ 15°', () => rotateSelected(15)),
       btn('Сбросить переопределения', () => { pushUndo(); bs.forEach(b => b.obj.overrides = {}); changed(); })));
   }
-  P.append(h('div', { class: 'btns' }, btn('Дублировать', duplicateSelection), btn('Удалить', deleteSelection, 'danger')));
+  P.append(h('div', { class: 'btns' }, btn('Копировать', () => Sel.copy(false)), btn('Дублировать', duplicateSelection), btn('Удалить', deleteSelection, 'danger')));
 }
 
 function nodeSection(P, ob, kind) {

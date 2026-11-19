@@ -7,7 +7,7 @@ const App = {
   doc: null,
   ui: {
     tool: 'select', zoom: 1, tx: 0, ty: 0,
-    snapGrid: true, snapNodes: true, alignToRoad: true,
+    snapGrid: true, snapNodes: true, alignToRoad: true, selMode: 'inside',
     layers: {
       terrain: { visible: true, locked: false }, roads: { visible: true, locked: false },
       buildings: { visible: true, locked: false }, objects: { visible: true, locked: false }, districts: { visible: true, locked: false },
@@ -17,7 +17,7 @@ const App = {
     roadPreset: 'street', terrainKind: 'lake', currentType: 'bt_khrush', placeRot: 0, districtColor: DISTRICT_COLORS[0],
     objAsset: 'street_lamp', objCurb: 0.6, objStep: 30, objSides: 'both',
   },
-  sel: [], activeNode: null, drawing: null, drag: null, preview: null, ghost: null, snapHint: null, marquee: null,
+  sel: [], activeNode: null, drawing: null, drag: null, preview: null, ghost: null, snapHint: null, marquee: null, lasso: null, ruler: null, cursor: null,
   calib: null, undo: [], redo: [], spaceDown: false,
   find(id) {
     const d = this.doc;
@@ -223,6 +223,7 @@ function requestRender() {
     }
     gOverlay.innerHTML = R.overlay(App);
     $('#stZoom').textContent = Math.round(ui.zoom * 100) + '%';
+    $('#stSel').textContent = Sel.info();
   });
 }
 
@@ -426,6 +427,8 @@ svg.addEventListener('pointerdown', e => {
   else if (tool === 'road' || tool === 'terrain' || tool === 'district') drawDown(e, w);
   else if (tool === 'building') placeBuilding(e, w);
   else if (tool === 'object') placeObject(e, w);
+  else if (tool === 'lasso') Sel.lassoStart(e, w, false);
+  else if (tool === 'ruler') Sel.rulerClick(w);
 });
 
 function cloneGeom(o) { return o.points ? { points: o.points.map(p => ({ ...p })) } : { x: o.x, y: o.y }; }
@@ -459,7 +462,8 @@ function selectDown(e, w) {
     selectionChanged();
     return;
   }
-  if (!e.shiftKey && App.sel.length) { App.sel = []; App.activeNode = null; selectionChanged(); }
+  if (e.ctrlKey || e.metaKey) { Sel.lassoStart(e, w, true); return; }   // Ctrl+перетаскивание по пустому — лассо
+  if (!e.shiftKey && !e.altKey && App.sel.length) { App.sel = []; App.activeNode = null; selectionChanged(); }
   App.drag = { type: 'marquee', add: e.shiftKey };
   App.marquee = { a: w, b: w };
 }
@@ -521,6 +525,9 @@ svg.addEventListener('pointermove', e => {
   const w = toWorld(e);
   $('#stCoords').textContent = `x ${w.x.toFixed(1)}  y ${w.y.toFixed(1)} м`;
   const d = App.drag, tool = App.ui.tool;
+  App.cursor = w;
+  if (d && d.type === 'lasso') { Sel.lassoMove(e, w); requestRender(); return; }
+  if (App.lasso || App.ruler) requestRender();
   if (App.calib && !d) { App.calib.cursor = w; requestRender(); return; }
   if (d) {
     const moved = Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 3;
@@ -583,21 +590,14 @@ svg.addEventListener('pointerup', e => {
   svg.classList.remove('panning');
   if (!d) return;
   if (d.type === 'pan') { saveLocal(); return; }
+  if (d.type === 'lasso') { Sel.lassoUp(d); requestRender(); return; }
   if (d.type === 'marquee') {
     const { a, b } = App.marquee;
     App.marquee = null;
     const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y);
     if (x1 - x0 > 1 / App.ui.zoom && y1 - y0 > 1 / App.ui.zoom) {
-      const inside = p => p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1;
-      const found = [];
-      const L = App.ui.layers, ok = k => L[k].visible && !L[k].locked;
-      if (ok('roads')) App.doc.roads.forEach(o => o.points.every(inside) && found.push(o.id));
-      if (ok('terrain')) App.doc.terrain.forEach(o => o.points.every(inside) && found.push(o.id));
-      if (ok('buildings')) App.doc.buildings.forEach(o => inside(o) && found.push(o.id));
-      if (ok('objects')) App.doc.objects.forEach(o => inside(o) && found.push(o.id));
-      if (ok('districts')) App.doc.districts.forEach(o => o.points.every(inside) && found.push(o.id));
-      App.sel = d.add ? [...new Set(App.sel.concat(found))] : found;
-      selectionChanged();
+      const n = Sel.marqueeApply(a, b, e, d.add);
+      if (n) toast(`Выделено: ${n}`);
     }
     requestRender();
     return;
@@ -608,6 +608,7 @@ svg.addEventListener('pointerup', e => {
 svg.addEventListener('pointerleave', () => { App.ghost = null; App.snapHint = null; requestRender(); });
 
 svg.addEventListener('dblclick', e => {
+  if (App.lasso) { Sel.lassoFinish(); return; }
   if (App.drawing) { finishDrawing(); return; }
   if (App.ui.tool !== 'select') return;
   const t = e.target.closest('[data-id]');
@@ -698,6 +699,7 @@ function rotateSelected(da) {
 
 function setTool(t) {
   if (App.drawing) finishDrawing();
+  Sel.lassoCancel(); if (t !== 'ruler') Sel.rulerClear();
   App.ui.tool = t; App.ghost = null; App.preview = null; App.snapHint = null;
   svg.dataset.tool = t;
   renderTools(); renderToolOptions(); updateHint(); requestRender();
@@ -713,6 +715,10 @@ window.addEventListener('keydown', e => {
   if (ctrl && c === 'KeyY') { e.preventDefault(); redo(); return; }
   if (ctrl && c === 'KeyS') { e.preventDefault(); cmdSave(); return; }
   if (ctrl && c === 'KeyD') { e.preventDefault(); duplicateSelection(); return; }
+  if (ctrl && c === 'KeyI') { e.preventDefault(); Sel.invert(); return; }
+  if (ctrl && c === 'KeyC') { e.preventDefault(); Sel.copy(false); return; }
+  if (ctrl && c === 'KeyX') { e.preventDefault(); Sel.copy(true); return; }
+  if (ctrl && c === 'KeyV') { e.preventDefault(); Sel.paste(); return; }
   if (ctrl && c === 'KeyA') {
     e.preventDefault();
     const L = App.ui.layers, ok = k => L[k].visible && !L[k].locked;
@@ -721,6 +727,7 @@ window.addEventListener('keydown', e => {
   }
   if (c === 'Space') { if (!App.spaceDown) { App.spaceDown = true; svg.classList.add('grab'); } e.preventDefault(); return; }
   if (ctrl || e.altKey) return;
+  if (Sel.toggleLayerKey(c)) return;
   const g = (App.doc.meta.gridSize || 5) * (e.shiftKey ? 10 : 1);
   switch (c) {
     case 'KeyV': setTool('select'); break;
@@ -730,18 +737,25 @@ window.addEventListener('keydown', e => {
     case 'KeyO': setTool('object'); break;
     case 'KeyD': setTool('district'); break;
     case 'KeyH': setTool('pan'); break;
+    case 'KeyL': setTool('lasso'); break;
+    case 'KeyM': setTool('ruler'); break;
+    case 'KeyZ': Sel.zoomToSelection(); break;
+    case 'KeyI': Sel.selectInsideShape(); break;
     case 'KeyF': fit(); break;
+    case 'KeyA': if (e.shiftKey) Sel.selectSimilar(); break;
     case 'KeyG': App.ui.snapGrid = !App.ui.snapGrid; $('#snapGrid').checked = App.ui.snapGrid; toast('Привязка к сетке: ' + (App.ui.snapGrid ? 'вкл' : 'выкл')); break;
     case 'KeyQ': rotateSelected(e.shiftKey ? -1 : -15); break;
     case 'KeyE': rotateSelected(e.shiftKey ? 1 : 15); break;
-    case 'Enter': case 'NumpadEnter': finishDrawing(); break;
+    case 'Enter': case 'NumpadEnter': if (App.lasso) Sel.lassoFinish(); else finishDrawing(); break;
     case 'Escape':
+      if (Sel.lassoCancel() || Sel.rulerClear()) break;
       if (App.calib) { stopCalib(); toast('Калибровка отменена'); }
       else if (App.drawing) { App.drawing = null; App.preview = null; updateHint(); }
       else { App.sel = []; App.activeNode = null; selectionChanged(); }
       requestRender(); break;
     case 'Backspace': case 'Delete':
       e.preventDefault();
+      if (Sel.lassoBack()) break;
       if (App.drawing) {
         App.drawing.points.pop(); App.drawing.snaps.pop();
         if (!App.drawing.points.length) App.drawing = null;

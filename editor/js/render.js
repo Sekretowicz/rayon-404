@@ -350,6 +350,25 @@ const R = (() => {
       const h = A.snapHint;
       o.push(`<circle cx="${f(h.x)}" cy="${f(h.y)}" r="${f(9 / z)}" fill="none" stroke="#ff9a1f" stroke-width="${f(2.5 / z)}" class="nohit"/>`);
     }
+    if (A.lasso) {
+      const lz = A.lasso, pts = lz.pts.concat(lz.mode === 'poly' && A.cursor ? [A.cursor] : []);
+      const col = lz.op === 'sub' ? '#e5484d' : lz.op === 'add' ? '#2fa84f' : blue;
+      o.push(`<path d="${pathD(pts, true)}" fill="${col}" fill-opacity=".10" stroke="none" class="nohit"/>`);
+      o.push(`<path d="${pathD(pts)}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-dasharray="${f(6 / z)} ${f(4 / z)}" class="nohit"/>`);
+      if (lz.mode === 'poly') lz.pts.forEach((p, i) => o.push(`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f((i === 0 ? 6 : 3.5) / z)}" fill="#fff" stroke="${col}" stroke-width="${sw}" class="nohit"/>`));
+    }
+    if (A.ruler && A.ruler.pts.length) {
+      const orange = '#ff7a1a', rp = A.ruler.pts.concat(A.cursor && A.ui.tool === 'ruler' ? [A.cursor] : []);
+      o.push(`<path d="${pathD(rp)}" fill="none" stroke="${orange}" stroke-width="${f(2 / z)}" class="nohit"/>`);
+      let total = 0;
+      rp.forEach((p, i) => {
+        o.push(`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(4 / z)}" fill="#fff" stroke="${orange}" stroke-width="${f(2 / z)}" class="nohit"/>`);
+        if (i) {
+          const q = rp[i - 1], d = Math.hypot(p.x - q.x, p.y - q.y); total += d;
+          o.push(`<text x="${f((p.x + q.x) / 2)}" y="${f((p.y + q.y) / 2 - 10 / z)}" font-size="${f(12 / z)}" fill="${orange}" class="nohit calib">${d.toFixed(1)} м${rp.length > 2 && i === rp.length - 1 ? ` · всего ${total.toFixed(1)} м` : ''}</text>`);
+        }
+      });
+    }
     if (A.marquee) {
       const { a, b } = A.marquee;
       o.push(`<rect x="${f(Math.min(a.x, b.x))}" y="${f(Math.min(a.y, b.y))}" width="${f(Math.abs(a.x - b.x))}" height="${f(Math.abs(a.y - b.y))}" fill="${blue}" fill-opacity=".08" stroke="${blue}" stroke-width="${f(1 / z)}" class="nohit"/>`);
