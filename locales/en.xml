@@ -334,13 +334,16 @@
     <s id="metro_depot_touch">ENTER button — board the train (it's going to the depot, by the way)</s>
     <s id="burg_keys">Press Tab at night to start burglary</s>
     <s id="burg_touch">Tap BURGLAR at night to start</s>
-    <s id="burg_go">Drive to the marked store, get out and walk up to the door</s>
+    <s id="burg_go">Stores are highlighted — pick one, park the van well away from the door and walk up</s>
     <s id="burg_wanted">Lose the cops, then go back to the store door</s>
     <s id="burg_mg_keys">Press SPACE in the green zone</s>
     <s id="burg_mg_touch">Tap in the green zone</s>
-    <s id="burg_carry">Grab the crates at the door and carry them to the van's rear</s>
-    <s id="burg_load">Carry the crate to the back of the van</s>
+    <s id="burg_carry">F — pick up a crate at the door, carry it to the van's rear</s>
+    <s id="burg_load">Carry the crate to the van's rear (F to drop)</s>
     <s id="burg_sell">Drive into the warehouse bay and stop to sell the goods</s>
+    <s id="burg_take">F — pick up the crate</s>
+    <s id="burg_drop">The van is full — drop the crate (F) and head to the warehouse</s>
+    <s id="burg_full">The van is full — drive to the warehouse and park in the bay</s>
   </hints>
 
   <hud>
@@ -633,12 +636,11 @@
     <s id="depot_sign">WAREHOUSE</s>
     <s id="depot_pin">Burglar warehouse</s>
     <s id="depot_marker">WAREHOUSE</s>
-    <s id="store_marker">JOB</s>
     <s id="store_pin">Store</s>
     <s id="crate_pin">Crate</s>
     <s id="van_pin">Van</s>
     <s id="hud">BURGLAR</s>
-    <s id="status">crates: {c} · stores: {s}</s>
+    <s id="status">crates: {c}/{m} · stores: {s}</s>
     <s id="sell_in">to warehouse: {n}</s>
     <s id="clear_wanted">lose the cops</s>
     <s id="return">back to the van: {n}</s>
@@ -652,14 +654,14 @@
     <s id="alarm_title">HACKING THE ALARM</s>
     <s id="mg_keys">SPACE or click — when the marker is in the green</s>
     <s id="mg_touch">Tap — when the marker is in the green</s>
-    <s id="alarm_ok">Alarm off! Crates at the door: {n}</s>
+    <s id="alarm_ok">Alarm off! Crates in the store: {n}</s>
     <s id="alarm_fail">The alarm went off! The cops are coming</s>
     <s id="alarm_retry">Wanted level cleared. Go back to the door and try again</s>
-    <s id="crate_taken">Got a crate. Carry it to the van (no running or shooting)</s>
+    <s id="crate_taken">Got a crate (F to drop). Carry it to the van, no running or shooting</s>
     <s id="no_car">You can't get into a car holding a crate</s>
     <s id="loaded">In the van: {n} · still at the door: {left}</s>
-    <s id="seen">The cops saw you with a crate!</s>
-    <s id="store_done">Store cleaned out. In the van: {c}. Next one is marked</s>
+    <s id="seen">The cop waited, but you kept the crate!</s>
+    <s id="store_done">Store cleaned out. In the van: {c}. Pick any next one — they're highlighted</s>
     <s id="store_done_morning">Store cleaned out. It's morning — take the goods to the warehouse!</s>
     <s id="no_more">No stores left. Take the goods to the warehouse</s>
     <s id="morning">Morning! Reach any warehouse within {n}s or the goods get confiscated</s>
@@ -669,5 +671,13 @@
     <s id="sold_end">Warehouse took {c} crates: +${n}. Shift over</s>
     <s id="hint_keys">At night, press Tab in any van to start burglary. Warehouses (purple marks) buy the goods</s>
     <s id="hint_touch">At night, tap BURGLAR in a van to start. Warehouses (purple marks) buy the goods</s>
+    <s id="van_full">Van is full — take the goods to the warehouse</s>
+    <s id="van_close">A van by the door draws attention — park it farther away</s>
+    <s id="store_done_full">Store cleaned out. The van is full — to the warehouse!</s>
+    <s id="crate_dropped">Crate dropped</s>
+    <s id="cop_notice">A cop noticed the crate: "What are you doing here?" Drop it (F) before it's too late</s>
+    <s id="cop_again">The cop is staring right at you!</s>
+    <s id="cop_ok">The cop is lingering nearby — lie low</s>
+    <s id="in_hands">crate in hands</s>
   </burglar>
 </locale>

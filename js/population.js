@@ -19,7 +19,7 @@ function stationCars(force){
 }
 function population(){
   const far=(o,d)=>Math.hypot(o.x-player.x,o.y-player.y)>d;
-  cars=cars.filter(c=>c===player.car||(c.ffBurn&&!c.dead)||c.burgVan||(c.crew>0&&c.bandit)||c.rb||c.scene||(c.story&&!c.dead)||(c.goal&&!far(c,FIRE.maxD+1900))||(!c.gone&&!far(c,c.dead?1300:1900)));   // пожарная на вызове не исчезает по дороге
+  cars=cars.filter(c=>c===player.car||(c.ffBurn&&!c.dead)||c.burgVan||(c.crew>0&&c.bandit)||c.rb||c.scene||(c.story&&!c.dead)||(c.goal&&!far(c,FIRE.maxD+1900))||(!c.gone&&!far(c,c.dead?1300:1900))&&!(c.park&&!c.driver&&far(c,parkDespawnR())));   // пожарная на вызове не исчезает по дороге
   peds=peds.filter(p=>p.fare||(p.patient&&!p.dead)||(p.ffVictim&&!p.dead)||(p.rb&&!p.dead)||(p.scene&&!p.dead)||(p.story&&!p.dead)||(p.bandit&&!p.dead)||(!far(p,1500)&&!(p.dead&&p.dt>40)));
   cash=cash.filter(m=>!far(m,1600));
   items=items.filter(it=>it.home||!far(it,1800));
@@ -33,6 +33,7 @@ function population(){
   const civ=cars.filter(c=>c.driver==='ai'&&!c.police&&!c.bandit&&!c.gang).length;
   for(const f of Object.keys(FAC))if(cars.filter(c=>c.gang&&c.crew>0&&(c.fac||'skull')===f).length<(CM?2:1)&&R()<FAC[f].spawnChance)spawnGangCar(f);   // банды иногда выезжают в город
   stationCars(false);
+  parkedCars(false);                                 // припаркованные машины карты (parked.js)
   hospitalCars(false);                               // скорые у больниц (missions/paramedic.js)
   baseLife();                                        // солдаты и джипы у военной части (army.js)
   for(let i=civ;i<POP.cars;i++)spawnCar(720,1400,false);
@@ -64,6 +65,6 @@ function resetWorld(){
   for(let i=0;i<POP.cars;i++)spawnCar(150,1300,false);
   for(let i=0;i<POP.peds;i++)spawnPed(60,1100);
   for(let i=0;i<BEAT.count;i++)spawnBeatCop(150,1100);
-  stationCars(true);hospitalCars(true);             // машины у участка и скорые у больниц на месте
+  parkedReset();stationCars(true);hospitalCars(true);   // машины у участка и скорые у больниц на месте, парковки заново
   population();
 }

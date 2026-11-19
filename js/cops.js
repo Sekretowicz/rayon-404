@@ -59,6 +59,7 @@ function copStep(p,tx,ty,sp,k){sp*=FOOT;
 function updCop(p,k){
   p.flash=Math.max(0,p.flash-dt);p.cd-=dt;p.up=p.z>0||onFootBridge(p.x,p.y);
   if(p.soldier&&soldierCalm(p)){soldierIdle(p,k);return;}   // солдат военной части не в бою — стоит у своих (army.js)
+  if(burgCopHold(p,k))return;                       // коп заинтересовался ящиком в руках игрока: подходит и стоит рядом (missions/burglar.js)
   const c=p.car;p.out=(p.out||0)+dt;
   const calm=stars()<1||state!=='play',hasCar=c&&!c.dead&&!c.driver&&cars.includes(c);
   // стреляющие бандиты рядом: без розыска — сразу по ним; в розыске — если бандит заметно ближе игрока
@@ -113,9 +114,10 @@ function copFight(p,q,k){
   }else{p.aim=false;copStep(p,q.x,q.y,COP.speed,k);}
 }
 // видит ли силовик точку (law.json › witness): пеший боец или патрульная машина рядом, без стен между
-function copWitness(x,y){
-  return peds.some(p=>p.cop&&!p.dead&&Math.hypot(p.x-x,p.y-y)<WIT.d&&rayClear(p.x,p.y,x,y))||
-    cars.some(c=>c.police&&!c.dead&&(c.driver==='ai'||c.copsOut)&&Math.hypot(c.x-x,c.y-y)<WIT.d&&rayClear(c.x,c.y,x,y));}
+function copWitnessWho(x,y,d=WIT.d){                  // кто именно видит (не дальше d): силовик-пешеход или патрульная машина (null — никто)
+  return peds.find(p=>p.cop&&!p.dead&&Math.hypot(p.x-x,p.y-y)<d&&rayClear(p.x,p.y,x,y))||
+    cars.find(c=>c.police&&!c.dead&&(c.driver==='ai'||c.copsOut)&&Math.hypot(c.x-x,c.y-y)<d&&rayClear(c.x,c.y,x,y))||null;}
+function copWitness(x,y){return !!copWitnessWho(x,y);}
 // игрок сбил прохожего насмерть (law.json › roadkill): звезда — при копе рядом или если давит часто
 function roadKill(p){roadKills++;
   if(copWitness(p.x,p.y))addWanted(RK.witness);

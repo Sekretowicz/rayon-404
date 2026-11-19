@@ -56,6 +56,7 @@ const GAME_FILES=[
   'render/world.js',
   'render/light.js',
   'objects.js',
+  'parked.js',
   'trees.js',
   'repaint.js',
   'render/hud.js',

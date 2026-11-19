@@ -4,7 +4,8 @@
 // ---------- ИГРОК: СЕСТЬ / ВЫЙТИ ----------
 function toggleCar(){
   if(state!=='play'||storyLocked())return;
-  if(player.crate){toast(t('burglar.no_car'),'#ffb27a',1.4);return;}   // с ящиком в машину не сесть (missions/burglar.js)
+  if(burgF())return;                                 // ящик: на F подобрать у входа магазина или бросить (missions/burglar.js)
+  if(player.crate){toast(t('burglar.no_car'),'#ffb27a',1.4);return;}   // с ящиком в машину не сесть
   if(metroUse())return;                              // у станции метро, на платформе или в поезде — F для метро (metro.js)
   if(JACK||player.lie)return;                       // уже садимся или лежим, выкинутые из машины
   if(!player.car&&player.z>0)return;                // наверху (настил, переход — world/levels.js) машин нет

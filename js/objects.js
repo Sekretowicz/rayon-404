@@ -29,10 +29,10 @@ function objVisR(def){let r=0;const m=DATA_PXM;
     else if(S.kind==='rect')r=Math.max(r,Math.hypot(Math.abs(v[0])+v[2]/2,Math.abs(v[1])+v[3]/2));
     else for(let i=0;i+1<(S.kind==='pole'?2:v.length);i+=2)r=Math.max(r,Math.hypot(v[i],v[i+1]));}
   return r*m+8;}
-// метки только для редактора (assets с editor_only, например story_point): не рисуются и не твёрдые, игра берёт их по props — сюжет, js/story.js
+// метки только для редактора (assets с editor_only, например story_point): не рисуются и не твёрдые, игра берёт их по props — сюжет (js/story.js), припаркованные машины (js/parked.js); a — поворот метки по часовой, рад
 const MAPMARKS=[];
 function addMapObject(src){
-  const raw=DATA.objects.objects[src.asset];if(raw&&raw.editor_only){MAPMARKS.push({id:src.id,asset:src.asset,x:src.x*PXM,y:src.y*PXM,props:src.props||{}});return null;}
+  const raw=DATA.objects.objects[src.asset];if(raw&&raw.editor_only){MAPMARKS.push({id:src.id,asset:src.asset,x:src.x*PXM,y:src.y*PXM,a:(src.rot||0)*PI/180,props:src.props||{}});return null;}
   const def=objDef(src.asset,src.props);if(!def){console.warn('Объект '+src.id+': нет ассета «'+src.asset+'» в data/objects.json');return null;}
   const a=(src.rot||0)*PI/180,o={id:src.id,asset:src.asset,def,x:src.x*PXM,y:src.y*PXM,a,ca:Math.cos(a),sa:Math.sin(a),
     hp:def.brk?def.brk.hp:0,broken:false,brokenT:0,fallA:a,seed:(MAPOBJ.length*0.6180339887)%1,vis:objVisR(def)};

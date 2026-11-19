@@ -120,6 +120,7 @@ function drawBigMap(){
   for(const S of DEPOTS)bmPin(S.apron[0],S.apron[1],'#b36bff',t('burglar.depot_pin'));
   for(const g of paraTargets())if(!g.hosp)bmPin(g.x,g.y,g.col,g.pin);
   for(const g of burgTargets())if(!g.depot)bmPin(g.x,g.y,g.col,g.pin);
+  if(burg&&!burg.morning&&!burg.noMore&&!burgFull())for(const b of burgShopsLeft())bmPin(b.cx,b.cy,'#ffb43a',t('burglar.store_pin'));   // подсвечены все магазины, цели нет
   {const f=ffTargets().find(g=>g.car);if(f)bmPin(f.x,f.y,f.col,f.pin);}
   if(waypoint)bmPin(waypoint.x,waypoint.y,'#c45cff',t('map.waypoint'));
   for(const rb of roadblocks)if(!rb.done){ctx.fillStyle=(time*4|0)%2?'#ff3a3a':'#ffd23a';ctx.fillRect(ox+rb.x*z-5,oy+rb.y*z-5,10,10);}

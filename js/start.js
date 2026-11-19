@@ -45,6 +45,7 @@ function teleportTo(x,y){
   for(let i=0;i<30;i++)spawnPed(60,1100);
   population();
   if(Math.hypot(COPS.x-player.x,COPS.y-player.y)<900)stationCars(true);
+  parkedCars(true);
 }
 // машина у тротуара в точке spot (как машины у больницы в main.js); ds — сдвиг вдоль улицы
 function parkAt(type,spot,ds=0){

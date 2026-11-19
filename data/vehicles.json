@@ -11,6 +11,12 @@
               ["#c8102e", "#e8dcc0"], ["#f2f0e6", "#7a3b24"], ["#14213d", "#d7c49a"], ["#1a1a1d", "#b8202e"], ["#7fb8d9", "#f1ede2"], ["#b9bec5", "#6a1424"]],
     "restomod": [["#7fc8b0", "#f1ead8"], ["#c8102e", "#f1ead8"], ["#7fb8d9", "#f2f0e6"], ["#e8b923", "#1a1a1d"], ["#1f5c3d", "#e8dcc0"], ["#f1ead8", "#7a1f2b"], ["#1a1a1d", "#c9ccd2"], ["#e67e22", "#f1ead8"], ["#5a3d8a", "#f1ead8"], ["#d98aa6", "#f2f0e6"]]
   },
+  "groups": {
+    "traffic": { "name": "Обычный трафик", "cars": { "sedan": 5, "wagon": 3, "coupe": 3 } },
+    "rich":    { "name": "Богатые", "cars": { "sport": 3, "restomod": 3, "lux": 2 } },
+    "service": { "name": "Служебная техника", "cars": { "van": 4, "post": 2, "utility": 2, "cash": 1, "ambulance": 1 } },
+    "offroad": { "name": "Внедорожники", "cars": { "offroad": 1 } }
+  },
   "instant_explode_overkill": 0.5,
   "engine_sound": { "voices": 4, "range_m": 70, "volume": 0.18, "traffic_volume": 0.45,
     "reverse_beep": { "hz": 1150, "on_s": 0.45, "off_s": 0.45, "volume": 0.5, "voices": 3, "range_m": 60 } },

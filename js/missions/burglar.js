@@ -3,13 +3,15 @@
 'use strict';
 // ---------- ГРАБИТЕЛЬ ----------
 // Склады (два на Бутове: Чечёрский проезд, 25 и Академика Семёнова, 19) — гаражи с заездом, DEPOTS в world/buildings.js (props.service=burglar). Фургон — любой из jobs.json › burglar › vehicles, на складе он не стоит.
-// Ночью (data/jobs.json › burglar › night_hours) в фургоне нажал Tab (или кнопку ГРАБИТЕЛЬ) — смена началась; склад нужен, чтобы продать товар. Цель — продуктовый магазин
-// (props.shop у дома карты): подошёл пешком к двери — мини-игра «взлом сигнализации» (кликер: жми в зелёной зоне шкалы). Провал —
-// розыск, пока не снят, взлом не начать. Взломал — у входа ящики: берёшь по одному (скорость ниже, без стрельбы, ударов и посадки в
-// машину) и несёшь к задним дверям фургона. Силовик увидел тебя с ящиком — розыск. Вынес всё — следующий магазин.
+// Ночью (data/jobs.json › burglar › night_hours) в фургоне нажал Tab (или кнопку ГРАБИТЕЛЬ) — смена началась; склад нужен, чтобы продать товар. Конкретного магазина
+// на карте нет: во время смены все продуктовые магазины (props.shop у дома карты) подсвечены, выбираешь любой. Фургон надо оставить подальше от входа (van_min_distance_m),
+// чтобы не привлекать внимания. Подошёл пешком к двери — мини-игра «взлом сигнализации» (кликер: жми в зелёной зоне шкалы). Провал — розыск, пока не снят, взлом не начать.
+// Взломал — в магазине от 2 до 5 ящиков (crates_per_store), они у входа: берёшь по одному на F (скорость ниже, без стрельбы, ударов и посадки в машину), несёшь
+// к задним дверям фургона, F ещё раз — бросить ящик. В фургон влезает van_capacity ящиков: полный — едь на склад, остаток заберёшь после продажи.
+// Силовик увидел тебя с ящиком — сперва подходит и интересуется (cop_warn_s секунд бросить ящик), не бросил — розыск; бросил — стоит рядом cop_linger_s секунд и уходит.
 // Наступило утро (morning_hour) — на склад осталось sell_time_s секунд: заехал и встал — товар продан (цена за ящик + надбавка за магазин),
 // не успел — конфискован. Заехать на склад с товаром можно и ночью: продашь и поедешь дальше. Числа — data/jobs.json › burglar.
-let burg=null,burgCrates=[];                          // burgCrates — ящики на земле у входа: {x, y, a}
+let burg=null,burgCrates=[];                          // burgCrates — ящики на земле (у входа магазина и брошенные): {x, y, a}
 const isBurgVan=c=>!!(c&&BURG.vehicles.includes(c.type)&&!c.dead&&c.burnT<0);   // обычный фургон (jobs.json › burglar › vehicles)
 const burgBusy=()=>!!(burg&&burg.mg);                 // идёт взлом: игрок стоит и жмёт
 const burgMorning=()=>(CLOCK.h-BURG.morning+24)%24<12;   // с morning_hour и ещё 12 часов — «утро/день»
@@ -25,19 +27,17 @@ function burgEntrance(b){
   for(let i=0;i<5&&solidCircle(x,y,7);i++){o+=10;x=b.cx+dx*(r+o);y=b.cy+dy*(r+o);}
   return b.ent={x,y,a:Math.atan2(dy,dx),px:-dy,py:dx};
 }
-// следующий магазин: случайный из target_pool ближайших необчищенных (в пределах target_distance_m, иначе — просто ближайших)
-function burgNext(){
-  const from=player.car||player,all=burgShops().filter(b=>!burg.done.has(b.id||b)),
-    D=b=>Math.hypot(b.cx-from.x,b.cy-from.y);
-  let list=all.filter(b=>D(b)>=BURG.dist[0]&&D(b)<=BURG.dist[1]);if(!list.length)list=all;
-  list.sort((a,b)=>D(a)-D(b));list=list.slice(0,BURG.pool);
-  if(!list.length)return false;
-  const b=pickOne(list);burg.store=b;burg.ent=burgEntrance(b);burg.stage='go';burg.failed=false;
-  return true;
-}
+const burgVanClose=()=>!!(burg&&burg.ent&&Math.hypot(burg.car.x-burg.ent.x,burg.car.y-burg.ent.y)<BURG.vanMin);   // фургон у входа взламываемого магазина: ни грузить, ни брать нельзя
+const burgFull=()=>!!burg&&burg.loaded>=BURG.cap;      // фургон полон — на склад
+const burgShopsLeft=()=>burgShops().filter(b=>!burg.done.has(b.id||b));
+// магазин, у двери которого стоит игрок (вход — в пределах alarm_radius_m), ещё не обчищенный
+function burgShopAt(x,y){
+  for(const b of burgShopsLeft()){if(Math.hypot(b.cx-x,b.cy-y)>b.rad*1.6+BURG.alarmR+60)continue;
+    const e=burgEntrance(b);if(Math.hypot(x-e.x,y-e.y)<BURG.alarmR)return b;}
+  return null;}
 function burgStart(c){
-  burg={car:c,stage:'go',store:null,ent:null,loaded:0,stores:0,unsold:0,done:new Set(),back:BURG.back,mg:null,morning:false,noMore:false,sellT:0,failed:false};
-  if(!burgNext()){burg=null;toast(t('burglar.no_shops'),'#ccc',2.4);return;}
+  if(!burgShops().length){toast(t('burglar.no_shops'),'#ccc',2.4);return;}
+  burg={car:c,stage:'go',store:null,ent:null,loaded:0,stores:0,unsold:0,done:new Set(),back:BURG.back,mg:null,morning:false,noMore:false,sellT:0,failed:false,sus:null,vanWarn:0,fullWarn:0};
   c.burgVan=c.burgSeen=true;                         // фургон смены не пропадает вдали (population.js)
   toast(t('burglar.started'),'#c9a0ff',3);
 }
@@ -72,7 +72,7 @@ function burgClick(){                                // пробел / клик 
 }
 function burgAlarmOff(){
   burg.mg=null;burg.stage='carry';
-  const e=burg.ent,n=BURG.crates[0]+(R()*(BURG.crates[1]-BURG.crates[0]+1)|0);
+  const e=burg.ent,n=BURG.crates[0]+(R()*(BURG.crates[1]-BURG.crates[0]+1)|0);   // сколько ящиков в этом магазине — случайно
   burgCrates.length=0;
   for(let i=0;i<n;i++){const s=(i-(n-1)/2)*11;burgCrates.push({x:e.x+e.px*s,y:e.y+e.py*s,a:e.a+(R()-.5)*.3});}
   toast(t('burglar.alarm_ok',{n}),'#6dff8a',3);
@@ -116,34 +116,73 @@ function updBurg(){
   if(away&&!player.crate){burg.back-=dt;if(burg.back<=0){burgFail(t('burglar.abandoned'));return;}}else burg.back=BURG.back;
   if(burg.failed&&stars()===0){burg.failed=false;toast(t('burglar.alarm_retry'),'#9fe39f',3);}
   const foot=!c&&!JACK&&!player.lie&&!player.up;
-  // взлом: подошёл к двери пешком, без розыска
+  // взлом: подошёл пешком к двери любого подсвеченного магазина, без розыска, фургон не у входа и не полон
   if(burg.stage==='go'&&!burg.morning&&!burg.noMore){
     if(burg.mg){const g=burg.mg;g.t+=dt;g.flash=Math.max(0,g.flash-dt);g.pos+=g.dir*BURG.speed*dt;
       if(g.pos>1){g.pos=1;g.dir=-1;}else if(g.pos<0){g.pos=0;g.dir=1;}
       if(g.t>=BURG.alarmT)burgAlarmFail();}
-    else if(foot&&!player.crate&&Math.hypot(player.x-burg.ent.x,player.y-burg.ent.y)<BURG.alarmR&&stars()===0)burgStartMg();
+    else if(foot&&!player.crate&&stars()===0){const b=burgShopAt(player.x,player.y);
+      if(b){const e=burgEntrance(b);burg.vanWarn-=dt;burg.fullWarn-=dt;
+        if(burgFull()){if(burg.fullWarn<=0){burg.fullWarn=4;toast(t('burglar.van_full'),'#ffb27a',2.6);}}
+        else if(Math.hypot(A.x-e.x,A.y-e.y)<BURG.vanMin){if(burg.vanWarn<=0){burg.vanWarn=4;toast(t('burglar.van_close'),'#ffb27a',2.8);}}
+        else{burg.store=b;burg.ent=e;burgStartMg();}}}
   }
+  burgCopWatch();
   if(!foot)return;
-  // ящики: берём у входа, несём к задним дверям фургона
-  if(!player.crate)for(let i=0;i<burgCrates.length;i++){const q=burgCrates[i];
-    if(Math.hypot(player.x-q.x,player.y-q.y)<BURG.pickR){burgCrates.splice(i,1);player.crate=true;toast(t('burglar.crate_taken'),'#ffd23a',1.8);break;}}
+  // ящики: берутся на F (burgF), несём к задним дверям фургона; влезает van_capacity штук
   if(player.crate){
     const ca=Math.cos(A.a),sa=Math.sin(A.a),rx=A.x-ca*(A.spec.w/2+5),ry=A.y-sa*(A.spec.w/2+5);
     if(Math.hypot(player.x-rx,player.y-ry)<BURG.loadR+A.spec.h*.3){
-      player.crate=false;burg.loaded++;addFloat(rx,ry-14,'+1','#ffd23a');puff(rx,ry,'#b98a4e',5,2,.4,3);
-      if(burgCrates.length)toast(t('burglar.loaded',{n:burg.loaded,left:burgCrates.length}),'#ffd23a',1.6);}
-    else if(stars()<BURG.seenStars&&copWitness(player.x,player.y)){wantedAtLeast(BURG.seenStars);toast(t('burglar.seen'),'#ff6b6b',2.6);}
+      if(burgVanClose()){burg.vanWarn-=dt;if(burg.vanWarn<=0){burg.vanWarn=4;toast(t('burglar.van_close'),'#ffb27a',2.8);}}
+      else if(burgFull()){burg.fullWarn-=dt;if(burg.fullWarn<=0){burg.fullWarn=4;toast(t('burglar.van_full'),'#ffb27a',2.6);}}
+      else{player.crate=false;burg.loaded++;addFloat(rx,ry-14,'+1','#ffd23a');puff(rx,ry,'#b98a4e',5,2,.4,3);
+        if(burgCrates.length)toast(t('burglar.loaded',{n:burg.loaded,left:burgCrates.length}),'#ffd23a',1.6);}}
   }
   // магазин вынесен подчистую
   if(burg.stage==='carry'&&!burgCrates.length&&!player.crate){
     burg.done.add(burg.store.id||burg.store);burg.stores++;burg.unsold++;burg.store=null;burg.ent=null;burg.stage='go';
-    if(!burg.morning&&burgNext())toast(t('burglar.store_done',{c:burg.loaded}),'#6dff8a',3);
+    if(!burg.morning&&burgShopsLeft().length)toast(t(burgFull()?'burglar.store_done_full':'burglar.store_done',{c:burg.loaded}),'#6dff8a',3);
     else{burg.noMore=!burg.morning;toast(t(burg.morning?'burglar.store_done_morning':'burglar.no_more'),'#6dff8a',3.2);}
   }
 }
+// ---------- ящик на F: поднять / бросить ----------
+const burgCrateNear=()=>{let bi=-1,bd=BURG.pickR*1.4;
+  for(let i=0;i<burgCrates.length;i++){const d=Math.hypot(player.x-burgCrates[i].x,player.y-burgCrates[i].y);if(d<bd){bd=d;bi=i;}}return bi;};
+function burgF(){                                    // true — F обработана (toggleCar в player.js)
+  if(!burg)return false;
+  if(player.crate){                                  // бросить ящик под ноги
+    let x=player.x+Math.cos(player.a)*11,y=player.y+Math.sin(player.a)*11;if(solidCircle(x,y,5)){x=player.x;y=player.y;}
+    burgCrates.push({x,y,a:player.a+(R()-.5)*.5});player.crate=false;toast(t('burglar.crate_dropped'),'#ffd23a',1.4);return true;}
+  if(player.car||JACK||player.lie||player.up)return false;
+  const i=burgCrateNear();if(i<0)return false;
+  if(burgVanClose()){toast(t('burglar.van_close'),'#ffb27a',2.8);return true;}   // фургон придётся отогнать
+  burgCrates.splice(i,1);player.crate=true;toast(t('burglar.crate_taken'),'#ffd23a',1.8);return true;}
+// ---------- внимание копа: заметил ящик — сначала подходит и спрашивает, потом звёзды ----------
+// burg.sus = {src (силовик или патрульная машина), k:'warn'|'linger', t, lost}
+function burgCopWatch(){
+  let s=burg.sus;
+  if(stars()>0){burg.sus=null;return;}               // уже розыск — дальше обычная логика силовиков
+  const who=player.crate?copWitnessWho(player.x,player.y,s?BURG.noticeR*1.5:BURG.noticeR):null;   // заметить — только вблизи, уже заметивший не теряет из вида чуть дальше
+  if(who){
+    if(!s){s=burg.sus={src:who,k:'warn',t:BURG.warnT,lost:0};toast(t('burglar.cop_notice'),'#ffd23a',2.6);addFloat(who.x,who.y-16,'?','#ffd23a',20);}
+    else if(s.k==='linger'){s.k='warn';s.t=BURG.rewarnT;toast(t('burglar.cop_again'),'#ff9a3a',2.2);}
+    s.src=who;s.lost=0;
+    if(s.k==='warn'){s.t-=dt;if(s.t<=0){burg.sus=null;wantedAtLeast(BURG.seenStars);toast(t('burglar.seen'),'#ff6b6b',2.6);}}
+    return;}
+  if(!s)return;
+  if(s.k==='warn'){                                  // ящик ещё в руках, но коп потерялся из вида — недолго ждём, потом забываем
+    if(player.crate){s.lost+=dt;if(s.lost>2)burg.sus=null;return;}
+    s.k='linger';s.t=BURG.lingerT;toast(t('burglar.cop_ok'),'#9fe39f',2.2);return;}
+  s.t-=dt;if(s.t<=0)burg.sus=null;}
+// updCop (cops.js): заинтересовавшийся силовик идёт к игроку, останавливается и смотрит на него, пока не уйдёт
+function burgCopHold(p,k){
+  const s=burg&&burg.sus;if(!s||s.src!==p||stars()>0||state!=='play'||p.dead)return false;
+  p.aim=false;if(p.beat)p.e=-1;p.a=Math.atan2(player.y-p.y,player.x-p.x);
+  if(Math.hypot(player.x-p.x,player.y-p.y)>BURG.copStop)copStep(p,player.x,player.y,1.3,k);
+  return true;}
 // ---------- подсказки, HUD, цели ----------
 function burgHud(){
-  let s=t('burglar.hud')+' · '+t('burglar.status',{c:burg.loaded+(player.crate?1:0),s:burg.stores}),col='#c9a0ff';
+  let s=t('burglar.hud')+' · '+t('burglar.status',{c:burg.loaded,m:BURG.cap,s:burg.stores})+(player.crate?' · '+t('burglar.in_hands'):''),col='#c9a0ff';
   if(burg.morning){s+=' · '+t('burglar.sell_in',{n:fmtTime(burg.sellT)});if(burg.sellT<20&&(time*4|0)%2)col='#ff6b6b';}
   if(stars()>0&&burg.stage==='go'&&!burg.morning)s+=' · '+t('burglar.clear_wanted');
   if(burg.back<BURG.back){s+=' · '+t('burglar.return',{n:Math.ceil(burg.back)});if((time*4|0)%2)col='#ff6b6b';}
@@ -153,20 +192,21 @@ function burgHint(){
   if(burg){
     if(burg.mg)return isCoarse()?'burg_mg_touch':'burg_mg_keys';
     if(burg.morning||burg.noMore)return player.crate?'burg_load':'burg_sell';
-    if(player.crate)return'burg_load';
+    if(player.crate)return burgFull()?'burg_drop':'burg_load';
+    if(burgFull())return'burg_full';
+    if(burgCrates.length&&burgCrateNear()>=0)return'burg_take';
     if(burg.stage==='carry')return'burg_carry';
     return stars()>0?'burg_wanted':'burg_go';
   }
   return isBurgVan(player.car)&&!taxi&&!vig?(isCoarse()?'burg_touch':'burg_keys'):'';
 }
-// метки: магазин (пока не взломан), ящики на земле, фургон (несём ящик), склад (утро или есть товар)
+// метки: ящики на земле, фургон (несём ящик), склад (утро, фургон полон или есть товар). Магазины — не метки, а подсветка зданий (burgShopsLeft, drawBurgPointers)
 function burgTargets(){
   const T=[];
   if(!burg)return T;
-  if(burg.stage==='go'&&burg.ent&&!burg.morning&&!burg.noMore)T.push({x:burg.ent.x,y:burg.ent.y,col:'#ffb43a',car:true,label:t('burglar.store_marker'),pin:t('burglar.store_pin'),store:true});
   for(const q of burgCrates)T.push({x:q.x,y:q.y,col:'#ffd23a',car:false,label:'',pin:t('burglar.crate_pin')});
   if(player.crate)T.push({x:burg.car.x,y:burg.car.y,col:'#6dff8a',car:true,label:'',pin:t('burglar.van_pin')});
-  if(burg.morning||burg.noMore||(burg.loaded>0&&!player.crate&&!burgCrates.length)){const S=burgDepotNear(player.x,player.y);
+  if(burg.morning||burg.noMore||burgFull()||(burg.loaded>0&&!player.crate&&!burgCrates.length)){const S=burgDepotNear(player.x,player.y);
     if(S)T.push({x:S.apron[0],y:S.apron[1],col:'#b36bff',car:true,label:t('burglar.depot_marker'),pin:t('burglar.depot_pin'),depot:true});}
   return T;
 }
@@ -189,14 +229,31 @@ function drawCarriedCrate(shirt,skin){
   ctx.fillStyle='#d9b374';ctx.fillRect(5.8,-4.8,9.4,2);
   ctx.fillStyle=skin;ctx.beginPath();ctx.arc(8,-5.4,2.1,0,7);ctx.arc(8,5.4,2.1,0,7);ctx.fill();
 }
+// подсветка магазинов (пока смена идёт, магазины видны на фоне других зданий): контур крыши, лампа сигнализации у входа, у ближнего — круг «фургон не ставить»
+function drawBurgShops(){
+  const z=cam.z,hw=VW/2/z+200,hh=VH/2/z+200,pulse=.55+Math.sin(time*4)*.25;
+  ctx.save();ctx.lineJoin='round';
+  const lit=!(burg.morning||burg.noMore||burgFull());
+  for(const b of lit?burgShopsLeft():[]){if(Math.abs(b.cx-cam.x)>hw||Math.abs(b.cy-cam.y)>hh)continue;
+    const kk=.075*b.hgt,ox=(b.cx-cam.x)*kk,oy=(b.cy-cam.y)*kk;
+    ctx.beginPath();b.pts.forEach((q,i)=>i?ctx.lineTo(q[0]+ox,q[1]+oy):ctx.moveTo(q[0]+ox,q[1]+oy));ctx.closePath();
+    ctx.fillStyle=`rgba(255,180,58,${pulse*.22})`;ctx.fill();ctx.strokeStyle=`rgba(255,180,58,${pulse})`;ctx.lineWidth=4;ctx.stroke();
+    const e=burgEntrance(b);
+    if(burg.stage==='go'){ctx.fillStyle=(time*5|0)%2?'#ff3a3a':'#7a1a1a';ctx.beginPath();ctx.arc(e.x,e.y,2.6,0,7);ctx.fill();
+      if(Math.hypot(player.x-e.x,player.y-e.y)<BURG.vanMin*1.6){   // рядом с дверью: где фургон ставить нельзя
+        ctx.setLineDash([8,6]);ctx.lineWidth=2;ctx.strokeStyle=Math.hypot(burg.car.x-e.x,burg.car.y-e.y)<BURG.vanMin?'rgba(255,90,90,.9)':'rgba(120,255,150,.7)';
+        ctx.beginPath();ctx.arc(e.x,e.y,BURG.vanMin,0,7);ctx.stroke();ctx.setLineDash([]);}}}
+  if(burg.stage==='carry'&&burg.ent){const e=burg.ent;   // магазин вскрыт: круг не отпускает, пока ящики не вынесены
+    ctx.setLineDash([8,6]);ctx.lineWidth=2;ctx.strokeStyle=burgVanClose()?'rgba(255,90,90,.9)':'rgba(120,255,150,.7)';
+    ctx.beginPath();ctx.arc(e.x,e.y,BURG.vanMin,0,7);ctx.stroke();ctx.setLineDash([]);}
+  ctx.restore();
+}
 // после света: указатели (видны и ночью)
 function drawBurgPointers(){
   if(!burg)return;
+  drawBurgShops();
   for(const g of burgTargets()){
-    if(g.store){const e=burg.ent;                    // у двери магазина: круг и красная лампа сигнализации
-      ctx.strokeStyle=g.col;ctx.fillStyle=g.col+'33';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,BURG.alarmR*(1+Math.sin(time*5)*.06),0,7);ctx.fill();ctx.stroke();
-      if(burg.stage==='go'){ctx.fillStyle=(time*5|0)%2?'#ff3a3a':'#7a1a1a';ctx.beginPath();ctx.arc(e.x-Math.cos(e.a)*6,e.y-Math.sin(e.a)*6,2.6,0,7);ctx.fill();}}
-    else if(g.depot){drawMarker(g.x,g.y,g.col,g.label);}
+    if(g.depot){drawMarker(g.x,g.y,g.col,g.label);}
     else{const y=g.y-(g.car?32:20)+Math.sin(time*6)*3;
       ctx.fillStyle=g.col;ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(g.x,y+9);ctx.lineTo(g.x-7,y-3);ctx.lineTo(g.x+7,y-3);ctx.closePath();ctx.fill();ctx.stroke();}}
 }

@@ -41,6 +41,13 @@ function capsuleRow(s,m,y){
   }
   return lo<hi?[lo,hi]:null;
 }
+// клетка маски внутри полого бокса (мастерская, ниша-гараж): 1 — стена, 4 — чистый пол, 5 — пол у самой стены (для людей решает точная проверка
+// solidPt: центр клетки в полу, но угол клетки в стене — иначе люди проходили бы сквозь края стен; для машин 5 — как пол)
+function shopCell(S,box,lx,ly){
+  if(shopWallL(S,lx,ly))return 1;
+  const h=RES/2,c=S.ca,s=S.sa;
+  for(const[ox,oy]of[[-h,-h],[h,-h],[-h,h],[h,h]]){const px=lx+ox*c+oy*s,py=ly-ox*s+oy*c;if(shopWallL(S,px,py)||Math.abs(px)>=box.hw||Math.abs(py)>=box.hh)return 5;}
+  return 4;}
 const CHUNKS=new Map();let chTick=0,chLast=null;
 function buildChunk(i,j){
   const M8=new Uint8Array(CSC*CSC),cx0=i*CSC,cy0=j*CSC,it=CHI.get(ckey(i,j))||{};
@@ -59,25 +66,29 @@ function buildChunk(i,j){
   for(const P of it.lake||[])poly(P,k=>{M8[k]=2;});
   for(const s of it.river||[])line(s,s.m,k=>{M8[k]=2;});
   for(const s of it.cut||[])line(s,s.m,k=>{if(M8[k]===2)M8[k]=0;});                 // мосты: дорога поверх воды
+  const rectBld=b=>{
+  const x0=Math.max(cx0,Math.floor((b.cx-b.rad)/RES)),x1=Math.min(cx0+CSC-1,Math.ceil((b.cx+b.rad)/RES)),y0=Math.max(cy0,Math.floor((b.cy-b.rad)/RES)),y1=Math.min(cy0+CSC-1,Math.ceil((b.cy+b.rad)/RES));
+  for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const dx=cx*RES+2-b.cx,dy=cy*RES+2-b.cy,lx=Math.abs(dx*b.ca+dy*b.sa),ly=Math.abs(-dx*b.sa+dy*b.ca),k=(cy-cy0)*CSC+cx-cx0;
+    if(lx<b.hw&&ly<b.hh)M8[k]=1;else if(lx<b.hw+3&&ly<b.hh+3&&(M8[k]===0||M8[k]===4))M8[k]=M8[k]?5:3;}   // кромка: 3/5 — решает точная проверка (дорожка у стены не «съедает» край дома)
+  if(b.bays)for(const q of b.bays){const S=q.shop;   // ниши-гаражи в сплошном доме: стены и пол (repaint.js)
+    const bx0=Math.max(cx0,Math.floor((q.cx-q.rad)/RES)),bx1=Math.min(cx0+CSC-1,Math.ceil((q.cx+q.rad)/RES)),by0=Math.max(cy0,Math.floor((q.cy-q.rad)/RES)),by1=Math.min(cy0+CSC-1,Math.ceil((q.cy+q.rad)/RES));
+    for(let cy=by0;cy<=by1;cy++)for(let cx=bx0;cx<=bx1;cx++){const[lx,ly]=shopLocal(S,cx*RES+2,cy*RES+2);if(Math.abs(lx)<q.hw&&Math.abs(ly)<q.hh)M8[(cy-cy0)*CSC+cx-cx0]=shopCell(S,q,lx,ly);}}};
   for(const b of it.bld||[]){
     if(b.shop){const S=b.shop,x0=Math.max(cx0,Math.floor((b.cx-b.rad)/RES)),x1=Math.min(cx0+CSC-1,Math.ceil((b.cx+b.rad)/RES)),y0=Math.max(cy0,Math.floor((b.cy-b.rad)/RES)),y1=Math.min(cy0+CSC-1,Math.ceil((b.cy+b.rad)/RES));
-      for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const[lx,ly]=shopLocal(S,cx*RES+2,cy*RES+2);if(Math.abs(lx)<b.hw&&Math.abs(ly)<b.hh)M8[(cy-cy0)*CSC+cx-cx0]=shopWallL(S,lx,ly)?1:4;}   // мастерская полая: стены и пол
+      for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const[lx,ly]=shopLocal(S,cx*RES+2,cy*RES+2);if(Math.abs(lx)<b.hw&&Math.abs(ly)<b.hh)M8[(cy-cy0)*CSC+cx-cx0]=shopCell(S,b,lx,ly);}   // мастерская полая: стены и пол
       continue;}
     if(b.hollow&&b.hollow.car){poly(b.pts,k=>{M8[k]=1;});continue;}            // для машин сплошной, для людей — стены с проёмами (solidPt › hollowSolid; вестибюль метро)
     if(b.hollow){const H=b.hollow;poly(b.pts,k=>{M8[k]=4;});                     // полый дом: пол, стены по отрезкам, проёмы дверей
       for(const q of H.segs)line(q,q.m,k=>{M8[k]=1;});for(const g of H.gaps)line({x1:g.x,y1:g.y,x2:g.x,y2:g.y},g.r,k=>{M8[k]=4;});continue;}
     if(b.poly){poly(b.pts,k=>{M8[k]=1;});for(let a=0;a<b.pts.length;a++){const p=b.pts[a],q=b.pts[(a+1)%b.pts.length];line({x1:p[0],y1:p[1],x2:q[0],y2:q[1]},3,k=>{if(M8[k]===0)M8[k]=3;});}continue;}
-    const x0=Math.max(cx0,Math.floor((b.cx-b.rad)/RES)),x1=Math.min(cx0+CSC-1,Math.ceil((b.cx+b.rad)/RES)),y0=Math.max(cy0,Math.floor((b.cy-b.rad)/RES)),y1=Math.min(cy0+CSC-1,Math.ceil((b.cy+b.rad)/RES));
-    for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const dx=cx*RES+2-b.cx,dy=cy*RES+2-b.cy,lx=Math.abs(dx*b.ca+dy*b.sa),ly=Math.abs(-dx*b.sa+dy*b.ca),k=(cy-cy0)*CSC+cx-cx0;
-      if(lx<b.hw&&ly<b.hh)M8[k]=1;else if(lx<b.hw+3&&ly<b.hh+3&&M8[k]===0)M8[k]=3;}
-    if(b.bays)for(const q of b.bays){const S=q.shop;   // ниши-гаражи в сплошном доме: стены и пол (repaint.js)
-      const bx0=Math.max(cx0,Math.floor((q.cx-q.rad)/RES)),bx1=Math.min(cx0+CSC-1,Math.ceil((q.cx+q.rad)/RES)),by0=Math.max(cy0,Math.floor((q.cy-q.rad)/RES)),by1=Math.min(cy0+CSC-1,Math.ceil((q.cy+q.rad)/RES));
-      for(let cy=by0;cy<=by1;cy++)for(let cx=bx0;cx<=bx1;cx++){const[lx,ly]=shopLocal(S,cx*RES+2,cy*RES+2);if(Math.abs(lx)<q.hw&&Math.abs(ly)<q.hh)M8[(cy-cy0)*CSC+cx-cx0]=shopWallL(S,lx,ly)?1:4;}}}
+    rectBld(b);}
   if(!CM)for(let cy=Math.max(cy0,Math.floor((C.y-UM(44))/RES));cy<=Math.min(cy0+CSC-1,Math.ceil((C.y+UM(44))/RES));cy++)for(let cx=Math.max(cx0,Math.floor((C.x-UM(44))/RES));cx<=Math.min(cx0+CSC-1,Math.ceil((C.x+UM(44))/RES));cx++)if(Math.hypot(cx*RES+2-C.x,cy*RES+2-C.y)<UM(42))M8[(cy-cy0)*CSC+cx-cx0]=1;
   // реальная карта: проезжая часть сквозь дом — арка (дом не твёрдый); асфальт и дорожки — 4, там не растут деревья
   for(const s of it.pave||[])line(s,s.m,k=>{if(M8[k]!==2)M8[k]=4;});
   for(const s of it.foot||[])line(s,s.m,k=>{if(M8[k]===0||M8[k]===2)M8[k]=4;});   // по воде — только по мосту/через трубу
   for(const s of it.arch||[])line(s,s.m,k=>{M8[k]=4;});
+  // дом с нишами-гаражами — сплошной, даже если по нему проложена дорога или тропа (иначе сквозь него можно пройти): поверх проездов и дорожек
+  for(const b of it.bld||[])if(b.bays&&!b.poly&&!b.shop&&!b.hollow)rectBld(b);
   // за границей карты дальше запаса — непроходимо, как вода (последним: никакие дорожки это не отменяют)
   if(BOUND.length){
     if(!it.bnd){if(!inBound((cx0+CSC/2)*RES,(cy0+CSC/2)*RES))M8.fill(2);}   // кусок целиком по одну сторону

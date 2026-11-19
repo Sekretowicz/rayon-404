@@ -106,10 +106,10 @@ const FFJ=(()=>{const F=DATA.jobs.firefighter,w='jobs.json › firefighter',m=DA
 // грабитель (missions/burglar.js): расстояния по карте — в метрах карты (PXM), у людей и фургона — как размеры машин (DATA_PXM)
 const BURG=(()=>{const B=DATA.jobs.burglar,w='jobs.json › burglar',m=DATA_PXM;
   const o={vehicles:B.vehicles||[],night:B.night_hours||[22,6],morning:B.morning_hour,sellT:B.sell_time_s,tags:B.shop_tags||[],pool:B.target_pool,dist:(B.target_distance_m||[0,1e9]).map(x=>x*PXM),
-    crates:B.crates_per_store||[1,1],off:B.entrance_offset_m*m,alarmR:B.alarm_radius_m*m,alarmT:B.alarm_time_s,hits:B.alarm_hits,maxMiss:B.alarm_max_misses,zone:B.alarm_zone,
+    crates:B.crates_per_store||[1,1],cap:B.van_capacity,vanMin:B.van_min_distance_m*m,noticeR:B.cop_notice_m*m,warnT:B.cop_warn_s,rewarnT:B.cop_rewarn_s,lingerT:B.cop_linger_s,copStop:B.cop_approach_m*m,off:B.entrance_offset_m*m,alarmR:B.alarm_radius_m*m,alarmT:B.alarm_time_s,hits:B.alarm_hits,maxMiss:B.alarm_max_misses,zone:B.alarm_zone,
     speed:B.alarm_speed,failStars:B.alarm_fail_stars,carry:B.carry_speed,pickR:B.pickup_radius_m*m,loadR:B.load_radius_m*m,seenStars:B.cop_sight_stars,
     price:B.crate_price,bonus:B.store_bonus,back:B.return_time_s,away:B.away_distance_m*m};
-  nums(o,['morning','sellT','pool','off','alarmR','alarmT','hits','maxMiss','zone','speed','failStars','carry','pickR','loadR','seenStars','price','bonus','back','away'],w);
+  nums(o,['morning','sellT','pool','off','alarmR','alarmT','hits','maxMiss','zone','speed','failStars','carry','cap','vanMin','noticeR','warnT','rewarnT','lingerT','copStop','pickR','loadR','seenStars','price','bonus','back','away'],w);
   for(const id of o.vehicles)dcheck(SPECS[id],w+' › vehicles: нет машины «'+id+'»');return o;})();
 // сейчас ночь для начала смены (night_hours: [с, до), через полночь, если с > до)
 const burgNight=()=>{const[a,b]=BURG.night,h=CLOCK.h;return a<=b?h>=a&&h<b:h>=a||h<b;};
@@ -303,6 +303,15 @@ const CAMERA=(()=>{const C=DATA.camera,w='camera.json',A=C.auto_zoom||{},M=C.mou
     carFastV:A.car_fast_kmh/3.6*DATA_PXM/60,hitHold:A.attacker_hold_s,hitMargin:A.attacker_margin,hitMinZ:A.attacker_min_zoom,
     metroRide:A.metro_ride??1,metroLook:A.metro_look_s??0};})();   // в поезде метро: масштаб «из окна» и взгляд вперёд по ходу
 const TRAFFIC=DATA.traffic;
+// группы машин (vehicles.json › groups): id → { машина: вес }; случайную машину группы (или нескольких) выбирает carFromGroups (js/parked.js)
+const CAR_GROUPS={};
+for(const[g,o]of Object.entries(DATA.vehicles.groups||{})){const w='vehicles.json › groups › '+g;CAR_GROUPS[g]={};
+  for(const[id,wt]of Object.entries(o.cars||{})){if(dcheck(SPECS[id],w+': нет машины «'+id+'»')&&dcheck(Number.isFinite(wt)&&wt>0,w+' › '+id+': вес должен быть > 0'))CAR_GROUPS[g][id]=wt;}
+  dcheck(Object.keys(CAR_GROUPS[g]).length>0,w+': группа пуста');}
+// припаркованные машины карты (traffic.json › parked), расстояния — px мира
+const PARK=(()=>{const p=TRAFFIC.parked||{spawn_m:100,despawn_m:150},w='traffic.json › parked';
+  dcheck(Number.isFinite(p.spawn_m)&&p.spawn_m>0&&Number.isFinite(p.despawn_m)&&p.despawn_m>p.spawn_m,w+': нужны числа 0 < spawn_m < despawn_m');
+  return{spawn:p.spawn_m*DATA_PXM,despawn:p.despawn_m*DATA_PXM};})();
 const POP=TRAFFIC.population||{cars:20,peds:38};   // сколько машин и людей держать вокруг игрока (traffic.json › population)
 for(const tv in TRAFFIC.civilian_cars)dcheck(SPECS[tv],'traffic.json › civilian_cars: нет машины «'+tv+'»');
 // сколько пассажиров у гражданской машины: веса для 0, 1, 2… (traffic.json › passengers)

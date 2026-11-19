@@ -177,11 +177,14 @@ const R = (() => {
   }
 
   // Объекты-ассеты: рисунок ассета 1:1 в метрах; мелкие при отдалении — точкой-маркером, чтобы их было видно и можно было выбрать
+  const OBJECT_MARKER_MIN_ZOOM = 1.0; // px на метр: левее — маркеры объектов не показываются
   function objectsSvg(doc, z) {
     let s = '';
     for (const o of doc.objects || []) {
       const a = effectiveAsset(o), r = a ? assetRadius(a) : 0.6;
       const tr = `translate(${f(o.x)} ${f(o.y)}) rotate(${f(o.rot)})`;
+      // На общем плане точки-маркеры только захламляют карту — рисуем их лишь при близком масштабе
+      if ((!a || r * z < 3.5) && z < OBJECT_MARKER_MIN_ZOOM) continue;
       if (!a) { s += `<g transform="${tr}" data-id="${o.id}"><circle r="${f(Math.max(0.8, 4 / z))}" fill="#e0402a"/><path d="M0 ${f(-Math.max(0.8, 4 / z))}V${f(-Math.max(2.4, 12 / z))}" stroke="#e0402a" stroke-width="${f(1.2 / z)}"/></g>`; continue; }
       const small = r * z < 3.5;
       s += `<g transform="${tr}" data-id="${o.id}">` + (small

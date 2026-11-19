@@ -118,6 +118,13 @@ def cross_refs(d):
     for t in d["traffic"].get("civilian_cars", {}):
         if t not in veh:
             err.append(f"traffic.json › civilian_cars: нет машины «{t}»")
+    for gid, g in d["vehicles"].get("groups", {}).items():
+        for t in g.get("cars", {}):
+            if t not in veh:
+                err.append(f"vehicles.json › groups › {gid}: нет машины «{t}»")
+    pk = d["traffic"].get("parked")
+    if pk and pk["despawn_m"] <= pk["spawn_m"]:
+        err.append("traffic.json › parked: despawn_m должно быть больше spawn_m")
     for vid, v in veh.items():
         if v.get("unlock") and not d["traffic"].get("civilian_cars", {}).get(vid):
             err.append(f"vehicles.json › {vid} › unlock: машины нет в traffic.json › civilian_cars — открывать нечего")

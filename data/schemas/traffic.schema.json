@@ -20,6 +20,15 @@
       },
       "additionalProperties": false
     },
+    "parked": {
+      "type": "object", "required": ["spawn_m", "despawn_m"],
+      "description": "Припаркованные машины карты (метки parked_car, js/parked.js): появляются, когда игрок ближе spawn_m и место вне экрана; исчезают дальше despawn_m. Угнанная, уехавшая или разбитая машина на месте возникает снова, когда игрок отходит дальше despawn_m и возвращается — как в GTA",
+      "properties": {
+        "spawn_m": { "type": "number", "exclusiveMinimum": 0, "description": "Ближе этого расстояния (м машин, 1 м = 10 px мира) место оживает" },
+        "despawn_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальше этого припаркованная машина исчезает, а место «взводится» для нового появления; больше spawn_m" }
+      },
+      "additionalProperties": false
+    },
     "yard_drives": {
       "type": "object", "required": ["presets"],
       "description": "Дворовые проезды реальной карты (внутриквартальные, OSM highway=service): рисуются узким асфальтом без тротуаров, разметки и зебр; трафик по ним не ездит. Игрок и погоня — могут",

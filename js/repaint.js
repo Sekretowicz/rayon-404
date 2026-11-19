@@ -118,7 +118,8 @@ function drawShopShell(b){
       ctx.moveTo(a[0],a[1]);ctx.lineTo(c2[0],c2[1]);ctx.lineTo(c2[0]+ox,c2[1]+oy);ctx.lineTo(a[0]+ox,a[1]+oy);ctx.closePath();}
     ctx.fill('nonzero');};
   if(!b.pocket)strip([[U,h],[U,V],[-U,V],[-U,-V],[U,-V],[U,-h]],b.side);   // у кармана наружные стены рисует дом
-  if(ra<1){ctx.globalAlpha=b.pocket?clamp((1-ra)/(1-S.cfg.roof_alpha),0,1):1-ra;strip([[U-wt,h],[U-wt,V-wt],[-U+wt,V-wt],[-U+wt,-V+wt],[U-wt,-V+wt],[U-wt,-h]],b.pocket?b.roof:shade(b.c,-.25));ctx.globalAlpha=1;}   // у ниши в цельном доме внутренние стенки — цвета крыши и непрозрачные: сливаются с домом, без светлых «стрелок»
+  // у ниши в цельном доме внутренних стенок нет: дом — прямоугольник с выемкой, окно в крыше показывает пол
+  if(ra<1&&!b.pocket){ctx.globalAlpha=1-ra;strip([[U-wt,h],[U-wt,V-wt],[-U+wt,V-wt],[-U+wt,-V+wt],[U-wt,-V+wt],[U-wt,-h]],shade(b.c,-.25));ctx.globalAlpha=1;}
   // ворота: рулонная штора опускается, пока идёт покраска
   if(S.gate>0){ctx.globalAlpha=S.gate;strip([[U,-h],[U,h]],'#8a9097');ctx.globalAlpha=1;}
   ctx.save();ctx.translate(b.cx+ox,b.cy+oy);ctx.rotate(F.rot);

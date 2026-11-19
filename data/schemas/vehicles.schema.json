@@ -110,6 +110,23 @@
       },
       "additionalProperties": false
     },
+    "groups": {
+      "type": "object",
+      "description": "Группы машин: по имени группы случайная машина выбирается среди её членов с весами (припаркованные машины на карте — props.group, js/parked.js). Машина может состоять в нескольких группах",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+      "additionalProperties": {
+        "type": "object", "required": ["cars"],
+        "properties": {
+          "name": { "type": "string", "description": "Название для людей (в игре не показывается)" },
+          "cars": {
+            "type": "object", "minProperties": 1, "description": "Машина (ключ из vehicles) → вес выбора",
+            "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+            "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
     "vehicles": {
       "type": "object", "minProperties": 1,
       "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
