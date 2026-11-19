@@ -23,7 +23,7 @@ function vigLevel(L){
 }
 function vigBail(b){                                 // бандиты (патруль) или банда выскакивают из машины
   const ca=Math.cos(b.a),sa=Math.sin(b.a),n=b.crew,spots=[[-sa,ca,b.spec.h/2],[sa,-ca,b.spec.h/2],[-ca,-sa,b.spec.w/2],[ca,sa,b.spec.w/2]],gang=b.gang,fac=b.fac||'skull';
-  b.crew=0;b.bandit=false;b.gang=false;b.driver=null;b.vx*=.4;b.vy*=.4;b.routeOk=false;
+  b.crew=0;b.bandit=false;b.gang=false;b.hostile=false;b.gm=null;b.driver=null;b.vx*=.4;b.vy*=.4;b.routeOk=false;
   for(let i=0;i<n;i++){let x=b.x,y=b.y;
     for(let j=0;j<4;j++){const s=spots[(i+j)%4],r=s[2]+10+(i>>2)*12,qx=b.x+s[0]*r,qy=b.y+s[1]*r;if(!solidCircle(qx,qy,7)){x=qx;y=qy;break;}}
     const p=gang?mkGang(x,y,true,fac):Object.assign(mkPed(x,y),{bandit:true,gun:banditGun(vig?vig.L:1),hp:VIG.hp,cd:VIG.react+R()*.9,aim:false,flash:0,det:0,da:0});

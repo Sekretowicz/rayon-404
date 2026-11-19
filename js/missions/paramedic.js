@@ -36,7 +36,7 @@ function paraEnd(msg,col){
   if(!para)return;
   for(const p of para.wait||[])if(!p.dead){p.patient=false;p.walk=false;p.e=-1;}     // кто ждал — встаёт и уходит сам
   (para.aboard||[]).forEach((o,i)=>paraUnload(para.car,o,i,true));
-  para.car.siren=false;para=null;
+  para.car.siren=para.car.sirenUser=false;para=null;
   if(msg)toast(msg,col||'#ccc',2.6);
 }
 function paraFail(msg){paraEnd(msg+paraDone(),'#ff6b6b');}
@@ -56,8 +56,8 @@ function updPara(){
     if(!c)paraHinted=null;return;}
   const A=para.car;
   if(A.dead||A.burnT>0||A.sink||!cars.includes(A)){paraFail(t('paramedic.car_lost'));return;}
-  if(c!==A){A.siren=false;para.back-=dt;if(para.back<=0)paraFail(t('paramedic.abandoned'));return;}
-  para.back=PARA.back;A.siren=true;
+  if(c!==A){A.siren=A.sirenUser=false;para.sirenInit=false;para.back-=dt;if(para.back<=0)paraFail(t('paramedic.abandoned'));return;}
+  para.back=PARA.back;if(!para.sirenInit){para.sirenInit=true;A.siren=A.sirenUser=true;}   // на задании мигалки включаются сами (игрок может выключить по Shift)
   if(para.retry>0){para.retry-=dt;if(para.retry<=0)paraLevel();return;}
   // аварии трясут пострадавших — минус время
   if(A.hp<para.hp){const dh=para.hp-A.hp;if(para.aboard.length){para.T-=dh*PARA.crash;if(dh>4)toast(t('paramedic.crash',{n:Math.round(dh*PARA.crash)}),'#ffb27a',1.3);}}

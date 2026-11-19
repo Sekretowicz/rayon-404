@@ -48,7 +48,7 @@ function aimHose(c,wx,wy,on){
       drops.push({x:m.x,y:m.y,vx:Math.cos(a)*v+c.vx,vy:Math.sin(a)*v+c.vy,t:0,life:L,src:c});}}
 }
 function updWater(){
-  for(const c of cars){if(!c.spec.water)continue;c.siren=(c===player.car||!!c.goal)&&!c.dead;
+  for(const c of cars){if(!c.spec.water)continue;c.siren=(!!c.goal||(c===player.car&&!!c.sirenUser))&&!c.dead;   // едет на вызов — мигалки сами; у игрока — как включил (Shift, horn.js)
     if(c===player.car)continue;
     if(c.hoseAt&&c.hoseAt.life>0&&!c.dead)aimHose(c,c.hoseAt.x,c.hoseAt.y,true);     // пожарные тушат очаг
     else{c.hoseAt=null;aimHose(c,null,null,false);}}

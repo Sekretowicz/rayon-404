@@ -6,6 +6,23 @@
   "required": ["gangs", "bandits"],
   "properties": {
     "$schema": { "type": "string" },
+    "drive_by": {
+      "type": "object", "description": "Стрельба из окна: пассажир едущей машины банды (или бандитов патруля) высовывается из своего окна и стреляет. Нужно двое в машине и ход быстрее min_speed_kmh",
+      "required": ["enabled", "bandits", "min_speed_kmh", "range", "arc_deg", "lean_time", "seat_x", "hold_distance", "stuck_time", "fire_mult"],
+      "properties": {
+        "enabled": { "type": "boolean", "description": "Выключатель всей возможности: false — банда при нападении сразу высаживается, как раньше" },
+        "bandits": { "type": "boolean", "description": "Стреляют ли из окна и бандиты патруля (Tab), пока удирают" },
+        "min_speed_kmh": { "type": "number", "minimum": 0, "description": "Банда, на которую напали на скорости ниже этой, высаживается, а не гонится" },
+        "range": { "type": "number", "minimum": 0, "description": "Дальность стрельбы из окна (px до K)" },
+        "arc_deg": { "type": "number", "minimum": 0, "maximum": 180, "description": "Насколько от борта пассажира (правого) может стрелять: 0 — строго вбок, 90 — всё полукруг со своей стороны, 180 — куда угодно, и через крышу" },
+        "lean_time": { "type": "number", "minimum": 0.05, "description": "Секунд, чтобы высунуться или спрятаться" },
+        "seat_x": { "type": "number", "minimum": 0, "maximum": 0.4, "description": "Где сидит стрелок вдоль кузова, долей длины вперёд от оси" },
+        "hold_distance": { "type": "number", "minimum": 0, "description": "Разозлённая банда подъезжает к игроку на такое расстояние (px до K) и сбавляет ход" },
+        "stuck_time": { "type": "number", "minimum": 0, "description": "Зажатая медленная машина у игрока через столько секунд высаживается" },
+        "fire_mult": { "type": "number", "minimum": 1, "description": "Во сколько раз реже стреляют из окна, чем с земли (трясёт на ходу)" }
+      },
+      "additionalProperties": false
+    },
     "gangs": {
       "type": "object", "required": ["skull"],
       "propertyNames": { "$ref": "common.schema.json#/$defs/id" },

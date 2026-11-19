@@ -21,6 +21,31 @@
         "range_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальше этого чужой мотор не слышно, м" },
         "volume": { "type": "number", "minimum": 0, "description": "Общая громкость моторов" },
         "traffic_volume": { "type": "number", "minimum": 0, "description": "Чужие машины относительно своей" },
+        "horn": {
+          "type": "object", "description": "Гудок (Shift в машине, js/horn.js): две ноты вместе, у грузовых ниже",
+          "required": ["car_hz", "truck_hz", "volume", "range_m"],
+          "properties": {
+            "car_hz": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "minItems": 2, "maxItems": 2, "description": "Ноты легкового гудка, Гц" },
+            "truck_hz": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "minItems": 2, "maxItems": 2, "description": "Ноты грузового гудка, Гц" },
+            "volume": { "type": "number", "minimum": 0, "description": "Громкость (внутри общей громкости моторов)" },
+            "range_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальше этого чужой гудок не слышно, м" },
+            "hold_s": { "type": "number", "minimum": 0, "description": "Служебная машина: Shift дольше этого — гудок, короче — переключение сирены, с" }
+          },
+          "additionalProperties": false
+        },
+        "siren": {
+          "type": "object", "description": "Сирена служебных машин (c.siren): у каждого вида — свой напев",
+          "required": ["volume", "range_m", "voices", "police", "ambulance", "fire"],
+          "properties": {
+            "volume": { "type": "number", "minimum": 0, "description": "Громкость (внутри общей громкости моторов)" },
+            "range_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальше этого чужую сирену не слышно, м" },
+            "voices": { "type": "integer", "minimum": 1, "description": "Сколько сирен звучит одновременно (ближайшие)" },
+            "police": { "$ref": "#/$defs/sirenTune" },
+            "ambulance": { "$ref": "#/$defs/sirenTune" },
+            "fire": { "$ref": "#/$defs/sirenTune" }
+          },
+          "additionalProperties": false
+        },
         "reverse_beep": {
           "type": "object", "description": "«Пик-пик» задним ходом у машин с reverse_beep (js/engine.js): пищит, пока включена задняя и машина катится назад",
           "required": ["hz", "on_s", "off_s", "volume", "voices", "range_m"],
@@ -156,6 +181,17 @@
   },
   "additionalProperties": false,
   "$defs": {
+    "sirenTune": {
+      "type": "object", "description": "Напев сирены: wail — плавный подъём и спад между lo_hz и hi_hz за period_s; two_tone — две ноты по очереди, смена каждые period_s / 2",
+      "required": ["kind", "lo_hz", "hi_hz", "period_s"],
+      "properties": {
+        "kind": { "enum": ["wail", "two_tone"] },
+        "lo_hz": { "type": "number", "exclusiveMinimum": 0 },
+        "hi_hz": { "type": "number", "exclusiveMinimum": 0 },
+        "period_s": { "type": "number", "exclusiveMinimum": 0 }
+      },
+      "additionalProperties": false
+    },
     "paint": {
       "description": "Окраска: [основной, вторичный] (вторичный — полоса спорткара, крыша лимузина, полосы полиции, шашечки такси…) или один цвет — тогда оба одинаковые",
       "oneOf": [
@@ -218,6 +254,8 @@
           "additionalProperties": false
         },
         "fire_only_damage": { "type": "boolean", "description": "Урон только от огня (очаги пожара); пули, взрывы и удары не берут (танк)" },
+        "horn": { "enum": ["car", "truck"], "description": "Гудок (Shift, js/horn.js): car — легковой (по умолчанию), truck — грузовой, ниже тоном; ноты — engine_sound › horn" },
+        "emergency": { "enum": ["police", "ambulance", "fire"], "description": "Служебная машина с мигалками и сиреной: тап Shift в ней включает / выключает сирену с мигалками (js/horn.js); вид сирены — engine_sound › siren" },
         "reverse_beep": { "type": "boolean", "description": "Пищит «пик-пик» задним ходом (большие машины, танк); звук — engine_sound › reverse_beep" },
         "cannon": {
           "type": "object", "description": "Пушка танка: стреляет только игрок. Башня поворачивается к курсору, ЛКМ — выстрел туда (Пробел — с автонаведением); снаряд взрывается у курсора или о первое препятствие",

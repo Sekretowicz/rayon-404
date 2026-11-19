@@ -149,6 +149,8 @@ const METRO_GEO=(()=>{const L=MLINE;if(!L)return null;const M=METRO,P=DATA_PXM,r
       if(!e){const[x,y,tx,ty]=metroAt(S.s+sg*(M.platL/2-eL/2),pout+1.4*P+eW/2);e={x,y,tx,ty,side:1};}
       const nx=-e.ty*e.side,ny=e.tx*e.side,dd=eW/2+.9*P;   // дверь — на стороне от эстакады
       en.pav={x:e.x,y:e.y,ang:Math.atan2(e.ty,e.tx),nx,ny,dx:e.x+nx*dd,dy:e.y+ny*dd};}
+    // технические помещения: платформа упирается в них торцом везде, где нет вестибюля (вдоль оси — tech_room_m[0], вбок — вся платформа)
+    o.tech=[];for(const sg of[-1,1])if(!VS.ends.some(e=>e.v&&e.sg===sg))o.tech.push(sg<0?{u0:o.lo-M.techL,u1:o.lo}:{u0:o.hi,u1:o.hi+M.techL});
     return o;});
   // вестибюль для машин — сплошной дом, для людей — стены по контуру с проёмом дверей (collision.js › hollowSolid): шагнул
   // в проём — оказался внутри контура, а это вход в метро (metroDoorsTick)
@@ -608,6 +610,7 @@ function drawMetro(L,Rr,Tp,B){if(!MLINE)return;const C=metroVis(L,Rr,Tp,B),SS=me
     for(const[S,e]of ES)drawMetroGallery(S,e);
     liftCtx(h+.5,()=>{for(const o of METRO_NPC)if(o.z>=h-.01&&SS.some(S=>S.idx===o.st))drawPed(o,o.shirt,o.skin);});   // люди на платформах
     drawLevelPeds(h-.01,h+3);                                                                                                // игрок и все, кто на платформе — под навесом
+    for(const S of SS)drawMetroTech(S);                                                                                       // технические помещения в торцах платформ
     liftCtx(h+.2,()=>{for(const S of SS)for(const e of S.ents)if(e.pav)drawMetroHut(S,e,true);});   // будки (только у станций без вестибюля): стены…
     liftCtx(h+2.8,()=>{for(const S of SS)for(const e of S.ents)if(e.pav)drawMetroHut(S,e,false);}); // …и крыша
     liftCtx(h+M.canopyH,()=>{const pd=metroDeck();for(const S of SS)drawMetroCanopy(S,!!pd&&pd.st===S.idx);});});   // навесы
@@ -625,6 +628,25 @@ function drawMetroPlatform(S){const P=DATA_PXM;
     ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(-1.05*P,-.36*P,2.3*P,.82*P);
     ctx.fillStyle='#59636c';ctx.fillRect(-1.1*P,-.42*P,2.2*P,.84*P);ctx.fillStyle='#b07a43';for(const sy of[-1,1])ctx.fillRect(-1*P,sy>0?.06*P:-.36*P,2*P,.3*P);   // доски сиденья
     ctx.fillStyle='#3d454c';ctx.fillRect(-1.1*P,-.05*P,2.2*P,.1*P);ctx.restore();}}
+// техническое помещение в торце платформы: бетонная коробка на высоте настила, ширина — вся платформа, дверь и жалюзи — к платформе,
+// на крыше вентиляция и полоса цвета линии
+function drawMetroTech(S){if(!S.tech.length)return;const M=METRO,P=DATA_PXM,h=M.h,H=M.techH,w=METRO_GEO.pw,pt=(u,v,z)=>metroEscPt(S,u,v,z);
+  for(const T of S.tech){const sg=T.u0<0?-1:1,ui=sg<0?T.u1:T.u0,uo=sg<0?T.u0:T.u1;   // ui — торец у платформы, uo — дальний
+    const lo=[[T.u0,-w],[T.u1,-w],[T.u1,w],[T.u0,w]].map(([u,v])=>pt(u,v,h)),hi=[[T.u0,-w],[T.u1,-w],[T.u1,w],[T.u0,w]].map(([u,v])=>pt(u,v,h+H));
+    ctx.fillStyle='#6d7479';ctx.beginPath();
+    for(let i=0;i<4;i++){const j=(i+1)%4;ctx.moveTo(lo[i][0],lo[i][1]);ctx.lineTo(lo[j][0],lo[j][1]);ctx.lineTo(hi[j][0],hi[j][1]);ctx.lineTo(hi[i][0],hi[i][1]);ctx.closePath();}ctx.fill('nonzero');
+    // торец к платформе: стальная дверь и жалюзи вентиляции
+    const q=(u,v0,v1,z0,z1)=>{const A=pt(u,v0,z0),B=pt(u,v1,z0),C=pt(u,v1,z1),D=pt(u,v0,z1);ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.lineTo(C[0],C[1]);ctx.lineTo(D[0],D[1]);ctx.closePath();ctx.fill();};
+    ctx.fillStyle='#8c949a';q(ui,-w,w,h,h+H);
+    ctx.fillStyle='#3f4a53';q(ui,-.7*P,.7*P,h,h+2.2);ctx.fillStyle='#d9232e';q(ui,-.7*P,.7*P,h+2.3,h+2.45);
+    ctx.fillStyle='#4a525a';for(const sv of[-1,1])for(let k=0;k<4;k++)q(ui,sv*(w*.45)-.9*P,sv*(w*.45)+.9*P,h+1.3+k*.28,h+1.45+k*.28);
+    ctx.fillStyle=MLINE.color;q(ui,-w,w,h+H-.35,h+H-.1);
+    // крыша
+    ctx.fillStyle='#aeb4b9';ctx.beginPath();hi.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#6d7479';ctx.lineWidth=.2*P;ctx.stroke();
+    const um=(T.u0+T.u1)/2;ctx.fillStyle='#7c858c';for(const v of[-w*.5,w*.5]){const a=pt(um-1.1*P,v-.9*P,h+H),b=pt(um+1.1*P,v-.9*P,h+H),c=pt(um+1.1*P,v+.9*P,h+H),d=pt(um-1.1*P,v+.9*P,h+H);
+      ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.closePath();ctx.fill();}   // вентиляторы
+  }}
 // навес: светлый свод из поликарбоната на стальных рёбрах, по краям — водостоки цвета линии; here — игрок на этой платформе
 // (навес почти прозрачный, чтобы его было видно)
 function drawMetroCanopy(S,here){const P=DATA_PXM,a0=ctx.globalAlpha;ctx.globalAlpha=a0*(here?.22:1);

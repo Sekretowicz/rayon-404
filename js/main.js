@@ -25,6 +25,6 @@ function frame(now){
   dt=real;
   resTick(real,state!=='menu'&&run);                 // чёткость холста по скорости кадров (core.js)
   updButtons();                                     // подписи кнопок на экране (render/hud.js)
-  updEngines(run);updBeepers(run);updMetroSound(run);updEdge(run);
+  updEngines(run);updBeepers(run);updHorn(run);updMetroSound(run);updEdge(run);
   draw();if(BM.open)drawBigMap();if(GR.open)drawGarage();requestAnimationFrame(frame);}
 requestAnimationFrame(frame);

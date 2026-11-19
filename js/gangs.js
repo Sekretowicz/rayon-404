@@ -8,7 +8,14 @@ function mkGang(x,y,angry,fac='skull'){
 function gangAlert(x,y,fac='skull'){                 // задели банду — злятся все СВОИ рядом, из их тачек выскакивают (чужая банда не вмешивается)
   const G=FAC[fac].st;
   for(const p of peds)if(p.gang&&(p.fac||'skull')===fac&&!p.dead&&Math.hypot(p.x-x,p.y-y)<G.alert){if(!p.angry)p.cd=G.react+R()*.6;p.angry=true;}
-  for(const c of cars)if(c.gang&&(c.fac||'skull')===fac&&c.crew>0&&!c.dead&&Math.hypot(c.x-x,c.y-y)<G.alert)vigBail(c);
+  for(const c of cars)if(c.gang&&(c.fac||'skull')===fac&&c.crew>0&&!c.dead&&Math.hypot(c.x-x,c.y-y)<G.alert)gangCarReact(c);
+}
+// на машину банды напали: едущая с двумя и больше внутри — гонится и стреляет из окна (updDriveBy), остальные высаживаются;
+// побитая, горящая или уже зажатая — высаживаются все
+function gangCarReact(c){
+  const weak=c.burnT>0||c.hp<c.spec.hp*FAC[c.fac||'skull'].bailAt;
+  if(!weak&&DRIVE_BY.on&&c.crew>=2&&c.driver==='ai'&&(c.hostile||Math.hypot(c.vx,c.vy)>=DRIVE_BY.minSp)){if(!c.hostile){c.hostile=true;c.routeOk=false;}}
+  else vigBail(c);
 }
 function updGang(p,k){                               // злой бандит: как в патруле — подходит и стреляет; убежал далеко — остывает
   const G=FAC[p.fac||'skull'].st;
@@ -103,4 +110,36 @@ function updVig(){
       setTimeout(()=>{if(state==='play')toast(t('patrol.perk',{n:VIG.perkArmor}),'#6dff8a',4);},3200);}
     vig.L++;vig.cars=[];vig.back=VIG.back;return;}
   if(vig.t>vig.T)vigEnd(t('patrol.timeout')+vigDone(),'#ff6b6b');
+}
+// ---------- СТРЕЛЬБА ИЗ ОКНА (factions.json › drive_by) ----------
+// В едущей машине банды (после нападения, c.hostile) и у бандитов патруля (c.bandit) пассажир — второй человек в машине — высовывается
+// из своего (правого) окна и стреляет по игроку с любой стороны, в том числе поверх крыши.
+// Стрелок c.gm — обычный бандит-«кукла» (в список людей не попадает): стреляет через npcShoot, рисуется поверх кузова (drawGunner)
+const driveByCan=c=>DRIVE_BY.on&&!c.dead&&c.driver==='ai'&&c.crew>=2&&c.burnT<0&&state==='play'&&(c.gang?c.hostile:c.bandit&&DRIVE_BY.bandits);
+function gunnerOf(c){
+  if(c.gm)return c.gm;
+  const g=c.gang?mkGang(c.x,c.y,true,c.fac||'skull'):Object.assign(mkPed(c.x,c.y),{bandit:true,gun:banditGun(vig?vig.L:1),shirt:SHIRT[R()*SHIRT.length|0],cd:VIG.react,aim:false,flash:0});
+  g.cd=(c.gang?FAC[c.fac||'skull'].st:VIG).react;return c.gm=g;}
+function updDriveBy(c){
+  const D=DRIVE_BY;
+  if(!driveByCan(c)){
+    if(c.hostile&&c.gang&&!(state==='play'&&c.crew>=2&&!c.dead))c.hostile=false;
+    if(c.gm){c.lean=Math.max(0,c.lean-dt/D.lean);if(c.lean<=0)c.gm=null;else placeGunner(c);}return;}
+  const S=c.gang?FAC[c.fac||'skull'].st:VIG,T=player.car||player,tx=T.x,ty=T.y,d=Math.hypot(tx-c.x,ty-c.y),sp=Math.hypot(c.vx,c.vy);
+  if(c.gang&&d>S.calm){c.hostile=false;c.routeOk=false;return;}   // игрок оторвался — банда остыла, едет как обычный трафик
+  if(c.gang){c.slowT=d<D.hold*1.6&&sp<D.minSp*.5?(c.slowT||0)+dt:0;   // зажали (или сами встали у игрока) — выскакивают и стреляют пешком
+    if(c.slowT>D.stuck){vigBail(c);return;}}
+  const g=gunnerOf(c);g.flash=Math.max(0,g.flash-dt);g.cd-=dt;
+  const ca=Math.cos(c.a),sa=Math.sin(c.a),dx=tx-c.x,dy=ty-c.y,ly=-dx*sa+dy*ca,
+    ok=d<Math.min(D.range,S.range)&&d>30&&ly/d>Math.cos(D.arc)&&levelMate(g)&&rayClear(c.x,c.y,tx,ty);   // игрок в секторе от борта пассажира (на 180° — со всех сторон, и через крышу)
+  if(c.lean===undefined){c.lean=0;c.gs=1;}                    // пассажир сидит справа и всегда высовывается в своё окно
+  const want=ok?1:0;
+  c.lean=clamp(c.lean+(want?1:-1)*dt/D.lean,0,1);
+  placeGunner(c);g.a=Math.atan2(ty-g.y,tx-g.x);g.aim=c.lean>.6;
+  if(c.lean>=1&&want&&g.cd<=0){bulletSkip=c;npcShoot(g,tx,ty,S,c.gang?'gang':'bandit',.6);bulletSkip=null;g.cd*=D.slow;}   // свою машину пуля не задевает: стреляет и через крышу
+}
+function placeGunner(c){                                      // где стрелок: у окна своего борта, наполовину снаружи
+  const g=c.gm,D=DRIVE_BY,ca=Math.cos(c.a),sa=Math.sin(c.a),w=c.spec.w,h=c.spec.h,
+    lx=w*D.seat,ly=h/2-4+c.lean*5.5;   // справа, чуть впереди оси
+  g.x=c.x+ca*lx-sa*ly;g.y=c.y+sa*lx+ca*ly;
 }

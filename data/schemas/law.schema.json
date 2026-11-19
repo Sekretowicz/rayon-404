@@ -53,6 +53,20 @@
       "additionalProperties": false
     },
     "blame_window_s": { "type": "number", "minimum": 0, "description": "Машина взорвалась или огонь кого-то поджёг — виноват игрок, только если сам бил эту машину (или его взрыв оставил этот огонь) не раньше стольких секунд назад" },
+    "pursuit": {
+      "type": "object", "required": ["cut_share", "min_speed_kmh", "lead_s", "side_m", "overtake", "brake", "reach_m"],
+      "description": "Погоня на машинах: часть полицейских не висит на хвосте, а обгоняет сбоку и подрезает",
+      "properties": {
+        "cut_share": { "type": "number", "minimum": 0, "maximum": 1, "description": "Доля машин, которые подрезают (остальные едут на хвосте)" },
+        "min_speed_kmh": { "type": "number", "minimum": 0, "description": "Подрезают, только если игрок едет быстрее" },
+        "lead_s": { "type": "number", "minimum": 0, "description": "На сколько секунд хода впереди игрока точка подрезания" },
+        "side_m": { "type": "number", "minimum": 0, "description": "Боковой зазор при обгоне, метры" },
+        "overtake": { "type": "number", "minimum": 1, "description": "Во сколько раз быстрее игрока идёт машина при обгоне" },
+        "brake": { "type": "number", "minimum": 0, "maximum": 1, "description": "Доля скорости игрока после подрезания (притормаживает перед ним)" },
+        "reach_m": { "type": "number", "minimum": 0, "description": "С какого расстояния до игрока начинают манёвр, метры" }
+      },
+      "additionalProperties": false
+    },
     "crew_out": {
       "type": "object", "required": ["min_out_s", "chase_after_s", "redeploy_after_s"],
       "description": "Когда экипаж выходит из машины и садится обратно (выходят, только если игрок пешком или его машина стоит)",

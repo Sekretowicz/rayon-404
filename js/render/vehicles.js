@@ -12,12 +12,15 @@ function drawCar(c){
   if(!c.dead&&!c.spec.heli&&isReversing(c)){if(c.type==='tank')reverseLights(w,h,3,h/2-7.3);else reverseLights(w,h);}
   ctx.restore();
   if(c.dead)return;
+  if(c.gm&&c.lean>.02)drawGunner(c);                 // стрелок высунулся из окна (gangs.js › updDriveBy)
   carNightLights(c);                                // ночью: фары, габариты, свет мигалок (render/light.js)
   if(c.type==='fire'&&c.siren){const f=(time*9|0)%2===0;ctx.fillStyle=f?'rgba(255,40,40,.14)':'rgba(255,240,240,.07)';ctx.beginPath();ctx.arc(c.x,c.y,58,0,7);ctx.fill();}
   if(c.type==='ambulance'&&c.siren){const f=(time*8|0)%2===0;ctx.fillStyle=f?'rgba(60,110,255,.14)':'rgba(240,245,255,.07)';ctx.beginPath();ctx.arc(c.x,c.y,52,0,7);ctx.fill();}
   if(c.type==='utility'&&c.driver){ctx.fillStyle=(time*6|0)%2?'rgba(255,160,30,.05)':'rgba(255,160,30,.12)';ctx.beginPath();ctx.arc(c.x,c.y,50,0,7);ctx.fill();}
-  if(c.police&&(SIREN_HALO.has(c.type)||!CAR_DRAW[c.type])&&((c.driver==='ai'||c.rb)&&stars()>0||c.sceneLights)){const f=(time*8|0)%2===0;ctx.fillStyle=f?'rgba(255,40,40,.13)':'rgba(60,90,255,.13)';ctx.beginPath();ctx.arc(c.x,c.y,52,0,7);ctx.fill();}
+  if((SIREN_HALO.has(c.type)||!CAR_DRAW[c.type])&&copLights(c)){const f=(time*8|0)%2===0;ctx.fillStyle=f?'rgba(255,40,40,.13)':'rgba(60,90,255,.13)';ctx.beginPath();ctx.arc(c.x,c.y,52,0,7);ctx.fill();}
 }
+// стрелок из окна: человек (вид сверху, как на тротуаре) наполовину над бортом; чем сильнее высунулся (c.lean), тем крупнее виден; рука со стволом — к игроку
+function drawGunner(c){const g=c.gm;ctx.save();ctx.globalAlpha=Math.min(1,c.lean*2);drawPed(g,g.shirt,g.skin,false);ctx.restore();}
 // открытая дверь водителя (посадка и выход, player.js): тёмный проём в борту и откинутая на петле створка цвета кузова со стеклом.
 // Общая накладка поверх любого вида машины; c.doorS — борт (1 — левый, -y в осях машины), c.door — насколько открыта (0…1)
 function drawCarDoor(c,w,h){
@@ -50,12 +53,15 @@ function wagonLights(w,h){   // универсал: с каждой сторон
   for(const s of[-1,1]){ctx.fillStyle='#23262c';rr(fx-1.6,s>0?h/2-6.2:-h/2+1.2,3.2,5,1.5);ctx.fill();
     ctx.fillStyle='#fff6c2';ctx.beginPath();ctx.arc(fx,s*(h/2-2.5),r,0,7);ctx.arc(fx,s*(h/2-4.9),r,0,7);ctx.fill();}
   ctx.fillStyle='#a01818';ctx.fillRect(-w/2,-h/2+2,2,4);ctx.fillRect(-w/2,h/2-6,2,4);}
-function lightBar(x,h,len=4){   // полицейская балка: половинки красная/синяя загораются по очереди
+function lightBar(x,h,len=4,on=true){   // полицейская балка: половинки красная/синяя загораются по очереди; on=false — погашена
   const f=(time*8|0)%2===0,y0=-h/2+3.5,L=h-7;
   ctx.fillStyle='#1b1d22';rr(x-.8,y0-.6,len+1.6,L+1.2,1);ctx.fill();
+  if(!on){ctx.fillStyle='#4a1a1c';ctx.fillRect(x,y0,len,L/2-.4);ctx.fillStyle='#1a2350';ctx.fillRect(x,.4,len,L/2-.4);return;}
   ctx.fillStyle=f?'#ff2a2a':'#5a1a1a';ctx.fillRect(x,y0,len,L/2-.4);
   ctx.fillStyle=f?'#1c2c6a':'#4466ff';ctx.fillRect(x,.4,len,L/2-.4);
   ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x+.4,f?y0+.6:1,len-.8,.6);}
+// мигалки силовиков горят: включил игрок (Shift, js/horn.js) или сирена от задания (c.siren), или едет в погоне / блокпост / сцена за окном метро
+function copLights(c){return !!c.siren||(!!c.police&&((c.driver==='ai'||!!c.rb)&&stars()>0||!!c.sceneLights));}
 // седан «три объёма»: капот со швом и решёткой, остекление одним блоком, крыша со стойками, багажник, зеркала;
 // вторичный цвет — тонкий молдинг. o.deco(fx,hoodE,wsE,roofE,rwE) рисует поверх кузова до фар (полиция, такси).
 // Пропорции — доли длины, так что седан, полиция и такси разной длины выглядят одинаково.
@@ -93,7 +99,7 @@ function drawSedanCar(c,w,h,o={}){
   sideMirrors(hoodE-1.6,h,col);
   if(c.col2!==col&&!o.deco&&!cp){ctx.fillStyle=c.col2;ctx.fillRect(-w/2+3,-h/2+1.6,w-6,.7);ctx.fillRect(-w/2+3,h/2-2.3,w-6,.7);}   // молдинг
   if(o.deco)o.deco(fx,hoodE,wsE,roofE,rwE);
-  else if(c.police)lightBar(roofE+(wsE-roofE)*.45,h);   // новая машина силовиков без своего вида — хотя бы с мигалкой
+  else if(c.police)lightBar(roofE+(wsE-roofE)*.45,h,4,copLights(c));   // новая машина силовиков без своего вида — хотя бы с мигалкой
   if(cp)coupeLights(w,h);else if(wg)wagonLights(w,h);else rectLights(w,h);
   if(op)openRiders(c,wsE-4.2,rwE+4);
 }
@@ -103,7 +109,7 @@ function drawPoliceCar(c,w,h){
     ctx.fillStyle=c.col2;ctx.fillRect(hoodE+1,-h/2+3,fx-hoodE-3,h-6);ctx.fillRect(-w/2+2,-h/2+3,rwE+w/2-2.5,h-6);
     ctx.fillStyle=shade(c.col2,.25);ctx.fillRect(hoodE+1.5,-.3,fx-hoodE-5,.6);
     ctx.fillStyle=c.col2;ctx.fillRect(rwE-1,-h/2+.3,hoodE-rwE+2,1.3);ctx.fillRect(rwE-1,h/2-1.6,hoodE-rwE+2,1.3);       // полоса по дверям
-    lightBar(roofE+(wsE-roofE)*.45,h);}});
+    lightBar(roofE+(wsE-roofE)*.45,h,4,copLights(c));}});
 }
 // такси: шашечки по дверям в два ряда и световой короб на крыше (тусклый, когда занято)
 function drawTaxiCar(c,w,h){
@@ -227,7 +233,7 @@ function drawSwatCar(c,w,h,o={}){
   else{ctx.fillStyle=shade(col,-.2);ctx.beginPath();ctx.arc(rx+9,0,3.6,0,7);ctx.fill();ctx.fillStyle=shade(col,.06);ctx.beginPath();ctx.arc(rx+9,0,2.6,0,7);ctx.fill();}   // люк
   sideMirrors(wsE+.6,h,'#15171a',1.8);
   ctx.fillStyle='#a01818';ctx.fillRect(-w/2,-h/2+2,2,4);ctx.fillRect(-w/2,h/2-6,2,4);
-  if(c.police)lightBar(cabE+1.4,h,3.4);
+  if(c.police)lightBar(cabE+1.4,h,3.4,copLights(c));
   else if(o.cash){const on=c.driver&&(time*3|0)%2===0;ctx.fillStyle=on?'#ffb21a':'#6a4a14';ctx.beginPath();ctx.arc(cabE+3,0,1.5,0,7);ctx.fill();}
 }
 // коммунальный грузовик: кабина-«бескапотник» с балкой оранжевых мигалок (горят, пока за рулём кто-то есть); кузов — по вариации

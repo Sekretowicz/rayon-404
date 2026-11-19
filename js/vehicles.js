@@ -83,20 +83,23 @@ function ptDrive(c,thr,v,run,dts,man){
   c.shiftT=Math.max(0,(c.shiftT||0)-dts);c.since=(c.since||0)+dts;
   if(c.gear===0){                                    // нейтраль: колёса свободны, газ просто раскручивает мотор
     const rpm=e.idle+span*.95*a;c.erpm=c.erpm?c.erpm+(rpm-c.erpm)*Math.min(1,dts*(rpm>c.erpm?6:3)):rpm;c.eload=a;return 0;}
-  const rev=c.gear<0,vs=rev?-v:v;
-  if(!man&&!rev&&c.shiftT<=0&&c.since>PT.hold){
-    const wr=Math.max(0,vs*e.ratios[c.gear-1]),up=e.idle+span*(PT.upLight+(1-PT.upLight)*a*a),dn=e.idle+span*(PT.down0+(PT.down1-PT.down0)*a);
-    if(c.gear<e.gears&&wr>=up){c.gear++;c.shiftT=e.shift;c.since=0;}
-    else if(c.gear>1&&wr<dn&&vs*e.ratios[c.gear-2]<e.max*.9){c.gear--;c.shiftT=e.shift*.5;c.since=0;}   // вниз — если не перекрутит
+  const rev=c.gear<0,vs=rev?-v:v,sym=rev&&e.drive==='tracks';   // гусеницы: задний ход — те же передачи, что вперёд (c.rg)
+  if(!rev)c.rg=1;else if(!c.rg)c.rg=1;
+  if((!man||sym)&&(!rev||sym)&&c.shiftT<=0&&c.since>PT.hold){
+    const gi=sym?c.rg:c.gear,wr=Math.max(0,vs*e.ratios[gi-1]),up=e.idle+span*(PT.upLight+(1-PT.upLight)*a*a),dn=e.idle+span*(PT.down0+(PT.down1-PT.down0)*a);
+    let ng=gi;
+    if(gi<e.gears&&wr>=up)ng=gi+1;
+    else if(gi>1&&wr<dn&&vs*e.ratios[gi-2]<e.max*.9)ng=gi-1;   // вниз — если не перекрутит
+    if(ng!==gi){if(sym)c.rg=ng;else c.gear=ng;c.shiftT=ng>gi?e.shift:e.shift*.5;c.since=0;}
   }
-  const r=rev?e.ratios[0]*PT.rev:e.ratios[c.gear-1],wr=Math.max(0,vs*r);
+  const r=rev?(sym?e.ratios[c.rg-1]:e.ratios[0]*PT.rev):e.ratios[c.gear-1],wr=Math.max(0,vs*r);
   const rpm=Math.max(wr,e.idle+span*PT.launch*a);   // ниже — проскальзывает гидротрансформатор: мотор держит обороты трогания
   c.erpm=c.erpm?c.erpm+(rpm-c.erpm)*Math.min(1,dts*(c.shiftT>0?10:18)):rpm;
   let f=0;c.eload=0;
   if(c.shiftT>0){}                                   // переключение: тяги нет
   else if(a>0){f=ptTorque(e,rpm)*a*r*RPM_W*PT.eff/e.kg;c.eload=a;}
   else if(wr>e.idle*1.15)f=-e.nm*PT.ebrake*(wr/e.max)*r*RPM_W/e.kg;   // без газа — торможение мотором
-  if(f>0){const vl=rev?e.max*.8/r:e.vmax;f=Math.min(f,e.grip)*clamp((vl-vs)/(PT.gov*vl),0,1);}   // шины не держат больше; ограничитель скорости (назад — не до отсечки)
+  if(f>0){const vl=rev&&!sym?e.max*.8/r:e.vmax;f=Math.min(f,e.grip)*clamp((vl-vs)/(PT.gov*vl),0,1);}   // шины не держат больше; ограничитель скорости (назад — не до отсечки)
   return rev?-f:f;
 }
 // сопротивление качению и воздуха, м/с² (модуль; всегда против движения)
@@ -162,7 +165,7 @@ function carPhysics(c,thr,steer,hb,k){
   const run=!c.dead&&!c.sink&&(c===player.car||!!c.driver);
   fw+=ptDrive(c,pthr,fw/MPS_PX,run,k/60,man)*A_PX*k;
   fw=Math.sign(fw)*Math.max(0,Math.abs(fw)-ptDrag(e,fw/MPS_PX)*A_PX*k);   // воздух и качение: до нуля, не назад
-  fw=clamp(fw,-s.max*.45,c.flat&&!s.tracks?s.max*RBLK.flat:s.max);   // пробитые шипами шины (гусеницам шипы не страшны)
+  fw=clamp(fw,s.tracks?-s.max:-s.max*.45,c.flat&&!s.tracks?s.max*RBLK.flat:s.max);   // пробитые шипами шины (гусеницам шипы не страшны)
   // Занос: пока боковая скорость lt мала, шины держат (s.grip гасит её за кадр). Когда lt выше порога (резкий руль на скорости,
   // газ в пол на заднем приводе, ручник) — шины срываются в скольжение: сцепление падает (DRIFT.slideGrip), машину ведёт боком,
   // а руль доворачивает её сильнее — это и есть дрифт. Назад к сцеплению — когда lt упала ниже DRIFT.regain порога.
@@ -264,7 +267,7 @@ function blocked(c){
   return false;
 }
 function updAI(c){
-  const chase=c.goal?'goal':c.sceneCar?'scene':c.bandit&&state==='play'?'flee':c.police&&stars()>0&&state==='play';
+  const chase=c.goal?'goal':c.sceneCar?'scene':c.bandit&&state==='play'?'flee':c.hostile&&state==='play'?true:c.police&&stars()>0&&state==='play';
   const dpl=Math.hypot(player.x-c.x,player.y-c.y),T=chase==='scene'?c.hunt:player,dT=T?Math.hypot(T.x-c.x,T.y-c.y):1e9;   // T — кого догоняют (сцена метро — свою цель)
   let tx,ty,tsp;
   if(chase==='goal'){                                  // пожарная машина едет на пожар: по улицам, вблизи — напрямую; достаёт струёй — встаёт и тушит
@@ -278,6 +281,18 @@ function updAI(c){
     const da=Math.abs(angDiff(Math.atan2(ty-c.y,tx-c.x),c.a));
     tsp=c.spec.max*(da>1.1?.45:1);
     if(chase===true&&!player.car&&dpl<80)tsp=.6;
+    if(c.hostile&&dpl<DRIVE_BY.hold)tsp=Math.min(tsp,Math.max(1.2,player.car?Math.hypot(player.car.vx,player.car.vy):0));   // банда у игрока: не таранит, держится рядом и стреляет из окна (gangs.js)
+    const pc=chase===true&&player.car&&player.car!==c?player.car:null,pv=pc?Math.hypot(pc.vx,pc.vy):0;
+    if(pc&&pv>PURSUIT.minSp&&dpl<PURSUIT.reach){                 // подрезание: обгон сбоку, потом поворот перед носом и торможение
+      if(c.cutter===undefined)c.cutter=R()<PURSUIT.share;
+      const hx=pc.vx/pv,hy=pc.vy/pv,nx=-hy,ny=hx,rx=c.x-pc.x,ry=c.y-pc.y,along=rx*hx+ry*hy,lat=rx*nx+ry*ny;
+      const L=pc.spec.w,D=pv*60*PURSUIT.lead+L;
+      if(c.cutter&&along<D*1.6){
+        const sd=lat<0?-1:1,k=clamp((along-L*.3)/(L*1.2),0,1);  // k: 0 — идёт рядом, 1 — уже впереди и заходит поперёк
+        tx=pc.x+hx*D+nx*sd*PURSUIT.side*(1-k);ty=pc.y+hy*D+ny*sd*PURSUIT.side*(1-k);
+        tsp=Math.min(c.spec.max,k<1?pv*PURSUIT.over+.4:pv*PURSUIT.brake);
+      }
+    }
     if(chase==='scene')tsp=T.caught?(dT<110?0:Math.min(tsp,2.5)):dT<90?Math.min(tsp,fwdOf(T)+.7):tsp;   // вплотную — прижимается, а не таранит насмерть; зажали — встаёт рядом
   }else if(chase==='scene'&&c.track){[tx,ty,tsp]=sceneTrackStep(c);c.routeOk=false;}   // погоня сцены метро — по треку вдоль линии (metroscenes.js)
   else{
@@ -308,7 +323,7 @@ function explode(c){
   if(byPl&&c.police)addWanted(1.2,true);         // уничтоженная спецтехника — тяжкое
   if(c.police){const gun=(UNITS[c.type]||UNITS.police).gun;items.push({x:c.x+(R()-.5)*30,y:c.y+(R()-.5)*30,kind:'ammo',gun,n:WEAPONS[gun].drop});}   // из полицейской машины выпадают патроны
   if(c.crew>0){for(let i=0;i<c.crew;i++){const x=c.x+(R()-.5)*40,y=c.y+(R()-.5)*40,p=c.gang?mkGang(x,y,false,c.fac):mkPed(x,y);Object.assign(p,{dead:true,skin:'#3a2a20',a:R()*7});peds.push(p);}   // пассажиры сгорели вместе с тачкой
-    if(c.gang)gangAlert(c.x,c.y,c.fac);c.crew=0;c.bandit=false;c.gang=false;}
+    if(c.gang)gangAlert(c.x,c.y,c.fac);c.crew=0;c.bandit=false;c.gang=false;c.hostile=false;c.gm=null;}
   if(c.troops+c.cab>0){for(let i=0;i<c.troops+c.cab;i++){const p=mkPed(c.x+(R()-.5)*50,c.y+(R()-.5)*40);Object.assign(p,{unit:'army',dead:true,shirt:UNITS.army.shirt,a:R()*7});peds.push(p);}c.troops=c.cab=0;}   // кабина и солдаты в кузове
   for(const o of cars)if(o!==c&&!o.dead){const d=Math.hypot(o.x-c.x,o.y-c.y)||1;if(d<95){damageCar(o,70,byPl);o.vx+=(o.x-c.x)/d*5;o.vy+=(o.y-c.y)/d*5;}}
   for(const p of peds)if(!p.dead&&!(p.z>1)&&Math.hypot(p.x-c.x,p.y-c.y)<95)killPed(p,byPl,(p.x-c.x)*.1,(p.y-c.y)*.1);

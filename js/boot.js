@@ -27,6 +27,7 @@ const GAME_FILES=[
   'peds.js',
   'weapons.js',
   'engine.js',
+  'horn.js',
   'water.js',
   'sink.js',
   'tank.js',

@@ -1,5 +1,17 @@
 {
   "$schema": "schemas/factions.schema.json",
+  "drive_by": {
+    "enabled": true,
+    "bandits": true,
+    "min_speed_kmh": 12,
+    "range": 230,
+    "arc_deg": 180,
+    "lean_time": 0.35,
+    "seat_x": 0.1,
+    "hold_distance": 120,
+    "stuck_time": 2.5,
+    "fire_mult": 1.5
+  },
   "gangs": {
     "skull": {
       "color": "#c58aff", "vehicle": "gang",

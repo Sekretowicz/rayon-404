@@ -45,6 +45,7 @@ function update(){
     else if(c.coast&&Math.hypot(c.vx,c.vy)>.05)hb=false;   // брошенная на ходу катится сама (player.js), остановилась — на ручник
     else{hb=true;c.coast=false;}
     c.thr=thr;   // для звука мотора (engine.js)
+    if(c.gm||c.hostile||c.bandit)updDriveBy(c);   // стрелок из окна (gangs.js)
     if(c.door>0&&!(JACK&&JACK.c===c))c.door=Math.max(0,c.door-dt/BOARD.close);   // дверь закрывается сама
     if(c.spec.heli)heliPhysics(c,thr,st,k);else carPhysics(c,thr,st,hb,k);   // вертолёт — своя физика (heli.js)
     if(!c.dead){

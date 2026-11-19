@@ -49,7 +49,7 @@ function ptGearbox(s,e,v){
 const SPECS={};
 for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{},w='vehicles.json › '+id;
   const s=SPECS[id]={name:t('cars.'+id),role:t('car_roles.'+id),blurb:t('car_blurbs.'+id),w:Math.round(v.length_m*DATA_PXM),h:Math.round(v.width_m*DATA_PXM),acc:h.accel,brake:h.brake,
-    max:v.max_speed_kmh/3.6*DATA_PXM/60,turn:h.turn,hp:v.health,seats:v.seats,mass:v.mass_kg/DATA_KG,grip:h.grip,coast:h.coast,steer:h.steer??1,tracks:!!h.tracks,fireOnly:!!v.fire_only_damage,beep:!!v.reverse_beep,colors:paintsOf(v.colors,w+' › colors'),bonus:v.steal_bonus||0};
+    max:v.max_speed_kmh/3.6*DATA_PXM/60,turn:h.turn,hp:v.health,seats:v.seats,mass:v.mass_kg/DATA_KG,grip:h.grip,coast:h.coast,steer:h.steer??1,tracks:!!h.tracks,fireOnly:!!v.fire_only_damage,beep:!!v.reverse_beep,horn:v.horn||'car',emergency:v.emergency||null,colors:paintsOf(v.colors,w+' › colors'),bonus:v.steal_bonus||0};
   nums(s,['w','h','brake','max','turn','hp','seats','mass','grip','steer'],w);
   // такси (смена на Tab), непробиваемые шины, неон под днищем ([r,g,b] — для света ночью), в трафике только после N пассажиров (unlock)
   s.taxiJob=!!v.taxi_job;s.bpTires=!!v.bulletproof_tires;
@@ -137,7 +137,7 @@ const DAYTIME=(()=>{const D=DATA.daytime,w='daytime.json',L=D.lights||{},rgb=(h,
 const METRO=(()=>{const M=DATA.metro,w='metro.json',V=M.viaduct,T=M.train,L=M.lights,px=DATA_PXM,
     rgb=(h,k)=>{dcheck(typeof h==='string'&&HEX.test(h),w+' › '+k+': нужен цвет #rrggbb');const n=parseInt(String(h).slice(1),16)||0;return[n>>16&255,n>>8&255,n&255];};
   const o={h:V.height_m,edge:V.deck_edge_m*px,track:V.track_spacing_m*px,split:V.split_m*px,pillarStep:V.pillar_step_m,pillarW:V.pillar_size_m*px,
-    platL:V.platform_length_m*px,ent:(V.entrance_size_m||[5,3.6]).map(v=>v*px),entH:V.entrance_height_m,hut:(V.hut_size_m||[5,3]).map(v=>v*px),door:(V.door_size_m||[3.4,2.2]).map(v=>v*px),platW:V.platform_width_m*px,canopyH:V.canopy_height_m,xover:V.crossover_length_m*px,fade:V.fade_alpha,
+    platL:V.platform_length_m*px,ent:(V.entrance_size_m||[5,3.6]).map(v=>v*px),entH:V.entrance_height_m,hut:(V.hut_size_m||[5,3]).map(v=>v*px),door:(V.door_size_m||[3.4,2.2]).map(v=>v*px),techL:(V.tech_room_m||[7,3.6])[0]*px,techH:(V.tech_room_m||[7,3.6])[1],platW:V.platform_width_m*px,canopyH:V.canopy_height_m,xover:V.crossover_length_m*px,fade:V.fade_alpha,
     secs:T.sections,secL:T.section_length_m*px,trainW:T.width_m*px,vmax:T.max_speed_kmh/3.6*px,acc:T.accel*px,dec:T.decel*px,
     dwell:T.dwell_s,rev:T.reverse_s,headway:T.headway_s,col:{body:T.body,stripe:T.stripe,roof:T.roof,front:T.front,win:T.window},
     head:{r:L.headlight.range_m*px,spread:L.headlight.spread_deg*PI/180,col:rgb(L.headlight.color,'lights › headlight › color')},
@@ -175,7 +175,15 @@ const OVERKILL=DATA.vehicles.instant_explode_overkill??.5;   // ниже −OVER
 const ENGSND=(()=>{const e=DATA.vehicles.engine_sound||{},o={voices:e.voices??4,range:(e.range_m??70)*DATA_PXM,vol:e.volume??.35,traffic:e.traffic_volume??.45};   // звук моторов
   nums(o,Object.keys(o),'vehicles.json › engine_sound');
   const b=e.reverse_beep||{};o.beep={hz:b.hz??1150,on:b.on_s??.45,off:b.off_s??.45,vol:b.volume??.5,voices:b.voices??3,range:(b.range_m??60)*DATA_PXM};   // «пик-пик» задним ходом
-  nums(o.beep,Object.keys(o.beep),'vehicles.json › engine_sound › reverse_beep');return o;})();
+  nums(o.beep,Object.keys(o.beep),'vehicles.json › engine_sound › reverse_beep');
+  const h=e.horn||{},hw='vehicles.json › engine_sound › horn';   // гудок (Shift): две ноты, у грузовых ниже
+  o.horn={car:h.car_hz||[420,530],truck:h.truck_hz||[175,220],vol:h.volume??.7,range:(h.range_m??90)*DATA_PXM,hold:h.hold_s??.22};
+  nums(o.horn,['vol','range','hold'],hw);for(const k of['car','truck'])dcheck(o.horn[k].length===2&&o.horn[k].every(x=>x>0),hw+' › '+k+'_hz: нужны две ноты, Гц');
+  const sr=e.siren||{},sw='vehicles.json › engine_sound › siren',tune=(k,d)=>{const x=sr[k]||d;return{kind:x.kind,lo:x.lo_hz,hi:x.hi_hz,per:x.period_s};};   // сирена: напев по виду служебной машины
+  o.siren={vol:sr.volume??.5,range:(sr.range_m??140)*DATA_PXM,voices:sr.voices??2,
+    police:tune('police',{kind:'wail',lo_hz:650,hi_hz:1500,period_s:2.6}),ambulance:tune('ambulance',{kind:'two_tone',lo_hz:770,hi_hz:960,period_s:1.1}),fire:tune('fire',{kind:'wail',lo_hz:420,hi_hz:900,period_s:3.6})};
+  nums(o.siren,['vol','range','voices'],sw);for(const k of['police','ambulance','fire'])nums(o.siren[k],['lo','hi','per'],sw+' › '+k);
+  return o;})();
 const DELIVERY=DATA.vehicles.delivery_reward||{base:120,per_condition:150};
 // машина в воде (js/sink.js): км/ч → px за кадр, метры → px; доли и секунды — как есть
 const CARWATER=(()=>{const w=DATA.vehicles.water||{},o={max:w.max_speed_kmh/3.6*DATA_PXM/60,drag:w.drag,frac:w.sink_fraction,time:w.sink_time_s,shore:w.sink_shore_m*DATA_PXM};
@@ -216,6 +224,9 @@ dcheck(Number.isFinite(BLAME_S)&&BLAME_S>=0,'law.json › blame_window_s: нуж
 // экипаж снаружи (law.json › crew_out): минимум секунд снаружи, сколько игрок должен ехать, чтобы все побежали к машинам, пауза до нового выхода
 const CREW_OUT=(()=>{const o=LAW.crew_out||{},r={min:o.min_out_s??4,chase:o.chase_after_s??1.2,again:o.redeploy_after_s??3};
   nums(r,['min','chase','again'],'law.json › crew_out');return r;})();
+// подрезание в погоне (law.json › pursuit): скорости — px/кадр, расстояния — px
+const PURSUIT=(()=>{const o=LAW.pursuit||{},r={share:o.cut_share??0,minSp:(o.min_speed_kmh??25)/3.6*DATA_PXM/60,lead:o.lead_s??.9,side:(o.side_m??3.2)*DATA_PXM,over:o.overtake??1.25,brake:o.brake??.85,reach:(o.reach_m??90)*DATA_PXM};
+  nums(r,['share','minSp','lead','side','over','brake','reach'],'law.json › pursuit');return r;})();
 // блокпосты (law.json › roadblocks; нет поля — блокпостов нет). Дистанции — px до K, ширина дороги — метры
 const RBLK=(()=>{const b=LAW.roadblocks;if(!b)return null;const w='law.json › roadblocks';
   const pair=k=>{const v=b[k];dcheck(Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)&&v[0]<=v[1],w+' › '+k+': нужно [от, до]');return Array.isArray(v)?v:[1,1];};
@@ -276,6 +287,10 @@ if(METRO.scenes)for(const[id,k]of Object.entries(METRO.scenes.kinds)){const ww='
   for(const v of k.vehicles||[])dcheck(SPECS[v],ww+' › vehicles: нет машины «'+v+'»');
 }
 const GANG=FAC.skull?FAC.skull.st:{};
+// стрельба из окна едущей машины (factions.json › drive_by; js/gangs.js, updDriveBy)
+const DRIVE_BY=(()=>{const d=DATA.factions.drive_by||{},w='factions.json › drive_by',o={on:d.enabled??false,bandits:d.bandits??false,minSp:(d.min_speed_kmh??12)/3.6*DATA_PXM/60,range:U(d.range??230),arc:(d.arc_deg??180)*PI/180,
+  lean:d.lean_time??.35,seat:d.seat_x??.1,hold:U(d.hold_distance??120),stuck:d.stuck_time??2.5,slow:d.fire_mult??1.5};
+  nums(o,['minSp','range','arc','lean','seat','hold','stuck','slow'],w);return o;})();
 // бандиты из патруля (Tab): сколько на машину, сколько машин максимум, сколько секунд можно быть вне полицейской машины
 const BAN=DATA.factions.bandits;
 const VIG=Object.assign(shooter(BAN.shooter||{},'factions.json › bandits'),{crew:BAN.crew_per_car??3,maxCars:BAN.max_cars??4,back:BAN.return_to_car_time??30,vehicles:BAN.vehicles||['sedan']});

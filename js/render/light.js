@@ -117,7 +117,7 @@ function carNightLights(c){
   if(c.type==='fire'&&c.siren){const f=(time*9|0)%2===0;addLight(c.x,c.y,S,f?SIREN_RED:SIREN_WHITE,f?1:.7);}
   else if(c.type==='ambulance'&&c.siren){const f=(time*8|0)%2===0,[x1,y1]=at(0,-h/3),[x2,y2]=at(0,h/3);addLight(x1,y1,S*.85,SIREN_BLUE,f?1:.3);addLight(x2,y2,S*.85,SIREN_BLUE,f?.3:1);}
   else if(c.type==='utility'&&c.driver){const f=(time*6|0)%2;addLight(c.x,c.y,S*.8,SIREN_AMBER,f?.45:.9);}
-  else if(c.police&&(SIREN_HALO.has(c.type)||!CAR_DRAW[c.type])&&((c.driver==='ai'||c.rb)&&stars()>0||c.sceneLights)){
+  else if((SIREN_HALO.has(c.type)||!CAR_DRAW[c.type])&&copLights(c)){
     const f=(time*8|0)%2===0;   // sceneLights — сцена за окном метро
     const[x1,y1]=at(0,-h/3),[x2,y2]=at(0,h/3);addLight(x1,y1,S,SIREN_RED,f?1:.25);addLight(x2,y2,S,SIREN_BLUE,f?.25:1);}
 }
