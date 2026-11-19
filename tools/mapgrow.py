@@ -1,12 +1,13 @@
 """Раздвинуть границу усечённой карты вдоль застройки: полоса вокруг домов, которые остались за границей.
 
 Использование:
-    python tools/mapgrow.py butovo_center --from butovo --bbox X0 Y0 X1 Y1 [--near 60] [--margin 20] [--cell 5] [--dry]
+    python tools/mapgrow.py butovo_center --from butovo --bbox X0 Y0 X1 Y1 [--near 60] [--margin 20] [--cell 5] [--roads [--mind 15]] [--dry]
 
 Берутся здания полной карты (--from), которых нет в усечённой, лежащие в прямоугольнике --bbox (метры карты)
 не дальше --near м от нынешней границы. Вокруг каждого — полоса --margin м; новая граница = старая внутренность
 плюс эти полосы (растр --cell м, замкнутый и упрощённый). В карту возвращается всё из полной карты,
 что попало в добавленную область: здания, объекты, дороги (целиком), земля и районы (целиком; за границей игра не рисует).
+С --roads вместо домов якорями служат дороги карты, вышедшие за границу: граница пойдёт вокруг них.
 С --dry только печатает, что будет добавлено, и рисует область в PNG (--png файл).
 Игровая копия maps/<карта>.js пересобирается сама. Только стандартная библиотека Python.
 """
@@ -78,7 +79,21 @@ def main(argv):
     have = {b["id"] for b in doc["buildings"]}
     anchors = [b for b in full["buildings"] if b["id"] not in have and x0 <= b["x"] <= x1 and y0 <= b["y"] <= y1
                and not pip(P, b["x"], b["y"]) and dist_edge(P, b["x"], b["y"]) <= near]
-    print(f"домов за границей в прямоугольнике: {len(anchors)}")
+    if "--roads" in a:   # якоря — точки дорог самой карты, вышедших за границу (граница пойдёт вокруг них)
+        anchors = []
+        mine = {r["id"] for r in doc["roads"]}
+        for r in full["roads"]:   # полная геометрия дорог, которые в карте уже есть (в карте их концы обрезаны по границе)
+            if r["id"] not in mine: continue
+            pts = [(q["x"], q["y"]) for q in r["points"]]
+            for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+                n = max(1, int(math.hypot(bx - ax, by - ay) / g))
+                for k in range(n + 1):
+                    x, y = ax + (bx - ax) * k / n, ay + (by - ay) * k / n
+                    if x0 <= x <= x1 and y0 <= y <= y1 and not pip(P, x, y) and float(opt("--mind", 0)) <= dist_edge(P, x, y) <= near:
+                        anchors.append({"x": x, "y": y})
+        print(f"точек дорог за границей в прямоугольнике: {len(anchors)}")
+    else:
+        print(f"домов за границей в прямоугольнике: {len(anchors)}")
     if not anchors:
         return 0
 
@@ -133,8 +148,9 @@ def main(argv):
     for sec in ("buildings", "objects"):
         ids = {o["id"] for o in doc[sec]}
         plan[sec] = [o for o in full[sec] if o["id"] not in ids and in_added(o["x"], o["y"])]
-    ids = {o["id"] for o in doc["roads"]}
-    plan["roads"] = [o for o in full["roads"] if o["id"] not in ids and touches(xy(o))]
+    cur = {o["id"]: o for o in doc["roads"]}
+    plan["roads"] = [o for o in full["roads"] if o["id"] not in cur and touches(xy(o))]
+    plan["roads_full"] = [o for o in full["roads"] if o["id"] in cur and cur[o["id"]] != o and touches(xy(o))]   # обрезанные по границе — вернуть целиком
     for sec in ("terrain", "districts"):
         mine = {o["id"]: o for o in doc[sec]}
         keep = []
@@ -165,11 +181,12 @@ def main(argv):
                 n = max(1, int(math.hypot(q[0] - p[0], q[1] - p[1]) / S))
                 for k in range(n + 1): dot(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n, c)
         edge(P, (130, 130, 130)); edge(ring, (255, 255, 255))
-        for r in full["roads"]:
-            pts = xy(r)
+        mine_ids = {r["id"] for r in doc["roads"]}
+        for r in full["roads"]:   # жёлтые — дороги, что есть в карте (целиком по исходнику), серые — исключённые
+            pts, col = xy(r), ((235, 215, 60) if r["id"] in mine_ids else (85, 85, 85))
             for p, q in zip(pts, pts[1:]):
                 n = max(1, int(math.hypot(q[0] - p[0], q[1] - p[1]) / S))
-                for k in range(n + 1): dot(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n, (80, 80, 40))
+                for k in range(n + 1): dot(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n, col)
         for b in full["buildings"]:
             if b["id"] in have: c = (90, 150, 255)
             elif in_added(b["x"], b["y"]): c = (80, 230, 90)
@@ -179,6 +196,8 @@ def main(argv):
     if dry:
         return 0
 
+    back = {o["id"] for o in plan["roads_full"]}
+    doc["roads"] = [o for o in doc["roads"] if o["id"] not in back] + plan["roads_full"]
     for sec in ("buildings", "objects", "roads"):
         doc[sec] += plan[sec]
     for sec in ("terrain", "districts"):
