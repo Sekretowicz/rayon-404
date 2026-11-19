@@ -38,6 +38,7 @@ if(CM)for(const d of CM.districts||[])if(d.props&&d.props.map_boundary&&d.points
   P.forEach((p,i)=>i?BPATH.lineTo(p[0],p[1]):BPATH.moveTo(p[0],p[1]));BPATH.closePath();}
 const inBound=(x,y)=>!BOUND.length||BOUND.some(P=>inPoly(P,x,y));
 function inPoly(P,x,y){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
+const BAYBOXES=[];                                  // боксы-ниши всех домов с bays (у каждого дома — также b.bays); из них набираются мастерские и склады ниже
 if(CM){
   const BT={};for(const tv of CM.buildingTypes||[])BT[tv.id]=tv;
   for(const cb of CM.buildings){
@@ -52,27 +53,11 @@ if(CM){
     const fp=cb.footprint&&cb.footprint.length>=3?cb.footprint.map(q=>[q.x*2,q.y*2]):[[-1,-1],[1,-1],[1,1],[-1,1]];
     b.pts=fp.map(([u,v])=>[b.cx+ca*u*b.hw-sa*v*b.hh,b.cy+sa*u*b.hw+ca*v*b.hh]);
     if(cb.footprint){b.poly=true;b.path=new Path2D();b.pts.forEach((p,i)=>i?b.path.lineTo(p[0]-b.cx,p[1]-b.cy):b.path.moveTo(p[0]-b.cx,p[1]-b.cy));b.path.closePath();}
-    // props.garages="repaint,burglar" — в доме вырезаны гаражи-«карманы» по одному на услугу (по порядку вдоль стены), только чтобы влез грузовик:
-    // размер — vehicles.json › repaint_shop › pocket_m. props.garage_door=east|west|north|south — на какой стороне въезды (по умолчанию — к ближайшей дороге).
-    // Дом становится контуром с выемками (poly), а каждый карман — отдельный полый «дом» (makeShop) точно в выемке.
-    const gl=cb.props&&cb.props.garages?String(cb.props.garages).split(',').map(x=>x.trim()):null,PK=DATA.vehicles.repaint_shop&&DATA.vehicles.repaint_shop.pocket_m;
-    const parts=[b];
-    if(gl&&PK){
-      const gd={east:[1,0],west:[-1,0],north:[0,-1],south:[0,1]}[cb.props.garage_door],q0=nearest(b.cx,b.cy),rx=gd?gd[0]:q0.x-b.cx,ry=gd?gd[1]:q0.y-b.cy;
-      let nx=1,ny=0,bd=-2;for(const[ux,uy]of[[1,0],[-1,0],[0,1],[0,-1]]){const dd=((ca*ux-sa*uy)*rx+(sa*ux+ca*uy)*ry)/(Math.hypot(rx,ry)||1);if(dd>bd){bd=dd;nx=ux;ny=uy;}}   // сторона дома (в осях дома) с воротами
-      const tx=-ny,ty=nx,L=nx?2*b.hh:2*b.hw,Dn=nx?2*b.hw:2*b.hh,pd=PK[0]*10,pw=PK[1]*10,n=gl.length;
-      const toW=(s,d)=>{const u=s*tx+d*nx,v=s*ty+d*ny;return[b.cx+ca*u-sa*v,b.cy+sa*u+ca*v];};   // (s вдоль стены, d от центра к воротам) → мир
-      const cs=gl.map((sv,i)=>-L/2+L*(i+.5)/n),out=[[-L/2,-Dn/2],[L/2,-Dn/2],[L/2,Dn/2]];
-      for(let i=n-1;i>=0;i--)out.push([cs[i]+pw/2,Dn/2],[cs[i]+pw/2,Dn/2-pd],[cs[i]-pw/2,Dn/2-pd],[cs[i]-pw/2,Dn/2]);
-      out.push([-L/2,Dn/2]);
-      b.pk={nx,ny,tx,ty,L,Dn,fhw:b.hw,fhh:b.hh,list:[]};   // для рисования цельной крыши с окнами над карманами (repaint.js › drawPocketBuilding)
-      b.pts=out.map(([s_,d])=>toW(s_,d));b.poly=true;b.path=new Path2D();
-      b.pts.forEach((pt,i)=>i?b.path.lineTo(pt[0]-b.cx,pt[1]-b.cy):b.path.moveTo(pt[0]-b.cx,pt[1]-b.cy));b.path.closePath();
-      gl.forEach((sv,i)=>{const c=toW(cs[i],Dn/2-pd/2),hw=nx?pd/2:pw/2,hh=nx?pw/2:pd/2;
-        parts.push(Object.assign({},b,{cx:c[0],cy:c[1],hw,hh,rad:Math.hypot(hw,hh),service:sv,pocket:true,par:b,s:cs[i],doorSide:[nx,ny],poly:false,path:null,pk:null,
-          pts:[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[c[0]+ca*u*hw-sa*v*hh,c[1]+sa*u*hw+ca*v*hh])}));b.pk.list.push(parts[parts.length-1]);});
-    }
-    for(const q of parts){buildings.push(q);bCells(q,k=>{let a=BH.get(k);if(!a)BH.set(k,a=[]);a.push(q);});}
+    // bays[] — въезды-гаражи внутри одного цельного дома (CityMap › building.bays, editor/spec/FORMAT.md §4.4): ниша глубиной depth и шириной width
+    // у стены side (front/back/left/right в осях дома), смещение offset вдоль стены от её середины; props.service — repaint (автомастерская) или burglar (склад).
+    // Дом остаётся прямоугольником (снаружи — обычный дом); каждая ниша — отдельный полый «бокс» (makeShop) со своими стенами, воротами и окном в крыше.
+    buildings.push(b);bCells(b,k=>{let q=BH.get(k);if(!q)BH.set(k,q=[]);q.push(b);});
+    if(cb.bays&&cb.bays.length)makeBays(b,cb.bays,ca,sa);
   }
 }
 const HNUM=new Map();
@@ -95,6 +80,20 @@ if(!CM)for(const e of EDGES)for(const sd of[-1,1]){
   }
 }
 
+// ниши-гаражи в цельном доме: b.bays — боксы (виртуальные дома со своими размерами, ворота — на стене side); см. комментарий в цикле карты выше
+function makeBays(b,list,ca,sa){
+  b.bays=[];
+  const SIDE={front:[0,-1],back:[0,1],right:[1,0],left:[-1,0]};
+  for(const y of list){
+    const n=SIDE[y.side];if(!n){console.warn('Здание '+(b.addr||'без адреса')+': въезд с неизвестной стороной «'+y.side+'»');continue;}
+    const nx=n[0],ny=n[1],L=nx?2*b.hh:2*b.hw,Dn=nx?2*b.hw:2*b.hh,pd=y.depth*PXM,pw=y.width*PXM,off=(y.offset||0)*PXM;
+    if(!(pd>0&&pw>0)||pd>=Dn||Math.abs(off)+pw/2>L/2+.5){console.warn('Здание '+(b.addr||'без адреса')+': въезд не помещается в стену «'+y.side+'», пропущен');continue;}
+    const lu=nx*(Dn/2-pd/2)+(nx?0:off),lv=ny*(Dn/2-pd/2)+(nx?off:0),hw=nx?pd/2:pw/2,hh=nx?pw/2:pd/2,cx=b.cx+ca*lu-sa*lv,cy=b.cy+sa*lu+ca*lv;
+    const box=Object.assign({},b,{cx,cy,hw,hh,rad:Math.hypot(hw,hh),pocket:true,par:b,doorSide:[nx,ny],side:y.side,lu,lv,off,service:(y.props&&y.props.service)||'',bays:null,ent:null,
+      pts:[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[cx+ca*u*hw-sa*v*hh,cy+sa*u*hw+ca*v*hh])});
+    if(DATA.vehicles.repaint_shop)makeShop(box,DATA.vehicles.repaint_shop);   // у каждой ниши — стены, ворота, подъезд (нужен и пустому гаражу)
+    b.bays.push(box);BAYBOXES.push(box);}
+}
 // --- автомастерские (перекраска и ремонт, js/repaint.js) ---
 // Все одинаковые: мастерская — любой прямоугольный дом реальной карты с props.service=repaint, куда влезает машина
 // (новая: python tools/mapedit.py butovo set <id> props.service=repaint). Без меток (и на процедурной карте) — одна,
@@ -115,7 +114,7 @@ function makeShop(b,cfg){
   b.shop=S;return S;}
 const SHOPS=(()=>{const cfg=DATA.vehicles.repaint_shop;if(!cfg)return[];
   const mn=Math.min(...cfg.min_size_m)*10,mx=Math.max(...cfg.min_size_m)*10,fits=q=>q.pocket||!q.poly&&Math.min(q.hw,q.hh)*2>=mn&&Math.max(q.hw,q.hh)*2>=mx;
-  const L=buildings.filter(q=>q.service==='repaint'&&fits(q));
+  const L=buildings.concat(BAYBOXES).filter(q=>q.service==='repaint'&&fits(q));
   if(CM)for(const q of buildings)if(q.service==='repaint'&&!fits(q))console.warn('Мастерская '+(q.addr||'без адреса')+': дом не годится (нужен прямоугольный, не меньше min_size_m)');
   if(!L.length){const MWx=CM?CM.meta.width*PXM:W,MHx=CM?CM.meta.height*PXM:W,tx=CM?clamp(MWx*.5+8000*WS,0,MWx):MWx*.82,ty=CM?clamp(MHx*.5-6000*WS,0,MHx):MHx*.28;
     let bd=1e18,b=null;for(const q of buildings)if(fits(q)){const d=Math.hypot(q.cx-tx,q.cy-ty);if(d<bd){bd=d;b=q;}}if(b)L.push(b);}
@@ -124,7 +123,9 @@ const SHOPS=(()=>{const cfg=DATA.vehicles.repaint_shop;if(!cfg)return[];
 // геометрия и числа стен/ворот — те же (vehicles.json › repaint_shop). От мастерских отдельный список: перекраска и стрелки розыска его не знают
 const DEPOTS=(()=>{const cfg=DATA.vehicles.repaint_shop;if(!cfg)return[];
   const mn=Math.min(...cfg.min_size_m)*10,mx=Math.max(...cfg.min_size_m)*10,fits=q=>q.pocket||!q.poly&&Math.min(q.hw,q.hh)*2>=mn&&Math.max(q.hw,q.hh)*2>=mx;
-  return buildings.filter(q=>q.service==='burglar'&&fits(q)).map(b=>{const S=makeShop(b,cfg);S.depot=true;return S;});})();
+  return buildings.concat(BAYBOXES).filter(q=>q.service==='burglar'&&fits(q)).map(b=>{const S=makeShop(b,cfg);S.depot=true;return S;});})();
+// ниши без назначения (bay.props.service пусто или чужое): просто пустой гараж — стены, пол, окно в крыше
+const IDLEBAYS=BAYBOXES.filter(q=>q.shop&&q.service!=='repaint'&&q.service!=='burglar').map(q=>{q.shop.idle=true;return q.shop;});
 const nearestShop=(x,y)=>{let best=null,bd=1e18;for(const S of SHOPS){const d=Math.hypot(S.apron[0]-x,S.apron[1]-y);if(d<bd){bd=d;best=S;}}return best;};
 // оси дома: lx вдоль ширины (hw), ly вдоль глубины (hh)
 function shopLocal(S,x,y){const dx=x-S.b.cx,dy=y-S.b.cy;return[dx*S.ca+dy*S.sa,-dx*S.sa+dy*S.ca];}

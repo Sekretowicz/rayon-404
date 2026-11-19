@@ -69,7 +69,10 @@ function buildChunk(i,j){
     if(b.poly){poly(b.pts,k=>{M8[k]=1;});for(let a=0;a<b.pts.length;a++){const p=b.pts[a],q=b.pts[(a+1)%b.pts.length];line({x1:p[0],y1:p[1],x2:q[0],y2:q[1]},3,k=>{if(M8[k]===0)M8[k]=3;});}continue;}
     const x0=Math.max(cx0,Math.floor((b.cx-b.rad)/RES)),x1=Math.min(cx0+CSC-1,Math.ceil((b.cx+b.rad)/RES)),y0=Math.max(cy0,Math.floor((b.cy-b.rad)/RES)),y1=Math.min(cy0+CSC-1,Math.ceil((b.cy+b.rad)/RES));
     for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const dx=cx*RES+2-b.cx,dy=cy*RES+2-b.cy,lx=Math.abs(dx*b.ca+dy*b.sa),ly=Math.abs(-dx*b.sa+dy*b.ca),k=(cy-cy0)*CSC+cx-cx0;
-      if(lx<b.hw&&ly<b.hh)M8[k]=1;else if(lx<b.hw+3&&ly<b.hh+3&&M8[k]===0)M8[k]=3;}}
+      if(lx<b.hw&&ly<b.hh)M8[k]=1;else if(lx<b.hw+3&&ly<b.hh+3&&M8[k]===0)M8[k]=3;}
+    if(b.bays)for(const q of b.bays){const S=q.shop;   // ниши-гаражи в сплошном доме: стены и пол (repaint.js)
+      const bx0=Math.max(cx0,Math.floor((q.cx-q.rad)/RES)),bx1=Math.min(cx0+CSC-1,Math.ceil((q.cx+q.rad)/RES)),by0=Math.max(cy0,Math.floor((q.cy-q.rad)/RES)),by1=Math.min(cy0+CSC-1,Math.ceil((q.cy+q.rad)/RES));
+      for(let cy=by0;cy<=by1;cy++)for(let cx=bx0;cx<=bx1;cx++){const[lx,ly]=shopLocal(S,cx*RES+2,cy*RES+2);if(Math.abs(lx)<q.hw&&Math.abs(ly)<q.hh)M8[(cy-cy0)*CSC+cx-cx0]=shopWallL(S,lx,ly)?1:4;}}}
   if(!CM)for(let cy=Math.max(cy0,Math.floor((C.y-UM(44))/RES));cy<=Math.min(cy0+CSC-1,Math.ceil((C.y+UM(44))/RES));cy++)for(let cx=Math.max(cx0,Math.floor((C.x-UM(44))/RES));cx<=Math.min(cx0+CSC-1,Math.ceil((C.x+UM(44))/RES));cx++)if(Math.hypot(cx*RES+2-C.x,cy*RES+2-C.y)<UM(42))M8[(cy-cy0)*CSC+cx-cx0]=1;
   // реальная карта: проезжая часть сквозь дом — арка (дом не твёрдый); асфальт и дорожки — 4, там не растут деревья
   for(const s of it.pave||[])line(s,s.m,k=>{if(M8[k]!==2)M8[k]=4;});
@@ -116,7 +119,10 @@ function solidPt(x,y,swim){
   if(m===0||m===4)return false;if(m===2)return !swim;
   if(!CM&&Math.hypot(x-C.x,y-C.y)<UM(42))return true;
   const a=BH.get(hkey(Math.floor(x/BHC),Math.floor(y/BHC)));
-  if(a)for(const b of a){if(b.hollow){if(hollowSolid(b.hollow,x,y))return true;continue;}if(b.shop){const[lx,ly]=shopLocal(b.shop,x,y);if(shopWallL(b.shop,lx,ly))return true;continue;}const dx=x-b.cx,dy=y-b.cy;if(Math.abs(dx*b.ca+dy*b.sa)<b.hw&&Math.abs(-dx*b.sa+dy*b.ca)<b.hh&&(!b.poly||inPoly(b.pts,x,y)))return true;}
+  if(a)for(const b of a){if(b.hollow){if(hollowSolid(b.hollow,x,y))return true;continue;}if(b.shop){const[lx,ly]=shopLocal(b.shop,x,y);if(shopWallL(b.shop,lx,ly))return true;continue;}const dx=x-b.cx,dy=y-b.cy;
+    if(Math.abs(dx*b.ca+dy*b.sa)<b.hw&&Math.abs(-dx*b.sa+dy*b.ca)<b.hh&&(!b.poly||inPoly(b.pts,x,y))){
+      if(b.bays)for(const q of b.bays){const[lx,ly]=shopLocal(q.shop,x,y);if(Math.abs(lx)<q.hw&&Math.abs(ly)<q.hh){if(shopWallL(q.shop,lx,ly))return true;continue;}}   // внутри ниши — только её стены
+      if(!b.bays||!b.bays.some(q=>{const[lx,ly]=shopLocal(q.shop,x,y);return Math.abs(lx)<q.hw&&Math.abs(ly)<q.hh;}))return true;}}
   return false;
 }
 // деревья реальной карты — тоже по кускам, из своего зерна: после выгрузки куска вырастают те же самые

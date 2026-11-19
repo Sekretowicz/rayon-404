@@ -10,6 +10,7 @@ const ENUMS = {
   corner: ['sharp', 'fillet', 'spline'],
   terrainKind: ['plaza', 'sand', 'hill', 'park', 'forest', 'lake', 'river'],
   roof: ['flat', 'pitched', 'hip'],
+  baySide: ['front', 'back', 'left', 'right'],
   propEntity: ['road', 'terrain', 'buildingType', 'building', 'district', 'object'],
   propType: ['string', 'int', 'number', 'bool', 'enum'],
 };
@@ -21,13 +22,14 @@ const KEYS = {
   propDef: ['entity', 'key', 'type', 'values', 'default', 'description'],
   buildingType: ['id', 'name', 'width', 'depth', 'floors', 'floorHeight', 'color', 'roof', 'asset', 'props'],
   asset: ['model', 'material', 'icon'],
-  building: ['id', 'typeId', 'x', 'y', 'rot', 'overrides', 'footprint', 'props'],
+  building: ['id', 'typeId', 'x', 'y', 'rot', 'overrides', 'footprint', 'bays', 'props'],
   overrides: ['width', 'depth', 'floors', 'floorHeight', 'color', 'roof'],
   road: ['id', 'name', 'preset', 'width', 'lanes', 'sidewalk', 'direction', 'surface', 'corner', 'radius', 'points', 'props'],
   terrain: ['id', 'kind', 'name', 'smooth', 'width', 'elevation', 'points', 'props'],
   district: ['id', 'name', 'color', 'smooth', 'points', 'props'],
   object: ['id', 'asset', 'x', 'y', 'rot', 'props'],
   point: ['x', 'y', 'r'],
+  bay: ['side', 'offset', 'width', 'depth', 'props'],
 };
 
 // ---------- миграции ----------
@@ -226,6 +228,26 @@ function validateDoc(d) {
           else if (Math.abs(q[c]) > 0.501) err(`${pf}[${k}].${c}`, 'доля ширины/глубины: от −0.5 до 0.5');
         }
       });
+    }
+    if (b.bays !== undefined) {
+      const pb = `${p}.bays`;
+      if (!Array.isArray(b.bays)) err(pb, 'должен быть массив');
+      else {
+        const e = effectiveBuilding(d, b);
+        b.bays.forEach((y, k) => {
+          const py = `${pb}[${k}]`;
+          if (!isObj(y)) return err(py, 'въезд должен быть объектом');
+          keys(y, KEYS.bay, py);
+          oneOf(y, 'side', ENUMS.baySide, py);
+          num(y, 'offset', py); num(y, 'width', py, { gt: 0 }); num(y, 'depth', py, { gt: 0 });
+          props(y, py, 'bay');
+          if (isNum(y.width) && isNum(y.depth) && isNum(y.offset) && ENUMS.baySide.includes(y.side)) {
+            const side = y.side === 'left' || y.side === 'right', L = side ? e.depth : e.width, Dn = side ? e.width : e.depth;
+            if (Math.abs(y.offset) + y.width / 2 > L / 2 + 0.01) warn(py, 'ниша выходит за пределы стены');
+            if (y.depth >= Dn) warn(py, 'глубина ниши не меньше размера здания');
+          }
+        });
+      }
     }
     props(b, p, 'building');
   });

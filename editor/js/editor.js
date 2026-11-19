@@ -435,6 +435,12 @@ function selectDown(e, w) {
   if (h && App.sel.length === 1) {
     const id = App.sel[0], it = App.find(id);
     if (h.dataset.handle === 'rot') { App.drag = { type: 'rotate', id, sx: e.clientX, sy: e.clientY }; return; }
+    if (h.dataset.handle.startsWith('bay:')) {   // ручка въезда-гаража: тянуть вдоль стены, у другой стены — перескочить на неё
+      App.activeNode = +h.dataset.handle.slice(4);
+      App.drag = { type: 'bay', id, i: App.activeNode, sx: e.clientX, sy: e.clientY };
+      renderProps(); requestRender();
+      return;
+    }
     const i = +h.dataset.handle;
     App.activeNode = i;
     if (e.altKey) { deleteNode(it, i); return; }
@@ -538,6 +544,17 @@ svg.addEventListener('pointermove', e => {
       const it = App.find(d.id);
       const p = snapPoint(w, { nodes: it.kind === 'road', exclude: { id: d.id, i: d.i } });
       Object.assign(it.obj.points[d.i], { x: round2(p.x), y: round2(p.y) });
+      sceneDirty = true;
+    } else if (d.type === 'bay') {
+      if (!d.started && !moved) return;
+      if (!d.started) { pushUndo(); d.started = true; }
+      const b = App.find(d.id).obj, y = b.bays[d.i], ee = effectiveBuilding(App.doc, b);
+      const a = b.rot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), dx = w.x - b.x, dy = w.y - b.y;
+      const lx = dx * c + dy * s, ly = -dx * s + dy * c;   // курсор в осях здания
+      const dist = { front: Math.abs(ly + ee.depth / 2), back: Math.abs(ly - ee.depth / 2), right: Math.abs(lx - ee.width / 2), left: Math.abs(lx + ee.width / 2) };
+      y.side = Object.keys(dist).reduce((m, k) => (dist[k] < dist[m] ? k : m));
+      const vertical = y.side === 'left' || y.side === 'right', L = vertical ? ee.depth : ee.width, lim = Math.max(0, L / 2 - y.width / 2);
+      y.offset = round2(clamp(Math.round((vertical ? ly : lx) * 2) / 2, -lim, lim));
       sceneDirty = true;
     } else if (d.type === 'rotate') {
       if (!d.started) { pushUndo(); d.started = true; }

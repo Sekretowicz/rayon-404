@@ -36,6 +36,8 @@
     <s id="random">Кездейсоқ қала</s>
     <s id="butovo">Оңтүстік Бутово</s>
     <s id="butovo_note">OpenStreetMap · прототип</s>
+    <s id="garage_test">Тест: гараждар</s>
+    <s id="garage_test_note">ғимарат кіреберістері үшін бос карта</s>
   </maps>
 
   <buttons>

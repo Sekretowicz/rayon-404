@@ -43,6 +43,8 @@ function bakeForEngine(doc) {
         roof: e.roof, color: e.color, overridden: Object.keys(b.overrides || {}),
         footprint: Geo.rect(b.x, b.y, e.width, e.depth, b.rot).map(P),
         ...(b.footprint ? { outline: Geo.outline(b.x, b.y, e.width, e.depth, b.rot, b.footprint).map(P) } : {}),
+        ...(b.bays && b.bays.length ? { bays: b.bays.map(y => { const w = Geo.bayWorld(b.x, b.y, e.width, e.depth, b.rot, y);
+          return { side: y.side, offset: y.offset, width: y.width, depth: y.depth, rect: w.rect.map(P), door: P(w.door), props: y.props || {} }; }) } : {}),
         district: dist ? dist.id : null, props: e.props,
       };
     }),

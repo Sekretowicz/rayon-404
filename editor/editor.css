@@ -68,6 +68,9 @@ h3 button { text-transform: none; letter-spacing: 0; }
 .row.info .val { color: var(--text); }
 .row.ovr.own .lbl { color: #ffd38a; }
 .subhead { margin: 14px 0 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #7fa6e8; border-top: 1px solid var(--line); padding-top: 10px; }
+.baycard { margin: 8px 0; padding: 4px 8px 8px; border: 1px solid var(--line); border-left: 3px solid #f0b429; border-radius: 6px; }
+.baycard.act { border-left-color: #ff5a4f; background: rgba(255, 90, 79, .06); }
+.baytitle { cursor: pointer; font-weight: 600; margin: 4px 0; }
 .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .kv { display: grid; grid-template-columns: 1fr 1fr auto; gap: 4px; margin: 3px 0; }
 .kv.inherited input { font-style: italic; }

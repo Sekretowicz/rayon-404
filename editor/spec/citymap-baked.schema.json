@@ -134,6 +134,20 @@
           "color": { "type": "string" },
           "overridden": { "type": "array", "items": { "type": "string" } },
           "footprint": { "$ref": "#/$defs/polyline", "minItems": 4, "maxItems": 4, "description": "Углы в порядке локальных координат (−w/2,−d/2), (+w/2,−d/2), (+w/2,+d/2), (−w/2,+d/2); первые два — сторона фасада" },
+          "bays": {
+            "type": "array",
+            "description": "Только у зданий с въездами-гаражами (см. исходник): те же поля плюс rect — ниша в координатах карты (4 угла) и door — середина проёма на стене",
+            "items": {
+              "type": "object", "required": ["side", "offset", "width", "depth", "rect", "door", "props"], "additionalProperties": false,
+              "properties": {
+                "side": { "enum": ["front", "back", "left", "right"] },
+                "offset": { "type": "number" }, "width": { "type": "number" }, "depth": { "type": "number" },
+                "rect": { "$ref": "#/$defs/polyline", "minItems": 4, "maxItems": 4 },
+                "door": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "[x, y] — середина проёма на стене" },
+                "props": { "$ref": "#/$defs/props" }
+              }
+            }
+          },
           "outline": { "$ref": "#/$defs/polyline", "minItems": 3, "description": "Только у зданий с footprint: настоящий контур в координатах карты, замыкание подразумевается. footprint тогда — описанный прямоугольник" },
           "district": { "type": ["string", "null"] },
           "props": { "$ref": "#/$defs/props" }

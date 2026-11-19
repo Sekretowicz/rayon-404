@@ -182,6 +182,22 @@ const Geo = (() => {
     return footprint.map(p => { const lx = p.x * w, ly = p.y * d; return { x: x + lx * c - ly * s, y: y + lx * s + ly * c }; });
   }
 
+  // Ниша-гараж (bay) в локальных осях здания шириной w и глубиной d: центр (lx, ly), полуразмеры (hw по x, hh по y),
+  // наружная нормаль стены (nx, ny) и середина проёма на стене (dx, dy). side: front −Y, back +Y, right +X, left −X
+  const BAY_NORMALS = { front: [0, -1], back: [0, 1], right: [1, 0], left: [-1, 0] };
+  function bayBox(w, d, bay) {
+    const n = BAY_NORMALS[bay.side] || BAY_NORMALS.front, nx = n[0], ny = n[1];
+    const wall = nx ? w / 2 : d / 2, depth = Math.min(bay.depth, nx ? w : d), off = bay.offset || 0;
+    const lx = nx * (wall - depth / 2) + (nx ? 0 : off), ly = ny * (wall - depth / 2) + (nx ? off : 0);
+    return { lx, ly, hw: nx ? depth / 2 : bay.width / 2, hh: nx ? bay.width / 2 : depth / 2, nx, ny, dx: nx * wall + (nx ? 0 : off), dy: ny * wall + (nx ? off : 0) };
+  }
+  // Углы ниши и середина проёма в координатах карты для здания с центром (x, y), размерами w × d и поворотом rotDeg
+  function bayWorld(x, y, w, d, rotDeg, bay) {
+    const b = bayBox(w, d, bay), a = rotDeg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+    const P = (lx, ly) => ({ x: x + lx * c - ly * s, y: y + lx * s + ly * c });
+    return { rect: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => P(b.lx + u * b.hw, b.ly + v * b.hh)), door: P(b.dx, b.dy), box: b };
+  }
+
   function hull(points) {
     const p = points.slice().sort((a, b) => a.x - b.x || a.y - b.y);
     if (p.length < 3) return p;
@@ -193,5 +209,5 @@ const Geo = (() => {
   }
 
   return { sub, add, mul, len, dist, norm, dot, cross, sample, fillet, catmull, length, pointAt, offset,
-    segDist, nearestOnPolyline, pointInPoly, area, signedArea, centroid, rect, outline, hull };
+    segDist, nearestOnPolyline, pointInPoly, area, signedArea, centroid, rect, outline, hull, bayBox, bayWorld, BAY_NORMALS };
 })();

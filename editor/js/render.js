@@ -122,6 +122,19 @@ const R = (() => {
       `<g class="nohit" fill="#f4f4f0" fill-opacity=".85">${arrows.join('')}</g>`;
   }
 
+  // Ниши-гаражи здания (в локальных осях здания): тёмный прямоугольник у стены и жёлтая «калитка» на стене — место въезда
+  function baysSvg(b, e, z) {
+    if (!b.bays || !b.bays.length) return '';
+    return b.bays.map((y, i) => {
+      const q = Geo.bayBox(e.width, e.depth, y), act = App.sel.length === 1 && App.sel[0] === b.id && App.activeNode === i;
+      const svc = (y.props && y.props.service) || '', ic = BAY_ICONS[svc] || '';
+      const door = q.nx ? `M${f(q.dx)} ${f(q.dy - y.width / 2)}V${f(q.dy + y.width / 2)}` : `M${f(q.dx - y.width / 2)} ${f(q.dy)}H${f(q.dx + y.width / 2)}`;
+      return `<g class="nohit"><rect x="${f(q.lx - q.hw)}" y="${f(q.ly - q.hh)}" width="${f(2 * q.hw)}" height="${f(2 * q.hh)}" fill="#44484f" fill-opacity=".82" stroke="${act ? '#ff5a4f' : '#1d1f23'}" stroke-width="${act ? 0.7 : 0.35}"/>` +
+        `<path d="${door}" stroke="#f0b429" stroke-width="1.1"/>` +
+        (z > 0.9 && ic ? `<text x="${f(q.lx)}" y="${f(q.ly)}" transform="rotate(${f(-b.rot)} ${f(q.lx)} ${f(q.ly)})" font-size="${f(Math.max(2, Math.min(5, y.width * 0.6)))}" text-anchor="middle" dominant-baseline="central">${ic}</text>` : '') + `</g>`;
+    }).join('');
+  }
+
   function buildingsSvg(doc, z) {
     const sh = [], bd = [];
     for (const b of doc.buildings) {
@@ -158,7 +171,7 @@ const R = (() => {
         `<rect x="${f(-w / 2)}" y="${f(-d / 2)}" width="${f(w)}" height="${f(d)}" fill="${e.color}" stroke="${stroke}" stroke-width="0.5"/>` +
         (roof ? `<path d="${roof}" fill="none" stroke="${stroke}" stroke-width="0.4" class="nohit"/>` : '') +
         `<path d="M${f(-w / 2)} ${f(-d / 2)}H${f(w / 2)}" stroke="${shade(e.color, -0.55)}" stroke-width="0.9" class="nohit"/>` +
-        label + `</g>`);
+        baysSvg(b, e, z) + label + `</g>`);
     }
     return `<g class="nohit" fill="rgba(45,38,30,.16)">${sh.join('')}</g><g>${bd.join('')}</g>`;
   }
@@ -282,6 +295,13 @@ const R = (() => {
         const hx = b.x + Math.cos(a) * dd, hy = b.y + Math.sin(a) * dd;
         o.push(`<line x1="${f(b.x)}" y1="${f(b.y)}" x2="${f(hx)}" y2="${f(hy)}" stroke="${blue}" stroke-width="${f(1 / z)}" class="nohit"/>`);
         o.push(`<circle class="handle rot" data-handle="rot" cx="${f(hx)}" cy="${f(hy)}" r="${hr}" fill="#fff" stroke="${blue}" stroke-width="${sw}"/>`);
+        if (it.kind === 'building' && b.bays) {   // ручки въездов: тянуть вдоль стены (и на другую стену)
+          const e = effectiveBuilding(doc, b);
+          b.bays.forEach((y, i) => {
+            const w = Geo.bayWorld(b.x, b.y, e.width, e.depth, b.rot, y), act = A.activeNode === i;
+            o.push(`<circle class="handle" data-handle="bay:${i}" cx="${f(w.door.x)}" cy="${f(w.door.y)}" r="${act ? f(6.5 / z) : hr}" fill="${act ? '#ff5a4f' : '#f0b429'}" stroke="${blue}" stroke-width="${sw}"/>`);
+          });
+        }
       }
     }
     // Рисование
