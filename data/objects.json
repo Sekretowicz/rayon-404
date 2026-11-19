@@ -493,6 +493,2870 @@
         { "rect": [-1.0, 0.6, 0.45, 0.3], "fill": "$c4", "h_m": 1.85 },
         { "rect": [0.3, 0.6, 0.6, 0.3], "fill": "$c1", "h_m": 1.85 }
       ]
+    },
+    "parking_barrier_3": {
+      "name": "Шлагбаум 3 м (опущен)",
+      "category": "Парковка",
+      "icon": "🚧",
+      "colors": { "house": "#3d4650", "cap": "#59636d", "a1": "#d9363e", "a2": "#eeeeee", "post": "#6a7078", "light": "#ff5a3c" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [4, 0.5] },
+      "breakable": {
+        "hp": 90,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#3d4650", "#59636d", "#d9363e"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-0.52, 0.14, 0.5, 0.1], "fill": "$house" },
+          { "rect": [-1.54, 0.19, 0.5, 0.1], "fill": "$cap" },
+          { "rect": [1.08, -0.01, 0.5, 0.1], "fill": "$a1" },
+          { "rect": [-1.38, 0.14, 0.5, 0.1], "fill": "$a2" },
+          { "rect": [0.17, -0.13, 0.5, 0.1], "fill": "$house" }
+        ]
+      },
+      "light": { "at_m": [-1.8, 0], "radius_m": 1.5, "color": "#ff5a3c", "intensity": 0.5, "on_from": 17, "on_to": 7 },
+      "draw": [
+        { "rect": [1.65, 0, 0.3, 0.3], "fill": "$post", "h_m": 0.9 },
+        { "rect": [-1.433, 0, 0.533, 0.14], "fill": "$a1", "h_m": 1 },
+        { "rect": [-0.9, 0, 0.533, 0.14], "fill": "$a2", "h_m": 1 },
+        { "rect": [-0.367, 0, 0.533, 0.14], "fill": "$a1", "h_m": 1 },
+        { "rect": [0.167, 0, 0.533, 0.14], "fill": "$a2", "h_m": 1 },
+        { "rect": [0.7, 0, 0.533, 0.14], "fill": "$a1", "h_m": 1 },
+        { "rect": [1.233, 0, 0.533, 0.14], "fill": "$a2", "h_m": 1 },
+        { "rect": [-1.8, 0, 0.6, 0.55], "fill": "$house", "r": 0.06, "h_m": 1.1 },
+        { "rect": [-1.8, 0, 0.44, 0.38], "fill": "$cap", "r": 0.04, "h_m": 1.1 },
+        { "circle": [-1.8, 0, 0.07], "fill": "$light", "h_m": 1.12, "glow": true }
+      ]
+    },
+    "parking_barrier_4": {
+      "name": "Шлагбаум 4 м (опущен)",
+      "category": "Парковка",
+      "icon": "🚧",
+      "colors": { "house": "#3d4650", "cap": "#59636d", "a1": "#d9363e", "a2": "#eeeeee", "post": "#6a7078", "light": "#ff5a3c" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [5, 0.5] },
+      "breakable": {
+        "hp": 90,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#3d4650", "#59636d", "#d9363e"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.95, -0.18, 0.5, 0.1], "fill": "$house" },
+          { "rect": [-1.94, 0.15, 0.5, 0.11], "fill": "$cap" },
+          { "rect": [-0.17, 0.06, 0.5, 0.1], "fill": "$a1" },
+          { "rect": [1.77, -0.15, 0.5, 0.1], "fill": "$a2" },
+          { "rect": [1.64, -0.17, 0.5, 0.1], "fill": "$house" }
+        ]
+      },
+      "light": { "at_m": [-2.3, 0], "radius_m": 1.5, "color": "#ff5a3c", "intensity": 0.5, "on_from": 17, "on_to": 7 },
+      "draw": [
+        { "rect": [2.15, 0, 0.3, 0.3], "fill": "$post", "h_m": 0.9 },
+        { "rect": [-1.937, 0, 0.525, 0.14], "fill": "$a1", "h_m": 1 },
+        { "rect": [-1.412, 0, 0.525, 0.14], "fill": "$a2", "h_m": 1 },
+        { "rect": [-0.887, 0, 0.525, 0.14], "fill": "$a1", "h_m": 1 },
+        { "rect": [-0.363, 0, 0.525, 0.14], "fill": "$a2", "h_m": 1 },
+        { "rect": [0.163, 0, 0.525, 0.14], "fill": "$a1", "h_m": 1 },
+        { "rect": [0.687, 0, 0.525, 0.14], "fill": "$a2", "h_m": 1 },
+        { "rect": [1.212, 0, 0.525, 0.14], "fill": "$a1", "h_m": 1 },
+        { "rect": [1.737, 0, 0.525, 0.14], "fill": "$a2", "h_m": 1 },
+        { "rect": [-2.3, 0, 0.6, 0.55], "fill": "$house", "r": 0.06, "h_m": 1.1 },
+        { "rect": [-2.3, 0, 0.44, 0.38], "fill": "$cap", "r": 0.04, "h_m": 1.1 },
+        { "circle": [-2.3, 0, 0.07], "fill": "$light", "h_m": 1.12, "glow": true }
+      ]
+    },
+    "parking_barrier_6": {
+      "name": "Шлагбаум 6 м (опущен)",
+      "category": "Парковка",
+      "icon": "🚧",
+      "colors": { "house": "#3d4650", "cap": "#59636d", "a1": "#d9363e", "a2": "#eeeeee", "post": "#6a7078", "light": "#ff5a3c" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [7, 0.5] },
+      "breakable": {
+        "hp": 90,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#3d4650", "#59636d", "#d9363e"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [1.18, 0.09, 0.5, 0.1], "fill": "$house" },
+          { "rect": [0, -0.05, 0.5, 0.1], "fill": "$cap" },
+          { "rect": [2.43, -0.05, 0.5, 0.1], "fill": "$a1" },
+          { "rect": [1.78, -0.17, 0.5, 0.1], "fill": "$a2" },
+          { "rect": [-1.23, 0.19, 0.5, 0.1], "fill": "$house" }
+        ]
+      },
+      "light": { "at_m": [-3.3, 0], "radius_m": 1.5, "color": "#ff5a3c", "intensity": 0.5, "on_from": 17, "on_to": 7 },
+      "draw": [
+        { "rect": [3.15, 0, 0.3, 0.3], "fill": "$post", "h_m": 0.9 },
+        { "rect": [-2.942, 0, 0.517, 0.14], "fill": "$a1", "h_m": 1 },
+        { "rect": [-2.425, 0, 0.517, 0.14], "fill": "$a2", "h_m": 1 },
+        { "rect": [-1.908, 0, 0.517, 0.14], "fill": "$a1", "h_m": 1 },
+        { "rect": [-1.392, 0, 0.517, 0.14], "fill": "$a2", "h_m": 1 },
+        { "rect": [-0.875, 0, 0.517, 0.14], "fill": "$a1", "h_m": 1 },
+        { "rect": [-0.358, 0, 0.517, 0.14], "fill": "$a2", "h_m": 1 },
+        { "rect": [0.158, 0, 0.517, 0.14], "fill": "$a1", "h_m": 1 },
+        { "rect": [0.675, 0, 0.517, 0.14], "fill": "$a2", "h_m": 1 },
+        { "rect": [1.192, 0, 0.517, 0.14], "fill": "$a1", "h_m": 1 },
+        { "rect": [1.708, 0, 0.517, 0.14], "fill": "$a2", "h_m": 1 },
+        { "rect": [2.225, 0, 0.517, 0.14], "fill": "$a1", "h_m": 1 },
+        { "rect": [2.742, 0, 0.517, 0.14], "fill": "$a2", "h_m": 1 },
+        { "rect": [-3.3, 0, 0.6, 0.55], "fill": "$house", "r": 0.06, "h_m": 1.1 },
+        { "rect": [-3.3, 0, 0.44, 0.38], "fill": "$cap", "r": 0.04, "h_m": 1.1 },
+        { "circle": [-3.3, 0, 0.07], "fill": "$light", "h_m": 1.12, "glow": true }
+      ]
+    },
+    "parking_barrier_yellow": {
+      "name": "Шлагбаум жёлтый 4 м",
+      "category": "Парковка",
+      "icon": "🚧",
+      "colors": { "house": "#3d4650", "cap": "#59636d", "a1": "#e8c230", "a2": "#2b2b2b", "post": "#6a7078", "light": "#ff5a3c" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [5, 0.5] },
+      "breakable": {
+        "hp": 90,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#3d4650", "#59636d", "#e8c230"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [1.94, -0.02, 0.5, 0.1], "fill": "$house" },
+          { "rect": [-0.34, 0, 0.5, 0.1], "fill": "$cap" },
+          { "rect": [0.16, -0.08, 0.5, 0.1], "fill": "$a1" },
+          { "rect": [0.52, -0.02, 0.5, 0.1], "fill": "$a2" },
+          { "rect": [-1.03, 0.09, 0.5, 0.1], "fill": "$house" }
+        ]
+      },
+      "light": { "at_m": [-2.3, 0], "radius_m": 1.5, "color": "#ff5a3c", "intensity": 0.5, "on_from": 17, "on_to": 7 },
+      "draw": [
+        { "rect": [2.15, 0, 0.3, 0.3], "fill": "$post", "h_m": 0.9 },
+        { "rect": [-1.937, 0, 0.525, 0.14], "fill": "$a1", "h_m": 1 },
+        { "rect": [-1.412, 0, 0.525, 0.14], "fill": "$a2", "h_m": 1 },
+        { "rect": [-0.887, 0, 0.525, 0.14], "fill": "$a1", "h_m": 1 },
+        { "rect": [-0.363, 0, 0.525, 0.14], "fill": "$a2", "h_m": 1 },
+        { "rect": [0.163, 0, 0.525, 0.14], "fill": "$a1", "h_m": 1 },
+        { "rect": [0.687, 0, 0.525, 0.14], "fill": "$a2", "h_m": 1 },
+        { "rect": [1.212, 0, 0.525, 0.14], "fill": "$a1", "h_m": 1 },
+        { "rect": [1.737, 0, 0.525, 0.14], "fill": "$a2", "h_m": 1 },
+        { "rect": [-2.3, 0, 0.6, 0.55], "fill": "$house", "r": 0.06, "h_m": 1.1 },
+        { "rect": [-2.3, 0, 0.44, 0.38], "fill": "$cap", "r": 0.04, "h_m": 1.1 },
+        { "circle": [-2.3, 0, 0.07], "fill": "$light", "h_m": 1.12, "glow": true }
+      ]
+    },
+    "parking_barrier_open": {
+      "name": "Шлагбаум (поднят)",
+      "category": "Парковка",
+      "icon": "🚧",
+      "colors": { "house": "#3d4650", "cap": "#59636d", "a1": "#d9363e", "a2": "#eeeeee", "post": "#6a7078", "light": "#ff5a3c" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [5, 0.5] },
+      "breakable": {
+        "hp": 90,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#3d4650", "#59636d", "#d9363e"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-0.6, 0.17, 0.5, 0.1], "fill": "$house" },
+          { "rect": [0.13, -0.08, 0.5, 0.1], "fill": "$cap" },
+          { "rect": [-0.15, 0.01, 0.5, 0.1], "fill": "$a1" },
+          { "rect": [-1.33, -0.02, 0.5, 0.1], "fill": "$a2" },
+          { "rect": [0.5, -0.06, 0.5, 0.1], "fill": "$house" }
+        ]
+      },
+      "light": { "at_m": [-2.3, 0], "radius_m": 1.5, "color": "#ff5a3c", "intensity": 0.5, "on_from": 17, "on_to": 7 },
+      "draw": [
+        { "line": [-2.3, 0, -2.3, -0.05], "stroke": "$a1", "lw": 0.14 },
+        { "pole": [-2.3, 0, 1, 4.2], "stroke": "$a1", "lw": 0.14 },
+        { "rect": [2.15, 0, 0.3, 0.3], "fill": "$post", "h_m": 0.9 },
+        { "rect": [-2.3, 0, 0.6, 0.55], "fill": "$house", "r": 0.06, "h_m": 1.1 },
+        { "rect": [-2.3, 0, 0.44, 0.38], "fill": "$cap", "r": 0.04, "h_m": 1.1 },
+        { "circle": [-2.3, 0, 0.07], "fill": "$light", "h_m": 1.12, "glow": true }
+      ]
+    },
+    "parking_barrier_manual": {
+      "name": "Ручной шлагбаум-труба",
+      "category": "Парковка",
+      "icon": "🚧",
+      "colors": { "post": "#555d66", "a1": "#d9363e", "a2": "#eeeeee", "chain": "#8a8f95" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [4.1, 0.4] },
+      "breakable": {
+        "hp": 90,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#555d66", "#d9363e", "#eeeeee"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [1.31, 0.01, 0.5, 0.1], "fill": "$post" },
+          { "rect": [1.18, 0.09, 0.5, 0.1], "fill": "$a1" },
+          { "rect": [0.74, -0.07, 0.5, 0.1], "fill": "$a2" },
+          { "rect": [-1.54, -0.11, 0.5, 0.1], "fill": "$chain" },
+          { "rect": [0.65, 0.09, 0.5, 0.1], "fill": "$post" }
+        ]
+      },
+      "draw": [
+        { "rect": [-1.9, 0, 0.35, 0.35], "fill": "$post", "r": 0.05, "h_m": 1.1 },
+        { "rect": [1.9, 0, 0.35, 0.35], "fill": "$post", "r": 0.05, "h_m": 1.1 },
+        { "rect": [-1.531, 0, 0.438, 0.12], "fill": "$a1", "h_m": 1 },
+        { "rect": [-1.094, 0, 0.438, 0.12], "fill": "$a2", "h_m": 1 },
+        { "rect": [-0.656, 0, 0.438, 0.12], "fill": "$a1", "h_m": 1 },
+        { "rect": [-0.219, 0, 0.438, 0.12], "fill": "$a2", "h_m": 1 },
+        { "rect": [0.219, 0, 0.438, 0.12], "fill": "$a1", "h_m": 1 },
+        { "rect": [0.656, 0, 0.438, 0.12], "fill": "$a2", "h_m": 1 },
+        { "rect": [1.094, 0, 0.438, 0.12], "fill": "$a1", "h_m": 1 },
+        { "rect": [1.531, 0, 0.438, 0.12], "fill": "$a2", "h_m": 1 }
+      ]
+    },
+    "parking_gate_sliding": {
+      "name": "Откатные ворота въезда (закрыты)",
+      "category": "Парковка",
+      "icon": "🚪",
+      "colors": { "body": "#4a525c", "rail": "#8c939b", "gate": "#7b838c", "bar": "#5b636c", "post": "#3d444c" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [6.4, 0.3] },
+      "breakable": {
+        "hp": 200,
+        "car_kmh": 45,
+        "car_damage": 6,
+        "car_slow": 0.6,
+        "bullets": false,
+        "solid": true,
+        "debris": ["#4a525c", "#8c939b", "#7b838c"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-1.66, -0.03, 0.5, 0.1], "fill": "$body" },
+          { "rect": [-0.09, 0.01, 0.5, 0.1], "fill": "$rail" },
+          { "rect": [-1.37, -0.03, 0.5, 0.1], "fill": "$gate" },
+          { "rect": [0.79, 0.02, 0.5, 0.1], "fill": "$bar" },
+          { "rect": [-0.51, 0.01, 0.5, 0.1], "fill": "$body" }
+        ]
+      },
+      "draw": [
+        { "rect": [0, 0, 6.5, 0.12], "fill": "$rail" },
+        { "rect": [-3.2, 0, 0.5, 0.5], "fill": "$post", "h_m": 1.8 },
+        { "rect": [3.2, 0, 0.5, 0.5], "fill": "$post", "h_m": 1.8 },
+        { "rect": [0.6, 0, 5.4, 0.1], "fill": "$gate", "h_m": 1 },
+        { "line": [-1.8, 0, -1.8, 0.02], "stroke": "$bar", "lw": 0.06, "h_m": 1.6 },
+        { "line": [-1.25, 0, -1.25, 0.02], "stroke": "$bar", "lw": 0.06, "h_m": 1.6 },
+        { "line": [-0.7, 0, -0.7, 0.02], "stroke": "$bar", "lw": 0.06, "h_m": 1.6 },
+        { "line": [-0.15, 0, -0.15, 0.02], "stroke": "$bar", "lw": 0.06, "h_m": 1.6 },
+        { "line": [0.4, 0, 0.4, 0.02], "stroke": "$bar", "lw": 0.06, "h_m": 1.6 },
+        { "line": [0.95, 0, 0.95, 0.02], "stroke": "$bar", "lw": 0.06, "h_m": 1.6 },
+        { "line": [1.5, 0, 1.5, 0.02], "stroke": "$bar", "lw": 0.06, "h_m": 1.6 },
+        { "line": [2.05, 0, 2.05, 0.02], "stroke": "$bar", "lw": 0.06, "h_m": 1.6 },
+        { "line": [2.6, 0, 2.6, 0.02], "stroke": "$bar", "lw": 0.06, "h_m": 1.6 },
+        { "line": [3.15, 0, 3.15, 0.02], "stroke": "$bar", "lw": 0.06, "h_m": 1.6 },
+        { "rect": [0.6, 0, 5.4, 0.08], "fill": "$bar", "h_m": 1.7 }
+      ]
+    },
+    "parking_lock_barrier": {
+      "name": "Парковочный барьер (поднят)",
+      "category": "Парковка",
+      "icon": "🔒",
+      "colors": { "a": "#e8c230", "b": "#2b2b2b", "post": "#4a5058" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [1.3, 0.6] },
+      "breakable": {
+        "hp": 90,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#e8c230", "#2b2b2b", "#4a5058"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.31, -0.2, 0.28, 0.1], "fill": "$a" },
+          { "rect": [-0.03, -0.23, 0.2, 0.1], "fill": "$b" },
+          { "rect": [-0.18, 0.19, 0.16, 0.1], "fill": "$post" },
+          { "rect": [0.2, 0.01, 0.29, 0.12], "fill": "$a" },
+          { "rect": [-0.4, 0.12, 0.2, 0.1], "fill": "$b" }
+        ]
+      },
+      "draw": [
+        { "rect": [0, 0, 0.5, 0.5], "fill": "$post", "r": 0.05, "h_m": 0.35 },
+        { "poly": [-0.55, -0.6, -0.55, -0.45, 0.55, -0.45, 0.55, -0.6], "fill": "$a", "stroke": "$b", "lw": 0.05, "h_m": 0.75 },
+        { "rect": [0, 0.2, 0.6, 0.6], "fill": "$a", "r": 0.05, "h_m": 0.3 }
+      ]
+    },
+    "parking_lock_barrier_down": {
+      "name": "Парковочный барьер (опущен)",
+      "category": "Парковка",
+      "icon": "🔓",
+      "colors": { "a": "#e8c230", "b": "#2b2b2b", "post": "#4a5058" },
+      "draw": [
+        { "rect": [0, 0, 0.5, 0.5], "fill": "$post", "r": 0.05 },
+        { "rect": [0, 0, 1.4, 0.28], "fill": "$a", "stroke": "$b", "lw": 0.05 }
+      ]
+    },
+    "parking_booth_small": {
+      "name": "Будка охраны малая",
+      "category": "Парковка",
+      "icon": "🏠",
+      "colors": { "wall": "#d9d9d2", "roof": "#586878", "trim": "#8a949c", "glass": "#9fc6e6", "door": "#4b3a2a", "yel": "#fff4cf" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [1.6, 1.6] },
+      "breakable": {
+        "hp": 140,
+        "car_kmh": 40,
+        "car_damage": 6,
+        "car_slow": 0.6,
+        "bullets": false,
+        "solid": true,
+        "debris": ["#d9d9d2", "#586878", "#8a949c"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-0.36, 0.51, 0.27, 0.28], "fill": "$wall" },
+          { "rect": [0.05, 0.14, 0.27, 0.28], "fill": "$roof" },
+          { "rect": [0.26, 0.06, 0.33, 0.23], "fill": "$trim" },
+          { "rect": [-0.17, 0.38, 0.25, 0.33], "fill": "$glass" },
+          { "rect": [0.04, 0.45, 0.27, 0.29], "fill": "$wall" }
+        ]
+      },
+      "light": { "at_m": [0, -1.6], "radius_m": 3, "color": "#ffd9a0", "intensity": 0.55, "on_from": 18, "on_to": 7 },
+      "draw": [
+        { "rect": [0, 0, 1.6, 1.6], "fill": "$wall", "stroke": "$trim", "lw": 0.08 },
+        { "rect": [0, -0.79, 1.12, 0.12], "fill": "$glass" },
+        { "rect": [0, 0, 2.1, 2.1], "fill": "$roof", "stroke": "$trim", "lw": 0.06, "r": 0.08, "h_m": 2.5 },
+        { "line": [-1.05, 0, 1.05, 0], "stroke": "$trim", "lw": 0.05, "h_m": 2.5 },
+        { "rect": [0, -0.82, 1.12, 0.16], "fill": "$yel", "h_m": 1.5, "glow": true },
+        { "rect": [0.45, 0.81, 0.55, 0.1], "fill": "$door" }
+      ]
+    },
+    "parking_booth": {
+      "name": "Будка охраны",
+      "category": "Парковка",
+      "icon": "🏠",
+      "colors": { "wall": "#d9d9d2", "roof": "#5a6c80", "trim": "#8a949c", "glass": "#9fc6e6", "door": "#4b3a2a", "yel": "#fff4cf" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [2.2, 2.6] },
+      "breakable": {
+        "hp": 140,
+        "car_kmh": 40,
+        "car_damage": 6,
+        "car_slow": 0.6,
+        "bullets": false,
+        "solid": true,
+        "debris": ["#d9d9d2", "#5a6c80", "#8a949c"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.16, 0.89, 0.41, 0.4], "fill": "$wall" },
+          { "rect": [0.61, 0.91, 0.34, 0.4], "fill": "$roof" },
+          { "rect": [-0.27, 0.93, 0.38, 0.4], "fill": "$trim" },
+          { "rect": [-0.27, -0.94, 0.36, 0.29], "fill": "$glass" },
+          { "rect": [-0.59, -0.55, 0.47, 0.4], "fill": "$wall" }
+        ]
+      },
+      "light": { "at_m": [0, -2.1], "radius_m": 3, "color": "#ffd9a0", "intensity": 0.55, "on_from": 18, "on_to": 7 },
+      "draw": [
+        { "rect": [0, 0, 2.2, 2.6], "fill": "$wall", "stroke": "$trim", "lw": 0.08 },
+        { "rect": [0, -1.29, 1.54, 0.12], "fill": "$glass" },
+        { "rect": [0, 0, 2.7, 3.1], "fill": "$roof", "stroke": "$trim", "lw": 0.06, "r": 0.08, "h_m": 2.5 },
+        { "line": [-1.35, 0, 1.35, 0], "stroke": "$trim", "lw": 0.05, "h_m": 2.5 },
+        { "rect": [0, -1.32, 1.54, 0.16], "fill": "$yel", "h_m": 1.5, "glow": true },
+        { "rect": [0.75, 1.31, 0.55, 0.1], "fill": "$door" }
+      ]
+    },
+    "parking_booth_blue": {
+      "name": "Будка охраны (синяя)",
+      "category": "Парковка",
+      "icon": "🏠",
+      "colors": { "wall": "#4a78b0", "roof": "#33496a", "trim": "#2a3b52", "glass": "#cfe6f6", "door": "#4b3a2a", "yel": "#fff4cf" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [2.2, 2.6] },
+      "breakable": {
+        "hp": 140,
+        "car_kmh": 40,
+        "car_damage": 6,
+        "car_slow": 0.6,
+        "bullets": false,
+        "solid": true,
+        "debris": ["#4a78b0", "#33496a", "#2a3b52"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.42, -0.16, 0.36, 0.4], "fill": "$wall" },
+          { "rect": [0.21, 0.9, 0.46, 0.28], "fill": "$roof" },
+          { "rect": [0.63, -0.62, 0.29, 0.29], "fill": "$trim" },
+          { "rect": [0.8, -0.46, 0.35, 0.37], "fill": "$glass" },
+          { "rect": [0.12, -0.17, 0.29, 0.38], "fill": "$wall" }
+        ]
+      },
+      "light": { "at_m": [0, -2.1], "radius_m": 3, "color": "#ffd9a0", "intensity": 0.55, "on_from": 18, "on_to": 7 },
+      "draw": [
+        { "rect": [0, 0, 2.2, 2.6], "fill": "$wall", "stroke": "$trim", "lw": 0.08 },
+        { "rect": [0, -1.29, 1.54, 0.12], "fill": "$glass" },
+        { "rect": [0, 0, 2.7, 3.1], "fill": "$roof", "stroke": "$trim", "lw": 0.06, "r": 0.08, "h_m": 2.5 },
+        { "line": [-1.35, 0, 1.35, 0], "stroke": "$trim", "lw": 0.05, "h_m": 2.5 },
+        { "rect": [0, -1.32, 1.54, 0.16], "fill": "$yel", "h_m": 1.5, "glow": true },
+        { "rect": [0.75, 1.31, 0.55, 0.1], "fill": "$door" }
+      ]
+    },
+    "parking_booth_green": {
+      "name": "Будка охраны (зелёная)",
+      "category": "Парковка",
+      "icon": "🏠",
+      "colors": { "wall": "#5e8a5a", "roof": "#3c5a3a", "trim": "#2c442a", "glass": "#cfe6f6", "door": "#4b3a2a", "yel": "#fff4cf" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [2.2, 2.6] },
+      "breakable": {
+        "hp": 140,
+        "car_kmh": 40,
+        "car_damage": 6,
+        "car_slow": 0.6,
+        "bullets": false,
+        "solid": true,
+        "debris": ["#5e8a5a", "#3c5a3a", "#2c442a"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-0.29, 0.56, 0.49, 0.4], "fill": "$wall" },
+          { "rect": [-0.13, -1.02, 0.48, 0.4], "fill": "$roof" },
+          { "rect": [-0.07, -0.09, 0.44, 0.37], "fill": "$trim" },
+          { "rect": [0.69, 0.48, 0.37, 0.4], "fill": "$glass" },
+          { "rect": [-0.12, 0.71, 0.34, 0.4], "fill": "$wall" }
+        ]
+      },
+      "light": { "at_m": [0, -2.1], "radius_m": 3, "color": "#ffd9a0", "intensity": 0.55, "on_from": 18, "on_to": 7 },
+      "draw": [
+        { "rect": [0, 0, 2.2, 2.6], "fill": "$wall", "stroke": "$trim", "lw": 0.08 },
+        { "rect": [0, -1.29, 1.54, 0.12], "fill": "$glass" },
+        { "rect": [0, 0, 2.7, 3.1], "fill": "$roof", "stroke": "$trim", "lw": 0.06, "r": 0.08, "h_m": 2.5 },
+        { "line": [-1.35, 0, 1.35, 0], "stroke": "$trim", "lw": 0.05, "h_m": 2.5 },
+        { "rect": [0, -1.32, 1.54, 0.16], "fill": "$yel", "h_m": 1.5, "glow": true },
+        { "rect": [0.75, 1.31, 0.55, 0.1], "fill": "$door" }
+      ]
+    },
+    "parking_booth_large": {
+      "name": "Пост охраны с навесом",
+      "category": "Парковка",
+      "icon": "🏠",
+      "colors": { "wall": "#c9c9c2", "roof": "#4a5a6a", "trim": "#7a848c", "glass": "#9fc6e6", "door": "#4b3a2a", "yel": "#fff4cf" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [3.2, 3.6] },
+      "breakable": {
+        "hp": 140,
+        "car_kmh": 40,
+        "car_damage": 6,
+        "car_slow": 0.6,
+        "bullets": false,
+        "solid": true,
+        "debris": ["#c9c9c2", "#4a5a6a", "#7a848c"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.5, 1.09, 0.44, 0.4], "fill": "$wall" },
+          { "rect": [-0.24, -0.13, 0.5, 0.36], "fill": "$roof" },
+          { "rect": [0.6, -0.55, 0.41, 0.4], "fill": "$trim" },
+          { "rect": [-0.49, -0.13, 0.5, 0.4], "fill": "$glass" },
+          { "rect": [-1.17, 0.88, 0.5, 0.4], "fill": "$wall" }
+        ]
+      },
+      "light": { "at_m": [0, -2.6], "radius_m": 3, "color": "#ffd9a0", "intensity": 0.55, "on_from": 18, "on_to": 7 },
+      "draw": [
+        { "rect": [0, 0, 3.2, 3.6], "fill": "$wall", "stroke": "$trim", "lw": 0.08 },
+        { "rect": [0, -1.79, 2.24, 0.12], "fill": "$glass" },
+        { "rect": [0, 0, 3.7, 4.1], "fill": "$roof", "stroke": "$trim", "lw": 0.06, "r": 0.08, "h_m": 2.5 },
+        { "line": [-1.85, 0, 1.85, 0], "stroke": "$trim", "lw": 0.05, "h_m": 2.5 },
+        { "rect": [0, -1.82, 2.24, 0.16], "fill": "$yel", "h_m": 1.5, "glow": true },
+        { "rect": [1.25, 1.81, 0.55, 0.1], "fill": "$door" }
+      ]
+    },
+    "parking_booth_unlit": {
+      "name": "Будка охраны (без света)",
+      "category": "Парковка",
+      "icon": "🏠",
+      "colors": { "wall": "#bdbdb4", "roof": "#5a5f66", "trim": "#7c8086", "glass": "#8fb0c8", "door": "#4b3a2a", "yel": "#fff4cf" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [2, 2.2] },
+      "breakable": {
+        "hp": 140,
+        "car_kmh": 40,
+        "car_damage": 6,
+        "car_slow": 0.6,
+        "bullets": false,
+        "solid": true,
+        "debris": ["#bdbdb4", "#5a5f66", "#7c8086"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-0.15, 0.39, 0.35, 0.4], "fill": "$wall" },
+          { "rect": [0.79, -0.59, 0.32, 0.31], "fill": "$roof" },
+          { "rect": [-0.4, -0.63, 0.32, 0.4], "fill": "$trim" },
+          { "rect": [-0.04, -0.25, 0.42, 0.38], "fill": "$glass" },
+          { "rect": [0.22, -0.24, 0.41, 0.35], "fill": "$wall" }
+        ]
+      },
+      "draw": [
+        { "rect": [0, 0, 2, 2.2], "fill": "$wall", "stroke": "$trim", "lw": 0.08 },
+        { "rect": [0, -1.09, 1.4, 0.12], "fill": "$glass" },
+        { "rect": [0, 0, 2.5, 2.7], "fill": "$roof", "stroke": "$trim", "lw": 0.06, "r": 0.08, "h_m": 2.5 },
+        { "line": [-1.25, 0, 1.25, 0], "stroke": "$trim", "lw": 0.05, "h_m": 2.5 },
+        { "rect": [0, -1.12, 1.4, 0.16], "fill": "$yel", "h_m": 1.5, "glow": true },
+        { "rect": [0.65, 1.11, 0.55, 0.1], "fill": "$door" }
+      ]
+    },
+    "parking_booth_glass": {
+      "name": "КПП со стеклом",
+      "category": "Парковка",
+      "icon": "🛂",
+      "colors": { "frame": "#35404a", "glass": "#a9d3ea", "roof": "#54606c", "floor": "#6c757e", "yel": "#fff4cf", "desk": "#8a6a4a" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [2.4, 2.4] },
+      "breakable": {
+        "hp": 50,
+        "car_kmh": 10,
+        "car_damage": 1,
+        "car_slow": 0.95,
+        "debris": ["#35404a", "#a9d3ea", "#54606c"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-0.92, 0.57, 0.47, 0.4], "fill": "$frame" },
+          { "rect": [-0.93, 0.94, 0.31, 0.4], "fill": "$glass" },
+          { "rect": [0.61, 0.26, 0.35, 0.4], "fill": "$roof" },
+          { "rect": [-0.73, -0.49, 0.33, 0.33], "fill": "$floor" },
+          { "rect": [0.09, 0.17, 0.33, 0.4], "fill": "$frame" }
+        ]
+      },
+      "light": { "at_m": [0, -1.8], "radius_m": 3.2, "color": "#ffe2b0", "intensity": 0.55, "on_from": 18, "on_to": 7 },
+      "draw": [
+        { "rect": [0, 0, 2.4, 2.4], "fill": "$floor", "stroke": "$frame", "lw": 0.1 },
+        { "rect": [0, 0.5, 1.6, 0.5], "fill": "$desk" },
+        { "rect": [0, 0, 2.8, 2.8], "fill": "$roof", "stroke": "$frame", "lw": 0.06, "r": 0.1, "h_m": 2.6 },
+        { "rect": [0, -1.19, 2.2, 0.14], "fill": "$yel", "h_m": 1.6, "glow": true },
+        { "pole": [-1.2, -1.2, 0, 2.6], "stroke": "$frame", "lw": 0.1 },
+        { "pole": [-1.2, 1.2, 0, 2.6], "stroke": "$frame", "lw": 0.1 },
+        { "pole": [1.2, -1.2, 0, 2.6], "stroke": "$frame", "lw": 0.1 },
+        { "pole": [1.2, 1.2, 0, 2.6], "stroke": "$frame", "lw": 0.1 }
+      ]
+    },
+    "bay_row_1": {
+      "name": "Место парковки",
+      "category": "Парковка",
+      "icon": "🅿️",
+      "colors": { "paint": "#d8d6cc" },
+      "draw": [
+        { "line": [-1.25, -2.5, -1.25, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [1.25, -2.5, 1.25, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-1.25, 2.5, 1.25, 2.5], "stroke": "$paint", "lw": 0.12 }
+      ]
+    },
+    "bay_row_2": {
+      "name": "Парковка 2 места",
+      "category": "Парковка",
+      "icon": "🅿️",
+      "colors": { "paint": "#d8d6cc" },
+      "draw": [
+        { "line": [-2.5, -2.5, -2.5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [0, -2.5, 0, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [2.5, -2.5, 2.5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-2.5, 2.5, 2.5, 2.5], "stroke": "$paint", "lw": 0.12 }
+      ]
+    },
+    "bay_row_4": {
+      "name": "Парковка 4 места",
+      "category": "Парковка",
+      "icon": "🅿️",
+      "colors": { "paint": "#d8d6cc" },
+      "draw": [
+        { "line": [-5, -2.5, -5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-2.5, -2.5, -2.5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [0, -2.5, 0, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [2.5, -2.5, 2.5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [5, -2.5, 5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-5, 2.5, 5, 2.5], "stroke": "$paint", "lw": 0.12 }
+      ]
+    },
+    "bay_row_6": {
+      "name": "Парковка 6 мест",
+      "category": "Парковка",
+      "icon": "🅿️",
+      "colors": { "paint": "#d8d6cc" },
+      "draw": [
+        { "line": [-7.5, -2.5, -7.5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-5, -2.5, -5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-2.5, -2.5, -2.5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [0, -2.5, 0, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [2.5, -2.5, 2.5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [5, -2.5, 5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [7.5, -2.5, 7.5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-7.5, 2.5, 7.5, 2.5], "stroke": "$paint", "lw": 0.12 }
+      ]
+    },
+    "bay_row_8": {
+      "name": "Парковка 8 мест",
+      "category": "Парковка",
+      "icon": "🅿️",
+      "colors": { "paint": "#d8d6cc" },
+      "draw": [
+        { "line": [-10, -2.5, -10, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-7.5, -2.5, -7.5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-5, -2.5, -5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-2.5, -2.5, -2.5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [0, -2.5, 0, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [2.5, -2.5, 2.5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [5, -2.5, 5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [7.5, -2.5, 7.5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [10, -2.5, 10, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-10, 2.5, 10, 2.5], "stroke": "$paint", "lw": 0.12 }
+      ]
+    },
+    "bay_row_12": {
+      "name": "Парковка 12 мест",
+      "category": "Парковка",
+      "icon": "🅿️",
+      "colors": { "paint": "#d8d6cc" },
+      "draw": [
+        { "line": [-15, -2.5, -15, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-12.5, -2.5, -12.5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-10, -2.5, -10, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-7.5, -2.5, -7.5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-5, -2.5, -5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-2.5, -2.5, -2.5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [0, -2.5, 0, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [2.5, -2.5, 2.5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [5, -2.5, 5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [7.5, -2.5, 7.5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [10, -2.5, 10, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [12.5, -2.5, 12.5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [15, -2.5, 15, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-15, 2.5, 15, 2.5], "stroke": "$paint", "lw": 0.12 }
+      ]
+    },
+    "bay_angled_4": {
+      "name": "Парковка «ёлочкой» 4 места",
+      "category": "Парковка",
+      "icon": "🅿️",
+      "colors": { "paint": "#d8d6cc" },
+      "draw": [
+        { "line": [-7.698, 2.5, -3.502, -2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-4.898, 2.5, -0.702, -2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-2.098, 2.5, 2.098, -2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [0.702, 2.5, 4.898, -2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [3.502, 2.5, 7.698, -2.5], "stroke": "$paint", "lw": 0.12 }
+      ]
+    },
+    "bay_angled_8": {
+      "name": "Парковка «ёлочкой» 8 мест",
+      "category": "Парковка",
+      "icon": "🅿️",
+      "colors": { "paint": "#d8d6cc" },
+      "draw": [
+        { "line": [-13.298, 2.5, -9.102, -2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-10.498, 2.5, -6.302, -2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-7.698, 2.5, -3.502, -2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-4.898, 2.5, -0.702, -2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-2.098, 2.5, 2.098, -2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [0.702, 2.5, 4.898, -2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [3.502, 2.5, 7.698, -2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [6.302, 2.5, 10.498, -2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [9.102, 2.5, 13.298, -2.5], "stroke": "$paint", "lw": 0.12 }
+      ]
+    },
+    "bay_yellow_4": {
+      "name": "Парковка 4 места (жёлтая)",
+      "category": "Парковка",
+      "icon": "🅿️",
+      "colors": { "paint": "#e3c23a" },
+      "draw": [
+        { "line": [-5, -2.5, -5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-2.5, -2.5, -2.5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [0, -2.5, 0, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [2.5, -2.5, 2.5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [5, -2.5, 5, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-5, 2.5, 5, 2.5], "stroke": "$paint", "lw": 0.12 }
+      ]
+    },
+    "bay_parallel_2": {
+      "name": "Парковка вдоль дороги ×2",
+      "category": "Парковка",
+      "icon": "🅿️",
+      "colors": { "paint": "#d8d6cc" },
+      "draw": [
+        { "line": [-1.1, -6, 1.1, -6], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-1.1, 0, 1.1, 0], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-1.1, 6, 1.1, 6], "stroke": "$paint", "lw": 0.12 },
+        { "line": [1.1, -6, 1.1, 6], "stroke": "$paint", "lw": 0.12 }
+      ]
+    },
+    "bay_parallel_4": {
+      "name": "Парковка вдоль дороги ×4",
+      "category": "Парковка",
+      "icon": "🅿️",
+      "colors": { "paint": "#d8d6cc" },
+      "draw": [
+        { "line": [-1.1, -12, 1.1, -12], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-1.1, -6, 1.1, -6], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-1.1, 0, 1.1, 0], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-1.1, 6, 1.1, 6], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-1.1, 12, 1.1, 12], "stroke": "$paint", "lw": 0.12 },
+        { "line": [1.1, -12, 1.1, 12], "stroke": "$paint", "lw": 0.12 }
+      ]
+    },
+    "bay_disabled": {
+      "name": "Место для инвалидов",
+      "category": "Парковка",
+      "icon": "♿",
+      "colors": { "paint": "#d8d6cc", "ground": "#2f6fb5", "sym": "#f4f4f0" },
+      "draw": [
+        { "rect": [0, 0, 2.5, 5], "fill": "$ground" },
+        { "line": [-1.25, -2.5, -1.25, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [1.25, -2.5, 1.25, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-1.25, 2.5, 1.25, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "circle": [0, -0.7, 0.2], "fill": "$sym" },
+        { "line": [0, -0.45, 0, 0.35, 0.5, 0.35, 0.7, 0.95], "stroke": "$sym", "lw": 0.16 },
+        { "line": [-0.5, -0.1, 0.35, -0.1], "stroke": "$sym", "lw": 0.14 },
+        { "circle": [0.05, 0.6, 0.55], "stroke": "$sym", "lw": 0.13 }
+      ]
+    },
+    "bay_ev": {
+      "name": "Место для электромобиля",
+      "category": "Парковка",
+      "icon": "🔌",
+      "colors": { "paint": "#d8d6cc", "ground": "#3c9a5a", "sym": "#f4f4f0" },
+      "draw": [
+        { "rect": [0, 0, 2.5, 5], "fill": "$ground" },
+        { "line": [-1.25, -2.5, -1.25, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [1.25, -2.5, 1.25, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-1.25, 2.5, 1.25, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "poly": [0.1, -1, -0.5, 0.15, -0.05, 0.15, -0.2, 1, 0.5, -0.2, 0.05, -0.2], "fill": "$sym" }
+      ]
+    },
+    "bay_family": {
+      "name": "Место для родителей с детьми",
+      "category": "Парковка",
+      "icon": "🔌",
+      "colors": { "paint": "#d8d6cc", "ground": "#c76f9a", "sym": "#f4f4f0" },
+      "draw": [
+        { "rect": [0, 0, 2.5, 5], "fill": "$ground" },
+        { "line": [-1.25, -2.5, -1.25, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [1.25, -2.5, 1.25, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-1.25, 2.5, 1.25, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "circle": [0, -0.8, 0.22], "fill": "$sym" },
+        { "poly": [-0.5, 0.5, 0, -0.45, 0.5, 0.5], "fill": "$sym" },
+        { "circle": [0.45, 0.2, 0.15], "fill": "$sym" }
+      ]
+    },
+    "bay_motorcycle": {
+      "name": "Место для мотоциклов",
+      "category": "Парковка",
+      "icon": "🔌",
+      "colors": { "paint": "#d8d6cc", "ground": "#44474c", "sym": "#f4f4f0" },
+      "draw": [
+        { "rect": [0, 0, 2.5, 5], "fill": "$ground" },
+        { "line": [-1.25, -2.5, -1.25, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [1.25, -2.5, 1.25, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-1.25, 2.5, 1.25, 2.5], "stroke": "$paint", "lw": 0.12 },
+        { "circle": [-0.55, 0.5, 0.3], "stroke": "$sym", "lw": 0.12 },
+        { "circle": [0.55, 0.5, 0.3], "stroke": "$sym", "lw": 0.12 },
+        { "line": [-0.55, 0.5, -0.1, -0.2, 0.35, -0.2, 0.55, 0.5], "stroke": "$sym", "lw": 0.12 },
+        { "line": [-0.1, -0.2, -0.2, -0.7], "stroke": "$sym", "lw": 0.12 }
+      ]
+    },
+    "road_arrow_straight": {
+      "name": "Стрелка прямо",
+      "category": "Парковка",
+      "icon": "⬆️",
+      "colors": { "paint": "#d8d6cc" },
+      "draw": [
+        { "poly": [0, -1.6, 0.7, -0.6, 0.25, -0.6, 0.25, 1.6, -0.25, 1.6, -0.25, -0.6, -0.7, -0.6], "fill": "$paint" }
+      ]
+    },
+    "road_arrow_left": {
+      "name": "Стрелка налево",
+      "category": "Парковка",
+      "icon": "⬆️",
+      "colors": { "paint": "#d8d6cc" },
+      "draw": [
+        { "poly": [-0.3, -1, 0.7, -0.6, 0.5, 0, 0.25, 0, 0.25, 1.6, -0.25, 1.6, -0.25, -0.3, 0.1, -0.3, 0.1, -0.5, -0.3, -0.5], "fill": "$paint" },
+        { "poly": [-1, -0.9, -0.3, -1.5, -0.3, -0.3], "fill": "$paint" }
+      ]
+    },
+    "road_arrow_right": {
+      "name": "Стрелка направо",
+      "category": "Парковка",
+      "icon": "⬆️",
+      "colors": { "paint": "#d8d6cc" },
+      "draw": [
+        { "poly": [0.3, -1, -0.7, -0.6, -0.5, 0, -0.25, 0, -0.25, 1.6, 0.25, 1.6, 0.25, -0.3, -0.1, -0.3, -0.1, -0.5, 0.3, -0.5], "fill": "$paint" },
+        { "poly": [1, -0.9, 0.3, -1.5, 0.3, -0.3], "fill": "$paint" }
+      ]
+    },
+    "road_arrow_both": {
+      "name": "Стрелка двусторонняя",
+      "category": "Парковка",
+      "icon": "⬆️",
+      "colors": { "paint": "#d8d6cc" },
+      "draw": [
+        { "poly": [0, -1.7, 0.6, -0.9, 0.22, -0.9, 0.22, 0.9, 0.6, 0.9, 0, 1.7, -0.6, 0.9, -0.22, 0.9, -0.22, -0.9, -0.6, -0.9], "fill": "$paint" }
+      ]
+    },
+    "parking_hatching": {
+      "name": "Зона запрета парковки (штриховка)",
+      "category": "Парковка",
+      "icon": "🚫",
+      "colors": { "paint": "#d8d6cc" },
+      "draw": [
+        { "rect": [0, 0, 3, 5], "stroke": "$paint", "lw": 0.12 },
+        { "line": [-1.5, -2.5, 1.5, -4], "stroke": "$paint", "lw": 0.1 },
+        { "line": [-1.5, -2, 1.5, -3.5], "stroke": "$paint", "lw": 0.1 },
+        { "line": [-1.5, -1.5, 1.5, -3], "stroke": "$paint", "lw": 0.1 },
+        { "line": [-1.5, -1, 1.5, -2.5], "stroke": "$paint", "lw": 0.1 },
+        { "line": [-1.5, -0.5, 1.5, -2], "stroke": "$paint", "lw": 0.1 },
+        { "line": [-1.5, 0, 1.5, -1.5], "stroke": "$paint", "lw": 0.1 },
+        { "line": [-1.5, 0.5, 1.5, -1], "stroke": "$paint", "lw": 0.1 },
+        { "line": [-1.5, 1, 1.5, -0.5], "stroke": "$paint", "lw": 0.1 },
+        { "line": [-1.5, 1.5, 1.5, 0], "stroke": "$paint", "lw": 0.1 },
+        { "line": [-1.5, 2, 1.5, 0.5], "stroke": "$paint", "lw": 0.1 },
+        { "line": [-1.5, 2.5, 1.5, 1], "stroke": "$paint", "lw": 0.1 }
+      ]
+    },
+    "road_stop_line": {
+      "name": "Стоп-линия",
+      "category": "Парковка",
+      "icon": "➖",
+      "colors": { "paint": "#d8d6cc" },
+      "draw": [
+        { "line": [-1.8, 0, 1.8, 0], "stroke": "$paint", "lw": 0.4 }
+      ]
+    },
+    "crosswalk_zebra_4": {
+      "name": "Зебра 4 полосы",
+      "category": "Парковка",
+      "icon": "🚸",
+      "colors": { "paint": "#e0ded4" },
+      "draw": [
+        { "rect": [-1.35, 0, 0.5, 4], "fill": "$paint" },
+        { "rect": [-0.45, 0, 0.5, 4], "fill": "$paint" },
+        { "rect": [0.45, 0, 0.5, 4], "fill": "$paint" },
+        { "rect": [1.35, 0, 0.5, 4], "fill": "$paint" }
+      ]
+    },
+    "crosswalk_zebra_8": {
+      "name": "Зебра 8 полос",
+      "category": "Парковка",
+      "icon": "🚸",
+      "colors": { "paint": "#e0ded4" },
+      "draw": [
+        { "rect": [-3.15, 0, 0.5, 4], "fill": "$paint" },
+        { "rect": [-2.25, 0, 0.5, 4], "fill": "$paint" },
+        { "rect": [-1.35, 0, 0.5, 4], "fill": "$paint" },
+        { "rect": [-0.45, 0, 0.5, 4], "fill": "$paint" },
+        { "rect": [0.45, 0, 0.5, 4], "fill": "$paint" },
+        { "rect": [1.35, 0, 0.5, 4], "fill": "$paint" },
+        { "rect": [2.25, 0, 0.5, 4], "fill": "$paint" },
+        { "rect": [3.15, 0, 0.5, 4], "fill": "$paint" }
+      ]
+    },
+    "speed_bump_3": {
+      "name": "Лежачий полицейский 3 м",
+      "category": "Парковка",
+      "icon": "〰️",
+      "colors": { "a": "#e8c230", "b": "#2b2b2b", "rubber": "#3b3d40" },
+      "draw": [
+        { "rect": [0, 0, 3, 0.7], "fill": "$rubber", "r": 0.08 },
+        { "rect": [-1.25, 0, 0.275, 0.62], "fill": "$a" },
+        { "rect": [-0.75, 0, 0.275, 0.62], "fill": "$b" },
+        { "rect": [-0.25, 0, 0.275, 0.62], "fill": "$a" },
+        { "rect": [0.25, 0, 0.275, 0.62], "fill": "$b" },
+        { "rect": [0.75, 0, 0.275, 0.62], "fill": "$a" },
+        { "rect": [1.25, 0, 0.275, 0.62], "fill": "$b" }
+      ]
+    },
+    "speed_bump_6": {
+      "name": "Лежачий полицейский 6 м",
+      "category": "Парковка",
+      "icon": "〰️",
+      "colors": { "a": "#e8c230", "b": "#2b2b2b", "rubber": "#3b3d40" },
+      "draw": [
+        { "rect": [0, 0, 6, 0.7], "fill": "$rubber", "r": 0.08 },
+        { "rect": [-2.75, 0, 0.275, 0.62], "fill": "$a" },
+        { "rect": [-2.25, 0, 0.275, 0.62], "fill": "$b" },
+        { "rect": [-1.75, 0, 0.275, 0.62], "fill": "$a" },
+        { "rect": [-1.25, 0, 0.275, 0.62], "fill": "$b" },
+        { "rect": [-0.75, 0, 0.275, 0.62], "fill": "$a" },
+        { "rect": [-0.25, 0, 0.275, 0.62], "fill": "$b" },
+        { "rect": [0.25, 0, 0.275, 0.62], "fill": "$a" },
+        { "rect": [0.75, 0, 0.275, 0.62], "fill": "$b" },
+        { "rect": [1.25, 0, 0.275, 0.62], "fill": "$a" },
+        { "rect": [1.75, 0, 0.275, 0.62], "fill": "$b" },
+        { "rect": [2.25, 0, 0.275, 0.62], "fill": "$a" },
+        { "rect": [2.75, 0, 0.275, 0.62], "fill": "$b" }
+      ]
+    },
+    "speed_cushion": {
+      "name": "Подушка-бугор (двойная)",
+      "category": "Парковка",
+      "icon": "〰️",
+      "colors": { "a": "#e8c230", "b": "#2b2b2b", "rubber": "#4a4c50" },
+      "draw": [
+        { "rect": [-1.1, 0, 1.6, 0.9], "fill": "$rubber", "r": 0.15 },
+        { "rect": [-1.1, 0, 1.3, 0.2], "fill": "$a" },
+        { "rect": [-1.1, -0.3, 1.3, 0.1], "fill": "$b" },
+        { "rect": [-1.1, 0.3, 1.3, 0.1], "fill": "$b" },
+        { "rect": [1.1, 0, 1.6, 0.9], "fill": "$rubber", "r": 0.15 },
+        { "rect": [1.1, 0, 1.3, 0.2], "fill": "$a" },
+        { "rect": [1.1, -0.3, 1.3, 0.1], "fill": "$b" },
+        { "rect": [1.1, 0.3, 1.3, 0.1], "fill": "$b" }
+      ]
+    },
+    "wheel_stop_concrete": {
+      "name": "Колёсоотбойник бетонный",
+      "category": "Парковка",
+      "icon": "▬",
+      "colors": { "body": "#9a9a95", "edge": "#6c6c68", "band": "#e8c230" },
+      "shadow": true,
+      "draw": [
+        { "rect": [0, 0, 1.8, 0.2], "fill": "$body", "stroke": "$edge", "lw": 0.03, "r": 0.04, "h_m": 0.12 },
+        { "rect": [0, 0, 0.9, 0.05], "fill": "$band", "h_m": 0.12 }
+      ]
+    },
+    "wheel_stop_rubber": {
+      "name": "Колёсоотбойник резиновый",
+      "category": "Парковка",
+      "icon": "▬",
+      "colors": { "body": "#3b3d40", "edge": "#222427", "band": "#e8c230" },
+      "shadow": true,
+      "draw": [
+        { "rect": [0, 0, 1.5, 0.2], "fill": "$body", "stroke": "$edge", "lw": 0.03, "r": 0.04, "h_m": 0.12 },
+        { "rect": [0, 0, 0.75, 0.05], "fill": "$band", "h_m": 0.12 }
+      ]
+    },
+    "wheel_stop_yellow": {
+      "name": "Колёсоотбойник жёлтый",
+      "category": "Парковка",
+      "icon": "▬",
+      "colors": { "body": "#e8c230", "edge": "#8a6f10", "band": "#e8c230" },
+      "shadow": true,
+      "draw": [
+        { "rect": [0, 0, 1.5, 0.2], "fill": "$body", "stroke": "$edge", "lw": 0.03, "r": 0.04, "h_m": 0.12 }
+      ]
+    },
+    "wheel_stop_row_4": {
+      "name": "Колёсоотбойники ряд ×4",
+      "category": "Парковка",
+      "icon": "▬",
+      "colors": { "body": "#9a9a95", "edge": "#6c6c68" },
+      "shadow": true,
+      "draw": [
+        { "rect": [-3.75, 0, 1.6, 0.2], "fill": "$body", "stroke": "$edge", "lw": 0.03, "r": 0.04, "h_m": 0.12 },
+        { "rect": [-1.25, 0, 1.6, 0.2], "fill": "$body", "stroke": "$edge", "lw": 0.03, "r": 0.04, "h_m": 0.12 },
+        { "rect": [1.25, 0, 1.6, 0.2], "fill": "$body", "stroke": "$edge", "lw": 0.03, "r": 0.04, "h_m": 0.12 },
+        { "rect": [3.75, 0, 1.6, 0.2], "fill": "$body", "stroke": "$edge", "lw": 0.03, "r": 0.04, "h_m": 0.12 }
+      ]
+    },
+    "wheel_stop_row_8": {
+      "name": "Колёсоотбойники ряд ×8",
+      "category": "Парковка",
+      "icon": "▬",
+      "colors": { "body": "#9a9a95", "edge": "#6c6c68" },
+      "shadow": true,
+      "draw": [
+        { "rect": [-8.75, 0, 1.6, 0.2], "fill": "$body", "stroke": "$edge", "lw": 0.03, "r": 0.04, "h_m": 0.12 },
+        { "rect": [-6.25, 0, 1.6, 0.2], "fill": "$body", "stroke": "$edge", "lw": 0.03, "r": 0.04, "h_m": 0.12 },
+        { "rect": [-3.75, 0, 1.6, 0.2], "fill": "$body", "stroke": "$edge", "lw": 0.03, "r": 0.04, "h_m": 0.12 },
+        { "rect": [-1.25, 0, 1.6, 0.2], "fill": "$body", "stroke": "$edge", "lw": 0.03, "r": 0.04, "h_m": 0.12 },
+        { "rect": [1.25, 0, 1.6, 0.2], "fill": "$body", "stroke": "$edge", "lw": 0.03, "r": 0.04, "h_m": 0.12 },
+        { "rect": [3.75, 0, 1.6, 0.2], "fill": "$body", "stroke": "$edge", "lw": 0.03, "r": 0.04, "h_m": 0.12 },
+        { "rect": [6.25, 0, 1.6, 0.2], "fill": "$body", "stroke": "$edge", "lw": 0.03, "r": 0.04, "h_m": 0.12 },
+        { "rect": [8.75, 0, 1.6, 0.2], "fill": "$body", "stroke": "$edge", "lw": 0.03, "r": 0.04, "h_m": 0.12 }
+      ]
+    },
+    "parking_rail_2": {
+      "name": "Ограждение-перила 2 м",
+      "category": "Парковка",
+      "icon": "〰️",
+      "colors": { "post": "#5a6068", "rail": "#8c939b", "a": "#e8c230", "b": "#2b2b2b" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [2, 0.2] },
+      "breakable": {
+        "hp": 90,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#5a6068", "#8c939b", "#e8c230"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.56, 0.03, 0.42, 0.1], "fill": "$post" },
+          { "rect": [0.38, 0.01, 0.24, 0.1], "fill": "$rail" },
+          { "rect": [-0.37, 0.01, 0.44, 0.1], "fill": "$a" },
+          { "rect": [0.75, -0.07, 0.27, 0.1], "fill": "$b" },
+          { "rect": [0.47, 0.03, 0.27, 0.1], "fill": "$post" }
+        ]
+      },
+      "draw": [
+        { "rect": [-1, 0, 0.14, 0.14], "fill": "$post", "h_m": 0.9 },
+        { "rect": [1, 0, 0.14, 0.14], "fill": "$post", "h_m": 0.9 },
+        { "rect": [0, 0, 2, 0.1], "fill": "$rail", "h_m": 0.9 },
+        { "rect": [0, 0, 2, 0.08], "fill": "$rail", "h_m": 0.5 }
+      ]
+    },
+    "parking_rail_4": {
+      "name": "Ограждение-перила 4 м",
+      "category": "Парковка",
+      "icon": "〰️",
+      "colors": { "post": "#5a6068", "rail": "#8c939b", "a": "#e8c230", "b": "#2b2b2b" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [4, 0.2] },
+      "breakable": {
+        "hp": 90,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#5a6068", "#8c939b", "#e8c230"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-1.52, -0.06, 0.5, 0.1], "fill": "$post" },
+          { "rect": [-0.78, -0.04, 0.5, 0.1], "fill": "$rail" },
+          { "rect": [0.64, -0.07, 0.5, 0.1], "fill": "$a" },
+          { "rect": [1.29, -0.02, 0.5, 0.1], "fill": "$b" },
+          { "rect": [-1.26, 0.06, 0.5, 0.1], "fill": "$post" }
+        ]
+      },
+      "draw": [
+        { "rect": [-2, 0, 0.14, 0.14], "fill": "$post", "h_m": 0.9 },
+        { "rect": [0, 0, 0.14, 0.14], "fill": "$post", "h_m": 0.9 },
+        { "rect": [2, 0, 0.14, 0.14], "fill": "$post", "h_m": 0.9 },
+        { "rect": [0, 0, 4, 0.1], "fill": "$rail", "h_m": 0.9 },
+        { "rect": [0, 0, 4, 0.08], "fill": "$rail", "h_m": 0.5 }
+      ]
+    },
+    "parking_rail_6": {
+      "name": "Ограждение-перила 6 м",
+      "category": "Парковка",
+      "icon": "〰️",
+      "colors": { "post": "#5a6068", "rail": "#8c939b", "a": "#e8c230", "b": "#2b2b2b" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [6, 0.2] },
+      "breakable": {
+        "hp": 90,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#5a6068", "#8c939b", "#e8c230"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-1.52, -0.06, 0.5, 0.1], "fill": "$post" },
+          { "rect": [-0.49, -0.03, 0.5, 0.1], "fill": "$rail" },
+          { "rect": [1.36, -0.08, 0.5, 0.1], "fill": "$a" },
+          { "rect": [2.04, -0.03, 0.5, 0.1], "fill": "$b" },
+          { "rect": [0.64, 0, 0.5, 0.1], "fill": "$post" }
+        ]
+      },
+      "draw": [
+        { "rect": [-3, 0, 0.14, 0.14], "fill": "$post", "h_m": 0.9 },
+        { "rect": [-1.5, 0, 0.14, 0.14], "fill": "$post", "h_m": 0.9 },
+        { "rect": [0, 0, 0.14, 0.14], "fill": "$post", "h_m": 0.9 },
+        { "rect": [1.5, 0, 0.14, 0.14], "fill": "$post", "h_m": 0.9 },
+        { "rect": [3, 0, 0.14, 0.14], "fill": "$post", "h_m": 0.9 },
+        { "rect": [0, 0, 6, 0.1], "fill": "$rail", "h_m": 0.9 },
+        { "rect": [0, 0, 6, 0.08], "fill": "$rail", "h_m": 0.5 }
+      ]
+    },
+    "parking_rail_striped_4": {
+      "name": "Ограждение полосатое 4 м",
+      "category": "Парковка",
+      "icon": "〰️",
+      "colors": { "post": "#5a6068", "rail": "#8c939b", "a": "#e8c230", "b": "#2b2b2b" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [4, 0.2] },
+      "breakable": {
+        "hp": 90,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#5a6068", "#8c939b", "#e8c230"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.94, 0.02, 0.5, 0.1], "fill": "$post" },
+          { "rect": [-0.69, 0.04, 0.5, 0.1], "fill": "$rail" },
+          { "rect": [-1.32, 0.06, 0.5, 0.1], "fill": "$a" },
+          { "rect": [0.43, -0.05, 0.5, 0.1], "fill": "$b" },
+          { "rect": [1.41, 0.04, 0.5, 0.1], "fill": "$post" }
+        ]
+      },
+      "draw": [
+        { "rect": [-2, 0, 0.14, 0.14], "fill": "$post", "h_m": 0.9 },
+        { "rect": [0, 0, 0.14, 0.14], "fill": "$post", "h_m": 0.9 },
+        { "rect": [2, 0, 0.14, 0.14], "fill": "$post", "h_m": 0.9 },
+        { "rect": [0, 0, 4, 0.1], "fill": "$rail", "h_m": 0.9 },
+        { "rect": [0, 0, 4, 0.08], "fill": "$rail", "h_m": 0.5 },
+        { "rect": [-1.8, 0, 0.4, 0.1], "fill": "$a", "h_m": 0.9 },
+        { "rect": [-1.4, 0, 0.4, 0.1], "fill": "$b", "h_m": 0.9 },
+        { "rect": [-1, 0, 0.4, 0.1], "fill": "$a", "h_m": 0.9 },
+        { "rect": [-0.6, 0, 0.4, 0.1], "fill": "$b", "h_m": 0.9 },
+        { "rect": [-0.2, 0, 0.4, 0.1], "fill": "$a", "h_m": 0.9 },
+        { "rect": [0.2, 0, 0.4, 0.1], "fill": "$b", "h_m": 0.9 },
+        { "rect": [0.6, 0, 0.4, 0.1], "fill": "$a", "h_m": 0.9 },
+        { "rect": [1, 0, 0.4, 0.1], "fill": "$b", "h_m": 0.9 },
+        { "rect": [1.4, 0, 0.4, 0.1], "fill": "$a", "h_m": 0.9 },
+        { "rect": [1.8, 0, 0.4, 0.1], "fill": "$b", "h_m": 0.9 }
+      ]
+    },
+    "parking_chain_fence_3": {
+      "name": "Цепное ограждение ×3",
+      "category": "Парковка",
+      "icon": "⛓️",
+      "colors": { "post": "#d9363e", "chain": "#2b2f35", "cap": "#eeeeee" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [3.2, 0.2] },
+      "breakable": {
+        "hp": 45,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#d9363e", "#2b2f35", "#eeeeee"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [1.2, -0.06, 0.5, 0.1], "fill": "$post" },
+          { "rect": [0.03, -0.06, 0.43, 0.1], "fill": "$chain" },
+          { "rect": [0.17, 0.02, 0.5, 0.1], "fill": "$cap" },
+          { "rect": [0.95, -0.05, 0.5, 0.1], "fill": "$post" },
+          { "rect": [0.05, -0.03, 0.5, 0.1], "fill": "$chain" }
+        ]
+      },
+      "draw": [
+        { "circle": [-1.5, 0, 0.1], "fill": "$post", "h_m": 0.8 },
+        { "circle": [0, 0, 0.1], "fill": "$post", "h_m": 0.8 },
+        { "circle": [1.5, 0, 0.1], "fill": "$post", "h_m": 0.8 },
+        { "line": [-1.5, 0, -0.75, 0.08, 0, 0], "stroke": "$chain", "lw": 0.04, "h_m": 0.7 },
+        { "line": [0, 0, 0.75, 0.08, 1.5, 0], "stroke": "$chain", "lw": 0.04, "h_m": 0.7 }
+      ]
+    },
+    "parking_chain_fence_5": {
+      "name": "Цепное ограждение ×5",
+      "category": "Парковка",
+      "icon": "⛓️",
+      "colors": { "post": "#d9363e", "chain": "#2b2f35", "cap": "#eeeeee" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [6.2, 0.2] },
+      "breakable": {
+        "hp": 45,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#d9363e", "#2b2f35", "#eeeeee"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-2.26, -0.02, 0.5, 0.1], "fill": "$post" },
+          { "rect": [1.65, -0.03, 0.5, 0.1], "fill": "$chain" },
+          { "rect": [-2.41, 0.04, 0.5, 0.1], "fill": "$cap" },
+          { "rect": [0.15, 0.08, 0.5, 0.1], "fill": "$post" },
+          { "rect": [-0.38, 0.07, 0.5, 0.1], "fill": "$chain" }
+        ]
+      },
+      "draw": [
+        { "circle": [-3, 0, 0.1], "fill": "$post", "h_m": 0.8 },
+        { "circle": [-1.5, 0, 0.1], "fill": "$post", "h_m": 0.8 },
+        { "circle": [0, 0, 0.1], "fill": "$post", "h_m": 0.8 },
+        { "circle": [1.5, 0, 0.1], "fill": "$post", "h_m": 0.8 },
+        { "circle": [3, 0, 0.1], "fill": "$post", "h_m": 0.8 },
+        { "line": [-3, 0, -2.25, 0.08, -1.5, 0], "stroke": "$chain", "lw": 0.04, "h_m": 0.7 },
+        { "line": [-1.5, 0, -0.75, 0.08, 0, 0], "stroke": "$chain", "lw": 0.04, "h_m": 0.7 },
+        { "line": [0, 0, 0.75, 0.08, 1.5, 0], "stroke": "$chain", "lw": 0.04, "h_m": 0.7 },
+        { "line": [1.5, 0, 2.25, 0.08, 3, 0], "stroke": "$chain", "lw": 0.04, "h_m": 0.7 }
+      ]
+    },
+    "bollard_flexible": {
+      "name": "Гибкий столбик",
+      "category": "Парковка",
+      "icon": "📍",
+      "colors": { "a": "#e8c230", "b": "#2b2b2b", "base": "#5a5a5a" },
+      "shadow": true,
+      "collider": { "shape": "circle", "r_m": 0.12 },
+      "breakable": {
+        "hp": 15,
+        "car_kmh": 6,
+        "car_damage": 0,
+        "car_slow": 0.97,
+        "debris": ["#e8c230", "#2b2b2b", "#5a5a5a"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0, -0.02, 0.12, 0.1], "fill": "$a" },
+          { "rect": [0.03, -0.03, 0.12, 0.1], "fill": "$b" },
+          { "rect": [0.06, -0.06, 0.12, 0.1], "fill": "$base" },
+          { "rect": [0.09, -0.04, 0.12, 0.1], "fill": "$a" },
+          { "rect": [0.04, -0.06, 0.12, 0.1], "fill": "$b" }
+        ]
+      },
+      "draw": [
+        { "circle": [0, 0, 0.14], "fill": "$base" },
+        { "circle": [0, 0, 0.07], "fill": "$a", "h_m": 0.75 },
+        { "circle": [0, 0, 0.04], "fill": "$b", "h_m": 0.75 }
+      ]
+    },
+    "bollard_fold": {
+      "name": "Парковочный столбик складной",
+      "category": "Парковка",
+      "icon": "📍",
+      "colors": { "a": "#d9363e", "w": "#eeeeee", "base": "#555d66" },
+      "shadow": true,
+      "collider": { "shape": "circle", "r_m": 0.14 },
+      "breakable": {
+        "hp": 45,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#d9363e", "#eeeeee", "#555d66"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.05, -0.04, 0.12, 0.1], "fill": "$a" },
+          { "rect": [0.1, -0.09, 0.12, 0.1], "fill": "$w" },
+          { "rect": [0, 0.1, 0.12, 0.1], "fill": "$base" },
+          { "rect": [0.04, -0.04, 0.12, 0.1], "fill": "$a" },
+          { "rect": [0.05, -0.02, 0.12, 0.1], "fill": "$w" }
+        ]
+      },
+      "draw": [
+        { "circle": [0, 0, 0.2], "fill": "$base" },
+        { "circle": [0, 0, 0.12], "fill": "$a", "h_m": 0.75 },
+        { "circle": [0, 0, 0.12], "fill": "$w", "h_m": 0.5 },
+        { "circle": [0, 0, 0.12], "fill": "$a", "h_m": 0.75 }
+      ]
+    },
+    "bollard_concrete_sphere": {
+      "name": "Бетонный шар-ограничитель",
+      "category": "Парковка",
+      "icon": "⚪",
+      "colors": { "a": "#a9a9a4", "b": "#7e7e7a", "band": "#e8c230" },
+      "shadow": true,
+      "collider": { "shape": "circle", "r_m": 0.35 },
+      "breakable": {
+        "hp": 240,
+        "car_kmh": 55,
+        "car_damage": 10,
+        "car_slow": 0.45,
+        "bullets": false,
+        "solid": true,
+        "debris": ["#a9a9a4", "#7e7e7a", "#e8c230"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.08, 0.01, 0.12, 0.15], "fill": "$a" },
+          { "rect": [-0.24, -0.23, 0.12, 0.1], "fill": "$b" },
+          { "rect": [-0.18, 0.06, 0.13, 0.1], "fill": "$band" },
+          { "rect": [-0.02, -0.25, 0.12, 0.13], "fill": "$a" },
+          { "rect": [0.08, 0.14, 0.13, 0.1], "fill": "$b" }
+        ]
+      },
+      "draw": [
+        { "circle": [0, 0, 0.35], "fill": "$a", "stroke": "$b", "lw": 0.05, "h_m": 0.7 },
+        { "circle": [0, 0, 0.22], "fill": "$b", "h_m": 0.7 },
+        { "circle": [0, 0, 0.35], "stroke": "$band", "lw": 0.06, "h_m": 0.55 }
+      ]
+    },
+    "jersey_barrier_2": {
+      "name": "Бетонный блок-барьер 2 м",
+      "category": "Парковка",
+      "icon": "🧱",
+      "colors": { "c": "#b5b5ae", "e": "#85857f", "band": "#d9363e" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [2, 0.6] },
+      "breakable": {
+        "hp": 360,
+        "car_kmh": 55,
+        "car_damage": 10,
+        "car_slow": 0.45,
+        "bullets": false,
+        "solid": true,
+        "debris": ["#b5b5ae", "#85857f", "#d9363e"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.38, -0.14, 0.29, 0.12], "fill": "$c" },
+          { "rect": [0.73, -0.16, 0.25, 0.12], "fill": "$e" },
+          { "rect": [-0.8, 0.09, 0.36, 0.1], "fill": "$band" },
+          { "rect": [-0.04, -0.14, 0.45, 0.12], "fill": "$c" },
+          { "rect": [-0.78, -0.21, 0.3, 0.13], "fill": "$e" }
+        ]
+      },
+      "draw": [
+        { "rect": [0, 0, 2, 0.6], "fill": "$c", "stroke": "$e", "lw": 0.05, "r": 0.05, "h_m": 0.8 },
+        { "rect": [0, 0, 2, 0.2], "fill": "$band", "h_m": 0.8 }
+      ]
+    },
+    "jersey_barrier_4": {
+      "name": "Бетонный блок-барьер 4 м",
+      "category": "Парковка",
+      "icon": "🧱",
+      "colors": { "c": "#b5b5ae", "e": "#85857f", "band": "#d9363e" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [4, 0.6] },
+      "breakable": {
+        "hp": 360,
+        "car_kmh": 55,
+        "car_damage": 10,
+        "car_slow": 0.45,
+        "bullets": false,
+        "solid": true,
+        "debris": ["#b5b5ae", "#85857f", "#d9363e"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-0.77, -0.23, 0.49, 0.1], "fill": "$c" },
+          { "rect": [-0.16, -0.16, 0.5, 0.11], "fill": "$e" },
+          { "rect": [0.26, -0.24, 0.5, 0.11], "fill": "$band" },
+          { "rect": [0.69, 0.2, 0.5, 0.1], "fill": "$c" },
+          { "rect": [0.3, 0.06, 0.5, 0.1], "fill": "$e" }
+        ]
+      },
+      "draw": [
+        { "rect": [0, 0, 4, 0.6], "fill": "$c", "stroke": "$e", "lw": 0.05, "r": 0.05, "h_m": 0.8 },
+        { "rect": [0, 0, 4, 0.2], "fill": "$band", "h_m": 0.8 }
+      ]
+    },
+    "parking_meter": {
+      "name": "Паркомат",
+      "category": "Парковка",
+      "icon": "💳",
+      "colors": { "body": "#3b6f9a", "top": "#2b5273", "screen": "#9fe0b8", "btn": "#d8d8d0", "slot": "#16191c" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [0.5, 0.4] },
+      "breakable": {
+        "hp": 81,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#3b6f9a", "#2b5273", "#9fe0b8"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.16, 0.06, 0.12, 0.1], "fill": "$body" },
+          { "rect": [-0.1, -0.08, 0.12, 0.1], "fill": "$top" },
+          { "rect": [-0.18, -0.12, 0.12, 0.1], "fill": "$screen" },
+          { "rect": [-0.13, -0.12, 0.12, 0.1], "fill": "$btn" },
+          { "rect": [0.15, -0.14, 0.12, 0.1], "fill": "$body" }
+        ]
+      },
+      "draw": [
+        { "rect": [0, 0, 0.5, 0.35], "fill": "$body", "r": 0.05, "h_m": 1.4 },
+        { "rect": [0, -0.05, 0.38, 0.2], "fill": "$screen", "h_m": 1.4 },
+        { "rect": [0, 0.12, 0.36, 0.06], "fill": "$slot", "h_m": 1.4 },
+        { "rect": [0, 0, 0.56, 0.42], "fill": "$top", "r": 0.06, "h_m": 1.55 }
+      ]
+    },
+    "parking_pay_station": {
+      "name": "Автомат оплаты парковки",
+      "category": "Парковка",
+      "icon": "💳",
+      "colors": { "body": "#d9d9d2", "top": "#2b3f55", "screen": "#9fe0b8", "btn": "#4a6a8a", "slot": "#16191c", "edge": "#80868c" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [0.85, 0.6] },
+      "breakable": {
+        "hp": 90,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#d9d9d2", "#2b3f55", "#9fe0b8"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.33, 0.15, 0.19, 0.1], "fill": "$body" },
+          { "rect": [0.01, 0.21, 0.15, 0.13], "fill": "$top" },
+          { "rect": [-0.02, -0.14, 0.15, 0.1], "fill": "$screen" },
+          { "rect": [-0.32, -0.21, 0.18, 0.1], "fill": "$btn" },
+          { "rect": [-0.31, 0.24, 0.14, 0.12], "fill": "$body" }
+        ]
+      },
+      "draw": [
+        { "rect": [0, 0, 0.85, 0.6], "fill": "$body", "stroke": "$edge", "lw": 0.04, "r": 0.06, "h_m": 1.6 },
+        { "rect": [0, -0.12, 0.5, 0.25], "fill": "$screen", "h_m": 1.6 },
+        { "rect": [0, 0.15, 0.55, 0.1], "fill": "$btn", "h_m": 1.6 },
+        { "rect": [0, 0, 0.95, 0.7], "fill": "$top", "r": 0.08, "h_m": 1.85 }
+      ]
+    },
+    "parking_ticket_machine": {
+      "name": "Автомат выдачи билетов",
+      "category": "Парковка",
+      "icon": "🎫",
+      "colors": { "body": "#e8c230", "dark": "#2b2f35", "slot": "#16191c", "btn": "#d9363e" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [0.45, 0.45] },
+      "breakable": {
+        "hp": 90,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#e8c230", "#2b2f35", "#16191c"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-0.08, -0.09, 0.12, 0.1], "fill": "$body" },
+          { "rect": [-0.04, -0.16, 0.12, 0.1], "fill": "$dark" },
+          { "rect": [-0.05, 0.03, 0.12, 0.1], "fill": "$slot" },
+          { "rect": [0.09, -0.06, 0.12, 0.1], "fill": "$btn" },
+          { "rect": [0.05, -0.1, 0.12, 0.1], "fill": "$body" }
+        ]
+      },
+      "draw": [
+        { "rect": [0, 0, 0.45, 0.45], "fill": "$body", "r": 0.05, "h_m": 1.2 },
+        { "rect": [0, -0.15, 0.3, 0.06], "fill": "$slot", "h_m": 1.2 },
+        { "circle": [0, 0.05, 0.07], "fill": "$btn", "h_m": 1.2 },
+        { "rect": [0, 0, 0.5, 0.5], "fill": "$dark", "r": 0.06, "h_m": 1.3 }
+      ]
+    },
+    "parking_info_board": {
+      "name": "Табло свободных мест",
+      "category": "Парковка",
+      "icon": "🔢",
+      "colors": { "post": "#4a5058", "board": "#16191c", "num": "#52e08a", "frame": "#7a8088" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [2.7, 0.4] },
+      "breakable": {
+        "hp": 90,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#4a5058", "#16191c", "#52e08a"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.4, 0.08, 0.39, 0.1], "fill": "$post" },
+          { "rect": [0.1, 0.03, 0.5, 0.1], "fill": "$board" },
+          { "rect": [0.83, -0.08, 0.47, 0.1], "fill": "$num" },
+          { "rect": [0.57, 0.04, 0.5, 0.1], "fill": "$frame" },
+          { "rect": [0.17, -0.08, 0.33, 0.1], "fill": "$post" }
+        ]
+      },
+      "light": { "at_m": [0, -1.5], "radius_m": 2.5, "color": "#52e08a", "intensity": 0.35 },
+      "draw": [
+        { "rect": [-1.2, 0, 0.18, 0.18], "fill": "$post", "h_m": 0.4 },
+        { "rect": [1.2, 0, 0.18, 0.18], "fill": "$post", "h_m": 0.4 },
+        { "pole": [-1.2, 0, 0, 3.2], "stroke": "$post", "lw": 0.14 },
+        { "pole": [1.2, 0, 0, 3.2], "stroke": "$post", "lw": 0.14 },
+        { "rect": [0, 0, 3, 0.3], "fill": "$frame", "r": 0.05, "h_m": 3.2 },
+        { "rect": [0, 0, 2.8, 0.2], "fill": "$board", "h_m": 3.2 },
+        { "rect": [0, 0, 1.2, 0.12], "fill": "$num", "h_m": 3.2, "glow": true }
+      ]
+    },
+    "sign_parking": {
+      "name": "Знак «Парковка»",
+      "category": "Парковка",
+      "icon": "🅿️",
+      "colors": { "pole": "#7a8088", "face": "#2f6fb5", "ring": "#eeeeee", "sym": "#f4f4f0", "plate": "#eeeeee" },
+      "shadow": true,
+      "collider": { "shape": "circle", "r_m": 0.1 },
+      "breakable": {
+        "hp": 54,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#7a8088", "#2f6fb5", "#eeeeee"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-0.07, 0.02, 0.12, 0.1], "fill": "$pole" },
+          { "rect": [0.01, -0.03, 0.12, 0.1], "fill": "$face" },
+          { "rect": [0.01, 0.07, 0.12, 0.1], "fill": "$ring" },
+          { "rect": [0.06, -0.01, 0.12, 0.1], "fill": "$sym" },
+          { "rect": [-0.07, 0.05, 0.12, 0.1], "fill": "$pole" }
+        ]
+      },
+      "draw": [
+        { "pole": [0, 0, 0, 2.5], "stroke": "$pole", "lw": 0.09 },
+        { "circle": [0, 0, 0.12], "fill": "$pole" },
+        { "circle": [0, 0, 0.32], "fill": "$ring", "h_m": 2.5 },
+        { "circle": [0, 0, 0.27], "fill": "$face", "h_m": 2.5 },
+        { "rect": [-0.04, 0, 0.09, 0.3], "fill": "$sym", "h_m": 2.5 },
+        { "rect": [0.03, -0.07, 0.15, 0.14], "fill": "$sym", "h_m": 2.5 }
+      ]
+    },
+    "sign_parking_plate": {
+      "name": "Знак «Парковка» с табличкой",
+      "category": "Парковка",
+      "icon": "🅿️",
+      "colors": { "pole": "#7a8088", "face": "#2f6fb5", "ring": "#eeeeee", "sym": "#f4f4f0", "plate": "#eeeeee" },
+      "shadow": true,
+      "collider": { "shape": "circle", "r_m": 0.1 },
+      "breakable": {
+        "hp": 54,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#7a8088", "#2f6fb5", "#eeeeee"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-0.03, -0.02, 0.12, 0.1], "fill": "$pole" },
+          { "rect": [-0.06, 0.08, 0.12, 0.1], "fill": "$face" },
+          { "rect": [0.02, -0.04, 0.12, 0.1], "fill": "$ring" },
+          { "rect": [-0.04, 0.03, 0.12, 0.1], "fill": "$sym" },
+          { "rect": [0.04, 0.04, 0.12, 0.1], "fill": "$pole" }
+        ]
+      },
+      "draw": [
+        { "pole": [0, 0, 0, 2.5], "stroke": "$pole", "lw": 0.09 },
+        { "circle": [0, 0, 0.12], "fill": "$pole" },
+        { "circle": [0, 0, 0.32], "fill": "$ring", "h_m": 2.5 },
+        { "circle": [0, 0, 0.27], "fill": "$face", "h_m": 2.5 },
+        { "rect": [-0.04, 0, 0.09, 0.3], "fill": "$sym", "h_m": 2.5 },
+        { "rect": [0.03, -0.07, 0.15, 0.14], "fill": "$sym", "h_m": 2.5 },
+        { "rect": [0, 0.1, 0.35, 0.18], "fill": "$plate", "h_m": 2.2 }
+      ]
+    },
+    "sign_no_parking": {
+      "name": "Знак «Парковка запрещена»",
+      "category": "Парковка",
+      "icon": "🅿️",
+      "colors": { "pole": "#7a8088", "face": "#2f6fb5", "ring": "#d9363e", "sym": "#f4f4f0", "plate": "#eeeeee" },
+      "shadow": true,
+      "collider": { "shape": "circle", "r_m": 0.1 },
+      "breakable": {
+        "hp": 54,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#7a8088", "#2f6fb5", "#d9363e"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.05, -0.06, 0.12, 0.1], "fill": "$pole" },
+          { "rect": [0.04, -0.07, 0.12, 0.1], "fill": "$face" },
+          { "rect": [-0.05, 0.07, 0.12, 0.1], "fill": "$ring" },
+          { "rect": [0.02, -0.01, 0.12, 0.1], "fill": "$sym" },
+          { "rect": [0.06, -0.01, 0.12, 0.1], "fill": "$pole" }
+        ]
+      },
+      "draw": [
+        { "pole": [0, 0, 0, 2.5], "stroke": "$pole", "lw": 0.09 },
+        { "circle": [0, 0, 0.12], "fill": "$pole" },
+        { "circle": [0, 0, 0.32], "fill": "$ring", "h_m": 2.5 },
+        { "circle": [0, 0, 0.27], "fill": "$face", "h_m": 2.5 },
+        { "line": [-0.18, -0.18, 0.18, 0.18], "stroke": "$ring", "lw": 0.07, "h_m": 2.5 },
+        { "line": [0.18, -0.18, -0.18, 0.18], "stroke": "$ring", "lw": 0.07, "h_m": 2.5 }
+      ]
+    },
+    "sign_no_stopping": {
+      "name": "Знак «Остановка запрещена»",
+      "category": "Парковка",
+      "icon": "🅿️",
+      "colors": { "pole": "#7a8088", "face": "#2f6fb5", "ring": "#d9363e", "sym": "#f4f4f0", "plate": "#eeeeee" },
+      "shadow": true,
+      "collider": { "shape": "circle", "r_m": 0.1 },
+      "breakable": {
+        "hp": 54,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#7a8088", "#2f6fb5", "#d9363e"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.06, -0.01, 0.12, 0.1], "fill": "$pole" },
+          { "rect": [0.02, -0.05, 0.12, 0.1], "fill": "$face" },
+          { "rect": [0.04, -0.08, 0.12, 0.1], "fill": "$ring" },
+          { "rect": [0.01, 0.04, 0.12, 0.1], "fill": "$sym" },
+          { "rect": [0.02, 0.02, 0.12, 0.1], "fill": "$pole" }
+        ]
+      },
+      "draw": [
+        { "pole": [0, 0, 0, 2.5], "stroke": "$pole", "lw": 0.09 },
+        { "circle": [0, 0, 0.12], "fill": "$pole" },
+        { "circle": [0, 0, 0.32], "fill": "$ring", "h_m": 2.5 },
+        { "circle": [0, 0, 0.27], "fill": "$face", "h_m": 2.5 },
+        { "line": [-0.18, -0.18, 0.18, 0.18], "stroke": "$ring", "lw": 0.07, "h_m": 2.5 },
+        { "line": [0.18, -0.18, -0.18, 0.18], "stroke": "$ring", "lw": 0.07, "h_m": 2.5 }
+      ]
+    },
+    "sign_disabled": {
+      "name": "Знак «Парковка для инвалидов»",
+      "category": "Парковка",
+      "icon": "🅿️",
+      "colors": { "pole": "#7a8088", "face": "#2f6fb5", "ring": "#eeeeee", "sym": "#f4f4f0", "plate": "#eeeeee" },
+      "shadow": true,
+      "collider": { "shape": "circle", "r_m": 0.1 },
+      "breakable": {
+        "hp": 54,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#7a8088", "#2f6fb5", "#eeeeee"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.06, -0.04, 0.12, 0.1], "fill": "$pole" },
+          { "rect": [0.03, -0.04, 0.12, 0.1], "fill": "$face" },
+          { "rect": [0.03, -0.03, 0.12, 0.1], "fill": "$ring" },
+          { "rect": [-0.03, 0.07, 0.12, 0.1], "fill": "$sym" },
+          { "rect": [0.02, 0.07, 0.12, 0.1], "fill": "$pole" }
+        ]
+      },
+      "draw": [
+        { "pole": [0, 0, 0, 2.5], "stroke": "$pole", "lw": 0.09 },
+        { "circle": [0, 0, 0.12], "fill": "$pole" },
+        { "circle": [0, 0, 0.32], "fill": "$ring", "h_m": 2.5 },
+        { "circle": [0, 0, 0.27], "fill": "$face", "h_m": 2.5 },
+        { "circle": [0, -0.1, 0.05], "fill": "$sym", "h_m": 2.5 },
+        { "line": [0, -0.05, 0, 0.08, 0.12, 0.08], "stroke": "$sym", "lw": 0.04, "h_m": 2.5 }
+      ]
+    },
+    "sign_arrow": {
+      "name": "Знак-указатель направления",
+      "category": "Парковка",
+      "icon": "🅿️",
+      "colors": { "pole": "#7a8088", "face": "#2f6fb5", "ring": "#eeeeee", "sym": "#f4f4f0", "plate": "#eeeeee" },
+      "shadow": true,
+      "collider": { "shape": "circle", "r_m": 0.1 },
+      "breakable": {
+        "hp": 54,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#7a8088", "#2f6fb5", "#eeeeee"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.04, 0.07, 0.12, 0.1], "fill": "$pole" },
+          { "rect": [0.04, -0.06, 0.12, 0.1], "fill": "$face" },
+          { "rect": [0.04, 0, 0.12, 0.1], "fill": "$ring" },
+          { "rect": [0.05, 0.03, 0.12, 0.1], "fill": "$sym" },
+          { "rect": [0.06, 0.02, 0.12, 0.1], "fill": "$pole" }
+        ]
+      },
+      "draw": [
+        { "pole": [0, 0, 0, 2.5], "stroke": "$pole", "lw": 0.09 },
+        { "circle": [0, 0, 0.12], "fill": "$pole" },
+        { "circle": [0, 0, 0.32], "fill": "$ring", "h_m": 2.5 },
+        { "circle": [0, 0, 0.27], "fill": "$face", "h_m": 2.5 },
+        { "line": [0, 0.18, 0, -0.18], "stroke": "$sym", "lw": 0.06, "h_m": 2.5 },
+        { "poly": [0, -0.24, 0.12, -0.08, -0.12, -0.08], "fill": "$sym", "h_m": 2.5 }
+      ]
+    },
+    "sign_parking_zone": {
+      "name": "Знак тарифной зоны",
+      "category": "Парковка",
+      "icon": "🅿️",
+      "colors": { "pole": "#7a8088", "face": "#2f6fb5", "edge": "#eeeeee", "txt": "#eeeeee" },
+      "shadow": true,
+      "collider": { "shape": "circle", "r_m": 0.1 },
+      "breakable": {
+        "hp": 54,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#7a8088", "#2f6fb5", "#eeeeee"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-0.02, 0.02, 0.12, 0.1], "fill": "$pole" },
+          { "rect": [0.02, 0.07, 0.12, 0.1], "fill": "$face" },
+          { "rect": [-0.06, 0.07, 0.12, 0.1], "fill": "$edge" },
+          { "rect": [0, 0, 0.12, 0.1], "fill": "$txt" },
+          { "rect": [-0.06, -0.02, 0.12, 0.1], "fill": "$pole" }
+        ]
+      },
+      "draw": [
+        { "pole": [0, 0, 0, 2.6], "stroke": "$pole", "lw": 0.09 },
+        { "rect": [0, 0, 0.7, 0.5], "fill": "$edge", "r": 0.04, "h_m": 2.6 },
+        { "rect": [0, 0, 0.62, 0.42], "fill": "$face", "h_m": 2.6 },
+        { "rect": [0, -0.12, 0.45, 0.05], "fill": "$txt", "h_m": 2.6 },
+        { "rect": [0, 0, 0.45, 0.05], "fill": "$txt", "h_m": 2.6 },
+        { "rect": [0, 0.12, 0.45, 0.05], "fill": "$txt", "h_m": 2.6 }
+      ]
+    },
+    "parking_height_gantry": {
+      "name": "Ограничитель высоты (портал)",
+      "category": "Парковка",
+      "icon": "🚛",
+      "colors": { "post": "#6a7078", "bar": "#d9363e", "w": "#eeeeee", "chain": "#2b2f35" },
+      "shadow": true,
+      "draw": [
+        { "rect": [-3, 0, 0.3, 0.3], "fill": "$post", "h_m": 0.1 },
+        { "pole": [-3, 0, 0, 3], "stroke": "$post", "lw": 0.25 },
+        { "rect": [3, 0, 0.3, 0.3], "fill": "$post", "h_m": 0.1 },
+        { "pole": [3, 0, 0, 3], "stroke": "$post", "lw": 0.25 },
+        { "rect": [-2.75, 0, 0.5, 0.18], "fill": "$bar", "h_m": 3 },
+        { "rect": [-2.25, 0, 0.5, 0.18], "fill": "$w", "h_m": 3 },
+        { "rect": [-1.75, 0, 0.5, 0.18], "fill": "$bar", "h_m": 3 },
+        { "rect": [-1.25, 0, 0.5, 0.18], "fill": "$w", "h_m": 3 },
+        { "rect": [-0.75, 0, 0.5, 0.18], "fill": "$bar", "h_m": 3 },
+        { "rect": [-0.25, 0, 0.5, 0.18], "fill": "$w", "h_m": 3 },
+        { "rect": [0.25, 0, 0.5, 0.18], "fill": "$bar", "h_m": 3 },
+        { "rect": [0.75, 0, 0.5, 0.18], "fill": "$w", "h_m": 3 },
+        { "rect": [1.25, 0, 0.5, 0.18], "fill": "$bar", "h_m": 3 },
+        { "rect": [1.75, 0, 0.5, 0.18], "fill": "$w", "h_m": 3 },
+        { "rect": [2.25, 0, 0.5, 0.18], "fill": "$bar", "h_m": 3 },
+        { "rect": [2.75, 0, 0.5, 0.18], "fill": "$w", "h_m": 3 },
+        { "pole": [-1.5, 0, 2.5, 3], "stroke": "$chain", "lw": 0.03 },
+        { "pole": [1.5, 0, 2.5, 3], "stroke": "$chain", "lw": 0.03 },
+        { "rect": [0, 0, 1, 0.3], "fill": "$post", "h_m": 3 }
+      ]
+    },
+    "carport_2": {
+      "name": "Навес над стоянкой на 2 места",
+      "category": "Парковка",
+      "icon": "🚘",
+      "colors": { "roof": "#8aa0b4", "edge": "#5a6a7a", "post": "#5a6068", "beam": "#868d95" },
+      "shadow": true,
+      "draw": [
+        { "pole": [-2.8, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [-2.8, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [-2.8, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [-2.8, 2.5, 0.14], "fill": "$beam" },
+        { "pole": [0, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [0, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [0, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [0, 2.5, 0.14], "fill": "$beam" },
+        { "pole": [2.8, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [2.8, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [2.8, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [2.8, 2.5, 0.14], "fill": "$beam" },
+        { "rect": [0, 0, 6.1, 5.8], "fill": "$roof", "stroke": "$edge", "lw": 0.08, "r": 0.05, "h_m": 2.7 },
+        { "line": [-3, -2.8, -3, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [-1.5, -2.8, -1.5, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [0, -2.8, 0, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [1.5, -2.8, 1.5, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [3, -2.8, 3, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 }
+      ]
+    },
+    "carport_4": {
+      "name": "Навес над стоянкой на 4 места",
+      "category": "Парковка",
+      "icon": "🚘",
+      "colors": { "roof": "#8aa0b4", "edge": "#5a6a7a", "post": "#5a6068", "beam": "#868d95" },
+      "shadow": true,
+      "draw": [
+        { "pole": [-5.6, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [-5.6, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [-5.6, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [-5.6, 2.5, 0.14], "fill": "$beam" },
+        { "pole": [-2.8, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [-2.8, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [-2.8, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [-2.8, 2.5, 0.14], "fill": "$beam" },
+        { "pole": [0, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [0, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [0, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [0, 2.5, 0.14], "fill": "$beam" },
+        { "pole": [2.8, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [2.8, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [2.8, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [2.8, 2.5, 0.14], "fill": "$beam" },
+        { "pole": [5.6, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [5.6, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [5.6, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [5.6, 2.5, 0.14], "fill": "$beam" },
+        { "rect": [0, 0, 11.7, 5.8], "fill": "$roof", "stroke": "$edge", "lw": 0.08, "r": 0.05, "h_m": 2.7 },
+        { "line": [-5.8, -2.8, -5.8, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [-4.35, -2.8, -4.35, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [-2.9, -2.8, -2.9, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [-1.45, -2.8, -1.45, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [0, -2.8, 0, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [1.45, -2.8, 1.45, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [2.9, -2.8, 2.9, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [4.35, -2.8, 4.35, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [5.8, -2.8, 5.8, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 }
+      ]
+    },
+    "carport_6": {
+      "name": "Навес над стоянкой на 6 мест",
+      "category": "Парковка",
+      "icon": "🚘",
+      "colors": { "roof": "#8aa0b4", "edge": "#5a6a7a", "post": "#5a6068", "beam": "#868d95" },
+      "shadow": true,
+      "draw": [
+        { "pole": [-8.4, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [-8.4, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [-8.4, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [-8.4, 2.5, 0.14], "fill": "$beam" },
+        { "pole": [-5.6, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [-5.6, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [-5.6, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [-5.6, 2.5, 0.14], "fill": "$beam" },
+        { "pole": [-2.8, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [-2.8, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [-2.8, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [-2.8, 2.5, 0.14], "fill": "$beam" },
+        { "pole": [0, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [0, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [0, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [0, 2.5, 0.14], "fill": "$beam" },
+        { "pole": [2.8, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [2.8, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [2.8, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [2.8, 2.5, 0.14], "fill": "$beam" },
+        { "pole": [5.6, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [5.6, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [5.6, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [5.6, 2.5, 0.14], "fill": "$beam" },
+        { "pole": [8.4, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [8.4, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [8.4, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [8.4, 2.5, 0.14], "fill": "$beam" },
+        { "rect": [0, 0, 17.3, 5.8], "fill": "$roof", "stroke": "$edge", "lw": 0.08, "r": 0.05, "h_m": 2.7 },
+        { "line": [-8.6, -2.8, -8.6, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [-7.167, -2.8, -7.167, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [-5.733, -2.8, -5.733, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [-4.3, -2.8, -4.3, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [-2.867, -2.8, -2.867, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [-1.433, -2.8, -1.433, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [0, -2.8, 0, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [1.433, -2.8, 1.433, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [2.867, -2.8, 2.867, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [4.3, -2.8, 4.3, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [5.733, -2.8, 5.733, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [7.167, -2.8, 7.167, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [8.6, -2.8, 8.6, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 }
+      ]
+    },
+    "carport_poly_4": {
+      "name": "Навес поликарбонат на 4 места",
+      "category": "Парковка",
+      "icon": "🚘",
+      "colors": { "roof": "#9ecbe8", "edge": "#4f7ea0", "post": "#5a6068", "beam": "#868d95" },
+      "shadow": true,
+      "draw": [
+        { "pole": [-5.6, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [-5.6, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [-5.6, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [-5.6, 2.5, 0.14], "fill": "$beam" },
+        { "pole": [-2.8, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [-2.8, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [-2.8, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [-2.8, 2.5, 0.14], "fill": "$beam" },
+        { "pole": [0, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [0, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [0, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [0, 2.5, 0.14], "fill": "$beam" },
+        { "pole": [2.8, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [2.8, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [2.8, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [2.8, 2.5, 0.14], "fill": "$beam" },
+        { "pole": [5.6, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [5.6, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [5.6, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [5.6, 2.5, 0.14], "fill": "$beam" },
+        { "rect": [0, 0, 11.7, 5.8], "fill": "$roof", "stroke": "$edge", "lw": 0.08, "r": 0.05, "h_m": 2.7 },
+        { "line": [-5.8, -2.8, -5.8, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [-4.35, -2.8, -4.35, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [-2.9, -2.8, -2.9, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [-1.45, -2.8, -1.45, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [0, -2.8, 0, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [1.45, -2.8, 1.45, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [2.9, -2.8, 2.9, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [4.35, -2.8, 4.35, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [5.8, -2.8, 5.8, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 }
+      ]
+    },
+    "carport_red_4": {
+      "name": "Навес красный на 4 места",
+      "category": "Парковка",
+      "icon": "🚘",
+      "colors": { "roof": "#b9503f", "edge": "#7a2e22", "post": "#5a6068", "beam": "#868d95" },
+      "shadow": true,
+      "draw": [
+        { "pole": [-5.6, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [-5.6, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [-5.6, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [-5.6, 2.5, 0.14], "fill": "$beam" },
+        { "pole": [-2.8, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [-2.8, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [-2.8, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [-2.8, 2.5, 0.14], "fill": "$beam" },
+        { "pole": [0, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [0, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [0, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [0, 2.5, 0.14], "fill": "$beam" },
+        { "pole": [2.8, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [2.8, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [2.8, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [2.8, 2.5, 0.14], "fill": "$beam" },
+        { "pole": [5.6, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [5.6, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [5.6, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [5.6, 2.5, 0.14], "fill": "$beam" },
+        { "rect": [0, 0, 11.7, 5.8], "fill": "$roof", "stroke": "$edge", "lw": 0.08, "r": 0.05, "h_m": 2.7 },
+        { "line": [-5.8, -2.8, -5.8, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [-4.35, -2.8, -4.35, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [-2.9, -2.8, -2.9, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [-1.45, -2.8, -1.45, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [0, -2.8, 0, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [1.45, -2.8, 1.45, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [2.9, -2.8, 2.9, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [4.35, -2.8, 4.35, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [5.8, -2.8, 5.8, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 }
+      ]
+    },
+    "carport_green_4": {
+      "name": "Навес зелёный на 4 места",
+      "category": "Парковка",
+      "icon": "🚘",
+      "colors": { "roof": "#5f8f5c", "edge": "#3a5c38", "post": "#5a6068", "beam": "#868d95" },
+      "shadow": true,
+      "draw": [
+        { "pole": [-5.6, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [-5.6, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [-5.6, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [-5.6, 2.5, 0.14], "fill": "$beam" },
+        { "pole": [-2.8, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [-2.8, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [-2.8, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [-2.8, 2.5, 0.14], "fill": "$beam" },
+        { "pole": [0, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [0, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [0, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [0, 2.5, 0.14], "fill": "$beam" },
+        { "pole": [2.8, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [2.8, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [2.8, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [2.8, 2.5, 0.14], "fill": "$beam" },
+        { "pole": [5.6, -2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "pole": [5.6, 2.5, 0, 2.6], "stroke": "$post", "lw": 0.16 },
+        { "circle": [5.6, -2.5, 0.14], "fill": "$beam" },
+        { "circle": [5.6, 2.5, 0.14], "fill": "$beam" },
+        { "rect": [0, 0, 11.7, 5.8], "fill": "$roof", "stroke": "$edge", "lw": 0.08, "r": 0.05, "h_m": 2.7 },
+        { "line": [-5.8, -2.8, -5.8, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [-4.35, -2.8, -4.35, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [-2.9, -2.8, -2.9, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [-1.45, -2.8, -1.45, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [0, -2.8, 0, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [1.45, -2.8, 1.45, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [2.9, -2.8, 2.9, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [4.35, -2.8, 4.35, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 },
+        { "line": [5.8, -2.8, 5.8, 2.8], "stroke": "$edge", "lw": 0.04, "h_m": 2.7 }
+      ]
+    },
+    "carport_wood_2": {
+      "name": "Деревянный навес-гараж на 2 машины",
+      "category": "Парковка",
+      "icon": "🏠",
+      "colors": { "roof": "#7a5a3c", "edge": "#4a3322", "post": "#6a4a2c", "tile": "#8a6a48" },
+      "shadow": true,
+      "draw": [
+        { "pole": [-2.7, -2.6, 0, 2.5], "stroke": "$post", "lw": 0.22 },
+        { "pole": [-2.7, 2.6, 0, 2.5], "stroke": "$post", "lw": 0.22 },
+        { "pole": [2.7, -2.6, 0, 2.5], "stroke": "$post", "lw": 0.22 },
+        { "pole": [2.7, 2.6, 0, 2.5], "stroke": "$post", "lw": 0.22 },
+        { "rect": [0, 0, 6.1, 5.8], "fill": "$roof", "stroke": "$edge", "lw": 0.1, "r": 0.05, "h_m": 2.8 },
+        { "line": [0, -2.9, 0, 2.9], "stroke": "$edge", "lw": 0.1, "h_m": 2.9 },
+        { "line": [-3, -2.5, 3, -2.5], "stroke": "$tile", "lw": 0.05, "h_m": 2.8 },
+        { "line": [-3, -2, 3, -2], "stroke": "$tile", "lw": 0.05, "h_m": 2.8 },
+        { "line": [-3, -1.5, 3, -1.5], "stroke": "$tile", "lw": 0.05, "h_m": 2.8 },
+        { "line": [-3, -1, 3, -1], "stroke": "$tile", "lw": 0.05, "h_m": 2.8 },
+        { "line": [-3, -0.5, 3, -0.5], "stroke": "$tile", "lw": 0.05, "h_m": 2.8 },
+        { "line": [-3, 0, 3, 0], "stroke": "$tile", "lw": 0.05, "h_m": 2.8 },
+        { "line": [-3, 0.5, 3, 0.5], "stroke": "$tile", "lw": 0.05, "h_m": 2.8 },
+        { "line": [-3, 1, 3, 1], "stroke": "$tile", "lw": 0.05, "h_m": 2.8 },
+        { "line": [-3, 1.5, 3, 1.5], "stroke": "$tile", "lw": 0.05, "h_m": 2.8 },
+        { "line": [-3, 2, 3, 2], "stroke": "$tile", "lw": 0.05, "h_m": 2.8 },
+        { "line": [-3, 2.5, 3, 2.5], "stroke": "$tile", "lw": 0.05, "h_m": 2.8 }
+      ]
+    },
+    "carport_cantilever_4": {
+      "name": "Консольный навес на 4 места",
+      "category": "Парковка",
+      "icon": "🚘",
+      "colors": { "roof": "#7f8e9c", "edge": "#4f5d6b", "post": "#4a525b", "glass": "#bfdcee" },
+      "shadow": true,
+      "draw": [
+        { "pole": [-5.6, 2.7, 0, 2.5], "stroke": "$post", "lw": 0.2 },
+        { "pole": [-2.8, 2.7, 0, 2.5], "stroke": "$post", "lw": 0.2 },
+        { "pole": [0, 2.7, 0, 2.5], "stroke": "$post", "lw": 0.2 },
+        { "pole": [2.8, 2.7, 0, 2.5], "stroke": "$post", "lw": 0.2 },
+        { "pole": [5.6, 2.7, 0, 2.5], "stroke": "$post", "lw": 0.2 },
+        { "rect": [0, 0, 11.6, 6], "fill": "$roof", "stroke": "$edge", "lw": 0.1, "r": 0.05, "h_m": 2.9 },
+        { "line": [-5.6, -3, 5.6, -3], "stroke": "$glass", "lw": 0.1, "h_m": 2.9 }
+      ]
+    },
+    "carport_cantilever_6": {
+      "name": "Консольный навес на 6 мест",
+      "category": "Парковка",
+      "icon": "🚘",
+      "colors": { "roof": "#7f8e9c", "edge": "#4f5d6b", "post": "#4a525b", "glass": "#bfdcee" },
+      "shadow": true,
+      "draw": [
+        { "pole": [-8.4, 2.7, 0, 2.5], "stroke": "$post", "lw": 0.2 },
+        { "pole": [-5.6, 2.7, 0, 2.5], "stroke": "$post", "lw": 0.2 },
+        { "pole": [-2.8, 2.7, 0, 2.5], "stroke": "$post", "lw": 0.2 },
+        { "pole": [0, 2.7, 0, 2.5], "stroke": "$post", "lw": 0.2 },
+        { "pole": [2.8, 2.7, 0, 2.5], "stroke": "$post", "lw": 0.2 },
+        { "pole": [5.6, 2.7, 0, 2.5], "stroke": "$post", "lw": 0.2 },
+        { "pole": [8.4, 2.7, 0, 2.5], "stroke": "$post", "lw": 0.2 },
+        { "rect": [0, 0, 17.2, 6], "fill": "$roof", "stroke": "$edge", "lw": 0.1, "r": 0.05, "h_m": 2.9 },
+        { "line": [-8.4, -3, 8.4, -3], "stroke": "$glass", "lw": 0.1, "h_m": 2.9 }
+      ]
+    },
+    "carport_solar_4": {
+      "name": "Навес с солнечными панелями",
+      "category": "Парковка",
+      "icon": "☀️",
+      "colors": { "panel": "#233f6a", "cell": "#3a5f94", "post": "#6a7078", "frame": "#aab2ba" },
+      "shadow": true,
+      "draw": [
+        { "pole": [-2.8, 2.3, 0, 3], "stroke": "$post", "lw": 0.22 },
+        { "pole": [0, 2.3, 0, 3], "stroke": "$post", "lw": 0.22 },
+        { "pole": [2.8, 2.3, 0, 3], "stroke": "$post", "lw": 0.22 },
+        { "rect": [0, 0, 6.2, 5.8], "fill": "$panel", "stroke": "$frame", "lw": 0.07, "h_m": 3 },
+        { "line": [-2.067, -2.9, -2.067, 2.9], "stroke": "$cell", "lw": 0.05, "h_m": 3 },
+        { "line": [-1.033, -2.9, -1.033, 2.9], "stroke": "$cell", "lw": 0.05, "h_m": 3 },
+        { "line": [0, -2.9, 0, 2.9], "stroke": "$cell", "lw": 0.05, "h_m": 3 },
+        { "line": [1.033, -2.9, 1.033, 2.9], "stroke": "$cell", "lw": 0.05, "h_m": 3 },
+        { "line": [2.067, -2.9, 2.067, 2.9], "stroke": "$cell", "lw": 0.05, "h_m": 3 },
+        { "line": [-3.1, -1.45, 3.1, -1.45], "stroke": "$cell", "lw": 0.05, "h_m": 3 },
+        { "line": [-3.1, 0, 3.1, 0], "stroke": "$cell", "lw": 0.05, "h_m": 3 },
+        { "line": [-3.1, 1.45, 3.1, 1.45], "stroke": "$cell", "lw": 0.05, "h_m": 3 }
+      ]
+    },
+    "bike_rack_u1": {
+      "name": "Велопарковка «дуга»",
+      "category": "Парковка",
+      "icon": "🚲",
+      "colors": { "tube": "#8c939b", "base": "#555d66", "paint": "#3a6ea5" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [1, 0.5], "at_m": [0, -0.2] },
+      "breakable": {
+        "hp": 63,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#8c939b", "#555d66", "#3a6ea5"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.23, -0.19, 0.13, 0.11], "fill": "$tube" },
+          { "rect": [0.17, -0.05, 0.2, 0.11], "fill": "$base" },
+          { "rect": [-0.16, -0.29, 0.23, 0.1], "fill": "$paint" },
+          { "rect": [0.35, -0.2, 0.16, 0.1], "fill": "$tube" },
+          { "rect": [0, -0.1, 0.16, 0.1], "fill": "$base" }
+        ]
+      },
+      "draw": [
+        { "line": [-0.3, 0, -0.3, -0.6, 0.3, -0.6, 0.3, 0], "stroke": "$tube", "lw": 0.07, "h_m": 0.8 },
+        { "line": [-0.3, 0, -0.3, 0.001], "stroke": "$base", "lw": 0.1 },
+        { "line": [0.3, 0, 0.3, 0.001], "stroke": "$base", "lw": 0.1 }
+      ]
+    },
+    "bike_rack_u3": {
+      "name": "Велопарковка 3 дуги",
+      "category": "Парковка",
+      "icon": "🚲",
+      "colors": { "tube": "#8c939b", "base": "#555d66", "paint": "#3a6ea5" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [3, 0.5], "at_m": [0, -0.2] },
+      "breakable": {
+        "hp": 63,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#8c939b", "#555d66", "#3a6ea5"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-0.24, -0.3, 0.5, 0.1], "fill": "$tube" },
+          { "rect": [-0.43, -0.03, 0.45, 0.1], "fill": "$base" },
+          { "rect": [-0.34, -0.36, 0.5, 0.1], "fill": "$paint" },
+          { "rect": [-0.87, -0.37, 0.5, 0.1], "fill": "$tube" },
+          { "rect": [0.74, -0.23, 0.45, 0.1], "fill": "$base" }
+        ]
+      },
+      "draw": [
+        { "line": [-1.3, 0, -1.3, -0.6, -0.7, -0.6, -0.7, 0], "stroke": "$tube", "lw": 0.07, "h_m": 0.8 },
+        { "line": [-1.3, 0, -1.3, 0.001], "stroke": "$base", "lw": 0.1 },
+        { "line": [-0.7, 0, -0.7, 0.001], "stroke": "$base", "lw": 0.1 },
+        { "line": [-0.3, 0, -0.3, -0.6, 0.3, -0.6, 0.3, 0], "stroke": "$tube", "lw": 0.07, "h_m": 0.8 },
+        { "line": [-0.3, 0, -0.3, 0.001], "stroke": "$base", "lw": 0.1 },
+        { "line": [0.3, 0, 0.3, 0.001], "stroke": "$base", "lw": 0.1 },
+        { "line": [0.7, 0, 0.7, -0.6, 1.3, -0.6, 1.3, 0], "stroke": "$tube", "lw": 0.07, "h_m": 0.8 },
+        { "line": [0.7, 0, 0.7, 0.001], "stroke": "$base", "lw": 0.1 },
+        { "line": [1.3, 0, 1.3, 0.001], "stroke": "$base", "lw": 0.1 }
+      ]
+    },
+    "bike_rack_u5": {
+      "name": "Велопарковка 5 дуг",
+      "category": "Парковка",
+      "icon": "🚲",
+      "colors": { "tube": "#8c939b", "base": "#555d66", "paint": "#3a6ea5" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [5, 0.5], "at_m": [0, -0.2] },
+      "breakable": {
+        "hp": 63,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#8c939b", "#555d66", "#3a6ea5"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.24, -0.25, 0.5, 0.11], "fill": "$tube" },
+          { "rect": [-0.17, -0.23, 0.5, 0.1], "fill": "$base" },
+          { "rect": [-1.4, -0.04, 0.5, 0.1], "fill": "$paint" },
+          { "rect": [-1.14, -0.33, 0.5, 0.1], "fill": "$tube" },
+          { "rect": [1.59, -0.4, 0.5, 0.1], "fill": "$base" }
+        ]
+      },
+      "draw": [
+        { "line": [-2.3, 0, -2.3, -0.6, -1.7, -0.6, -1.7, 0], "stroke": "$tube", "lw": 0.07, "h_m": 0.8 },
+        { "line": [-2.3, 0, -2.3, 0.001], "stroke": "$base", "lw": 0.1 },
+        { "line": [-1.7, 0, -1.7, 0.001], "stroke": "$base", "lw": 0.1 },
+        { "line": [-1.3, 0, -1.3, -0.6, -0.7, -0.6, -0.7, 0], "stroke": "$tube", "lw": 0.07, "h_m": 0.8 },
+        { "line": [-1.3, 0, -1.3, 0.001], "stroke": "$base", "lw": 0.1 },
+        { "line": [-0.7, 0, -0.7, 0.001], "stroke": "$base", "lw": 0.1 },
+        { "line": [-0.3, 0, -0.3, -0.6, 0.3, -0.6, 0.3, 0], "stroke": "$tube", "lw": 0.07, "h_m": 0.8 },
+        { "line": [-0.3, 0, -0.3, 0.001], "stroke": "$base", "lw": 0.1 },
+        { "line": [0.3, 0, 0.3, 0.001], "stroke": "$base", "lw": 0.1 },
+        { "line": [0.7, 0, 0.7, -0.6, 1.3, -0.6, 1.3, 0], "stroke": "$tube", "lw": 0.07, "h_m": 0.8 },
+        { "line": [0.7, 0, 0.7, 0.001], "stroke": "$base", "lw": 0.1 },
+        { "line": [1.3, 0, 1.3, 0.001], "stroke": "$base", "lw": 0.1 },
+        { "line": [1.7, 0, 1.7, -0.6, 2.3, -0.6, 2.3, 0], "stroke": "$tube", "lw": 0.07, "h_m": 0.8 },
+        { "line": [1.7, 0, 1.7, 0.001], "stroke": "$base", "lw": 0.1 },
+        { "line": [2.3, 0, 2.3, 0.001], "stroke": "$base", "lw": 0.1 }
+      ]
+    },
+    "bike_rack_wave": {
+      "name": "Велопарковка «волна»",
+      "category": "Парковка",
+      "icon": "🚲",
+      "colors": { "tube": "#8c939b", "base": "#555d66", "paint": "#3a6ea5" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [2.5, 0.5], "at_m": [0, -0.2] },
+      "breakable": {
+        "hp": 63,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#8c939b", "#555d66", "#3a6ea5"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.91, -0.12, 0.5, 0.1], "fill": "$tube" },
+          { "rect": [-0.99, -0.21, 0.5, 0.1], "fill": "$base" },
+          { "rect": [0.23, -0.13, 0.3, 0.1], "fill": "$paint" },
+          { "rect": [-0.11, -0.12, 0.5, 0.1], "fill": "$tube" },
+          { "rect": [-0.2, -0.08, 0.33, 0.1], "fill": "$base" }
+        ]
+      },
+      "draw": [
+        { "line": [-2.5, 0.3, -2, -0.3, -1.5, 0.3, -1, -0.3, -0.5, 0.3, 0, -0.3, 0.5, 0.3, 1, -0.3, 1.5, 0.3, 2, -0.3, 2.5, 0.3], "stroke": "$tube", "lw": 0.07, "h_m": 0.5 }
+      ]
+    },
+    "bike_rack_wheel": {
+      "name": "Велопарковка (колёсная) ×6",
+      "category": "Парковка",
+      "icon": "🚲",
+      "colors": { "tube": "#8c939b", "base": "#555d66", "paint": "#3a6ea5" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [3, 0.5], "at_m": [0, -0.2] },
+      "breakable": {
+        "hp": 63,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#8c939b", "#555d66", "#3a6ea5"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.91, -0.27, 0.5, 0.11], "fill": "$tube" },
+          { "rect": [0.23, -0.18, 0.5, 0.1], "fill": "$base" },
+          { "rect": [-0.43, -0.06, 0.5, 0.1], "fill": "$paint" },
+          { "rect": [-1.19, -0.12, 0.5, 0.1], "fill": "$tube" },
+          { "rect": [1.01, -0.11, 0.5, 0.1], "fill": "$base" }
+        ]
+      },
+      "draw": [
+        { "rect": [0, 0, 3.4, 0.12], "fill": "$base" },
+        { "line": [-1.375, -0.6, -1.375, 0.4], "stroke": "$tube", "lw": 0.05, "h_m": 0.25 },
+        { "line": [-0.825, -0.6, -0.825, 0.4], "stroke": "$tube", "lw": 0.05, "h_m": 0.25 },
+        { "line": [-0.275, -0.6, -0.275, 0.4], "stroke": "$tube", "lw": 0.05, "h_m": 0.25 },
+        { "line": [0.275, -0.6, 0.275, 0.4], "stroke": "$tube", "lw": 0.05, "h_m": 0.25 },
+        { "line": [0.825, -0.6, 0.825, 0.4], "stroke": "$tube", "lw": 0.05, "h_m": 0.25 },
+        { "line": [1.375, -0.6, 1.375, 0.4], "stroke": "$tube", "lw": 0.05, "h_m": 0.25 },
+        { "line": [-1.7, 0.4, 1.7, 0.4], "stroke": "$tube", "lw": 0.06, "h_m": 0.25 }
+      ]
+    },
+    "bike_shelter_4": {
+      "name": "Навес для велосипедов ×4",
+      "category": "Парковка",
+      "icon": "🚲",
+      "colors": { "roof": "#9db4c6", "post": "#4a525b", "tube": "#8c939b", "edge": "#3d464f" },
+      "shadow": true,
+      "draw": [
+        { "line": [-1.35, -0.8, -1.35, 0.8], "stroke": "$tube", "lw": 0.05, "h_m": 0.4 },
+        { "line": [-0.45, -0.8, -0.45, 0.8], "stroke": "$tube", "lw": 0.05, "h_m": 0.4 },
+        { "line": [0.45, -0.8, 0.45, 0.8], "stroke": "$tube", "lw": 0.05, "h_m": 0.4 },
+        { "line": [1.35, -0.8, 1.35, 0.8], "stroke": "$tube", "lw": 0.05, "h_m": 0.4 },
+        { "pole": [-2.1, -1.1, 0, 2.3], "stroke": "$post", "lw": 0.1 },
+        { "pole": [-2.1, 1.1, 0, 2.3], "stroke": "$post", "lw": 0.1 },
+        { "pole": [2.1, -1.1, 0, 2.3], "stroke": "$post", "lw": 0.1 },
+        { "pole": [2.1, 1.1, 0, 2.3], "stroke": "$post", "lw": 0.1 },
+        { "rect": [0, 0, 4.8, 2.7], "fill": "$roof", "stroke": "$edge", "lw": 0.06, "r": 0.05, "h_m": 2.4 }
+      ]
+    },
+    "bike_shelter_8": {
+      "name": "Навес для велосипедов ×8",
+      "category": "Парковка",
+      "icon": "🚲",
+      "colors": { "roof": "#9db4c6", "post": "#4a525b", "tube": "#8c939b", "edge": "#3d464f" },
+      "shadow": true,
+      "draw": [
+        { "line": [-3.15, -0.8, -3.15, 0.8], "stroke": "$tube", "lw": 0.05, "h_m": 0.4 },
+        { "line": [-2.25, -0.8, -2.25, 0.8], "stroke": "$tube", "lw": 0.05, "h_m": 0.4 },
+        { "line": [-1.35, -0.8, -1.35, 0.8], "stroke": "$tube", "lw": 0.05, "h_m": 0.4 },
+        { "line": [-0.45, -0.8, -0.45, 0.8], "stroke": "$tube", "lw": 0.05, "h_m": 0.4 },
+        { "line": [0.45, -0.8, 0.45, 0.8], "stroke": "$tube", "lw": 0.05, "h_m": 0.4 },
+        { "line": [1.35, -0.8, 1.35, 0.8], "stroke": "$tube", "lw": 0.05, "h_m": 0.4 },
+        { "line": [2.25, -0.8, 2.25, 0.8], "stroke": "$tube", "lw": 0.05, "h_m": 0.4 },
+        { "line": [3.15, -0.8, 3.15, 0.8], "stroke": "$tube", "lw": 0.05, "h_m": 0.4 },
+        { "pole": [-3.9, -1.1, 0, 2.3], "stroke": "$post", "lw": 0.1 },
+        { "pole": [-3.9, 1.1, 0, 2.3], "stroke": "$post", "lw": 0.1 },
+        { "pole": [3.9, -1.1, 0, 2.3], "stroke": "$post", "lw": 0.1 },
+        { "pole": [3.9, 1.1, 0, 2.3], "stroke": "$post", "lw": 0.1 },
+        { "rect": [0, 0, 8.4, 2.7], "fill": "$roof", "stroke": "$edge", "lw": 0.06, "r": 0.05, "h_m": 2.4 }
+      ]
+    },
+    "bike_shelter_red": {
+      "name": "Навес для велосипедов красный",
+      "category": "Парковка",
+      "icon": "🚲",
+      "colors": { "roof": "#c0584a", "post": "#4a525b", "tube": "#8c939b", "edge": "#3d464f" },
+      "shadow": true,
+      "draw": [
+        { "line": [-2.25, -0.8, -2.25, 0.8], "stroke": "$tube", "lw": 0.05, "h_m": 0.4 },
+        { "line": [-1.35, -0.8, -1.35, 0.8], "stroke": "$tube", "lw": 0.05, "h_m": 0.4 },
+        { "line": [-0.45, -0.8, -0.45, 0.8], "stroke": "$tube", "lw": 0.05, "h_m": 0.4 },
+        { "line": [0.45, -0.8, 0.45, 0.8], "stroke": "$tube", "lw": 0.05, "h_m": 0.4 },
+        { "line": [1.35, -0.8, 1.35, 0.8], "stroke": "$tube", "lw": 0.05, "h_m": 0.4 },
+        { "line": [2.25, -0.8, 2.25, 0.8], "stroke": "$tube", "lw": 0.05, "h_m": 0.4 },
+        { "pole": [-3, -1.1, 0, 2.3], "stroke": "$post", "lw": 0.1 },
+        { "pole": [-3, 1.1, 0, 2.3], "stroke": "$post", "lw": 0.1 },
+        { "pole": [3, -1.1, 0, 2.3], "stroke": "$post", "lw": 0.1 },
+        { "pole": [3, 1.1, 0, 2.3], "stroke": "$post", "lw": 0.1 },
+        { "rect": [0, 0, 6.6, 2.7], "fill": "$roof", "stroke": "$edge", "lw": 0.06, "r": 0.05, "h_m": 2.4 }
+      ]
+    },
+    "bike_parked_blue": {
+      "name": "Велосипед (синий)",
+      "category": "Парковка",
+      "icon": "🚲",
+      "colors": { "frame": "#3a6ea5", "tire": "#25282c", "seat": "#1d1f22", "metal": "#a5abb2" },
+      "shadow": true,
+      "draw": [
+        { "line": [0, -0.85, 0, 0.85], "stroke": "$frame", "lw": 0.06, "h_m": 0.3 },
+        { "line": [-0.28, -0.6, 0.28, -0.6], "stroke": "$metal", "lw": 0.05, "h_m": 0.9 },
+        { "rect": [0, 0.15, 0.1, 0.28], "fill": "$seat", "r": 0.04, "h_m": 0.85 },
+        { "rect": [0, -0.78, 0.07, 0.5], "fill": "$tire", "r": 0.03 },
+        { "rect": [0, 0.75, 0.07, 0.5], "fill": "$tire", "r": 0.03 }
+      ]
+    },
+    "bike_parked_red": {
+      "name": "Велосипед (красный)",
+      "category": "Парковка",
+      "icon": "🚲",
+      "colors": { "frame": "#c0392b", "tire": "#25282c", "seat": "#1d1f22", "metal": "#a5abb2" },
+      "shadow": true,
+      "draw": [
+        { "line": [0, -0.85, 0, 0.85], "stroke": "$frame", "lw": 0.06, "h_m": 0.3 },
+        { "line": [-0.28, -0.6, 0.28, -0.6], "stroke": "$metal", "lw": 0.05, "h_m": 0.9 },
+        { "rect": [0, 0.15, 0.1, 0.28], "fill": "$seat", "r": 0.04, "h_m": 0.85 },
+        { "rect": [0, -0.78, 0.07, 0.5], "fill": "$tire", "r": 0.03 },
+        { "rect": [0, 0.75, 0.07, 0.5], "fill": "$tire", "r": 0.03 }
+      ]
+    },
+    "bike_parked_green": {
+      "name": "Велосипед (зелёный)",
+      "category": "Парковка",
+      "icon": "🚲",
+      "colors": { "frame": "#2f8f4e", "tire": "#25282c", "seat": "#1d1f22", "metal": "#a5abb2" },
+      "shadow": true,
+      "draw": [
+        { "line": [0, -0.85, 0, 0.85], "stroke": "$frame", "lw": 0.06, "h_m": 0.3 },
+        { "line": [-0.28, -0.6, 0.28, -0.6], "stroke": "$metal", "lw": 0.05, "h_m": 0.9 },
+        { "rect": [0, 0.15, 0.1, 0.28], "fill": "$seat", "r": 0.04, "h_m": 0.85 },
+        { "rect": [0, -0.78, 0.07, 0.5], "fill": "$tire", "r": 0.03 },
+        { "rect": [0, 0.75, 0.07, 0.5], "fill": "$tire", "r": 0.03 }
+      ]
+    },
+    "scooter_parked_white": {
+      "name": "Скутер (белый)",
+      "category": "Парковка",
+      "icon": "🛵",
+      "colors": { "frame": "#e8e8e2", "tire": "#25282c", "seat": "#1d1f22", "metal": "#a5abb2" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [0.5, 1.7] },
+      "breakable": {
+        "hp": 54,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#e8e8e2", "#25282c", "#1d1f22"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-0.07, -0.3, 0.12, 0.24], "fill": "$frame" },
+          { "rect": [0.19, -0.65, 0.12, 0.24], "fill": "$tire" },
+          { "rect": [0.04, 0.45, 0.12, 0.31], "fill": "$seat" },
+          { "rect": [-0.17, -0.43, 0.12, 0.33], "fill": "$metal" },
+          { "rect": [0.1, 0.51, 0.12, 0.18], "fill": "$frame" }
+        ]
+      },
+      "draw": [
+        { "rect": [0, 0, 0.5, 1.7], "fill": "$frame", "r": 0.15, "h_m": 0.4 },
+        { "rect": [0, 0.3, 0.3, 0.7], "fill": "$seat", "r": 0.08, "h_m": 0.8 },
+        { "line": [-0.4, -0.65, 0.4, -0.65], "stroke": "$metal", "lw": 0.05, "h_m": 1 },
+        { "rect": [0, -0.8, 0.12, 0.45], "fill": "$tire" },
+        { "rect": [0, 0.75, 0.14, 0.5], "fill": "$tire" }
+      ]
+    },
+    "scooter_parked_red": {
+      "name": "Скутер (красный)",
+      "category": "Парковка",
+      "icon": "🛵",
+      "colors": { "frame": "#b8332b", "tire": "#25282c", "seat": "#1d1f22", "metal": "#a5abb2" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [0.5, 1.7] },
+      "breakable": {
+        "hp": 54,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#b8332b", "#25282c", "#1d1f22"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-0.1, 0.29, 0.12, 0.3], "fill": "$frame" },
+          { "rect": [-0.15, -0.63, 0.12, 0.18], "fill": "$tire" },
+          { "rect": [-0.07, 0.3, 0.12, 0.25], "fill": "$seat" },
+          { "rect": [0.03, -0.41, 0.12, 0.24], "fill": "$metal" },
+          { "rect": [0.17, -0.18, 0.12, 0.18], "fill": "$frame" }
+        ]
+      },
+      "draw": [
+        { "rect": [0, 0, 0.5, 1.7], "fill": "$frame", "r": 0.15, "h_m": 0.4 },
+        { "rect": [0, 0.3, 0.3, 0.7], "fill": "$seat", "r": 0.08, "h_m": 0.8 },
+        { "line": [-0.4, -0.65, 0.4, -0.65], "stroke": "$metal", "lw": 0.05, "h_m": 1 },
+        { "rect": [0, -0.8, 0.12, 0.45], "fill": "$tire" },
+        { "rect": [0, 0.75, 0.14, 0.5], "fill": "$tire" }
+      ]
+    },
+    "motorcycle_parked": {
+      "name": "Мотоцикл припаркованный",
+      "category": "Парковка",
+      "icon": "🏍️",
+      "colors": { "body": "#b8332b", "tank": "#d85a3a", "tire": "#1f2124", "seat": "#1d1f22", "metal": "#a5abb2" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [0.5, 2.2] },
+      "breakable": {
+        "hp": 63,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#b8332b", "#d85a3a", "#1f2124"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.1, -0.42, 0.12, 0.38], "fill": "$body" },
+          { "rect": [-0.15, 0.37, 0.12, 0.34], "fill": "$tank" },
+          { "rect": [-0.12, 0.43, 0.12, 0.37], "fill": "$tire" },
+          { "rect": [0.13, -0.79, 0.12, 0.38], "fill": "$seat" },
+          { "rect": [0.1, -0.82, 0.12, 0.3], "fill": "$body" }
+        ]
+      },
+      "draw": [
+        { "rect": [0, -1, 0.16, 0.7], "fill": "$tire" },
+        { "rect": [0, 1, 0.2, 0.7], "fill": "$tire" },
+        { "rect": [0, 0.1, 0.4, 1.4], "fill": "$body", "r": 0.12, "h_m": 0.35 },
+        { "rect": [0, -0.25, 0.34, 0.5], "fill": "$tank", "r": 0.1, "h_m": 0.75 },
+        { "rect": [0, 0.45, 0.3, 0.6], "fill": "$seat", "r": 0.08, "h_m": 0.8 },
+        { "line": [-0.45, -0.75, 0.45, -0.75], "stroke": "$metal", "lw": 0.05, "h_m": 1 }
+      ]
+    },
+    "garage_ramp_1": {
+      "name": "Въезд в подземный паркинг (1 полоса)",
+      "category": "Парковка",
+      "icon": "⬇️",
+      "colors": { "conc": "#5b5e63", "wall": "#8e9298", "wall2": "#6c7076", "paint": "#d8d6cc", "yel": "#e3c23a", "dark": "#1d1f23", "roof": "#a3a7ad", "gate": "#6a727c", "bar": "#4d555d" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [4.8, 0.6], "at_m": [0, 4.8] },
+      "breakable": {
+        "hp": 900,
+        "car_kmh": 55,
+        "car_damage": 10,
+        "car_slow": 0.45,
+        "bullets": false,
+        "solid": true,
+        "debris": ["#5b5e63", "#8e9298", "#6c7076"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-1.14, 4.72, 0.5, 0.1], "fill": "$conc" },
+          { "rect": [0.98, 4.78, 0.5, 0.11], "fill": "$wall" },
+          { "rect": [-0.91, 4.81, 0.5, 0.11], "fill": "$wall2" },
+          { "rect": [-1.46, 4.59, 0.5, 0.11], "fill": "$paint" },
+          { "rect": [0.26, 4.67, 0.5, 0.1], "fill": "$conc" }
+        ]
+      },
+      "draw": [
+        { "rect": [0, 0, 3.8, 9], "fill": "$conc" },
+        { "rect": [0, -3.857, 3.8, 1.286], "fill": "#5b5e63" },
+        { "rect": [0, -2.571, 3.8, 1.286], "fill": "#505357" },
+        { "rect": [0, -1.286, 3.8, 1.286], "fill": "#46484c" },
+        { "rect": [0, 0, 3.8, 1.286], "fill": "#3b3d41" },
+        { "rect": [0, 1.286, 3.8, 1.286], "fill": "#313335" },
+        { "rect": [0, 2.571, 3.8, 1.286], "fill": "#26282a" },
+        { "rect": [0, 3.857, 3.8, 1.286], "fill": "#1c1d1f" },
+        { "line": [-1.9, -4.5, 1.9, -4.5], "stroke": "$wall2", "lw": 0.04 },
+        { "line": [-1.9, -1.929, 1.9, -1.929], "stroke": "$wall2", "lw": 0.04 },
+        { "line": [-1.9, 0.643, 1.9, 0.643], "stroke": "$wall2", "lw": 0.04 },
+        { "line": [-1.9, 3.214, 1.9, 3.214], "stroke": "$wall2", "lw": 0.04 },
+        { "poly": [0, -3.22, 0.35, -2.52, -0.35, -2.52], "fill": "$paint" },
+        { "rect": [-2.15, 0, 0.5, 9], "fill": "$wall", "stroke": "$wall2", "lw": 0.05, "h_m": 0.9 },
+        { "rect": [2.15, 0, 0.5, 9], "fill": "$wall", "stroke": "$wall2", "lw": 0.05, "h_m": 0.9 },
+        { "rect": [0, 4.8, 4.8, 0.6], "fill": "$wall", "stroke": "$wall2", "lw": 0.05, "h_m": 1.8 },
+        { "rect": [0, 4.8, 3.6, 0.5], "fill": "$dark", "h_m": 1.8 }
+      ]
+    },
+    "garage_ramp_2": {
+      "name": "Въезд в подземный паркинг (2 полосы)",
+      "category": "Парковка",
+      "icon": "⬇️",
+      "colors": { "conc": "#5b5e63", "wall": "#8e9298", "wall2": "#6c7076", "paint": "#d8d6cc", "yel": "#e3c23a", "dark": "#1d1f23", "roof": "#a3a7ad", "gate": "#6a727c", "bar": "#4d555d" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [8, 0.6], "at_m": [0, 5.3] },
+      "breakable": {
+        "hp": 900,
+        "car_kmh": 55,
+        "car_damage": 10,
+        "car_slow": 0.45,
+        "bullets": false,
+        "solid": true,
+        "debris": ["#5b5e63", "#8e9298", "#6c7076"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-1.96, 5.25, 0.5, 0.12], "fill": "$conc" },
+          { "rect": [-2.79, 5.43, 0.5, 0.1], "fill": "$wall" },
+          { "rect": [-1.12, 5.14, 0.5, 0.1], "fill": "$wall2" },
+          { "rect": [-3.08, 5.2, 0.5, 0.1], "fill": "$paint" },
+          { "rect": [1.58, 5.26, 0.5, 0.1], "fill": "$conc" }
+        ]
+      },
+      "draw": [
+        { "rect": [0, 0, 7, 10], "fill": "$conc" },
+        { "rect": [0, -4.375, 7, 1.25], "fill": "#5b5e63" },
+        { "rect": [0, -3.125, 7, 1.25], "fill": "#515459" },
+        { "rect": [0, -1.875, 7, 1.25], "fill": "#484b4f" },
+        { "rect": [0, -0.625, 7, 1.25], "fill": "#3f4145" },
+        { "rect": [0, 0.625, 7, 1.25], "fill": "#36383b" },
+        { "rect": [0, 1.875, 7, 1.25], "fill": "#2d2f31" },
+        { "rect": [0, 3.125, 7, 1.25], "fill": "#242527" },
+        { "rect": [0, 4.375, 7, 1.25], "fill": "#1b1c1d" },
+        { "line": [-3.5, -5, 3.5, -5], "stroke": "$wall2", "lw": 0.04 },
+        { "line": [-3.5, -2.5, 3.5, -2.5], "stroke": "$wall2", "lw": 0.04 },
+        { "line": [-3.5, 0, 3.5, 0], "stroke": "$wall2", "lw": 0.04 },
+        { "line": [-3.5, 2.5, 3.5, 2.5], "stroke": "$wall2", "lw": 0.04 },
+        { "line": [0, -4.5, 0, 4.7], "stroke": "$yel", "lw": 0.12 },
+        { "poly": [-1.75, -3.5, -1.4, -2.8, -2.1, -2.8], "fill": "$paint" },
+        { "poly": [1.75, -3.5, 2.1, -2.8, 1.4, -2.8], "fill": "$paint" },
+        { "rect": [-3.75, 0, 0.5, 10], "fill": "$wall", "stroke": "$wall2", "lw": 0.05, "h_m": 0.9 },
+        { "rect": [3.75, 0, 0.5, 10], "fill": "$wall", "stroke": "$wall2", "lw": 0.05, "h_m": 0.9 },
+        { "rect": [0, 5.3, 8, 0.6], "fill": "$wall", "stroke": "$wall2", "lw": 0.05, "h_m": 1.8 },
+        { "rect": [0, 5.3, 6.8, 0.5], "fill": "$dark", "h_m": 1.8 }
+      ]
+    },
+    "garage_ramp_long": {
+      "name": "Въезд в подземный паркинг (длинный)",
+      "category": "Парковка",
+      "icon": "⬇️",
+      "colors": { "conc": "#5b5e63", "wall": "#8e9298", "wall2": "#6c7076", "paint": "#d8d6cc", "yel": "#e3c23a", "dark": "#1d1f23", "roof": "#a3a7ad", "gate": "#6a727c", "bar": "#4d555d" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [4.8, 0.6], "at_m": [0, 7.3] },
+      "breakable": {
+        "hp": 900,
+        "car_kmh": 55,
+        "car_damage": 10,
+        "car_slow": 0.45,
+        "bullets": false,
+        "solid": true,
+        "debris": ["#5b5e63", "#8e9298", "#6c7076"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-1.28, 7.39, 0.5, 0.11], "fill": "$conc" },
+          { "rect": [-0.27, 7.2, 0.5, 0.1], "fill": "$wall" },
+          { "rect": [1.16, 7.39, 0.5, 0.12], "fill": "$wall2" },
+          { "rect": [-0.05, 7.21, 0.5, 0.11], "fill": "$paint" },
+          { "rect": [0.95, 7.17, 0.5, 0.13], "fill": "$conc" }
+        ]
+      },
+      "draw": [
+        { "rect": [0, 0, 3.8, 14], "fill": "$conc" },
+        { "rect": [0, -6.364, 3.8, 1.273], "fill": "#5b5e63" },
+        { "rect": [0, -5.091, 3.8, 1.273], "fill": "#54575b" },
+        { "rect": [0, -3.818, 3.8, 1.273], "fill": "#4d5054" },
+        { "rect": [0, -2.545, 3.8, 1.273], "fill": "#47494d" },
+        { "rect": [0, -1.273, 3.8, 1.273], "fill": "#404246" },
+        { "rect": [0, 0, 3.8, 1.273], "fill": "#393b3f" },
+        { "rect": [0, 1.273, 3.8, 1.273], "fill": "#333437" },
+        { "rect": [0, 2.545, 3.8, 1.273], "fill": "#2c2e30" },
+        { "rect": [0, 3.818, 3.8, 1.273], "fill": "#262729" },
+        { "rect": [0, 5.091, 3.8, 1.273], "fill": "#1f2022" },
+        { "rect": [0, 6.364, 3.8, 1.273], "fill": "#18191a" },
+        { "line": [-1.9, -7, 1.9, -7], "stroke": "$wall2", "lw": 0.04 },
+        { "line": [-1.9, -4.455, 1.9, -4.455], "stroke": "$wall2", "lw": 0.04 },
+        { "line": [-1.9, -1.909, 1.9, -1.909], "stroke": "$wall2", "lw": 0.04 },
+        { "line": [-1.9, 0.636, 1.9, 0.636], "stroke": "$wall2", "lw": 0.04 },
+        { "line": [-1.9, 3.182, 1.9, 3.182], "stroke": "$wall2", "lw": 0.04 },
+        { "line": [-1.9, 5.727, 1.9, 5.727], "stroke": "$wall2", "lw": 0.04 },
+        { "poly": [0, -4.62, 0.35, -3.92, -0.35, -3.92], "fill": "$paint" },
+        { "rect": [-2.15, 0, 0.5, 14], "fill": "$wall", "stroke": "$wall2", "lw": 0.05, "h_m": 0.9 },
+        { "rect": [2.15, 0, 0.5, 14], "fill": "$wall", "stroke": "$wall2", "lw": 0.05, "h_m": 0.9 },
+        { "rect": [0, 7.3, 4.8, 0.6], "fill": "$wall", "stroke": "$wall2", "lw": 0.05, "h_m": 1.8 },
+        { "rect": [0, 7.3, 3.6, 0.5], "fill": "$dark", "h_m": 1.8 }
+      ]
+    },
+    "garage_ramp_gate": {
+      "name": "Въезд в паркинг с воротами",
+      "category": "Парковка",
+      "icon": "⬇️",
+      "colors": { "conc": "#5b5e63", "wall": "#8e9298", "wall2": "#6c7076", "paint": "#d8d6cc", "yel": "#e3c23a", "dark": "#1d1f23", "roof": "#a3a7ad", "gate": "#6a727c", "bar": "#4d555d" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [4.8, 0.6], "at_m": [0, 4.8] },
+      "breakable": {
+        "hp": 900,
+        "car_kmh": 55,
+        "car_damage": 10,
+        "car_slow": 0.45,
+        "bullets": false,
+        "solid": true,
+        "debris": ["#5b5e63", "#8e9298", "#6c7076"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [1.87, 4.58, 0.5, 0.11], "fill": "$conc" },
+          { "rect": [-1.59, 4.59, 0.5, 0.12], "fill": "$wall" },
+          { "rect": [0.07, 4.71, 0.5, 0.1], "fill": "$wall2" },
+          { "rect": [0.17, 4.7, 0.5, 0.1], "fill": "$paint" },
+          { "rect": [-0.51, 4.91, 0.5, 0.1], "fill": "$conc" }
+        ]
+      },
+      "draw": [
+        { "rect": [0, 0, 3.8, 9], "fill": "$conc" },
+        { "rect": [0, -3.857, 3.8, 1.286], "fill": "#5b5e63" },
+        { "rect": [0, -2.571, 3.8, 1.286], "fill": "#505357" },
+        { "rect": [0, -1.286, 3.8, 1.286], "fill": "#46484c" },
+        { "rect": [0, 0, 3.8, 1.286], "fill": "#3b3d41" },
+        { "rect": [0, 1.286, 3.8, 1.286], "fill": "#313335" },
+        { "rect": [0, 2.571, 3.8, 1.286], "fill": "#26282a" },
+        { "rect": [0, 3.857, 3.8, 1.286], "fill": "#1c1d1f" },
+        { "line": [-1.9, -4.5, 1.9, -4.5], "stroke": "$wall2", "lw": 0.04 },
+        { "line": [-1.9, -1.929, 1.9, -1.929], "stroke": "$wall2", "lw": 0.04 },
+        { "line": [-1.9, 0.643, 1.9, 0.643], "stroke": "$wall2", "lw": 0.04 },
+        { "line": [-1.9, 3.214, 1.9, 3.214], "stroke": "$wall2", "lw": 0.04 },
+        { "poly": [0, -3.22, 0.35, -2.52, -0.35, -2.52], "fill": "$paint" },
+        { "rect": [-2.15, 0, 0.5, 9], "fill": "$wall", "stroke": "$wall2", "lw": 0.05, "h_m": 0.9 },
+        { "rect": [2.15, 0, 0.5, 9], "fill": "$wall", "stroke": "$wall2", "lw": 0.05, "h_m": 0.9 },
+        { "rect": [0, 4.8, 4.8, 0.6], "fill": "$wall", "stroke": "$wall2", "lw": 0.05, "h_m": 1.8 },
+        { "rect": [0, 4.8, 3.6, 0.5], "fill": "$dark", "h_m": 1.8 },
+        { "rect": [-1.689, 4.2, 0.422, 0.16], "fill": "$yel", "h_m": 1.6 },
+        { "rect": [-1.267, 4.2, 0.422, 0.16], "fill": "$dark", "h_m": 1.6 },
+        { "rect": [-0.844, 4.2, 0.422, 0.16], "fill": "$yel", "h_m": 1.6 },
+        { "rect": [-0.422, 4.2, 0.422, 0.16], "fill": "$dark", "h_m": 1.6 },
+        { "rect": [0, 4.2, 0.422, 0.16], "fill": "$yel", "h_m": 1.6 },
+        { "rect": [0.422, 4.2, 0.422, 0.16], "fill": "$dark", "h_m": 1.6 },
+        { "rect": [0.844, 4.2, 0.422, 0.16], "fill": "$yel", "h_m": 1.6 },
+        { "rect": [1.267, 4.2, 0.422, 0.16], "fill": "$dark", "h_m": 1.6 },
+        { "rect": [1.689, 4.2, 0.422, 0.16], "fill": "$yel", "h_m": 1.6 },
+        { "rect": [0, 4.2, 3.8, 0.12], "fill": "$bar", "h_m": 1.6 }
+      ]
+    },
+    "garage_door_roller_3": {
+      "name": "Рулонные ворота паркинга 3 м",
+      "category": "Парковка",
+      "icon": "🏢",
+      "colors": { "wall": "#a3a7ad", "door": "#6a727c", "dark": "#1d1f23", "trim": "#6c7076" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [4, 0.6] },
+      "breakable": {
+        "hp": 600,
+        "car_kmh": 55,
+        "car_damage": 10,
+        "car_slow": 0.45,
+        "bullets": false,
+        "solid": true,
+        "debris": ["#a3a7ad", "#6a727c", "#1d1f23"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-0.2, 0.22, 0.5, 0.1], "fill": "$wall" },
+          { "rect": [0.74, 0.05, 0.5, 0.1], "fill": "$door" },
+          { "rect": [0.37, -0.22, 0.5, 0.12], "fill": "$dark" },
+          { "rect": [0.67, 0.23, 0.5, 0.1], "fill": "$trim" },
+          { "rect": [-1.31, -0.1, 0.5, 0.13], "fill": "$wall" }
+        ]
+      },
+      "draw": [
+        { "rect": [0, 0, 4, 0.6], "fill": "$wall", "stroke": "$trim", "lw": 0.06, "h_m": 3 },
+        { "rect": [0, -0.31, 3, 0.12], "fill": "$door" },
+        { "line": [-1.3, -0.31, 1.3, -0.31], "stroke": "$dark", "lw": 0.01 },
+        { "line": [-1.3, -0.31, 1.3, -0.31], "stroke": "$dark", "lw": 0.01 },
+        { "line": [-1.3, -0.31, 1.3, -0.31], "stroke": "$dark", "lw": 0.01 },
+        { "line": [-1.3, -0.31, 1.3, -0.31], "stroke": "$dark", "lw": 0.01 },
+        { "line": [-1.3, -0.31, 1.3, -0.31], "stroke": "$dark", "lw": 0.01 },
+        { "line": [-1.3, -0.31, 1.3, -0.31], "stroke": "$dark", "lw": 0.01 },
+        { "line": [-1.3, -0.31, 1.3, -0.31], "stroke": "$dark", "lw": 0.01 },
+        { "rect": [0, 0, 4, 0.6], "fill": "$wall", "h_m": 3 },
+        { "rect": [0, 0, 3, 0.12], "fill": "$door", "h_m": 3 }
+      ]
+    },
+    "garage_door_roller_5": {
+      "name": "Рулонные ворота паркинга 5 м",
+      "category": "Парковка",
+      "icon": "🏢",
+      "colors": { "wall": "#a3a7ad", "door": "#6a727c", "dark": "#1d1f23", "trim": "#6c7076" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [6, 0.6] },
+      "breakable": {
+        "hp": 600,
+        "car_kmh": 55,
+        "car_damage": 10,
+        "car_slow": 0.45,
+        "bullets": false,
+        "solid": true,
+        "debris": ["#a3a7ad", "#6a727c", "#1d1f23"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-1.34, -0.16, 0.5, 0.1], "fill": "$wall" },
+          { "rect": [-0.65, 0.15, 0.5, 0.1], "fill": "$door" },
+          { "rect": [1.59, 0.22, 0.5, 0.1], "fill": "$dark" },
+          { "rect": [1.41, 0.09, 0.5, 0.1], "fill": "$trim" },
+          { "rect": [1.44, 0.15, 0.5, 0.13], "fill": "$wall" }
+        ]
+      },
+      "draw": [
+        { "rect": [0, 0, 6, 0.6], "fill": "$wall", "stroke": "$trim", "lw": 0.06, "h_m": 3 },
+        { "rect": [0, -0.31, 5, 0.12], "fill": "$door" },
+        { "line": [-2.3, -0.31, 2.3, -0.31], "stroke": "$dark", "lw": 0.01 },
+        { "line": [-2.3, -0.31, 2.3, -0.31], "stroke": "$dark", "lw": 0.01 },
+        { "line": [-2.3, -0.31, 2.3, -0.31], "stroke": "$dark", "lw": 0.01 },
+        { "line": [-2.3, -0.31, 2.3, -0.31], "stroke": "$dark", "lw": 0.01 },
+        { "line": [-2.3, -0.31, 2.3, -0.31], "stroke": "$dark", "lw": 0.01 },
+        { "line": [-2.3, -0.31, 2.3, -0.31], "stroke": "$dark", "lw": 0.01 },
+        { "line": [-2.3, -0.31, 2.3, -0.31], "stroke": "$dark", "lw": 0.01 },
+        { "rect": [0, 0, 6, 0.6], "fill": "$wall", "h_m": 3 },
+        { "rect": [0, 0, 5, 0.12], "fill": "$door", "h_m": 3 }
+      ]
+    },
+    "garage_stair_exit": {
+      "name": "Пешеходный выход из паркинга",
+      "category": "Парковка",
+      "icon": "🪜",
+      "colors": { "wall": "#8e9298", "roof": "#586878", "step": "#7d8189", "rail": "#4a525b", "edge": "#5b5f66", "dark": "#1d1f23", "glass": "#bfdcee" },
+      "shadow": true,
+      "draw": [
+        { "rect": [0, 0, 1.6, 4], "fill": "$step", "stroke": "$edge", "lw": 0.06 },
+        { "line": [-0.8, -2, 0.8, -2], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-0.8, -1.7, 0.8, -1.7], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-0.8, -1.4, 0.8, -1.4], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-0.8, -1.1, 0.8, -1.1], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-0.8, -0.8, 0.8, -0.8], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-0.8, -0.5, 0.8, -0.5], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-0.8, -0.2, 0.8, -0.2], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-0.8, 0.1, 0.8, 0.1], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-0.8, 0.4, 0.8, 0.4], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-0.8, 0.7, 0.8, 0.7], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-0.8, 1, 0.8, 1], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-0.8, 1.3, 0.8, 1.3], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-0.8, 1.6, 0.8, 1.6], "stroke": "$edge", "lw": 0.03 },
+        { "rect": [-0.75, 0, 0.1, 4], "fill": "$rail", "h_m": 0.9 },
+        { "rect": [0.75, 0, 0.1, 4], "fill": "$rail", "h_m": 0.9 },
+        { "rect": [0, 1.8, 2, 1.6], "fill": "$roof", "stroke": "$edge", "lw": 0.06, "r": 0.06, "h_m": 2.6 },
+        { "rect": [0, 2.2, 1.6, 0.12], "fill": "$glass", "h_m": 2 }
+      ]
+    },
+    "garage_stair_exit_wide": {
+      "name": "Широкий выход из паркинга",
+      "category": "Парковка",
+      "icon": "🪜",
+      "colors": { "wall": "#8e9298", "roof": "#586878", "step": "#7d8189", "rail": "#4a525b", "edge": "#5b5f66", "dark": "#1d1f23", "glass": "#bfdcee" },
+      "shadow": true,
+      "draw": [
+        { "rect": [0, 0, 2.8, 5], "fill": "$step", "stroke": "$edge", "lw": 0.06 },
+        { "line": [-1.4, -2.5, 1.4, -2.5], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-1.4, -2.2, 1.4, -2.2], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-1.4, -1.9, 1.4, -1.9], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-1.4, -1.6, 1.4, -1.6], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-1.4, -1.3, 1.4, -1.3], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-1.4, -1, 1.4, -1], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-1.4, -0.7, 1.4, -0.7], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-1.4, -0.4, 1.4, -0.4], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-1.4, -0.1, 1.4, -0.1], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-1.4, 0.2, 1.4, 0.2], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-1.4, 0.5, 1.4, 0.5], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-1.4, 0.8, 1.4, 0.8], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-1.4, 1.1, 1.4, 1.1], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-1.4, 1.4, 1.4, 1.4], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-1.4, 1.7, 1.4, 1.7], "stroke": "$edge", "lw": 0.03 },
+        { "line": [-1.4, 2, 1.4, 2], "stroke": "$edge", "lw": 0.03 },
+        { "rect": [-1.35, 0, 0.1, 5], "fill": "$rail", "h_m": 0.9 },
+        { "rect": [1.35, 0, 0.1, 5], "fill": "$rail", "h_m": 0.9 },
+        { "rect": [0, 2.3, 3.2, 1.6], "fill": "$roof", "stroke": "$edge", "lw": 0.06, "r": 0.06, "h_m": 2.6 },
+        { "rect": [0, 2.7, 2.8, 0.12], "fill": "$glass", "h_m": 2 }
+      ]
+    },
+    "garage_vent_small": {
+      "name": "Вентшахта паркинга",
+      "category": "Парковка",
+      "icon": "♨️",
+      "colors": { "wall": "#9aa0a6", "grate": "#40464d", "edge": "#6b7178", "dark": "#16191c" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [1.4, 1] },
+      "breakable": {
+        "hp": 200,
+        "car_kmh": 40,
+        "car_damage": 6,
+        "car_slow": 0.6,
+        "bullets": false,
+        "solid": true,
+        "debris": ["#9aa0a6", "#40464d", "#6b7178"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.05, 0.39, 0.18, 0.19], "fill": "$wall" },
+          { "rect": [-0.37, 0.27, 0.24, 0.11], "fill": "$grate" },
+          { "rect": [-0.32, -0.34, 0.23, 0.16], "fill": "$edge" },
+          { "rect": [0.14, 0.03, 0.23, 0.18], "fill": "$dark" },
+          { "rect": [-0.03, -0.05, 0.23, 0.14], "fill": "$wall" }
+        ]
+      },
+      "draw": [
+        { "rect": [0, 0, 1.4, 1], "fill": "$wall", "stroke": "$edge", "lw": 0.05, "h_m": 0.9 },
+        { "rect": [0, 0, 1.1, 0.7], "fill": "$dark", "h_m": 0.9 },
+        { "line": [-0.5, -0.3, -0.5, 0.3], "stroke": "$grate", "lw": 0.05, "h_m": 0.9 },
+        { "line": [-0.3, -0.3, -0.3, 0.3], "stroke": "$grate", "lw": 0.05, "h_m": 0.9 },
+        { "line": [-0.1, -0.3, -0.1, 0.3], "stroke": "$grate", "lw": 0.05, "h_m": 0.9 },
+        { "line": [0.1, -0.3, 0.1, 0.3], "stroke": "$grate", "lw": 0.05, "h_m": 0.9 },
+        { "line": [0.3, -0.3, 0.3, 0.3], "stroke": "$grate", "lw": 0.05, "h_m": 0.9 }
+      ]
+    },
+    "garage_vent_large": {
+      "name": "Вентшахта паркинга большая",
+      "category": "Парковка",
+      "icon": "♨️",
+      "colors": { "wall": "#9aa0a6", "grate": "#40464d", "edge": "#6b7178", "dark": "#16191c" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [2.8, 1.4] },
+      "breakable": {
+        "hp": 200,
+        "car_kmh": 40,
+        "car_damage": 6,
+        "car_slow": 0.6,
+        "bullets": false,
+        "solid": true,
+        "debris": ["#9aa0a6", "#40464d", "#6b7178"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-0.18, -0.19, 0.5, 0.25], "fill": "$wall" },
+          { "rect": [0.75, -0.04, 0.5, 0.15], "fill": "$grate" },
+          { "rect": [-1.05, -0.49, 0.42, 0.24], "fill": "$edge" },
+          { "rect": [0.48, 0.09, 0.38, 0.3], "fill": "$dark" },
+          { "rect": [1.1, 0.42, 0.5, 0.22], "fill": "$wall" }
+        ]
+      },
+      "draw": [
+        { "rect": [0, 0, 2.8, 1.4], "fill": "$wall", "stroke": "$edge", "lw": 0.05, "h_m": 0.9 },
+        { "rect": [0, 0, 2.5, 1.1], "fill": "$dark", "h_m": 0.9 },
+        { "line": [-1.2, -0.5, -1.2, 0.5], "stroke": "$grate", "lw": 0.05, "h_m": 0.9 },
+        { "line": [-1, -0.5, -1, 0.5], "stroke": "$grate", "lw": 0.05, "h_m": 0.9 },
+        { "line": [-0.8, -0.5, -0.8, 0.5], "stroke": "$grate", "lw": 0.05, "h_m": 0.9 },
+        { "line": [-0.6, -0.5, -0.6, 0.5], "stroke": "$grate", "lw": 0.05, "h_m": 0.9 },
+        { "line": [-0.4, -0.5, -0.4, 0.5], "stroke": "$grate", "lw": 0.05, "h_m": 0.9 },
+        { "line": [-0.2, -0.5, -0.2, 0.5], "stroke": "$grate", "lw": 0.05, "h_m": 0.9 },
+        { "line": [0, -0.5, 0, 0.5], "stroke": "$grate", "lw": 0.05, "h_m": 0.9 },
+        { "line": [0.2, -0.5, 0.2, 0.5], "stroke": "$grate", "lw": 0.05, "h_m": 0.9 },
+        { "line": [0.4, -0.5, 0.4, 0.5], "stroke": "$grate", "lw": 0.05, "h_m": 0.9 },
+        { "line": [0.6, -0.5, 0.6, 0.5], "stroke": "$grate", "lw": 0.05, "h_m": 0.9 },
+        { "line": [0.8, -0.5, 0.8, 0.5], "stroke": "$grate", "lw": 0.05, "h_m": 0.9 },
+        { "line": [1, -0.5, 1, 0.5], "stroke": "$grate", "lw": 0.05, "h_m": 0.9 }
+      ]
+    },
+    "drain_grate_3": {
+      "name": "Ливнёвая решётка 3 м",
+      "category": "Парковка",
+      "icon": "🕳️",
+      "colors": { "frame": "#575c63", "bar": "#3a3e44", "dark": "#16191c" },
+      "draw": [
+        { "rect": [0, 0, 3, 0.4], "fill": "$frame" },
+        { "rect": [0, 0, 2.8, 0.28], "fill": "$dark" },
+        { "line": [-1.35, -0.12, -1.35, 0.12], "stroke": "$bar", "lw": 0.04 },
+        { "line": [-1.143, -0.12, -1.143, 0.12], "stroke": "$bar", "lw": 0.04 },
+        { "line": [-0.936, -0.12, -0.936, 0.12], "stroke": "$bar", "lw": 0.04 },
+        { "line": [-0.729, -0.12, -0.729, 0.12], "stroke": "$bar", "lw": 0.04 },
+        { "line": [-0.522, -0.12, -0.522, 0.12], "stroke": "$bar", "lw": 0.04 },
+        { "line": [-0.315, -0.12, -0.315, 0.12], "stroke": "$bar", "lw": 0.04 },
+        { "line": [-0.108, -0.12, -0.108, 0.12], "stroke": "$bar", "lw": 0.04 },
+        { "line": [0.099, -0.12, 0.099, 0.12], "stroke": "$bar", "lw": 0.04 },
+        { "line": [0.306, -0.12, 0.306, 0.12], "stroke": "$bar", "lw": 0.04 },
+        { "line": [0.513, -0.12, 0.513, 0.12], "stroke": "$bar", "lw": 0.04 },
+        { "line": [0.72, -0.12, 0.72, 0.12], "stroke": "$bar", "lw": 0.04 },
+        { "line": [0.927, -0.12, 0.927, 0.12], "stroke": "$bar", "lw": 0.04 },
+        { "line": [1.134, -0.12, 1.134, 0.12], "stroke": "$bar", "lw": 0.04 },
+        { "line": [1.341, -0.12, 1.341, 0.12], "stroke": "$bar", "lw": 0.04 }
+      ]
+    },
+    "ev_charger_white": {
+      "name": "Зарядка электромобиля",
+      "category": "Парковка",
+      "icon": "🔌",
+      "colors": { "body": "#e8e8e2", "dark": "#25292e", "led": "#52e08a", "cable": "#16191c", "base": "#7c838a" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [0.4, 0.3] },
+      "breakable": {
+        "hp": 72,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#e8e8e2", "#25292e", "#52e08a"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-0.03, 0.08, 0.12, 0.1], "fill": "$body" },
+          { "rect": [-0.03, 0.09, 0.12, 0.1], "fill": "$dark" },
+          { "rect": [0.16, 0.05, 0.12, 0.1], "fill": "$led" },
+          { "rect": [-0.01, 0.04, 0.12, 0.1], "fill": "$cable" },
+          { "rect": [0.09, -0.03, 0.12, 0.1], "fill": "$body" }
+        ]
+      },
+      "light": { "at_m": [0, -0.6], "radius_m": 1.4, "color": "#52e08a", "intensity": 0.3 },
+      "draw": [
+        { "rect": [0, 0, 0.5, 0.35], "fill": "$base", "h_m": 0.02 },
+        { "rect": [0, 0, 0.36, 0.26], "fill": "$body", "r": 0.05, "h_m": 1.4 },
+        { "rect": [0, -0.08, 0.2, 0.08], "fill": "$dark", "h_m": 1.4 },
+        { "circle": [0, 0, 0.03], "fill": "$led", "h_m": 1.4, "glow": true },
+        { "line": [-0.15, 0.12, -0.35, 0.4, -0.55, 0.3], "stroke": "$cable", "lw": 0.04 }
+      ]
+    },
+    "ev_charger_green": {
+      "name": "Зарядка электромобиля (зелёная)",
+      "category": "Парковка",
+      "icon": "🔌",
+      "colors": { "body": "#3c9a5a", "dark": "#25292e", "led": "#52e08a", "cable": "#16191c", "base": "#7c838a" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [0.4, 0.3] },
+      "breakable": {
+        "hp": 72,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#3c9a5a", "#25292e", "#52e08a"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [0.15, 0.08, 0.12, 0.1], "fill": "$body" },
+          { "rect": [-0.15, 0.06, 0.12, 0.1], "fill": "$dark" },
+          { "rect": [-0.15, -0.02, 0.12, 0.1], "fill": "$led" },
+          { "rect": [-0.12, 0.11, 0.12, 0.1], "fill": "$cable" },
+          { "rect": [0.04, -0.08, 0.12, 0.1], "fill": "$body" }
+        ]
+      },
+      "light": { "at_m": [0, -0.6], "radius_m": 1.4, "color": "#52e08a", "intensity": 0.3 },
+      "draw": [
+        { "rect": [0, 0, 0.5, 0.35], "fill": "$base", "h_m": 0.02 },
+        { "rect": [0, 0, 0.36, 0.26], "fill": "$body", "r": 0.05, "h_m": 1.4 },
+        { "rect": [0, -0.08, 0.2, 0.08], "fill": "$dark", "h_m": 1.4 },
+        { "circle": [0, 0, 0.03], "fill": "$led", "h_m": 1.4, "glow": true },
+        { "line": [-0.15, 0.12, -0.35, 0.4, -0.55, 0.3], "stroke": "$cable", "lw": 0.04 }
+      ]
+    },
+    "fuel_dispenser": {
+      "name": "Топливная колонка",
+      "category": "Парковка",
+      "icon": "⛽",
+      "colors": { "body": "#d9363e", "white": "#eeeeee", "dark": "#25292e", "screen": "#9fe0b8", "base": "#7c838a" },
+      "shadow": true,
+      "collider": { "shape": "box", "size_m": [0.8, 0.5] },
+      "breakable": {
+        "hp": 135,
+        "car_kmh": 26,
+        "car_damage": 3,
+        "car_slow": 0.8,
+        "debris": ["#d9363e", "#eeeeee", "#25292e"],
+        "fall": "impact",
+        "draw": [
+          { "rect": [-0.22, -0.2, 0.12, 0.1], "fill": "$body" },
+          { "rect": [-0.22, 0.06, 0.12, 0.11], "fill": "$white" },
+          { "rect": [-0.2, -0.13, 0.14, 0.11], "fill": "$dark" },
+          { "rect": [-0.06, 0.02, 0.12, 0.1], "fill": "$screen" },
+          { "rect": [0.03, 0.07, 0.16, 0.1], "fill": "$body" }
+        ]
+      },
+      "draw": [
+        { "rect": [0, 0, 1.2, 0.6], "fill": "$base", "h_m": 0.02 },
+        { "rect": [0, 0, 0.7, 0.4], "fill": "$body", "r": 0.06, "h_m": 1.5 },
+        { "rect": [0, -0.08, 0.4, 0.14], "fill": "$screen", "h_m": 1.5 },
+        { "rect": [0, 0.12, 0.5, 0.06], "fill": "$white", "h_m": 1.5 },
+        { "rect": [0, 0, 1.1, 0.7], "fill": "$white", "h_m": 0.02 }
+      ]
     }
   },
   "scatter": {

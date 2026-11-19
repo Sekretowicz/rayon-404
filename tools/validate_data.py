@@ -433,6 +433,7 @@ def check_locales(loc_dir, game_dir, docs):
         for ln in docs["metro"].get("lines", {}).values():
             need.add(f"metro.line_{ln.get('name')}")
             need |= {f"metro.{st.get('id')}" for st in ln.get("stations", [])}
+        need |= {f"objects.{a}" for a in docs["objects"].get("objects", {})}   # названия ассетов (editor_only тоже)
         if "story" in docs:
             need |= story_keys(docs["story"])
         stars = docs["law"].get("max_stars", 0)
