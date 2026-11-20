@@ -57,7 +57,7 @@ canvas{display:block;width:100vw;height:100vh}
 <script>
 // ?map=имя — реальная карта maps/имя.js (CityMap v2, см. tools/citymap2js.py; загружает js/boot.js); ?map=random — процедурный город.
 // Без ?map — карта по умолчанию (DEFAULT_MAP). MAP_ID — выбранная карта (её читают boot.js и metro.js).
-const DEFAULT_MAP='butovo';
+const DEFAULT_MAP='butovo_center';
 window.MAP_ID=(function(){const m=new URLSearchParams(location.search).get('map')||DEFAULT_MAP;return /^[a-z0-9_-]+$/i.test(m)?m:'random';})();
 </script>
 </head>
