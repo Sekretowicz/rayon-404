@@ -11,6 +11,7 @@
 | `i18n.py` | строки переводов: `get`, `group`, `find`, `set`, `rm`, `mv`, `missing` |
 | `mapq.py` | запросы к карте: сводка, объект по id, поиск по свойствам; `--near X Y R` — рядом с точкой (м), `--limit N` — сколько показать (0 — все) |
 | `objects.py` | объекты-ассеты на карте (`data/objects.json`): `list`, `along` — расставить вдоль дорог рядом с точкой, `scatter` / `unscatter` — мелочь по правилам `objects.json › scatter`, `clear`, `count` |
+| `previews/objects-preview.html` | (не утилита, а витрина) весь каталог `objects.json` сеткой по категориям: ночь, сломанные, коллайдеры; сервер из корня, адрес `/previews/objects-preview.html` |
 | `mapedit.py` | правка карты по id: `set`, `unset`, `move`, `copy`, `add`, `rm`; игровая копия пересобирается сама |
 | `story.py` | сюжет (`data/story.json`): `list`, `show <id>` — шаги с русскими текстами, `points <карта>` — метки `story_point`, `check <карта>` — все ли `{point}` из сюжета расставлены на карте |
 | `validate_data.py` | проверка `data` и `locales` (то же делает игра при запуске); ещё предупреждает о локальной переменной `t` в `js/` |

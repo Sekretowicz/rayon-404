@@ -10427,7 +10427,7 @@
           { "rect": [-0.23, -0.21, 0.12, 0.1], "fill": "$pole" }
         ]
       },
-      "light": { "at_m": [[-0.8, -0.4], [0, -0.4], [0.8, -0.4]], "radius_m": 14, "color": "#e8f0ff", "intensity": 0.95, "on_from": 18, "on_to": 7 },
+      "light": { "at_m": [[-0.8, -0.4], [0, -0.4], [0.8, -0.4]], "radius_m": 11, "color": "#e8f0ff", "intensity": 0.7, "on_from": 18, "on_to": 7 },
       "draw": [
         { "circle": [0, 0, 0.35], "fill": "$base" },
         { "pole": [0, 0, 0, 12], "stroke": "$pole", "lw": 0.28 },
@@ -10461,7 +10461,7 @@
           { "rect": [0.04, -0.24, 0.12, 0.11], "fill": "$pole" }
         ]
       },
-      "light": { "at_m": [0, -5], "radius_m": 16, "color": "#f0f6ff", "intensity": 1, "on_from": 18, "on_to": 7 },
+      "light": { "at_m": [0, -5], "radius_m": 13, "color": "#f0f6ff", "intensity": 0.75, "on_from": 18, "on_to": 7 },
       "draw": [
         { "circle": [0, 0, 0.3], "fill": "$base" },
         { "pole": [0, 0, 0, 14], "stroke": "$pole", "lw": 0.3 },
@@ -18143,7 +18143,7 @@
           { "rect": [-0.39, 0.48, 0.22, 0.31], "fill": "$a" }
         ]
       },
-      "light": { "at_m": [0, -4], "radius_m": 12, "color": "#f4f8ff", "intensity": 0.95, "on_from": 18, "on_to": 7 },
+      "light": { "at_m": [0, -4], "radius_m": 10, "color": "#f4f8ff", "intensity": 0.75, "on_from": 18, "on_to": 7 },
       "draw": [
         { "rect": [0, 0, 1.4, 2], "fill": "$a", "r": 0.1, "h_m": 0.8 },
         { "pole": [0, 0, 0.8, 7], "stroke": "$b", "lw": 0.12 },
