@@ -183,6 +183,7 @@ function draw(){
     else{ctx.fillStyle='rgba(10,10,10,.5)';ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,7);ctx.fill();}}
   drawSpikes(L,Rr,Tp,B);
   drawShopFloor(L,Rr,Tp,B);                         // пол и подъезд автомастерской (repaint.js)
+  drawStoreFloors(L,Rr,Tp,B);                       // пол магазинов с интерьером (stores.js)
   drawMetroShadow(L,Rr,Tp,B);                       // тень эстакады метро — на земле, под машинами
   // маркеры
   if(mission)drawMarker(mission.x,mission.y,'#2ee66b',t('hud.marker_deliver'));
@@ -197,10 +198,11 @@ function draw(){
   for(const m of cash){if(m.x<L||m.x>Rr||m.y<Tp||m.y>B)continue;ctx.save();ctx.translate(m.x,m.y);ctx.rotate(Math.sin(m.t*3)*.3);ctx.fillStyle='#2f9e4a';ctx.fillRect(-7,-4,14,8);ctx.fillStyle='#bff5c9';ctx.font='bold 8px system-ui';ctx.textAlign='center';ctx.fillText('$',0,3);ctx.restore();}
   for(const it of items){if(it.x<L||it.x>Rr||it.y<Tp||it.y>B)continue;
     ctx.save();ctx.translate(it.x,it.y);
-    const glow=it.kind==='med'?'255,70,90':it.kind==='armor'?'110,170,255':it.kind==='star'?'255,240,140':'255,210,58';
+    const glow=it.kind==='med'?'255,70,90':it.kind==='armor'?'110,170,255':it.kind==='star'?'255,240,140':it.kind==='repair'?'120,190,255':'255,210,58';
     ctx.fillStyle=`rgba(${glow},${.18+Math.sin(time*4)*.08})`;ctx.beginPath();ctx.arc(0,0,it.kind==='ammo'?13:17,0,7);ctx.fill();   // подсветка
     if(it.kind==='med'){const b=Math.max(0,Math.sin(time*6))**8*.12;drawHeartIcon(ctx,.95,b);ctx.restore();continue;}   // сердце «бьётся»
     if(it.kind==='star'){ctx.rotate(time*1.5);drawStarIcon(ctx,1+Math.sin(time*5)*.08);ctx.restore();continue;}   // звезда крутится
+    if(it.kind==='repair'){drawWrenchIcon(ctx,1.1+Math.sin(time*5)*.06);ctx.restore();continue;}   // чинилка пульсирует
     ctx.rotate(Math.sin(time*2+it.x)*.25);
     if(it.kind==='armor')drawVestIcon(ctx,.95);
     else if(it.kind==='gun')drawGunIcon(ctx,it.gun,longGun(it.gun)?1:1.2);
@@ -235,6 +237,7 @@ function draw(){
     if(b.cx+b.rad<L-200||b.cx-b.rad>Rr+200||b.cy+b.rad<Tp-200||b.cy-b.rad>B+200)return;
     if(b.bays&&b.bays.length){drawBayBuilding(b);return;}   // цельный дом с нишами-гаражами: окна в крыше над нишами (repaint.js)
     if(b.shop){drawShopShell(b);return;}            // автомастерская: полая, крыша тает (repaint.js)
+    if(b.sint){drawStoreBuilding(b);return;}        // магазин с интерьером: дверь, крыша тает (stores.js)
     const kk=.075*b.hgt,ox=(b.cx-cam.x)*kk,oy=(b.cy-cam.y)*kk,P=b.pts;
     ctx.fillStyle=b.side;
     // стены: полоса вдоль каждого ребра (одним цветом, так что порядок не важен и вогнутые контуры тоже верны)

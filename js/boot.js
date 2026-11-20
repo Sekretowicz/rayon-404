@@ -60,6 +60,7 @@ const GAME_FILES=[
   'parked.js',
   'trees.js',
   'repaint.js',
+  'stores.js',
   'render/hud.js',
   'ui/bigmap.js',
   'ui/garage.js',

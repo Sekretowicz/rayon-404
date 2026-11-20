@@ -10,7 +10,7 @@
 // (с упреждением) независимо от корпуса. Топчет людей и машины под ногами. Из убитого выпадает BFG (bfg.js).
 // Пули игрока и взрывы (blast в tank.js) ранят его; числа — data/cyberdemon.json (CYBER в data.js).
 // Устройство: cyber — сам демон (или null), cyberRk — его ракеты, cyberCh — заряд (с), cyberVis — доля заряда, плавно, для черепа.
-let cyber=null,cyberRk=[],cyberCh=0,cyberVis=0,cyberCool=0;   // cyberCool — сколько ещё секунд после убийства демон не придёт
+let cyber=null,cyberRk=[],cyberCh=0,cyberVis=0,cyberDone=false;   // cyberDone — демона уже убили: больше не придёт, череп края не показывается
 try{if(new URLSearchParams(location.search).get('cyber')==='1')cyberCh=CYBER.charge;}catch(_){}      // ?cyber=1 — сразу, для отладки
 const cyberInside=(x,y)=>BOUND.length?inBound(x,y):x>0&&y>0&&x<MW&&y<MH;
 // свободная точка внутри карты в кольце minD…maxD от игрока (кольцо понемногу расширяется); null — не нашлась
@@ -33,7 +33,7 @@ function cyberNearSpot(){
 // заряд края: растёт, пока игрок за границей карты (на полной силе — 1 с за секунду), иначе стекает; на каждом кадре сглаживает долю для черепа
 function cyberCharge(can){
   const C=CYBER;
-  if(!can||cyberCool>0){cyberCh=0;if(can&&state==='play')cyberCool-=dt;}          // идёт таймаут после убийства: заряд не копится, череп на минимуме
+  if(!can||cyberDone)cyberCh=0;                      // демон уже есть или убит: заряд не копится
   else if(state==='play'&&!METRO_P){
     if(cyberCh>=C.charge&&spawnCyber())cyberCh=0;   // заряд полон (набрался на краю или ?cyber=1) — череп гаснет, демон вышел
     else if(EDGE_S.k>.02)cyberCh=Math.min(C.charge,cyberCh+dt*EDGE_S.k);
@@ -47,6 +47,8 @@ function spawnCyber(){
   toast(t('cyber.arrives'),'#ff5a3a',4);
   sfxCyberRoar(clamp(1-Math.hypot(sp.x-player.x,sp.y-player.y)/2400,.25,1));shake=Math.max(shake,5);
   return cyber;}
+// больница или участок (resetWorld): демон и его ракеты исчезают, заряд края с нуля; убитый остаётся убитым
+function cyberReset(){cyber=null;cyberRk=[];cyberCh=0;cyberVis=0;}
 // отладка из консоли: devCyber() — выпустить сейчас
 function devCyber(){return spawnCyber();}
 // плечо ракетной руки в мире (точка, из которой вытянута пусковая) и дуло по текущему углу руки ga
@@ -117,7 +119,7 @@ function updCyber(){
       decals.push({k:2,x:c.x,y:c.y,r:c.r*2});
       money+=C.reward;addFloat(c.x,c.y,'+$'+C.reward,'#6dff8a',24,2.2);toast(t('cyber.killed',{n:C.reward}),'#6dff8a',4);
       items.push({x:c.x,y:c.y,kind:'gun',gun:'bfg',n:WEAPONS.bfg.start});   // из кибердемона выпадает BFG, как у Doom
-      cyber=null;cyberCool=C.cool>0?C.cool:1e12;}   // cooldown_s=0 — больше не придёт
+      cyber=null;cyberDone=true;}   // убит — больше не придёт
     return;}
   // прицел и ход
   let d=1e9,hasLos=false,ta=c.a;

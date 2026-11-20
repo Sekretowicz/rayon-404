@@ -3,5 +3,6 @@
   "medkit": { "heal": 100, "max_on_map": 3, "spawn_chance": 0.25 },
   "armor": { "armor": 100, "max_on_map": 2, "spawn_chance": 0.15 },
   "ammo_box": { "weapon": "pistol", "ammo": 12, "max_on_map": 2, "spawn_chance": 0.3 },
-  "star": { "max_on_map": 1, "spawn_chance": 0.04 }
+  "star": { "max_on_map": 1, "spawn_chance": 0.04 },
+  "repair": { "max_on_map": 1, "spawn_chance": 0.12 }
 }

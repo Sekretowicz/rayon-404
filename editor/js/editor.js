@@ -16,6 +16,7 @@ const App = {
     },
     roadPreset: 'street', terrainKind: 'lake', currentType: 'bt_khrush', placeRot: 0, districtColor: DISTRICT_COLORS[0],
     objAsset: 'street_lamp', objCurb: 0.6, objStep: 30, objSides: 'both',
+    fenceAsset: 'fence_grille', fenceMode: 'links', fenceSnap: true, fenceOff: 0.5, fenceFlip: false,
   },
   sel: [], activeNode: null, drawing: null, drag: null, preview: null, ghost: null, snapHint: null, marquee: null, lasso: null, ruler: null, cursor: null,
   calib: null, undo: [], redo: [], spaceDown: false,
@@ -424,7 +425,7 @@ svg.addEventListener('pointerdown', e => {
   }
   svg.setPointerCapture(e.pointerId);
   if (tool === 'select') selectDown(e, w);
-  else if (tool === 'road' || tool === 'terrain' || tool === 'district') drawDown(e, w);
+  else if (tool === 'road' || tool === 'terrain' || tool === 'district' || tool === 'fence') drawDown(e, w);
   else if (tool === 'building') placeBuilding(e, w);
   else if (tool === 'object') placeObject(e, w);
   else if (tool === 'lasso') Sel.lassoStart(e, w, false);
@@ -470,10 +471,11 @@ function selectDown(e, w) {
 
 function drawDown(e, w) {
   const tool = App.ui.tool, dr = App.drawing;
-  const isLine = tool === 'road' || (tool === 'terrain' && TERRAIN_KINDS[App.ui.terrainKind].shape === 'line');
+  const isLine = tool === 'road' || tool === 'fence' || (tool === 'terrain' && TERRAIN_KINDS[App.ui.terrainKind].shape === 'line');
   const last = dr && dr.points[dr.points.length - 1];
   if (dr && !isLine && dr.points.length >= 3 && Geo.dist(w, dr.points[0]) < 10 / App.ui.zoom) { finishDrawing(); return; }
-  const p = snapPoint(w, { nodes: tool === 'road', edges: tool === 'road', from: last, shift: e.shiftKey });
+  if (dr && tool === 'fence' && App.ui.fenceMode !== 'links' && dr.points.length >= 3 && Geo.dist(w, dr.points[0]) < 10 / App.ui.zoom) { finishDrawing(true); return; }   // забор по кругу: клик у первой точки
+  const p = tool === 'fence' ? fencePoint(w, e, last) : snapPoint(w, { nodes: tool === 'road', edges: tool === 'road', from: last, shift: e.shiftKey });
   const q = { x: round2(p.x), y: round2(p.y) };
   if (!dr) {
     App.drawing = { tool, isLine, points: [q], snaps: [p.snap || null] };
@@ -484,11 +486,52 @@ function drawDown(e, w) {
   updateHint(); requestRender();
 }
 
-function finishDrawing() {
+// Точка забора: прилипает к линии вдоль ближайшей дороги (Alt — без привязки), иначе — сетка / Shift-углы как у других инструментов
+function fencePoint(w, e, last) {
+  const ui = App.ui;
+  if (ui.fenceMode === 'links' && last) {   // звено за звеном: конец звена — на длине секции от конца предыдущего, в сторону курсора (Shift — углы по 15°)
+    let a = Math.atan2(w.y - last.y, w.x - last.x);
+    if (e.shiftKey) a = Math.round(a / (Math.PI / 12)) * (Math.PI / 12);
+    const L = chainStep(ui.fenceAsset);
+    App.snapHint = null;
+    return { x: round2(last.x + Math.cos(a) * L), y: round2(last.y + Math.sin(a) * L) };
+  }
+  if (!last && !e.altKey) {   // начало — у конца уже стоящей секции того же ассета, чтобы продолжить забор
+    const L = chainStep(ui.fenceAsset), tol = 12 / ui.zoom;
+    let best = null, bd = tol;
+    for (const o of App.doc.objects) {
+      if (o.asset !== ui.fenceAsset) continue;
+      const r = o.rot * Math.PI / 180;
+      for (const s of [-1, 1]) {
+        const q = { x: o.x + Math.cos(r) * L / 2 * s, y: o.y + Math.sin(r) * L / 2 * s }, d = Geo.dist(w, q);
+        if (d < bd) { bd = d; best = q; }
+      }
+    }
+    if (best) { App.snapHint = best; return { x: round2(best.x), y: round2(best.y) }; }
+  }
+  const rs = ui.fenceSnap && !e.altKey && (!last || ui.fenceMode !== 'links') ? fenceRoadSnap(w, ui.fenceOff) : null;
+  if (rs) { App.snapHint = { x: rs.x, y: rs.y }; return { x: rs.x, y: rs.y, snap: rs }; }
+  return snapPoint(w, { from: last, shift: e.shiftKey });
+}
+
+// Забор: секции вдоль нарисованной цепочки точек — обычные объекты с общим props.chain
+function finishFence(dr, closed) {
+  const runs = fenceRuns(dr.points, dr.snaps, closed), secs = fenceSections(runs, App.ui.fenceAsset, App.ui.fenceFlip);
+  if (!secs.length) return toast('Забор слишком короткий');
+  pushUndo();
+  const cid = uid('fc'), made = secs.map(q => { const o = makeObject(App.ui.fenceAsset, q.x, q.y, q.rot); o.props.chain = cid; return o; });
+  App.doc.objects.push(...made);
+  App.sel = made.map(o => o.id); App.activeNode = null;
+  selectionChanged(); changed(); renderLayers();
+  toast(`Забор: ${made.length} секций` + (made.length >= FENCE_MAX ? ' (предел — остальное не поставлено)' : ''));
+}
+
+function finishDrawing(closed) {
   const dr = App.drawing;
   if (!dr) return;
   App.drawing = null; App.preview = null; App.snapHint = null;
   if (dr.points.length < (dr.isLine ? 2 : 3)) { requestRender(); updateHint(); return; }
+  if (dr.tool === 'fence') { finishFence(dr, closed === true); updateHint(); return; }
   pushUndo();
   let obj;
   if (dr.tool === 'road') {
@@ -576,9 +619,9 @@ svg.addEventListener('pointermove', e => {
     requestRender();
     return;
   }
-  if (tool === 'road' || tool === 'terrain' || tool === 'district') {
+  if (tool === 'road' || tool === 'terrain' || tool === 'district' || tool === 'fence') {
     const last = App.drawing && App.drawing.points[App.drawing.points.length - 1];
-    App.preview = snapPoint(w, { nodes: tool === 'road', edges: tool === 'road', from: last, shift: e.shiftKey });
+    App.preview = tool === 'fence' ? fencePoint(w, e, last) : snapPoint(w, { nodes: tool === 'road', edges: tool === 'road', from: last, shift: e.shiftKey });
   } else App.snapHint = null;
   App.ghost = tool === 'building' ? placementFor(w, e.altKey) : tool === 'object' ? objPlacementFor(w, e.altKey) : null;
   requestRender();
@@ -735,6 +778,7 @@ window.addEventListener('keydown', e => {
     case 'KeyT': setTool('terrain'); break;
     case 'KeyB': setTool('building'); break;
     case 'KeyO': setTool('object'); break;
+    case 'KeyW': setTool('fence'); break;
     case 'KeyD': setTool('district'); break;
     case 'KeyH': setTool('pan'); break;
     case 'KeyL': setTool('lasso'); break;

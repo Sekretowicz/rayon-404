@@ -1,6 +1,7 @@
-// «Район 404» — гудок и сирена: управление клавишей Shift в машине, синтез WebAudio без файлов.
+// «Район 404» — гудок и сирена: управление клавишами Shift и H в машине, синтез WebAudio без файлов.
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 //
+//  - H работает точно так же, как Shift (любая из клавиш: `HORN_KEYS`).
 //  - Обычная машина: Shift зажат — гудок (две ноты вместе; у грузовых ниже — `vehicles.json › horn` = truck, ноты — `engine_sound › horn`).
 //  - Служебная машина (`vehicles.json › emergency`: полиция, скорая, пожарная): короткое нажатие Shift (короче `hold_s`) включает / выключает
 //    сирену с мигалками (`c.siren` — по нему рисуются мигалки в render/vehicles.js и света в render/light.js), Shift зажатый дольше — гудок.
@@ -8,7 +9,8 @@
 //  - Сирену слышно у каждой машины с `c.siren` (и у едущей на вызов пожарной): голосов немного (`engine_sound › siren › voices`), ближайшие.
 // Звук идёт через общую шину моторов (`engBus()` из engine.js): на паузе и в меню всё глохнет само.
 'use strict';
-const HORN={down:false,at:0,lastCar:null,v:null};   // down — Shift зажат (и можно гудеть), at — когда нажали (с), lastCar — машина игрока в прошлом кадре, v — голос гудка
+const HORN_KEYS=['ShiftLeft','ShiftRight','KeyH'];   // клавиши гудка / сирены — действуют одинаково
+const HORN={key:null,down:false,at:0,lastCar:null,v:null};   // key — какая клавиша зажата, down — клавиша зажата (и можно гудеть), at — когда нажали (с), lastCar — машина игрока в прошлом кадре, v — голос гудка
 const SIREN_V=[];                                    // голоса сирен: {car, osc, lp, amp, pan}
 
 // гудеть и включать сирену можно только за рулём, на ходу игры
@@ -21,11 +23,11 @@ function toggleSiren(c){
   if(c.siren&&c.sph==null)c.sph=Math.random();     // у каждой сирены своя фаза напева
 }
 addEventListener('keydown',e=>{
-  if((e.code!=='ShiftLeft'&&e.code!=='ShiftRight')||e.repeat)return;
-  if(hornCar()){HORN.down=true;HORN.at=performance.now()/1000;}
+  if(!HORN_KEYS.includes(e.code)||e.repeat||HORN.down)return;
+  if(hornCar()){HORN.down=true;HORN.key=e.code;HORN.at=performance.now()/1000;}
 });
 addEventListener('keyup',e=>{
-  if(e.code!=='ShiftLeft'&&e.code!=='ShiftRight')return;
+  if(e.code!==HORN.key)return;
   const c=hornCar();
   // служебная машина: короткое нажатие — сирена
   if(HORN.down&&c&&c.spec.emergency&&performance.now()/1000-HORN.at<ENGSND.horn.hold)toggleSiren(c);
@@ -99,7 +101,7 @@ function updHorn(on){
   on=on&&state!=='menu'&&!document.hidden;
   const h=hornCar(),H=ENGSND.horn;
   const honk=on&&!!h&&HORN.down&&(!h.spec.emergency||performance.now()/1000-HORN.at>=H.hold);   // служебная: сперва ждём, не тап ли это
-  if(!honk&&HORN.down&&!h)HORN.down=false;
+  if(!h)HORN.down=false;
   hornPlay(honk,h||c);
   updSirens(on);
 }

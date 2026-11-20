@@ -6,22 +6,22 @@
     "work_van": [["#d9d6cc", "#7b8fa3"], ["#c9c4b4", "#a3876a"], ["#a7b0b4", "#6f7a64"], ["#b8b09a", "#8c7c6a"], ["#d9d6cc", "#9c7b72"], ["#8f9a8c", "#c4bfb2"]],
     "lux": [["#0f3d2a", "#e8dcc0"], ["#0f3d2a", "#b8902f"], ["#ece6d6", "#6a1424"], ["#ece6d6", "#0f3d2a"], ["#5e1020", "#c9a24e"], ["#6a1424", "#2a1a1c"], ["#b8902f", "#1a1a1d"], ["#d7c49a", "#3b2a20"], ["#14213d", "#c9ccd2"], ["#b9bec5", "#14213d"], ["#3b1d4a", "#c9ccd2"], ["#0e4a4f", "#ece6d6"]],
     "mafia": [["#0b0c0f", "#c9a24e"]],
-    "offroad": [["#b8b2a2", "#f1ede2"], ["#2f6fd6", "#f1ede2"], ["#c43a2b", "#1a1a1d"], ["#e8b923", "#1a1a1d"], ["#2b4a3a", "#d7c49a"], ["#14213d", "#c9ccd2"], ["#7a4a2a", "#e8dcc0"], ["#e6e6e6", "#2b2d33"], ["#5f6b70", "#e67e22"]],
-    "coupe": [["#2f6fd6", "#1a1a1d"], ["#b9bec5", "#1a1a1d"], ["#7a1f2b", "#e8dcc0"], ["#e8b923", "#1a1a1d"], ["#1f6b45", "#e8dcc0"], ["#f2f0e6", "#14213d"], ["#14213d", "#c9ccd2"], ["#5f6b70", "#1a1a1d"],
-              ["#c8102e", "#e8dcc0"], ["#f2f0e6", "#7a3b24"], ["#14213d", "#d7c49a"], ["#1a1a1d", "#b8202e"], ["#7fb8d9", "#f1ede2"], ["#b9bec5", "#6a1424"]],
+    "jeep": [["#b8b2a2", "#f1ede2"], ["#2f6fd6", "#f1ede2"], ["#c43a2b", "#1a1a1d"], ["#e8b923", "#1a1a1d"], ["#2b4a3a", "#d7c49a"], ["#14213d", "#c9ccd2"], ["#7a4a2a", "#e8dcc0"], ["#e6e6e6", "#2b2d33"], ["#5f6b70", "#e67e22"]],
+    "suv": [["#2f6fd6", "#c9ccd2"], ["#c43a2b", "#c9ccd2"], ["#e8b923", "#1a1a1d"], ["#2b6a4a", "#d7c49a"], ["#e67e22", "#1a1a1d"], ["#7a3b9a", "#c9ccd2"], ["#7fb8d9", "#f1ede2"], ["#b9bec5", "#1a1a1d"], ["#8e1f2b", "#d7c49a"], ["#e6e6e6", "#2b2d33"]],
+    "muscle": [["#c8102e", "#f1ead8"], ["#14213d", "#f1ead8"], ["#1a1a1d", "#c9a24e"], ["#e8b923", "#1a1a1d"], ["#0f4d2e", "#f1ead8"], ["#ff6a13", "#1a1a1d"], ["#7a1f2b", "#e8dcc0"], ["#f2f0e6", "#c8102e"]],
     "restomod": [["#7fc8b0", "#f1ead8"], ["#c8102e", "#f1ead8"], ["#7fb8d9", "#f2f0e6"], ["#e8b923", "#1a1a1d"], ["#1f5c3d", "#e8dcc0"], ["#f1ead8", "#7a1f2b"], ["#1a1a1d", "#c9ccd2"], ["#e67e22", "#f1ead8"], ["#5a3d8a", "#f1ead8"], ["#d98aa6", "#f2f0e6"]]
   },
   "groups": {
     "traffic": { "name": "Обычный трафик", "cars": { "sedan": 5, "wagon": 3, "coupe": 3 } },
     "rich":    { "name": "Богатые", "cars": { "sport": 3, "restomod": 3, "lux": 2 } },
     "service": { "name": "Служебная техника", "cars": { "van": 4, "post": 2, "utility": 2, "cash": 1, "ambulance": 1 } },
-    "offroad": { "name": "Внедорожники", "cars": { "offroad": 1 } }
+    "offroad": { "name": "Внедорожники", "cars": { "jeep": 1 } }
   },
   "instant_explode_overkill": 0.5,
   "engine_sound": { "voices": 4, "range_m": 70, "volume": 0.18, "traffic_volume": 0.45,
     "reverse_beep": { "hz": 1150, "on_s": 0.45, "off_s": 0.45, "volume": 0.5, "voices": 3, "range_m": 60 },
     "horn": { "car_hz": [420, 530], "truck_hz": [175, 220], "volume": 0.7, "range_m": 90, "hold_s": 0.22 },
-    "siren": { "volume": 0.5, "range_m": 140, "voices": 2,
+    "siren": { "volume": 3, "range_m": 140, "voices": 2,
       "police": { "kind": "wail", "lo_hz": 650, "hi_hz": 1500, "period_s": 2.6 },
       "ambulance": { "kind": "two_tone", "lo_hz": 770, "hi_hz": 960, "period_s": 1.1 },
       "fire": { "kind": "wail", "lo_hz": 420, "hi_hz": 900, "period_s": 3.6 } } },
@@ -65,17 +65,22 @@
     },
     "coupe": {
       "length_m": 4.3, "width_m": 2.0, "mass_kg": 1280, "health": 90, "max_speed_kmh": 118, "seats": 2,
-      "colors": "coupe", "steal_bonus": 100,
-      "variants": { "hardtop": { "weight": 3 }, "cabrio": { "weight": 2, "open_top": true } },
+      "colors": "faded", "steal_bonus": 100,
       "engine": { "idle_rpm": 800, "max_rpm": 7000, "power_hp": 300, "torque_nm": 370, "gears": 6, "drive": "rwd", "shift_s": 0.3, "cylinders": 6, "tone": 1.1, "rough": 0.12, "volume": 0.95, "growl": 0.4 },
       "handling": { "brake": 0.3, "turn": 0.054, "grip": 0.82, "steer": 1 }
     },
     "restomod": {
       "length_m": 4.5, "width_m": 1.95, "mass_kg": 1350, "health": 95, "max_speed_kmh": 114, "seats": 4,
-      "colors": "restomod", "steal_bonus": 90,
+      "colors": "restomod", "steal_bonus": 90, "convertible": true,
       "variants": { "heart": { "weight": 3 }, "rose": { "weight": 3 }, "alien": { "weight": 3 }, "duck": { "weight": 3 }, "frog": { "weight": 3 }, "flame": { "weight": 3 }, "clover": { "weight": 3 }, "cat": { "weight": 3 }, "melon": { "weight": 3 }, "bolt": { "weight": 3 }, "unicorn": { "weight": 1 }, "poop": { "weight": 1 } },
       "engine": { "idle_rpm": 700, "max_rpm": 6200, "power_hp": 380, "torque_nm": 520, "gears": 5, "drive": "rwd", "shift_s": 0.35, "cylinders": 8, "tone": 0.75, "rough": 0.2, "volume": 1, "growl": 0.5 },
       "handling": { "brake": 0.3, "turn": 0.052, "grip": 0.82, "steer": 1 }
+    },
+    "muscle": {
+      "length_m": 4.7, "width_m": 2.0, "mass_kg": 1550, "health": 100, "max_speed_kmh": 124, "seats": 4,
+      "colors": "muscle", "steal_bonus": 180, "convertible": true,
+      "engine": { "idle_rpm": 700, "max_rpm": 6500, "power_hp": 650, "torque_nm": 800, "gears": 5, "drive": "rwd", "shift_s": 0.35, "cylinders": 8, "tone": 0.7, "rough": 0.45, "volume": 1.15, "growl": 0.65 },
+      "handling": { "brake": 0.3, "turn": 0.054, "grip": 0.78, "steer": 1 }
     },
     "sport": {
       "length_m": 4.3, "width_m": 1.9, "mass_kg": 1020, "health": 80, "max_speed_kmh": 121, "seats": 2,
@@ -173,17 +178,23 @@
       "engine": { "idle_rpm": 600, "max_rpm": 3200, "power_hp": 220, "torque_nm": 850, "gears": 5, "drive": "awd", "shift_s": 0.6, "cylinders": 6, "tone": 0.5, "rough": 0.5, "volume": 1.2, "growl": 0.5 },
       "handling": { "brake": 0.15, "turn": 0.034, "grip": 0.9, "steer": 0.1 }
     },
-    "jeep": {
+    "jeep_army": {
       "length_m": 4.2, "width_m": 2.1, "mass_kg": 1650, "health": 170, "max_speed_kmh": 105, "seats": 4,
       "colors": [["#566238", "#6e6a4c"]], "steal_bonus": 230,
       "engine": { "idle_rpm": 700, "max_rpm": 5000, "power_hp": 190, "torque_nm": 400, "gears": 5, "drive": "awd", "shift_s": 0.45, "cylinders": 6, "tone": 0.8, "rough": 0.3, "volume": 1, "growl": 0.5 },
       "handling": { "brake": 0.3, "turn": 0.052, "grip": 0.83, "steer": 0.8 }
     },
-    "offroad": {
+    "jeep": {
       "length_m": 4.2, "width_m": 2.1, "mass_kg": 1600, "health": 140, "max_speed_kmh": 110, "seats": 4,
-      "colors": "offroad", "steal_bonus": 90,
+      "colors": "jeep", "steal_bonus": 90,
       "engine": { "idle_rpm": 650, "max_rpm": 5500, "power_hp": 300, "torque_nm": 450, "gears": 6, "drive": "awd", "shift_s": 0.35, "cylinders": 8, "tone": 0.85, "rough": 0.4, "volume": 1.05, "growl": 0.5 },
       "handling": { "brake": 0.3, "turn": 0.052, "grip": 0.83, "steer": 0.8 }
+    },
+    "suv": {
+      "length_m": 4.4, "width_m": 2.2, "mass_kg": 1520, "health": 150, "max_speed_kmh": 112, "seats": 4,
+      "colors": "suv", "steal_bonus": 140,
+      "engine": { "idle_rpm": 650, "max_rpm": 5500, "power_hp": 380, "torque_nm": 520, "gears": 6, "drive": "awd", "shift_s": 0.35, "cylinders": 8, "tone": 0.85, "rough": 0.4, "volume": 1.05, "growl": 0.5 },
+      "handling": { "brake": 0.3, "turn": 0.054, "grip": 0.81, "steer": 0.8 }
     },
     "fire": {
       "length_m": 7.5, "width_m": 2.5, "mass_kg": 3600, "health": 280, "max_speed_kmh": 90, "seats": 4, "emergency": "fire", "horn": "truck",

@@ -215,6 +215,7 @@
         },
         "seats": { "type": "integer", "minimum": 1, "description": "Мест вместе с водителем. Больше в машину не сядет: экипаж отряда (law.json › units), банды (factions.json › gangs › crew), бандиты патруля, пассажиры в трафике (traffic.json › passengers)" },
         "steal_bonus": { "type": "number", "description": "Доплата за угон этой машины" },
+        "convertible": { "type": "boolean", "description": "Бывает без крыши (кабриолет): у новой машины открытый верх выпадает 50 на 50, независимо от вариации — видно водителя и пассажиров" },
         "variants": {
           "type": "object", "minProperties": 1, "description": "Вариации кроме цвета (как в GTA): id → вес; у новой машины выбирается случайно по весам. Вид каждой рисует js/render/vehicles.js по c.variant",
           "additionalProperties": {

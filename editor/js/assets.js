@@ -88,7 +88,7 @@ function assetSvg(a, f) {
     const fill = paint(S.fill), stroke = paint(S.stroke), lw = f(S.lw ?? 0.1);
     if (S.circle) { const [x, y, r] = S.circle; s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${fill || 'none'}"${stroke ? ` stroke="${stroke}" stroke-width="${lw}"` : ''}/>`; }
     else if (S.rect) { const [x, y, w, hh] = S.rect; s += `<rect x="${f(x - w / 2)}" y="${f(y - hh / 2)}" width="${f(w)}" height="${f(hh)}" rx="${f(S.r || 0)}" fill="${fill || 'none'}"${stroke ? ` stroke="${stroke}" stroke-width="${lw}"` : ''}/>`; }
-    else if (S.pole) s += `<circle cx="${f(S.pole[0])}" cy="${f(S.pole[1])}" r="${f((S.lw ?? 0.1) / 2)}" fill="${stroke || fill || '#555'}"/>`;
+    else if (S.pole) s += `<circle cx="${f(S.pole[0])}" cy="${f(S.pole[1])}" r="${f(Math.max((S.lw ?? 0.1) / 2, 0.06))}" fill="${stroke || fill || '#555'}"/>`;
     else {
       const v = S.line || S.poly, pts = [];
       for (let i = 0; i + 1 < v.length; i += 2) pts.push(f(v[i]) + ' ' + f(v[i + 1]));
@@ -129,6 +129,102 @@ function objectsAlongRoad(doc, road, asset, { step = 30, off = 0.6, sides = 'bot
       if (others.some(o => Geo.nearestOnPolyline(o.s, q).d < o.r.width / 2 + Math.max(off, 1.5))) continue;
       if (blds.some(({ b, e }) => Geo.dist(b, q) < Math.hypot(e.width, e.depth) / 2 && Geo.pointInPoly(q, Geo.rect(b.x, b.y, e.width, e.depth, b.rot)))) continue;
       out.push(makeObject(asset, q.x, q.y, p.ang * 180 / Math.PI + (side < 0 ? 180 : 0)));
+    }
+  }
+  return out;
+}
+
+// ---------- заборы цепочкой ----------
+// Ассеты с полем `chain` (data/objects.json): секция длиной chain.step_m вдоль +x. Инструмент «Забор» кладёт их вдоль ломаной,
+// каждая секция — обычный экземпляр (ломается отдельно); у секций одной цепочки общий props.chain, чтобы выделить её целиком.
+// Участки между двумя точками, прилипшими к одной стороне одной дороги, идут вдоль дороги по её изгибам.
+const chainAssets = () => ObjLib.ids().filter(id => ObjLib.get(id).chain);
+const chainStep = asset => ((ObjLib.get(asset) || {}).chain || {}).step_m || 2;
+const FENCE_MAX = 4000;   // секций за один раз: страховка от случайного забора на всю карту
+
+// Привязка точки к дороге: линия забора — параллельно проезжей части, на половину ширины + тротуар + off от оси.
+// Возвращает {x, y, type:'fence', roadId, d (длина вдоль дороги), side (±1 справа/слева по ходу точек), dist} или null.
+function fenceRoadSnap(w, off) {
+  let best = null;
+  for (const r of App.doc.roads) {
+    if (r.preset === 'path') continue;
+    const dist = r.width / 2 + (+r.sidewalk || 0) + off, reach = dist + 8;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const q of r.points) { x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y); }
+    if (w.x < x0 - reach - 20 || w.x > x1 + reach + 20 || w.y < y0 - reach - 20 || w.y > y1 + reach + 20) continue;
+    const s = R.roadSamples(r);
+    if (s.length < 2) continue;
+    const h = Geo.nearestOnPolyline(s, w);
+    if (h.d > reach) continue;
+    const score = Math.abs(h.d - dist);
+    if (best && score >= best.score) continue;
+    let d = 0;
+    for (let i = 0; i < h.i; i++) d += Geo.dist(s[i], s[i + 1]);
+    d += Geo.dist(s[h.i], h.q);
+    const tan = Geo.norm(Geo.sub(s[h.i + 1], s[h.i])), n = { x: -tan.y, y: tan.x };
+    const side = Math.sign(Geo.dot(Geo.sub(w, h.q), n)) || 1;
+    best = { score, x: h.q.x + n.x * side * dist, y: h.q.y + n.y * side * dist, type: 'fence', roadId: r.id, d, side, dist };
+  }
+  return best;
+}
+
+// Кусок ломаной s между длинами d0 ≤ d1 (концы — точно на этих длинах)
+function polylineBetween(s, d0, d1) {
+  const a = Geo.pointAt(s, d0), out = [{ x: a.x, y: a.y }];
+  let acc = 0;
+  for (let i = 1; i < s.length; i++) {
+    acc += Geo.dist(s[i - 1], s[i]);
+    if (acc > d0 + 1e-6 && acc < d1 - 1e-6) out.push({ x: s[i].x, y: s[i].y });
+  }
+  const b = Geo.pointAt(s, d1);
+  out.push({ x: b.x, y: b.y });
+  return out;
+}
+
+// Ломаная по точкам и их привязкам → «звенья» [{pts, flip}]: прямые или вдоль дороги. closed — замкнуть последнюю точку с первой.
+// flip — повернуть секции на 180°, чтобы лицо (−y) смотрело на дорогу (у свободных звеньев — влево по ходу, если не задано иначе).
+function fenceRuns(points, snaps, closed) {
+  const runs = [], n = points.length, m = closed && n > 2 ? n : n - 1;
+  for (let i = 0; i < m; i++) {
+    const a = points[i], b = points[(i + 1) % n], sa = snaps[i], sb = snaps[(i + 1) % n];
+    const road = sa && sb && sa.type === 'fence' && sb.type === 'fence' && sa.roadId === sb.roadId && sa.side === sb.side && Math.abs(sa.dist - sb.dist) < 1e-6
+      ? App.doc.roads.find(r => r.id === sa.roadId) : null;
+    if (road && Math.abs(sa.d - sb.d) > 0.5) {
+      const fwd = sa.d <= sb.d, sub = polylineBetween(R.roadSamples(road), Math.min(sa.d, sb.d), Math.max(sa.d, sb.d));
+      let off = Geo.offset(sub, sa.side * sa.dist);
+      if (!fwd) off = off.reverse();
+      runs.push({ pts: [{ x: a.x, y: a.y }, ...off.slice(1, -1), { x: b.x, y: b.y }], flip: (sa.side < 0) !== !fwd, roadId: road.id });
+    } else runs.push({ pts: [{ x: a.x, y: a.y }, { x: b.x, y: b.y }], flip: false });
+  }
+  return runs;
+}
+
+// Секции вдоль звеньев: на каждом звене — целое число секций, чуть сжатых (≤ step), чтобы без щелей дойти до угла.
+// Возвращает [{x, y, rot}]; flipAll — общий разворот лицом.
+function fenceSections(runs, asset, flipAll) {
+  const step = chainStep(asset), out = [];
+  for (const run of runs) {
+    const L = Geo.length(run.pts);
+    if (L < 0.2) continue;
+    // у забора вдоль дороги — разрывы на проезжей части других дорог (боковые улицы, въезды)
+    let others = [];
+    if (run.roadId) {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const q of run.pts) { x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y); }
+      others = App.doc.roads.filter(r => {
+        if (r.id === run.roadId || r.preset === 'path') return false;
+        let a0 = Infinity, b0 = Infinity, a1 = -Infinity, b1 = -Infinity;
+        for (const q of r.points) { a0 = Math.min(a0, q.x); b0 = Math.min(b0, q.y); a1 = Math.max(a1, q.x); b1 = Math.max(b1, q.y); }
+        const m = r.width / 2 + 20;
+        return a1 + m > x0 && a0 - m < x1 && b1 + m > y0 && b0 - m < y1;
+      }).map(r => ({ r, s: R.roadSamples(r) })).filter(o => o.s.length > 1);
+    }
+    const n = Math.max(1, Math.ceil(L / step - 0.02)), sp = L / n, flip = run.flip !== !!flipAll;
+    for (let k = 0; k < n && out.length < FENCE_MAX; k++) {
+      const p0 = Geo.pointAt(run.pts, k * sp), p1 = Geo.pointAt(run.pts, (k + 1) * sp);
+      const ang = Math.atan2(p1.y - p0.y, p1.x - p0.x) * 180 / Math.PI, c = { x: (p0.x + p1.x) / 2, y: (p0.y + p1.y) / 2 };
+      if (others.some(o => Geo.nearestOnPolyline(o.s, c).d < o.r.width / 2 + (+o.r.sidewalk || 0) + 0.6)) continue;
+      out.push({ x: (p0.x + p1.x) / 2, y: (p0.y + p1.y) / 2, rot: ang + (flip ? 180 : 0) });
     }
   }
   return out;

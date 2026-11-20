@@ -75,7 +75,9 @@ function carShowcase(solo){
 function scClose(){if(!SC.open)return;SC.open=false;SC.el.style.display='none';cancelAnimationFrame(SC.raf);last=performance.now();}
 // машины создаются с водителем-ИИ, чтобы в открытых были люди; дальше водитель включается переключателем.
 // У машины с вариациями (vehicles.json › variants) — по клетке на каждую
-function scMake(){SC.cars=Object.keys(SPECS).flatMap(id=>Object.keys(SPECS[id].variants||{'':0}).map(v=>{const c=makeCar(id,0,0,0,'ai',v);c.siren=true;c.troops=c.troops||0;return c;}));}
+// у машины с шансом открытого верха (convertible) — ещё одна клетка без крыши
+function scMake(){const mk=(id,v,op)=>{const c=makeCar(id,0,0,0,'ai',v,op);c.siren=true;c.troops=c.troops||0;return c;};
+  SC.cars=Object.keys(SPECS).flatMap(id=>{const vs=Object.keys(SPECS[id].variants||{'':0}),l=vs.map(v=>mk(id,v,SPECS[id].convertible?false:null));if(SPECS[id].convertible)l.push(mk(id,vs[0],true));return l;});}
 function scBuild(){
   SC.el=devEl('div',{id:'devsc'});SC.bar=devEl('div',{className:'bar'});SC.wrap=devEl('div',{className:'wrap'});
   SC.cv=devEl('canvas');SC.g=SC.cv.getContext('2d');SC.wrap.appendChild(SC.cv);SC.el.append(SC.bar,SC.wrap);document.body.appendChild(SC.el);
@@ -114,7 +116,7 @@ function scFrame(now){
       c.a=ang;c.x=0;c.y=0;c.dead=SC.dead;c.driver=SC.drv?'ai':null;
       const v=SC.rev?-1:0;c.vx=Math.cos(ang)*v;c.vy=Math.sin(ang)*v;
       g.save();g.translate(x,y);g.scale(S,S);drawCar(c);g.restore();
-      g.fillStyle='#e6e0f5';g.font='12px system-ui';g.textAlign='center';g.textBaseline='top';g.fillText(c.spec.name+' · '+c.type+(c.variant?' · '+c.variant:''),x,y+ch0*S/2);
+      g.fillStyle='#e6e0f5';g.font='12px system-ui';g.textAlign='center';g.textBaseline='top';g.fillText(c.spec.name+' · '+c.type+(c.variant?' · '+c.variant:'')+(c.open&&c.spec.convertible?' · cabrio':''),x,y+ch0*S/2);
       c._cell=[x-cw/2,y-ch0*S/2,cw,ch];});
   }finally{ctx=keep;time=t0;}
 }

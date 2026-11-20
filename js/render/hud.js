@@ -64,7 +64,7 @@ function drawHUD(){
   if(waypoint)dot(waypoint.x,waypoint.y,'#c45cff',4,true);
   for(const S of DEPOTS)dot(S.apron[0],S.apron[1],'#b36bff',4,false);   // склады грабителей
   for(const S of SHOPS)dot(S.apron[0],S.apron[1],'#3d8bff',4,false);dot(gn.x,gn.y,'#3d8bff',4,true);   // все мастерские; ближайшая — и за краем
-  for(const it of items)if(it.kind==='star')dot(it.x,it.y,'#fff3a0',3);   // звёзды, снимающие розыск
+  for(const it of items)if(it.kind==='star')dot(it.x,it.y,'#fff3a0',3);else if(it.kind==='repair')dot(it.x,it.y,'#7fb4ff',3);   // звёзды, снимающие розыск
   for(const rb of roadblocks)if(!rb.done)dot(rb.x,rb.y,(time*4|0)%2?'#ff3a3a':'#ffd23a',4,true);   // блокпост — мигает красно-жёлтым
   for(const c of cars)if(c.police&&!c.dead&&c.driver==='ai')dot(c.x,c.y,(time*6|0)%2?'#ff3a3a':'#5a7aff',2.5);
   for(const tv of vt)dot(tv.x,tv.y,'#ff2020',tv.car?4:3,true);

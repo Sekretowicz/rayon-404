@@ -31,7 +31,7 @@ function edgeVoice(){engBus();const out=AC.createGain(),ws=AC.createWaveShaper()
 // каждый кадр из main.js (on — игра не на паузе): сила, медленный урон (как сила × damage_hp_s, мимо бронежилета), звук
 function updEdge(on){
   const tg=on?edgeTarget():0;EDGE_S.k+=(tg-EDGE_S.k)*Math.min(1,dt/EDGE.ease);if(EDGE_S.k<1e-3&&!tg)EDGE_S.k=0;
-  if(tg>0&&EDGE_S.k>0)hurtPlayer(EDGE.dps*EDGE_S.k*dt,null,true);
+  if(tg>0&&EDGE_S.k>0&&!cyber&&!cyberDone)hurtPlayer(EDGE.dps*EDGE_S.k*dt,null,true);
   if(!AC)return;const k=edgeShown(),now=AC.currentTime;
   if(!EDGE_S.snd){if(!k)return;EDGE_S.snd=edgeVoice();}
   const S=EDGE_S.snd,live=!document.hidden;
@@ -39,7 +39,7 @@ function updEdge(on){
   EDGE_S.snd.osc.forEach((o,i)=>o.frequency.setTargetAtTime(EDGE_F[i]*(.6+.9*k),now,.1));
   S.bp.frequency.setTargetAtTime(700+1900*k,now,.1);}
 // сила черепа на экране: расстояние за краем × заряд кибердемона (cyberdemon.js): пустой заряд — доля CYBER.floor, полный — всё
-const edgeShown=()=>Math.min(1,EDGE_S.k*3)*(CYBER.floor+(1-CYBER.floor)*clamp(cyberVis,0,1));   // k×3: уже на небольшом заходе за край череп набирает полную силу вместе с зарядом
+const edgeShown=()=>cyber||cyberDone?0:Math.min(1,EDGE_S.k*3)*(CYBER.floor+(1-CYBER.floor)*clamp(cyberVis,0,1));   // k×3: уже на небольшом заходе за край череп набирает полную силу вместе с зарядом
 // поверх кадра (перед HUD): пелена, череп, красная виньетка, рябь и надпись — всё по силе k
 function drawEdge(){const k=edgeShown();if(k<=0||state==='menu')return;const a=EDGE.alpha*k,rnd=Math.random;
   ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);

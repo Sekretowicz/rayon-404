@@ -159,15 +159,18 @@ function updWeapons(){
     if(g){const n=Math.min(wp.clip-g.clip,g.ammo);g.clip+=n;g.ammo-=n;}}}
   for(const tv of tracers)tv.life-=dt;compact(tracers,tv=>tv.life>0);
   if(state!=='play')return;
-  const pc=player.car;if(pc&&(pc.alt||0)>0)return;   // из взлетевшего вертолёта ничего не подобрать
+  const pc=player.car,air=!!(pc&&(pc.alt||0)>0);   // из взлетевшего вертолёта ничего не подобрать, кроме чинилки (она берётся с воздуха)
   for(const it of items){if(Math.hypot(it.x-player.x,it.y-player.y)>(pc?Math.max(22,pc.spec.w*.5):22))continue;
-    if(pc&&it.kind!=='star')continue;                  // на машине подбираются только звёзды
+    if(air&&it.kind!=='repair')continue;
+    if(pc&&it.kind!=='star'&&it.kind!=='repair')continue;   // на машине подбираются только звёзды и чинилки
+    if(!pc&&it.kind==='repair')continue;                // чинилку берёт только машина
     if(it.kind==='gun'){const had=giveWeapon(it.gun,it.n);
       if(had)addFloat(it.x,it.y,t('toast.ammo_float',{n:it.n}),'#ffd23a');
       else toast(t(isCoarse()?'toast.picked_up_touch':'toast.picked_up_keys',{weapon:WEAPONS[it.gun].label}),'#ffd23a',3.5);
       it.n=0;}
     else if(it.kind==='med'){if(player.hp>=player.maxHp)continue;const v=Math.min(player.maxHp-player.hp,MEDHP);player.hp+=v;addFloat(it.x,it.y,'+'+Math.round(v)+' ❤','#ff5a6a');puff(it.x,it.y,'#ff8a96',10,3,.5,4);it.n=0;}
     else if(it.kind==='armor'){if(player.armor>=player.maxArmor)continue;const v=Math.min(player.maxArmor-player.armor,ARMORPT);player.armor+=v;addFloat(it.x,it.y,t('toast.armor_float',{n:Math.round(v)}),'#8fc4ff');puff(it.x,it.y,'#bcd8ff',10,3,.5,4);it.n=0;}
+    else if(it.kind==='repair'){if(pc.hp>=pc.spec.hp&&!pc.flat&&pc.burnT<0)continue;pc.hp=pc.spec.hp;pc.burnT=-1;pc.flat=false;toast(t('toast.repair_pickup'),'#7fb4ff',2);puff(it.x,it.y,'#bcd8ff',14,4,.6,5);it.n=0;}   // чинилка: машина как новая
     else if(it.kind==='star'){if(wanted<=0)continue;wanted=Math.max(0,Math.floor(wanted)-1);calm=0;starCD=0;bustT=0;toast(wanted<1?t('wanted.lost'):'★'.repeat(stars())+'  '+t('wanted.star_pickup'),'#9fe39f',2.5);puff(it.x,it.y,'#fff3a0',16,4,.6,4);it.n=0;}   // звезда снимает одну звезду розыска
     else if(player.weapons[it.gun]){player.weapons[it.gun].ammo+=it.n;addFloat(it.x,it.y,t('toast.ammo_float',{n:it.n}),'#ffd23a');it.n=0;}}
   items=items.filter(it=>it.n>0);
@@ -201,6 +204,14 @@ function drawStarIcon(g,s){g.save();g.scale(s,s);g.beginPath();
   const gr=g.createLinearGradient(-8,-11,7,10);gr.addColorStop(0,'#fff6a8');gr.addColorStop(.5,'#ffd23a');gr.addColorStop(1,'#c98a00');
   g.fillStyle=gr;g.fill();g.lineWidth=1.5;g.strokeStyle='#5a3c00';g.stroke();
   g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.ellipse(-2.5,-4,2.2,1.2,-.6,0,7);g.fill();   // блик
+  g.restore();}
+// гаечный ключ (чинилка) по диагонали; центр в начале координат
+function drawWrenchIcon(g,s){g.save();g.scale(s,s);g.rotate(-.7);
+  g.fillStyle='#c9d3de';g.strokeStyle='#27323d';g.lineWidth=1.5;
+  g.beginPath();g.rect(-2.2,-4,4.4,15);g.fill();g.stroke();
+  g.beginPath();g.arc(0,-8,6,0,7);g.fill();g.stroke();
+  g.fillStyle='#8e9094';g.fillRect(-2.2,-15,4.4,8);g.strokeRect(-2.2,-15,4.4,8);   // зев ключа
+  g.fillStyle='rgba(255,255,255,.55)';g.fillRect(-1.2,-2,1.2,11);
   g.restore();}
 // значок пистолета стволом вправо, в начале координат
 function drawPistolIcon(g,s,col){g.save();g.scale(s,s);g.fillStyle=col||'#26262b';g.fillRect(-7,-3,15,4.5);g.fillRect(-7,0,5,7);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(-6,-3,13,1.2);g.restore();}

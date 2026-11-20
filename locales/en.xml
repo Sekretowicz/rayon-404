@@ -37,6 +37,8 @@
     <s id="garage_test_note">empty map for building bays</s>
     <s id="butovo_center">South Butovo — center</s>
     <s id="butovo_center_note">no private sector, north of Chechersky Proyezd</s>
+    <s id="parking_test">Test: parking</s>
+    <s id="parking_test_note">empty map for parked cars</s>
   </maps>
 
   <buttons>
@@ -69,8 +71,8 @@
     <s id="swat">SWAT truck</s>
     <s id="fbi">FBI SUV</s>
     <s id="army">Army truck</s>
-    <s id="jeep">Army jeep</s>
-    <s id="offroad">Jeep</s>
+    <s id="jeep_army">Army jeep</s>
+    <s id="jeep">Jeep</s>
     <s id="fire">Fire engine</s>
     <s id="tank">Tank</s>
     <s id="utility">Utility truck</s>
@@ -82,6 +84,8 @@
     <s id="ambulance">Ambulance</s>
     <s id="restomod">Restomod</s>
     <s id="taxi_lux">Luxury Taxi</s>
+    <s id="suv">SUV</s>
+    <s id="muscle">Muscle car</s>
   </cars>
 
   <car_roles>
@@ -96,8 +100,8 @@
     <s id="swat">SWAT · from 4★</s>
     <s id="fbi">FBI · from 5★</s>
     <s id="army">Army · 6★</s>
-    <s id="jeep">Army · drives out of the military base</s>
-    <s id="offroad">Civilian · off-road</s>
+    <s id="jeep_army">Army · drives out of the military base</s>
+    <s id="jeep">Civilian · off-road</s>
     <s id="fire">Firefighters · LMB — spray at cursor · Tab — missions</s>
     <s id="tank">Army · sometimes at 6★ · LMB — cannon</s>
     <s id="utility">Service · slow</s>
@@ -109,6 +113,8 @@
     <s id="ambulance">Medics · paramedic missions (Tab)</s>
     <s id="restomod">Civilian · classic with a sticker</s>
     <s id="taxi_lux">Taxi · luxury · shift with Tab</s>
+    <s id="suv">Civilian · black and tinted</s>
+    <s id="muscle">Civilian · supercharged V8</s>
   </car_roles>
 
   <car_blurbs>
@@ -123,8 +129,8 @@
     <s id="swat">Knocking is optional. The door opens itself.</s>
     <s id="fbi">Black, shiny, government plates. Totally inconspicuous.</s>
     <s id="army">Goes where there are no roads, and leaves it that way.</s>
-    <s id="jeep">Canvas top, shovel and patriotism come standard.</s>
-    <s id="offroad">Never left the pavement, but the bull bar is ready.</s>
+    <s id="jeep_army">Canvas top, shovel and patriotism come standard.</s>
+    <s id="jeep">Never left the pavement, but the bull bar is ready.</s>
     <s id="fire">Tons of water and zero sympathy for traffic.</s>
     <s id="tank">Park anywhere. Literally anywhere.</s>
     <s id="utility">Digging here today. Here tomorrow too. Guess where next week.</s>
@@ -136,6 +142,8 @@
     <s id="ambulance">Arrives in eight minutes. Or forty. Depends on your luck.</s>
     <s id="restomod">A true hipster-mobile: grandpa wouldn't recognize it, the barista approves.</s>
     <s id="taxi_lux">Same taxi, but the driver keeps quiet. Double fare.</s>
+    <s id="suv">Like the FBI one, minus the FBI. Tinted windows, no warrant.</s>
+    <s id="muscle">The hood won't shut over the blower, but the neighbours wake up on their own.</s>
   </car_blurbs>
 
   <weapons>
@@ -224,6 +232,7 @@
     <s id="box_manual">Manual: E — gear up, Q — down, S — brake (B — automatic)</s>
     <s id="box_auto">Automatic (B — manual)</s>
     <s id="owner_back">The owner wants the car back!</s>
+    <s id="repair_pickup">Repair kit: car as good as new</s>
   </toast>
 
   <taxi>
@@ -362,6 +371,7 @@
     <s id="gear_reverse">R</s>
     <s id="gear_neutral">N</s>
     <s id="gear_manual">M{g}</s>
+    <s id="store_sign">GROCERY</s>
   </hud>
 
   <!-- developer mode (js/dev.js) -->

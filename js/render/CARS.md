@@ -44,7 +44,8 @@
 
 | Функция | Что даёт |
 |---|---|
-| `drawCoupeCar(c,w,h)` | купе: седан с `coupe`, по `c.variant` — крытое (`hardtop`) или без крыши (`cabrio`: `open` → `openCabin` — цветной салон, `openRiders` — люди); полукруглые фары `coupeLights(w,h)` |
+| `drawCoupeCar(c,w,h)` | купе: всегда крытое одноцветное, седан с `coupe`; полукруглые фары `coupeLights(w,h)` |
+| `openCabin(c,w,h,hoodE,wsE,rwE)`, `openRiders(c,fs,rs)` | кабриолет (`c.open`, `vehicles.json › convertible`, 50 на 50): цветной салон вторичным цветом и люди; так сделаны рестомод и масл-кар (`drawMuscleCar`) |
 | `drawUtilityCar(c,w,h)` | коммунальный грузовик: кабина общая, кузов по `c.variant` из `UTILITY_BODY` (`flatbed`, `dump`, `garbage`, `lift`) |
 | `drawSedanCar(c,w,h,{deco,coupe})` | седан «три объёма» (пропорции — доли длины); `coupe` — крытое купе; `deco(fx,hoodE,wsE,roofE,rwE)` рисует поверх кузова до фар (так сделаны полиция и такси). Машина без своего вида рисуется им же |
 | `drawSportCar(c,w,h,{stripes:false})` | спорткар; без полос — основа бандитской машины |
@@ -66,8 +67,9 @@
 - Вид как у существующей: `python tools/new.py add vehicle … --look van`.
 - Вариант существующего вида: опция в основе + запись в `CAR_DRAW`, например `post:(c,w,h)=>drawVanCar(c,w,h,{post:true})`.
 - Совсем новый вид: функция `drawXxxCar` + запись в `CAR_DRAW`.
-- Вариации одной машины (как в GTA: крытая / открытая и т.п.): `"variants": { "hardtop": { "weight": 3 }, "cabrio": { "weight": 2, "open_top": true } }`
-  в `data/vehicles.json`, а в функции вида — ветка по `c.variant` (примеры — `drawCoupeCar`, `UTILITY_BODY`). Витрина показывает каждую вариацию отдельно.
+- Открытый верх: `"convertible": true` (машина бывает без крыши, 50 на 50, независимо от вариации) или вариация с `"open_top": true`; в функции вида — ветка по `c.open`.
+- Вариации одной машины (как в GTA: наклейки, кузова): `"variants": { "heart": { "weight": 3 }, "rose": { "weight": 3 } }`
+  в `data/vehicles.json`, а в функции вида — ветка по `c.variant` (примеры — `drawRestomodCar`, `UTILITY_BODY`). Витрина показывает каждую вариацию отдельно.
 - `CAR_DRAW` — **в одну строку** и ключи вида `id:`: её разбирает `tools/new.py`.
 - Уровень детализации — как у седана/фургона: кузов, пороги, капот с решёткой, стёкла с бликом, крыша, зеркала, фары/фонари
   и 1–3 узнаваемые детали. Лимузин и пожарная — верхняя граница.

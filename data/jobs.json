@@ -27,7 +27,7 @@
     "victims_per_car": [1, 2],
     "moving_from_level": 6,
     "moving_chance": 0.4,
-    "burning_cars": ["sedan", "wagon", "coupe", "sport", "van", "taxi", "lux", "offroad", "post"],
+    "burning_cars": ["sedan", "wagon", "coupe", "sport", "van", "taxi", "lux", "jeep", "post"],
     "return_time_s": 25,
     "perk_level": 12
   },

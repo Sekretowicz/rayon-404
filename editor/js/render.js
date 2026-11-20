@@ -315,13 +315,17 @@ const R = (() => {
         const p = ROAD_PRESETS[ui.roadPreset] || ROAD_PRESETS.street;
         const s = Geo.sample(pts, p.corner, p.radius, false);
         o.push(`<path d="${pathD(s)}" fill="none" stroke="#5b5f66" stroke-opacity=".45" stroke-width="${p.width + 2 * p.sidewalk}" stroke-linejoin="round" class="nohit"/>`);
+      } else if (dr.tool === 'fence') {
+        const rs = fenceRuns(pts, dr.snaps.concat(A.preview ? [A.preview.snap || null] : []), false), a = ObjLib.get(ui.fenceAsset);
+        for (const run of rs) o.push(`<path d="${pathD(run.pts)}" fill="none" stroke="#ff9a1f" stroke-opacity=".6" stroke-width="${sw}" stroke-dasharray="${f(5 / z)} ${f(3 / z)}" class="nohit"/>`);
+        if (a) for (const q of fenceSections(rs, ui.fenceAsset, ui.fenceFlip)) o.push(`<g transform="translate(${f(q.x)} ${f(q.y)}) rotate(${f(q.rot)})" class="nohit" opacity=".75">${assetSvg(a, f)}</g>`);
       } else if (dr.isLine) {
         o.push(`<path d="${pathD(Geo.sample(pts, 'spline', 0, false))}" fill="none" stroke="#5f9fca" stroke-opacity=".5" stroke-width="30" stroke-linecap="round" class="nohit"/>`);
       } else {
         const col = dr.tool === 'district' ? ui.districtColor : (TERRAIN_KINDS[ui.terrainKind] || {}).fill;
         o.push(`<path d="${pathD(pts, true)}" fill="${col}" fill-opacity=".35" stroke="none" class="nohit"/>`);
       }
-      o.push(`<path d="${pathD(pts)}" fill="none" stroke="${blue}" stroke-width="${sw}" class="nohit"/>`);
+      if (dr.tool !== 'fence') o.push(`<path d="${pathD(pts)}" fill="none" stroke="${blue}" stroke-width="${sw}" class="nohit"/>`);
       dr.points.forEach((p, i) => o.push(`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f((i === 0 && !dr.isLine ? 6 : 4) / z)}" fill="#fff" stroke="${blue}" stroke-width="${sw}" class="nohit"/>`));
     }
     if (A.ghost && A.ghost.asset) {

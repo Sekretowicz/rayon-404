@@ -55,6 +55,7 @@ for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{}
   s.taxiJob=!!v.taxi_job;s.bpTires=!!v.bulletproof_tires;
   if(v.unlock){s.unlock={rides:v.unlock.taxi_rides};dcheck(Number.isInteger(s.unlock.rides)&&s.unlock.rides>=1,w+' › unlock › taxi_rides: нужно целое ≥ 1');}
   if(v.neon!=null){dcheck(typeof v.neon==='string'&&HEX.test(v.neon),w+' › neon: нужен цвет #rrggbb');s.neon=v.neon;s.neonRGB=[1,3,5].map(i=>parseInt(String(v.neon).slice(i,i+2),16)||0);}
+  s.convertible=!!v.convertible;   // бывает без крыши — 50 на 50 (makeCar)
   dcheck(Number.isInteger(s.seats)&&s.seats>=1,w+' › seats: нужно целое число мест ≥ 1 (вместе с водителем)');
   if(v.variants){s.variants={};s.weights={};   // вариации кроме цвета: id → { weight, open_top }; какая — выбирается случайно по весам (makeCar)
     for(const[k,o]of Object.entries(v.variants)){dcheck(o&&Number.isFinite(o.weight)&&o.weight>0,w+' › variants › '+k+': нужен weight > 0');
@@ -386,7 +387,7 @@ for(const id in DATA.objects.objects)OBJASSETS[id]=parseObjAsset(DATA.objects.ob
 // кибердемон (data/cyberdemon.json, js/cyberdemon.js): метры → px, скорости — px/кадр (как у ракет вертолёта)
 const CYBER=(()=>{const C=DATA.cyberdemon,f=C.fire,r=C.rocket,s=C.spawn,w='cyberdemon.json',m=DATA_PXM;
   const o={hp:C.hp,rad:C.radius_m*m,speed:C.speed_mps*m/60,turn:C.turn_rad_s,reward:C.reward,stompDmg:C.stomp.car_damage_s,stompPush:C.stomp.push,
-    charge:s.charge_s,decay:s.decay_s,cool:s.cooldown_s,floor:s.skull_floor,minD:s.min_m*m,maxD:s.max_m*m,portal:s.portal_s,
+    charge:s.charge_s,decay:s.decay_s,floor:s.skull_floor,minD:s.min_m*m,maxD:s.max_m*m,portal:s.portal_s,
     range:f.range_m*m,stand:f.stand_m*m,burst:f.burst,gap:f.burst_gap_s,reload:f.reload_s,aim:f.aim_deg*PI/180,lead:f.lead,spread:f.spread_deg*PI/180,
     rk:{speed:r.speed_mps*m/60,range:r.range_m*m,radius:r.blast_radius_m*m,carDmg:r.car_damage,plDmg:r.player_damage,push:r.push,demon:true}};
   nums(o,Object.keys(o).filter(k=>k!=='rk'),w);nums(o.rk,Object.keys(o.rk).filter(k=>k!=='demon'),w+' › rocket');return o;})();

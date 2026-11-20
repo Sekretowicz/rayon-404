@@ -43,8 +43,8 @@ const stars=()=>Math.floor(wanted);
 
 const paint=p=>({col:p[0],col2:p[1]});              // окраска: основной и вторичный цвет
 // вариация (vehicles.json › variants): случайная по весам, vr — задать явно (витрина); open — открытый верх (видно, кто сидит)
-function makeCar(type,x,y,a,driver,vr){const s=SPECS[type],v=s.variants?(s.variants[vr]?vr:pickWeighted(s.weights)):null;
-  return seatCrew({type,spec:s,variant:v,open:!!(v&&s.variants[v].open),x,y,a,vx:0,vy:0,...paint(pickOne(s.colors)),hp:s.hp,driver,police:isLaw(type),troops:type==='army'?Math.min(UNITS.army.crew,s.seats-UNITS.army.cab):0,cab:type==='army'?UNITS.army.cab:0,e:-1,dir:1,path:null,pi:0,tIdx:0,ns:0,ne:-1,ndir:1,turnAng:0,wx:x,wy:y,routeOk:false,chaseMode:false,stuck:0,rev:0,revN:0,gone:false,wait:0,ign:0,burnT:-1,dead:false,deadT:0});}
+function makeCar(type,x,y,a,driver,vr,op){const s=SPECS[type],v=s.variants?(s.variants[vr]?vr:pickWeighted(s.weights)):null;   // op — открытый верх: true/false задаёт сам (витрина), без него — по variants › open_top или convertible (50 на 50)
+  return seatCrew({type,spec:s,variant:v,open:op!=null?!!op:!!(v&&s.variants[v].open)||(s.convertible&&Math.random()<.5),x,y,a,vx:0,vy:0,...paint(pickOne(s.colors)),hp:s.hp,driver,police:isLaw(type),troops:type==='army'?Math.min(UNITS.army.crew,s.seats-UNITS.army.cab):0,cab:type==='army'?UNITS.army.cab:0,e:-1,dir:1,path:null,pi:0,tIdx:0,ns:0,ne:-1,ndir:1,turnAng:0,wx:x,wy:y,routeOk:false,chaseMode:false,stuck:0,rev:0,revN:0,gone:false,wait:0,ign:0,burnT:-1,dead:false,deadT:0});}
 // кто сидит в машине: drv — как выглядит водитель-ИИ, pax — пассажиры (переднее правое, заднее левое, заднее правое…).
 // У гражданской машины с водителем-ИИ — случайное число пассажиров (traffic.json › passengers), не больше мест (seats − 1).
 // Видно их только в машине с открытым верхом; при угоне все выходят

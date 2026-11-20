@@ -30,6 +30,8 @@ function population(){
     if(items.filter(it=>it.kind===kind).length<max&&R()<ch){const r=spawnRoadPos(450,1500);if(r){const s=sidewalkNear(r.x,r.y);items.push({x:s.x,y:s.y,kind,n:1});}}
   const ST=PICK.star;if(items.filter(it=>it.kind==='star').length<ST.max_on_map&&R()<ST.spawn_chance){   // звёзды, снимающие розыск, — редко и подальше
     const r=spawnRoadPos(700,1700);if(r){const s=sidewalkNear(r.x,r.y);items.push({x:s.x,y:s.y,kind:'star',n:1});}}
+  const RP=PICK.repair;if(vig&&items.filter(it=>it.kind==='repair').length<RP.max_on_map&&R()<RP.spawn_chance){   // во время патруля на дороге иногда лежит чинилка: служебную машину в мастерской не обслужат
+    const r=spawnRoadPos(350,1100);if(r)items.push({x:r.x,y:r.y,kind:'repair',n:1});}
   const civ=cars.filter(c=>c.driver==='ai'&&!c.police&&!c.bandit&&!c.gang).length;
   for(const f of Object.keys(FAC))if(cars.filter(c=>c.gang&&c.crew>0&&(c.fac||'skull')===f).length<(CM?2:1)&&R()<FAC[f].spawnChance)spawnGangCar(f);   // банды иногда выезжают в город
   stationCars(false);
@@ -61,7 +63,7 @@ function resetWorld(){
   cars=[];peds=[];parts=[];decals=[];cash=[];floats=[];tracers=[];
   items=items.filter(it=>it.home);
   flames=[];fireSites=[];shells=[];heliShots=[];heliRockets=[];drops=[];
-  resetRoadblocks();metroScenesReset();copChaseT=0;shake=0;hurtFlash=0;
+  resetRoadblocks();metroScenesReset();cyberReset();copChaseT=0;shake=0;hurtFlash=0;
   for(let i=0;i<POP.cars;i++)spawnCar(150,1300,false);
   for(let i=0;i<POP.peds;i++)spawnPed(60,1100);
   for(let i=0;i<BEAT.count;i++)spawnBeatCop(150,1100);

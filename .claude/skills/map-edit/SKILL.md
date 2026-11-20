@@ -14,6 +14,7 @@ description: Правка и просмотр карты «Района 404» (C
 | поиск | `py tools/mapq.py butovo find landuse=military`, `… find name~Бутов --in districts`, `--near X Y R` (метры) |
 | правка | `py tools/mapedit.py butovo set <id> props.k=v` · `unset` · `move` · `copy` · `add` · `rm` (игровая копия `maps/` пересоберётся сама) |
 | объекты (фонари…) | `py tools/objects.py along butovo street_lamp --near X Y R --presets street --step 30`, `scatter`, `count`, `clear` |
+| парковки | `py tools/parking.py fill butovo --in t_<контур plaza> --ascii --dry` (ряды и машины по проездам `parking_aisle`), `py tools/parking.py lot butovo parking_lot_8x4 --node r_…:0 --connect` (штамп портом на узел дороги), `clear`, `list` |
 | метки сюжета | `py tools/story.py points butovo`, `py tools/story.py check butovo` |
 
 - Координаты везде — **метры карты** (в игре px = м × `PXM`; `dbg.state()` показывает метры). Что в точке — `dbg.near(r)` в игре.

@@ -25,13 +25,19 @@ const heliCar=()=>{const c=player.car;return c&&c.spec.heli&&!c.dead?c:null;};
 const heliScale=c=>1+(c.alt||0)*(c.spec.heli?c.spec.heli.grow:0);
 const heliZoom=()=>{const c=heliCar();return c?1-.28*c.alt:1;};       // камера отъезжает с высотой
 
+// запас до эстакады метро (путей, платформ, поездов), px: <0 — точка на ней или ближе, чем занимает корпус; в воздухе её можно пролетать, на земле — нельзя
+function heliMetroGap(x,y){
+  if(!MLINE)return 1e9;
+  return metroNear(x,y)-(MLINE.htSt+METRO.trainW/2+METRO.edge+HELI_OX);
+}
+
 // ---------- ГДЕ МОЖНО СЕСТЬ ----------
 // под всем корпусом (с крыльями) — земля или асфальт (не дом, не вода), за картой — нельзя, машин рядом нет;
 // offRoad — только земля с запасом вокруг (площадка у части: не на дороге, где ездит трафик)
 function heliSpotOk(c,x,y,a,offRoad){
   const ca=Math.cos(a),sa=Math.sin(a),pad=offRoad?40:4,hw=c.spec.w/2+pad,hh=c.spec.h/2+pad;
   for(const u of[-1,-.5,0,.5,1])for(const v of[-1,-.5,0,.5,1]){const lx=u*hw,ly=v*hh,px=x+ca*lx-sa*ly,py=y+sa*lx+ca*ly,m=maskAt(px,py);
-    if(m!==0&&(offRoad||m!==4)||!inBound(px,py))return false;}
+    if(m!==0&&(offRoad||m!==4)||!inBound(px,py)||heliMetroGap(px,py)<0)return false;}
   const g={x,y,a,spec:c.spec};
   for(const o of cars)if(o!==c&&!heliAir(o)&&Math.abs(o.x-x)<200&&Math.abs(o.y-y)<200&&carSep(g,o))return false;
   return true;
@@ -74,7 +80,8 @@ function heliPhysics(c,thr,steer,k){
     if(c.alt<=0&&c.landing){c.landing=false;c.pad=null;c.vx=c.vy=0;sfxHeliTouch();if(pilot)toggleCar();}   // коснулся — игрок выходит
   }else if(c.rpm>=.97)c.alt=Math.min(1,c.alt+dt/H.climb);
   const air=heliAir(c),ca=Math.cos(c.a),sa=Math.sin(c.a);
-  const roll=pilot&&air&&!c.landing?clamp((keys.KeyE?1:0)-(keys.KeyQ?1:0),-1,1):0;   // Q — влево, E — вправо
+  const ms=pilot&&!isCoarse()&&mouse.t>-1e8;                                     // управление мышью: нос — за курсором, A/D — боком
+  const roll=pilot&&air&&!c.landing?clamp((keys.KeyE?1:0)-(keys.KeyQ?1:0)+(ms?(keys.KeyD?1:0)-(keys.KeyA?1:0):0),-1,1):0;   // Q/A — влево, E/D — вправо
   c.bank=(c.bank||0)+(roll-(c.bank||0))*Math.min(1,dt*5);                          // наклон корпуса догоняет крен
   if(air&&!c.dead){
     if(c.landing&&c.pad){                                                          // сам перелетает на место посадки
@@ -82,6 +89,10 @@ function heliPhysics(c,thr,steer,k){
       c.vx+=(dx/d*v-c.vx)*Math.min(1,.06*k);c.vy+=(dy/d*v-c.vy)*Math.min(1,.06*k);
       if(d<8){c.vx*=.5;c.vy*=.5;}}
     else if(pilot){
+      if(ms)steer=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);                      // A/D — не поворот, а боковой ход; стрелки — ручной поворот
+      if(ms&&!steer){                                                              // нос следует за курсором
+        const[wx,wy]=mouseWorld(),d=angDiff(Math.atan2(wy-c.y,wx-c.x),c.a);
+        if(Math.hypot(wx-c.x,wy-c.y)>40)steer=clamp(d*2.5,-1,1);}
       c.st=(c.st||0)+(steer-(c.st||0))*Math.min(1,s.steer*k);                    // рысканье с инерцией
       c.a+=c.st*s.turn*k;
       let fw=c.vx*ca+c.vy*sa,lt=-c.vx*sa+c.vy*ca;
@@ -91,11 +102,11 @@ function heliPhysics(c,thr,steer,k){
       else lt*=Math.pow(s.grip,k);
       c.vx=ca*fw-sa*lt;c.vy=sa*fw+ca*lt;}
     const drag=Math.pow(s.coast,k);c.vx*=drag;c.vy*=drag;
-    c.x=clamp(c.x+c.vx*k,20,W-20);c.y=clamp(c.y+c.vy*k,20,W-20);
+    c.x=clamp(c.x+c.vx*k,20,W-20);c.y=clamp(c.y+c.vy*k,20,W-20);   // сверху метро пролетать можно
   }else{                                                                           // на земле: стоит; толкать его могут только машины
     c.vx*=Math.pow(.8,k);c.vy*=Math.pow(.8,k);
     if(c.dead&&c.alt>0){c.x+=c.vx*k;c.y+=c.vy*k;}
-    else{const nx=c.x+c.vx*k,ny=c.y+c.vy*k;if(!carHits(c,nx,c.y,c.a))c.x=nx;if(!carHits(c,c.x,ny,c.a))c.y=ny;}
+    else{const nx=c.x+c.vx*k,ny=c.y+c.vy*k;if(!carHits(c,nx,c.y,c.a)&&heliMetroGap(nx,c.y)>=0)c.x=nx;if(!carHits(c,c.x,ny,c.a)&&heliMetroGap(c.x,ny)>=0)c.y=ny;}   // на земле — не в эстакаду
   }
   c.flash=Math.max(0,(c.flash||0)-dt);
 }
@@ -133,7 +144,8 @@ function updHeliRockets(){
       r.x+=sx;r.y+=sy;r.left-=step/n;
       const hc=carAt(r.x,r.y,player.car),wall=r.left<K.range*.3&&bulletWall(r.x,r.y);   // как у пушки: стены — только у земли
       if(hc&&heliAir(hc))continue;
-      if(hc||wall||r.left<=0||peds.some(p=>!p.dead&&!p.up&&(p.x-r.x)**2+(p.y-r.y)**2<64)){
+      const cy=cyber&&!cyber.dying&&cyber.portalT<=0&&(cyber.x-r.x)**2+(cyber.y-r.y)**2<cyber.r*cyber.r*.72;   // ракета рвётся о кибердемона
+      if(hc||wall||cy||r.left<=0||peds.some(p=>!p.dead&&!p.up&&(p.x-r.x)**2+(p.y-r.y)**2<64)){
         blast(wall?r.x-sx:r.x,wall?r.y-sy:r.y,K,true,sfxRocketBoom);r.done=true;}}}
   heliRockets=heliRockets.filter(r=>!r.done);
 }

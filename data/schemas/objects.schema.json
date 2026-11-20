@@ -50,6 +50,69 @@
       "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
       "additionalProperties": { "$ref": "#/$defs/asset" }
     },
+    "stores": {
+      "type": "object",
+      "description": "Магазины с интерьером (js/stores.js, tools/stores.py): здание карты с props.service=store — полое, с дверью, полом и крышей, которая тает, когда игрок внутри. Расстановку стеллажей и касс (ассеты категории «Магазин») пишет tools/stores.py fill по этим правилам. Метры — метры карты",
+      "required": ["wall_m", "door_m", "roof_alpha", "roof_fade_s", "floor", "canopy", "doors", "light", "layout", "classes"],
+      "properties": {
+        "wall_m": { "type": "number", "exclusiveMinimum": 0, "description": "Толщина стен, м" },
+        "door_m": { "type": "number", "exclusiveMinimum": 0, "description": "Ширина дверного проёма, м" },
+        "roof_alpha": { "$ref": "common.schema.json#/$defs/chance", "description": "Прозрачность крыши, когда игрок внутри (0 — не видна, 1 — не тает)" },
+        "roof_fade_s": { "type": "number", "exclusiveMinimum": 0, "description": "За сколько секунд крыша тает и возвращается" },
+        "floor": {
+          "type": "object", "required": ["tile", "tile2", "grout", "tile_m"],
+          "description": "Пол: плитка в шахматку",
+          "properties": { "tile": { "$ref": "common.schema.json#/$defs/color" }, "tile2": { "$ref": "common.schema.json#/$defs/color" }, "grout": { "$ref": "common.schema.json#/$defs/color" }, "tile_m": { "type": "number", "exclusiveMinimum": 0, "description": "Сторона плитки, м" } },
+          "additionalProperties": false
+        },
+        "canopy": {
+          "type": "object", "required": ["color", "stripe", "width_m", "depth_m"],
+          "description": "Козырёк над входом снаружи: полосатый, с надписью hud.store_sign",
+          "properties": { "color": { "$ref": "common.schema.json#/$defs/color" }, "stripe": { "$ref": "common.schema.json#/$defs/color" }, "width_m": { "type": "number", "exclusiveMinimum": 0 }, "depth_m": { "type": "number", "exclusiveMinimum": 0 } },
+          "additionalProperties": false
+        },
+        "doors": {
+          "type": "object", "required": ["open_dist_m", "glass", "frame"],
+          "description": "Раздвижные стеклянные двери: открываются, когда рядом человек",
+          "properties": { "open_dist_m": { "type": "number", "exclusiveMinimum": 0, "description": "С какого расстояния открываются, м" }, "glass": { "$ref": "common.schema.json#/$defs/color" }, "frame": { "$ref": "common.schema.json#/$defs/color" } },
+          "additionalProperties": false
+        },
+        "light": {
+          "type": "object", "required": ["radius_m", "color", "intensity", "grid_m", "door_radius_m"],
+          "description": "Свет ночью: потолочные светильники сеткой (видны, когда крыша прозрачна) и лампа у входа снаружи",
+          "properties": { "radius_m": { "type": "number", "exclusiveMinimum": 0 }, "color": { "$ref": "common.schema.json#/$defs/color" }, "intensity": { "type": "number", "minimum": 0, "maximum": 1 }, "grid_m": { "type": "number", "exclusiveMinimum": 0, "description": "Шаг сетки светильников, м" }, "door_radius_m": { "type": "number", "exclusiveMinimum": 0 } },
+          "additionalProperties": false
+        },
+        "layout": {
+          "type": "object", "required": ["entry_m", "corridor_m", "aisle_m", "lane_pitch_m", "cross_aisle_m", "cross_every", "room_m"],
+          "description": "Правила tools/stores.py fill (игра их не читает)",
+          "properties": {
+            "entry_m": { "type": "number", "exclusiveMinimum": 0, "description": "Глубина входной зоны (тамбур, кассы), м" },
+            "corridor_m": { "type": "number", "exclusiveMinimum": 0, "description": "Ширина свободного прохода от двери вглубь, м" },
+            "aisle_m": { "type": "number", "exclusiveMinimum": 0, "description": "Ширина прохода между рядами стеллажей, м" },
+            "lane_pitch_m": { "type": "number", "exclusiveMinimum": 0, "description": "Шаг касс вдоль стены, м" },
+            "cross_aisle_m": { "type": "number", "exclusiveMinimum": 0, "description": "Поперечный проход в ряду, м" },
+            "cross_every": { "type": "integer", "minimum": 1, "description": "Через сколько секций стеллажа — поперечный проход" },
+            "room_m": { "$ref": "#/$defs/point", "description": "Служебка в заднем углу: вдоль задней стены × вглубь, м" }
+          },
+          "additionalProperties": false
+        },
+        "classes": {
+          "type": "object", "minProperties": 1,
+          "description": "Классы по площади зала (первый подходящий по max_area_m2, по возрастанию): сколько касс, овощных стоек, морозильных лежанок, есть ли служебка и мясной прилавок",
+          "additionalProperties": {
+            "type": "object", "required": ["max_area_m2", "checkouts", "produce", "freezers", "storeroom", "deli"],
+            "properties": {
+              "max_area_m2": { "type": "number", "exclusiveMinimum": 0 },
+              "checkouts": { "type": "integer", "minimum": 0 }, "produce": { "type": "integer", "minimum": 0 }, "freezers": { "type": "integer", "minimum": 0 },
+              "storeroom": { "type": "boolean" }, "deli": { "type": "boolean" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
     "scatter": {
       "type": "object",
       "description": "Правила процедурной расстановки мелочи (скамейки, урны, контейнеры…) — для tools/objects.py scatter, игра раздел не читает. Метры — метры карты",
@@ -176,6 +239,30 @@
         "category": { "type": "string", "description": "Группа в палитре редактора" },
         "icon": { "type": "string", "description": "Значок в палитре редактора (эмодзи)" },
         "editor_only": { "type": "boolean", "description": "Метка только для редактора: в игре не рисуется и не твёрдая (js/objects.js › MAPMARKS); её props читает код — например story_point для сюжета (js/story.js)" },
+        "chain": {
+          "type": "object",
+          "description": "Секция, которую редактор ставит цепочкой (заборы): инструмент «Забор» кладёт такие объекты вдоль ломаной или края дороги, каждая секция — отдельный экземпляр. Секция — прямой кусок вдоль +x ассета от −step_m/2 до +step_m/2 (−y — лицо). В игре поле не читается",
+          "required": ["step_m"],
+          "properties": {
+            "step_m": { "type": "number", "exclusiveMinimum": 0, "description": "Длина секции вдоль +x, м (при расстановке секции чуть сжимаются, чтобы уложиться в длину звена без щелей)" }
+          },
+          "additionalProperties": false
+        },
+        "ports": {
+          "type": "object",
+          "description": "Порты стыковки с дорогой (парковки-штампы, tools/parking.py lot): точка в осях ассета и куда она смотрит наружу. Штамп ставят так, чтобы порт совпал с узлом дороги, а его направление — шло вдоль дороги. Игра поле не читает",
+          "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+          "additionalProperties": {
+            "type": "object", "required": ["at_m", "dir"],
+            "properties": {
+              "at_m": { "$ref": "#/$defs/point", "description": "Точка порта, м ассета" },
+              "dir": { "type": "number", "description": "Куда порт смотрит наружу, ° по часовой от «севера» ассета (−y): торец +x — 90, −x — 270" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "stalls": { "type": "integer", "minimum": 1, "description": "Парковка: сколько машино-мест в ассете (справочно, для tools/parking.py)" },
+        "note": { "type": "string", "description": "Заметка о том, как ставить ассет (читают люди и инструменты, игра — нет)" },
         "colors": {
           "type": "object", "description": "Именованные цвета для фигур ($имя)",
           "propertyNames": { "$ref": "common.schema.json#/$defs/id" },

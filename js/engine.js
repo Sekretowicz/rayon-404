@@ -32,7 +32,7 @@ const ENG_REF=60;
 function engRattle(id,e){
   if(ENG_RATTLE[id])return ENG_RATTLE[id];
   const sr=AC.sampleRate,P=Math.max(16,e.cyl*8),per=sr/ENG_REF,n=Math.round(P*per),buf=AC.createBuffer(1,n,sr),d=buf.getChannelData(0);
-  const g=e.growl||0,r=Math.min(.75,e.rough+g*.5),cyl=[];for(let i=0;i<e.cyl;i++)cyl.push(1-r*.55*Math.random());   // цилиндры немного разные: «хромающий» ритм
+  const g=e.growl||0,r=Math.min(.75,e.rough+g*.9),cyl=[];for(let i=0;i<e.cyl;i++)cyl.push(1-r*.55*Math.random());   // цилиндры немного разные: «хромающий» ритм
   const clack=.15+r*.9+g*.25;                                                               // щелчок: у дизеля громкий
   for(let p=0;p<P;p++){
     let amp=cyl[p%e.cyl]*(1-r*.4*Math.random());
@@ -107,9 +107,9 @@ function updEngines(on){
     v.src.playbackRate.setTargetAtTime(f/ENG_REF,now,.02);v.sub.frequency.setTargetAtTime(f/2,now,.02);v.lfo.frequency.setTargetAtTime(crank,now,.02);
     v.lp.frequency.setTargetAtTime(Math.min(9000,e.tone*(f*3.5+220+1600*st.load)),now,.03);
     const gr=e.growl||0;
-    v.shG.gain.setTargetAtTime(gr*(.45+.55*st.load)*.9,now,.05);       // рык сильнее под газом, на сбросе — тарахтение
+    v.shG.gain.setTargetAtTime(gr*(.5+.5*st.load)*2.2,now,.05);       // рык сильнее под газом, на сбросе — тарахтение
     v.amp.gain.setTargetAtTime(base,now,.04);
-    v.lfoG.gain.setTargetAtTime(base*Math.min(.9,e.rough+gr*.5)*.35,now,.04);          // поверх петли громкость слегка «качается» с каждым оборотом
+    v.lfoG.gain.setTargetAtTime(base*Math.min(.9,e.rough+gr*.9)*.35,now,.04);          // поверх петли громкость слегка «качается» с каждым оборотом
     const tracks=c.spec.tracks;                                    // гусеницы лязгают тем громче, чем быстрее
     v.bp.frequency.setTargetAtTime(tracks?700+500*st.s:Math.min(6000,f*4*e.tone+300),now,.05);
     v.nG.gain.setTargetAtTime((.08+.3*st.load)*(.25+e.rough)*e.tone+(tracks?1.4*st.s:0),now,.05);

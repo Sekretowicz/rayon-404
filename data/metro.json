@@ -123,7 +123,7 @@
       "cordon": { "weight": 3, "law": "swat", "law_cars": 2, "law_crew": 4, "gang": "mafia", "gang_cars": 2, "gang_crew": 3, "gap_m": 30 },
       "gangwar": { "weight": 3, "gangs": ["skull", "mafia"], "size": [3, 5], "gap_m": 22, "damage": 0.35 },
       "chase": { "weight": 3, "runner": "sport", "gang": "mafia", "crew": 2, "law": "police", "chasers": 2, "gap_m": 9, "behind_m": 25, "lead_m": 25 },
-      "convoy": { "weight": 3, "vehicles": ["jeep", "army", "army", "tank", "army", "jeep"], "gap_m": 7, "speed_kmh": 35, "cross_m": 14, "min_rank": 1 },
+      "convoy": { "weight": 3, "vehicles": ["jeep_army", "army", "army", "tank", "army", "jeep_army"], "gap_m": 7, "speed_kmh": 35, "cross_m": 14, "min_rank": 1 },
       "arson": { "weight": 2, "gang": "skull", "cars": 2, "size": [3, 5], "burn_s": [3, 14] }
     }
   },

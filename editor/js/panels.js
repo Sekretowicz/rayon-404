@@ -124,6 +124,7 @@ const TOOLS = [
   { id: 'terrain', label: 'Рельеф', ic: '≈', key: 'T' },
   { id: 'building', label: 'Здание', ic: '▣', key: 'B' },
   { id: 'object', label: 'Объект', ic: '✦', key: 'O' },
+  { id: 'fence', label: 'Забор', ic: '▦', key: 'W' },
   { id: 'district', label: 'Район', ic: '⬡', key: 'D' },
   { id: 'ruler', label: 'Линейка', ic: '📏', key: 'M' },
   { id: 'pan', label: 'Рука', ic: '✋', key: 'H' },
@@ -214,6 +215,29 @@ function renderToolOptions() {
     box.append(s('Стороны', { both: 'обе (вразбежку)', right: 'справа по ходу точек', left: 'слева по ходу точек' }, () => ui.objSides, v => ui.objSides = v));
     box.append(h('div', { class: 'btns' }, btn('Расставить вдоль дорог', placeAlongSelectedRoads, 'primary')));
     box.append(hint('Выделите дороги инструментом «Выбор» (Shift — несколько), затем нажмите кнопку. Точки на проезжей части других дорог и внутри зданий пропускаются.'));
+  } else if (t === 'fence') {
+    if (!ObjLib.loaded) { box.append(hint('Библиотека ассетов не загружена: ' + (ObjLib.error || '…'))); return; }
+    const ids = chainAssets();
+    if (!ids.length) { box.append(hint('В библиотеке нет ассетов-секций (поле chain в objects.json).')); return; }
+    if (!ids.includes(ui.fenceAsset)) ui.fenceAsset = ids[0];
+    const grid = h('div', { class: 'asset-grid' });
+    for (const id of ids) {
+      const a = ObjLib.get(id), b = h('button', { class: 'asset' + (ui.fenceAsset === id ? ' active' : ''), type: 'button', title: `${a.name} (${id})`,
+        onclick: () => { ui.fenceAsset = id; saveLocal(); renderToolOptions(); } });
+      b.innerHTML = assetIcon(id, 30);
+      b.append(h('span', {}, a.name));
+      grid.append(b);
+    }
+    box.append(grid);
+    box.append(s('Как ставить', { links: 'звено за звеном', path: 'по ломаной' }, () => ui.fenceMode, v => ui.fenceMode = v, { after: renderToolOptions }));
+    const c = h('input', { type: 'checkbox', checked: ui.fenceSnap });
+    c.addEventListener('change', () => { ui.fenceSnap = c.checked; saveLocal(); });
+    box.append(h('label', { class: 'row check' }, c, h('span', {}, 'Прилипать к дорогам')));
+    if (ui.fenceMode !== 'links') box.append(uiNum('От края тротуара, м', () => ui.fenceOff, v => ui.fenceOff = v, 0.1));
+    const fl = h('input', { type: 'checkbox', checked: ui.fenceFlip });
+    fl.addEventListener('change', () => { ui.fenceFlip = fl.checked; saveLocal(); });
+    box.append(h('label', { class: 'row check' }, fl, h('span', {}, 'Лицом наоборот')));
+    box.append(hint(ui.fenceMode === 'links' ? 'Первый клик — начало (у дороги — вдоль края тротуара; у конца стоящей секции — продолжить её). Каждый следующий клик — одно звено от конца предыдущего в сторону курсора; Shift — углы по 15°, Backspace — убрать звено, Enter / ПКМ / двойной клик — готово. Звенья можно вести куда угодно — по кругу, зигзагом. Alt — без привязки.' : 'Клик — точка забора, Enter / двойной клик / ПКМ — готово, клик по первой точке (от трёх) — замкнуть. Две точки у одной стороны одной дороги — забор идёт вдоль неё по изгибам. Alt — точка без привязки к дороге, Shift — углы по 15°, Backspace — убрать точку. Секции — обычные объекты: ломаются по отдельности; цепочка выделяется целиком кнопкой в панели секции.'));
   } else if (t === 'district') {
     box.append(row('Цвет', (() => { const c = h('input', { type: 'color', value: ui.districtColor }); c.addEventListener('input', () => { ui.districtColor = c.value; saveLocal(); }); return c; })()));
     box.append(hint('Обведите район. Районы — оверлей: не мешают выбирать объекты под ними, выбираются за границу или подпись.'));
@@ -293,6 +317,7 @@ function updateHint() {
     terrain: App.drawing ? 'Клик — точка · Enter — завершить · Backspace — убрать точку · Esc — отмена' : 'Клик — начать контур',
     district: App.drawing ? 'Клик — точка · клик по первой точке / Enter — замкнуть · Esc — отмена' : 'Клик — начать границу района',
     building: 'Клик — поставить здание · Q/E — поворот · Alt — без выравнивания по дороге',
+    fence: App.drawing ? 'Клик — точка · Enter / двойной клик / ПКМ — завершить · клик по первой точке — замкнуть · Alt — без привязки к дороге · Backspace — убрать точку · Esc — отмена' : 'Клик — начать забор (у дороги прилипает к краю тротуара)',
     object: 'Клик — поставить объект · Q/E — поворот · Alt — без выравнивания по дороге',
     pan: 'Тяните карту · колесо — масштаб',
   };
@@ -339,7 +364,7 @@ function mapPanel(P) {
     h('div', { class: 'btns' }, btn('Загрузить файл библиотеки…', () => $('#libInput').click())),
     sub('Горячие клавиши'),
     h('div', { class: 'keys' },
-      ...[['V L R T B O D M H', 'инструменты (L — лассо, M — линейка)'], ['Колесо / ПКМ / пробел', 'масштаб и сдвиг'], ['F', 'вписать карту'], ['G', 'привязка к сетке'],
+      ...[['V L R T B O W D M H', 'инструменты (L — лассо, W — забор, M — линейка)'], ['Колесо / ПКМ / пробел', 'масштаб и сдвиг'], ['F', 'вписать карту'], ['G', 'привязка к сетке'],
         ['Ctrl+Z / Ctrl+Shift+Z', 'отмена / повтор'], ['Ctrl+D', 'дублировать'], ['Ctrl+C / X / V', 'копировать / вырезать / вставить к курсору'], ['Ctrl+A / Ctrl+I', 'выделить всё / инвертировать'], ['Shift+A', 'выделить такие же'], ['I', 'выделить всё внутри выбранного контура'], ['Z', 'приблизить к выделению'], ['Ctrl+перетаскивание', 'лассо из «Выбора»'], ['1–7', 'слои: рельеф, дороги, здания, объекты, районы, подписи, сетка'], ['Del', 'удалить объект / узел'],
         ['Q / E (+Shift)', 'поворот на 15° (1°)'], ['Стрелки (+Shift)', 'сдвиг на шаг сетки'], ['Ctrl+S', 'сохранить JSON']]
         .map(([k, v]) => h('div', {}, h('kbd', {}, k), ' ', v))),
@@ -541,6 +566,8 @@ function objectPanel(P, o, title) {
       info('Свет', L ? `${L.radius_m} м, ` + (L.on_from != null ? `с ${L.on_from} до ${L.on_to} ч` : 'когда темно') + (L.flicker ? `, мигает ${Math.round(L.flicker * 100)}%` : '') : 'нет'));
   }
   P.append(h('p', { class: 'hint' }, 'Переопределить поле ассета у этого объекта — ✎ у серой строки (или ключ вида light.color, breakable.hp, colors.pole). Значение false у раздела убирает его: light = false — фонарь без света, breakable = false — неразрушаемый.'));
+  const chain = o.props && o.props.chain ? App.doc.objects.filter(q => q.props && q.props.chain === o.props.chain) : [];
+  if (chain.length > 1) P.append(h('div', { class: 'btns' }, btn(`Выделить всю цепочку (${chain.length})`, () => { App.sel = chain.map(q => q.id); selectionChanged(); })));
   P.append(propsEditor(o, 'Переопределения и свойства', a ? assetScalars(a) : null));
   P.append(h('div', { class: 'btns' }, btn('Дублировать', duplicateSelection), btn('Удалить', deleteSelection, 'danger')));
 }

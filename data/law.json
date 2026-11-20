@@ -34,7 +34,7 @@
   },
   "military_base": {
     "soldiers": 9, "group_size": [2, 4], "alert_radius": 380, "leash": 900,
-    "jeep": "jeep", "jeep_chance": 0.035, "jeep_max": 2, "jeep_near": 1500
+    "jeep": "jeep_army", "jeep_chance": 0.035, "jeep_max": 2, "jeep_near": 1500
   },
   "parked_at_station": ["police", "swat"],
   "units": {
@@ -43,7 +43,7 @@
     "swat": { "health": 110, "crew": 4, "weapon": "rifle", "shirt": "#23272e", "on_board": { "armor": 100 } },
     "fbi": { "health": 80, "crew": 3, "weapon": "rifle", "shirt": "#17191e" },
     "army": { "health": 100, "crew": 6, "cab": 2, "weapon": "rifle", "shirt": "#4b5a2e" },
-    "jeep": { "health": 100, "crew": 2, "weapon": "rifle", "shirt": "#4b5a2e", "look": "army",
+    "jeep_army": { "health": 100, "crew": 2, "weapon": "rifle", "shirt": "#4b5a2e", "look": "army",
       "on_board": { "weapon": "rifle", "ammo": 60 } },
     "tank": { "health": 100, "crew": 0, "shirt": "#4b5a2e" }
   }

@@ -94,6 +94,7 @@ function update(){
   if(state==='play'){updTaxi();updVig();updPara();updFF();updBurg();}
   updGangCars();
   updShop();                                        // автомастерская: перекраска, ремонт, прозрачная крыша (repaint.js)
+  updStores();                                      // магазины с интерьером: крыша тает, двери раздвигаются (stores.js)
   // доставка угнанной машины
   if(state==='play'&&player.car&&!player.car.dead){
     const c=player.car,sp=Math.hypot(c.vx,c.vy);
