@@ -47,7 +47,7 @@ if(CM){
     const a=(cb.rot||0)*PI/180,ca=Math.cos(a),sa=Math.sin(a),base=o.color||tv.color||'#cbbba3',j=(srnd()-.5)*.16;
     const b={cx:cb.x*PXM,cy:cb.y*PXM,a,hw:w/2,hh:d/2,c:base,side:shade(base,-.5+j),roof:shade(base,-.12+j),edge:shade(base,-.3+j),
       hgt:clamp(.3+fl*.11,.4,2.4),ac:srnd(),rad:Math.hypot(w,d)/2};
-    {const pr=cb.props||{};if(pr.addr_housenumber)b.num=String(pr.addr_housenumber);if(pr.addr_street&&b.num)b.addr=pr.addr_street+', '+b.num;if(pr.service)b.service=pr.service;if(pr.service==='store'&&pr.store_door_x!=null)b.sdoor=[pr.store_door_x*PXM,pr.store_door_y*PXM];   // магазин с интерьером (stores.js)if(pr.shop||pr.osm_building==='supermarket')b.store=pr.shop||pr.osm_building;if(pr.osm_building)b.kind=pr.osm_building;
+    {const pr=cb.props||{};if(pr.addr_housenumber)b.num=String(pr.addr_housenumber);if(pr.addr_street&&b.num)b.addr=pr.addr_street+', '+b.num;if(pr.service)b.service=pr.service;if(pr.service==='store'&&pr.store_door_x!=null)b.sdoor=[pr.store_door_x*PXM,pr.store_door_y*PXM];if(pr.shop||pr.osm_building==='supermarket')b.store=pr.shop||pr.osm_building;if(pr.osm_building)b.kind=pr.osm_building;   // sdoor — дверь магазина с интерьером (stores.js)
       if(pr.osm_building==='hospital'||pr.amenity==='hospital'||pr.healthcare==='hospital')b.hosp=pr.name||'';}   // больница (их может быть несколько — state.js › HOSPITALS)
     // footprint — настоящий контур (Г, П, дуга) в долях ширины/глубины; без него прямоугольник
     const fp=cb.footprint&&cb.footprint.length>=3?cb.footprint.map(q=>[q.x*2,q.y*2]):[[-1,-1],[1,-1],[1,1],[-1,1]];
