@@ -4,4 +4,5 @@
   <locale id="ru" file="ru.xml"/>
   <locale id="en" file="en.xml"/>
   <locale id="kk" file="kk.xml"/>
+  <locale id="ka" file="ka.xml"/>
 </locales>
