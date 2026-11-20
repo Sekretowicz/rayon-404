@@ -28,10 +28,9 @@ function edgeVoice(){engBus();const out=AC.createGain(),ws=AC.createWaveShaper()
   const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),ng=AC.createGain();s.buffer=NOISE;s.loop=true;
   bp.type='bandpass';bp.frequency.value=900;bp.Q.value=.7;ng.gain.value=.5;s.connect(bp);bp.connect(ng);ng.connect(ws);s.start();
   return{out,osc,bp};}
-// каждый кадр из main.js (on — игра не на паузе): сила, медленный урон (как сила × damage_hp_s, мимо бронежилета), звук
+// каждый кадр из main.js (on — игра не на паузе): сила, звук
 function updEdge(on){
   const tg=on?edgeTarget():0;EDGE_S.k+=(tg-EDGE_S.k)*Math.min(1,dt/EDGE.ease);if(EDGE_S.k<1e-3&&!tg)EDGE_S.k=0;
-  if(tg>0&&EDGE_S.k>0&&!cyber&&!cyberDone)hurtPlayer(EDGE.dps*EDGE_S.k*dt,null,true);
   if(!AC)return;const k=edgeShown(),now=AC.currentTime;
   if(!EDGE_S.snd){if(!k)return;EDGE_S.snd=edgeVoice();}
   const S=EDGE_S.snd,live=!document.hidden;

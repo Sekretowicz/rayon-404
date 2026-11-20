@@ -3,6 +3,7 @@
     python tools/stores.py scan butovo                       # отдельные магазины и пристройки-«крылья» жилых домов с габаритами
     python tools/stores.py carve butovo <дом> <N>            # отделить N-е крыло дома (номер — из scan) в отдельный магазин
     python tools/stores.py split butovo <дом> <прямоугольник>   # в OSM магазин — отдельный прямоугольник, лежащий внутри контура дома: вырезать его из дома и сделать магазином
+    python tools/stores.py annex butovo <дом> [--len 46] [--depth 16] [--at center|start|end] [--shop <магазин>]   # типовая пристройка: дом → прямоугольник, магазин-прямоугольник вплотную к длинной стене, вход к дороге (--shop: магазин уже есть, только выпрямить дом)
     python tools/stores.py mark butovo <здание…>             # здание карты — магазин с интерьером (props.service=store, дверь к дороге)
     python tools/stores.py unmark butovo <магазин…>          # снять признак магазина и убрать интерьер
     python tools/stores.py fill butovo <магазин…|all> [--class small|medium|large]   # расставить стеллажи, кассы, холодильники
@@ -81,11 +82,11 @@ def from_frame(P, ang):
     return [rot_pt(x, y, ang) for x, y in P]
 
 
-def wings(P, step=1.0):
-    """Раскладка контура на крупнейшие прямоугольники (в осях минимального прямоугольника).
+def wings(P, step=1.0, ang=None):
+    """Раскладка контура на крупнейшие прямоугольники (в осях минимального прямоугольника или заданного угла ang).
     Возвращает (ang, [(u0, v0, u1, v1), …]) — первый — тело дома, остальные — «крылья»."""
-    r = mrect(P)
-    ang = r[3]
+    if ang is None:
+        ang = mrect(P)[3]
     Q = to_frame(P, ang)
     x0, y0 = min(p[0] for p in Q), min(p[1] for p in Q)
     nx, ny = int((max(p[0] for p in Q) - x0) / step) + 1, int((max(p[1] for p in Q) - y0) / step) + 1
@@ -294,6 +295,156 @@ def split(M, apt_id, shop_id, flags):
     sb.setdefault("overrides", {})["floors"] = 1
     print(f"вырезано {A0 - A1:.0f} м² из дома {apt_id}; магазин {shop_id}: {max(w, d):.0f}")
     return shop_id
+
+
+# ---------- типовая пристройка: прямоугольный дом + магазин-прямоугольник вдоль его длинной стены ----------
+def best_rect(P):
+    """Крупнейший прямоугольник внутри контура; оси — вдоль одной из его сторон. (ang, u0, v0, u1, v1)."""
+    angs = []
+    for i in range(len(P)):
+        a = math.atan2(P[(i + 1) % len(P)][1] - P[i][1], P[(i + 1) % len(P)][0] - P[i][0])
+        if math.hypot(P[(i + 1) % len(P)][0] - P[i][0], P[(i + 1) % len(P)][1] - P[i][1]) >= 8 and all(abs(math.remainder(a - q, math.pi / 2)) > .02 for q in angs):
+            angs.append(a)
+    best = None
+    for a in angs or [mrect(P)[3]]:
+        _, rs = wings(P, 1.0, a)
+        if rs:
+            r = rs[0]
+            ar = (r[2] - r[0]) * (r[3] - r[1])
+            if best is None or ar > best[0]:
+                best = (ar, a, r)
+    return (best[1],) + tuple(best[2])
+
+
+def rect_poly(ang, u0, v0, u1, v1):
+    return from_frame([(u0, v0), (u1, v0), (u1, v1), (u0, v1)], ang)
+
+
+def poly_clash(Q, others, roads, clear):
+    """Пересекает ли контур Q другие здания или подходит ли к осям дорог ближе clear (м)."""
+    xs, ys = [p[0] for p in Q], [p[1] for p in Q]
+    n = len(Q)
+    cen = (sum(xs) / n, sum(ys) / n)
+    pts = []
+    for i in range(n):
+        a, b = Q[i], Q[(i + 1) % n]
+        k = max(1, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5))
+        pts += [(a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k) for j in range(k)]
+    for O_ in others:
+        if max(p[0] for p in O_) < min(xs) or min(p[0] for p in O_) > max(xs) or max(p[1] for p in O_) < min(ys) or min(p[1] for p in O_) > max(ys):
+            continue
+        if any(in_poly(O_, *p) for p in pts + [cen]) or any(in_poly(Q, *p) for p in O_):
+            return "здание"
+    for path, w in roads:
+        for p in pts + [cen]:
+            if any(seg_d(p[0], p[1], path[i], path[i + 1]) < w / 2 + clear for i in range(len(path) - 1)):
+                return "дорога"
+    return None
+
+
+def car_roads(doc):
+    out = []
+    for r in doc["roads"]:
+        if r.get("preset") in O.CAR_PRESETS:
+            out.append(([(p["x"], p["y"]) for p in r["points"]], r.get("width") or 6))
+    return out
+
+
+def annex(M, house_id, opts, flags):
+    """Дом — прямоугольник (крупнейший вписанный в контур), магазин — прямоугольник вплотную к его длинной стене,
+    вход в магазин с дальней от дома длинной стороны, к дороге (как на Лазарева, 62)."""
+    b = M.by[house_id]
+    P = M.poly(b)
+    ang, u0, v0, u1, v1 = best_rect(P)
+    hw, hd = u1 - u0, v1 - v0
+    pr = dict(b.get("props", {}))
+    if "footprint_fill" in pr:
+        pr["footprint_fill"] = 1.0
+    floors = (b.get("overrides") or {}).get("floors")
+    shop_id = opts.get("shop")
+    sid = shop_id or "b_store_" + house_id.replace("b_", "")
+    roads_all = car_roads(M.doc)
+    roads = road_pts(M.doc)
+    rec, w, d = make_record(b, house_id, b["typeId"], rect_poly(ang, u0, v0, u1, v1), math.degrees(ang) % 360, floors, pr)
+    rec.pop("footprint", None)
+    rec["overrides"] = {**(b.get("overrides") or {}), **{k: v for k, v in rec["overrides"].items() if k != "floors"}}
+    others = [M.poly(o) for o in M.doc["buildings"] if o["id"] not in (house_id, sid) and abs(o["x"] - b["x"]) < 250 and abs(o["y"] - b["y"]) < 250]
+    # остальные крупные части контура (ступени дома) — отдельными прямоугольными секциями, чтобы дом не «усох»
+    secs = []
+    _, rs = wings(P, 1.0, ang)
+    for k, r in enumerate(rs[1:], 2):
+        sw_, sd_ = r[2] - r[0], r[3] - r[1]
+        mr = rs[0]
+        touch = max(r[0] - mr[2], mr[0] - r[2]) <= 1.5 and max(r[1] - mr[3], mr[1] - r[3]) <= 1.5      # секция примыкает к телу дома
+        if sw_ * sd_ >= 400 and min(sw_, sd_) >= 12 and touch:
+            sr, _, _ = make_record(b, f"{house_id}_s{k}", b["typeId"], rect_poly(ang, *r), math.degrees(ang) % 360, floors, {k_: v_ for k_, v_ in pr.items() if k_ not in ("addr_street", "addr_housenumber")})
+            sr.pop("footprint", None)
+            sr["overrides"] = {**(b.get("overrides") or {}), **{k_: v_ for k_, v_ in sr["overrides"].items() if k_ != "floors"}}
+            secs.append(sr)
+    if shop_id:                                      # магазин уже есть — только выпрямляем дом
+        b.clear()
+        b.update(rec)
+        for sr in secs:
+            M.doc["buildings"].append(sr)
+            M.by[sr["id"]] = sr
+        print(f"дом {house_id}: прямоугольник {max(w, d):.1f}×{min(w, d):.1f} м (+{len(secs)} секц.; контур был {area(P):.0f} м², стал {w * d:.0f})")
+        return None
+    others += [M.poly(sr) for sr in secs]
+    long_u = hw >= hd                                # длинная сторона дома вдоль u
+    Lh = hw if long_u else hd
+    dss = [opts["depth"]] if opts.get("depth") else [16.0, 14.0, 12.0, 10.0]
+    ls0 = opts.get("len") or max(24.0, min(50.0, round(Lh * .65)))
+    best = None
+    for ls in sorted({ls0, ls0 * .8, ls0 * .65, ls0 * .5}, reverse=True):
+        if ls < 20:
+            continue
+        for ds in dss:
+            for side in (-1, 1):                     # с какой длинной стороны дома
+                for at in ("center", "start", "end"):
+                    if opts.get("at") and at != opts["at"]:
+                        continue
+                    if long_u:
+                        lo, hi = u0 + 3, u1 - 3 - ls
+                        a0 = {"center": (u0 + u1) / 2 - ls / 2, "start": lo, "end": hi}[at]
+                        vin, vout = (v0, v0 - ds) if side < 0 else (v1, v1 + ds)
+                        R = (a0, min(vin, vout), a0 + ls, max(vin, vout))
+                        door = (a0 + ls / 2, vout)
+                    else:
+                        lo, hi = v0 + 3, v1 - 3 - ls
+                        a0 = {"center": (v0 + v1) / 2 - ls / 2, "start": lo, "end": hi}[at]
+                        uin, uout = (u0, u0 - ds) if side < 0 else (u1, u1 + ds)
+                        R = (min(uin, uout), a0, max(uin, uout), a0 + ls)
+                        door = (uout, a0 + ls / 2)
+                    Q = rect_poly(ang, *R)
+                    if poly_clash(Q, others, roads_all, 0.0):
+                        continue
+                    dw = rot_pt(*door, ang)
+                    score = near_road(roads, dw[0], dw[1]) + (0 if at == "center" else 4) + (ls0 - ls) * .5 + (dss[0] - ds) * 1.5
+                    if best is None or score < best[0]:
+                        best = (score, Q, dw, ls)
+        if best:
+            break
+    if not best:
+        sys.exit(f"{house_id}: рядом с домом {max(w, d):.0f}×{min(w, d):.0f} нет места под магазин — задайте --len/--depth/--at или двигайте вручную")
+    _, Q, dw, ls = best
+    sprops = {"osm_building": "retail", "service": "store"}
+    for key in ("addr_street", "addr_housenumber"):
+        if pr.get(key):
+            sprops[key] = pr[key]
+    srec, sw, sd = make_record(b, sid, "bt_shop", Q, math.degrees(ang) % 360, 1, sprops)
+    srec.pop("footprint", None)
+    b.clear()
+    b.update(rec)
+    for sr in secs:
+        M.doc["buildings"].append(sr)
+        M.by[sr["id"]] = sr
+    M.doc["buildings"].append(srec)
+    M.by[sid] = srec
+    print(f"дом {house_id}: прямоугольник {max(w, d):.1f}×{min(w, d):.1f} м; магазин {sid}: {max(sw, sd):.1f}×{min(sw, sd):.1f} м, дверь ({dw[0]:.1f}, {dw[1]:.1f})")
+    srec["props"].update({"store_door_x": round(dw[0], 2), "store_door_y": round(dw[1], 2)})
+    cfg = json.loads((DATA / "objects.json").read_text(encoding="utf-8"))["stores"]
+    srec["props"]["store_class"] = pick_class(cfg, area(Q))
+    return sid
 
 
 def unmark(M, ids):
@@ -662,6 +813,12 @@ def main(argv):
     elif cmd == "split":
         sid = split(M, ids[0], ids[1], flags)
         mark(M, [sid], flags)
+    elif cmd == "annex":
+        opts = {"len": O.opt(argv, "--len", 1, None, float), "depth": O.opt(argv, "--depth", 1, None, float), "at": O.opt(argv, "--at", 1, None), "shop": O.opt(argv, "--shop", 1, None)}
+        ids = argv[2:]
+        sid = annex(M, ids[0], opts, flags)
+        if sid:
+            fill(M, [sid], cls, flags)
     elif cmd == "unmark":
         unmark(M, ids)
     elif cmd == "mark":

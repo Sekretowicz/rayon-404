@@ -257,7 +257,8 @@ function draw(){
   drawTracers(false);                               // трассеры выстрелов с земли — под эстакадой и домами
   drawMetro(L,Rr,Tp,B);                             // эстакада метро с поездами (metro.js) — над людьми и деревьями
   drawLevelPeds(0,1e9);                             // люди на высоте, которых ещё не нарисовал хозяин их настила (world/levels.js)
-  for(const b of buildings)if(!b.underMetro&&!b.gone)drawBld(b);   // gone — убранные постройки (навес перед входом в метро)
+  for(const b of buildings)if(b.sint&&!b.underMetro&&!b.gone)drawBld(b);   // магазины с интерьером — низкие, раньше домов: стена соседнего высокого дома ложится поверх их крыши
+  for(const b of buildings)if(!b.sint&&!b.underMetro&&!b.gone)drawBld(b);   // gone — убранные постройки (навес перед входом в метро)
   if(taxi&&taxi.stage==='ride'&&taxi.bld){const b=taxi.bld,kk=.075*b.hgt,ox=(b.cx-cam.x)*kk,oy=(b.cy-cam.y)*kk;   // дом назначения — жёлтый контур крыши
     ctx.strokeStyle=`rgba(255,210,58,${.6+Math.sin(time*5)*.3})`;ctx.lineWidth=5;ctx.lineJoin='round';ctx.beginPath();
     b.pts.forEach((q,i)=>i?ctx.lineTo(q[0]+ox,q[1]+oy):ctx.moveTo(q[0]+ox,q[1]+oy));ctx.closePath();ctx.stroke();}

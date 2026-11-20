@@ -232036,11 +232036,7 @@
     "osm": "way/62281000",
     "addr_street": "бульвар Адмирала Ушакова",
     "addr_housenumber": "18А",
-    "footprint_fill": 1.0,
-    "service": "store",
-    "store_door_x": 4908.11,
-    "store_door_y": 1394.47,
-    "store_class": "small"
+    "footprint_fill": 1.0
    }
   },
   {
@@ -233625,12 +233621,12 @@
   {
    "id": "b_62798599",
    "typeId": "bt_apartments",
-   "x": 4223.16,
-   "y": 2432.22,
-   "rot": 98.52,
+   "x": 4221.78,
+   "y": 2439.55,
+   "rot": 164.66,
    "overrides": {
-    "width": 95.13,
-    "depth": 53.18,
+    "width": 32.0,
+    "depth": 60.0,
     "floors": 10
    },
    "props": {
@@ -233638,42 +233634,8 @@
     "addr_street": "Южнобутовская улица",
     "addr_housenumber": "29",
     "osm_building": "apartments",
-    "footprint_fill": 0.449
-   },
-   "footprint": [
-    {
-     "x": -0.4535,
-     "y": 0.318
-    },
-    {
-     "x": -0.2308,
-     "y": 0.1413
-    },
-    {
-     "x": -0.1421,
-     "y": 0.5
-    },
-    {
-     "x": 0.5,
-     "y": -0.0093
-    },
-    {
-     "x": 0.4268,
-     "y": -0.3057
-    },
-    {
-     "x": 0.3561,
-     "y": -0.2496
-    },
-    {
-     "x": 0.2942,
-     "y": -0.5
-    },
-    {
-     "x": -0.5,
-     "y": 0.13
-    }
-   ]
+    "footprint_fill": 1.0
+   }
   },
   {
    "id": "b_62798602",
@@ -295426,12 +295388,12 @@
   {
    "id": "b_1134315055",
    "typeId": "bt_apartments",
-   "x": 4957.33,
-   "y": 1434.31,
-   "rot": 140.57,
+   "x": 4937.42,
+   "y": 1452.7,
+   "rot": 246.12,
    "overrides": {
-    "width": 147.82,
-    "depth": 53.03,
+    "width": 30.0,
+    "depth": 79.0,
     "floors": 17
    },
    "props": {
@@ -295439,84 +295401,18 @@
     "addr_street": "бульвар Адмирала Ушакова",
     "addr_housenumber": "18",
     "osm_building": "apartments",
-    "footprint_fill": 0.47
-   },
-   "footprint": [
-    {
-     "x": 0.5,
-     "y": -0.0739
-    },
-    {
-     "x": 0.4544,
-     "y": 0.3828
-    },
-    {
-     "x": 0.4242,
-     "y": 0.3593
-    },
-    {
-     "x": 0.4102,
-     "y": 0.5
-    },
-    {
-     "x": 0.1966,
-     "y": 0.3331
-    },
-    {
-     "x": 0.1997,
-     "y": 0.2801
-    },
-    {
-     "x": -0.3528,
-     "y": -0.1617
-    },
-    {
-     "x": -0.4205,
-     "y": 0.5
-    },
-    {
-     "x": -0.5,
-     "y": 0.4365
-    },
-    {
-     "x": -0.4281,
-     "y": -0.2668
-    },
-    {
-     "x": -0.3923,
-     "y": -0.2381
-    },
-    {
-     "x": -0.3774,
-     "y": -0.3839
-    },
-    {
-     "x": -0.3259,
-     "y": -0.3427
-    },
-    {
-     "x": -0.3172,
-     "y": -0.4277
-    },
-    {
-     "x": -0.0719,
-     "y": -0.2317
-    },
-    {
-     "x": -0.0451,
-     "y": -0.5
-    }
-   ]
+    "footprint_fill": 1.0
+   }
   },
   {
    "id": "b_1134315056",
    "typeId": "bt_apartments",
-   "x": 5245.2,
-   "y": 1308.34,
-   "rot": 149.28,
+   "x": 5245.13,
+   "y": 1308.6,
+   "rot": 336.47,
    "overrides": {
-    "width": 110.33,
-    "depth": 23.65,
+    "width": 81.0,
+    "depth": 13.0,
     "floors": 17
    },
    "props": {
@@ -295524,62 +295420,8 @@
     "addr_street": "бульвар Адмирала Ушакова",
     "addr_housenumber": "2",
     "osm_building": "apartments",
-    "footprint_fill": 0.514
-   },
-   "footprint": [
-    {
-     "x": 0.5,
-     "y": -0.0206
-    },
-    {
-     "x": 0.5,
-     "y": -0.0209
-    },
-    {
-     "x": -0.0976,
-     "y": -0.3726
-    },
-    {
-     "x": -0.3535,
-     "y": -0.5
-    },
-    {
-     "x": -0.3605,
-     "y": -0.2233
-    },
-    {
-     "x": -0.4393,
-     "y": -0.268
-    },
-    {
-     "x": -0.4454,
-     "y": -0.0308
-    },
-    {
-     "x": -0.4872,
-     "y": -0.0542
-    },
-    {
-     "x": -0.5,
-     "y": 0.4426
-    },
-    {
-     "x": -0.3985,
-     "y": 0.5
-    },
-    {
-     "x": -0.3876,
-     "y": 0.0751
-    },
-    {
-     "x": 0.3615,
-     "y": 0.5
-    },
-    {
-     "x": 0.3765,
-     "y": -0.0861
-    }
-   ]
+    "footprint_fill": 1.0
+   }
   },
   {
    "id": "b_1162778852",
@@ -305460,12 +305302,12 @@
   {
    "id": "b_store_62798599",
    "typeId": "bt_shop",
-   "x": 4240.49,
-   "y": 2371.68,
+   "x": 4242.03,
+   "y": 2433.99,
    "rot": 164.66,
    "overrides": {
-    "width": 34.0,
-    "depth": 15.0,
+    "width": 10.0,
+    "depth": 39.0,
     "floors": 1
    },
    "props": {
@@ -305473,28 +305315,48 @@
     "service": "store",
     "addr_street": "Южнобутовская улица",
     "addr_housenumber": "29",
-    "store_door_x": 4238.53,
-    "store_door_y": 2364.54,
-    "store_class": "medium"
+    "store_door_x": 4246.85,
+    "store_door_y": 2432.67,
+    "store_class": "small"
+   }
+  },
+  {
+   "id": "b_1134315055_s2",
+   "typeId": "bt_apartments",
+   "x": 4986.96,
+   "y": 1422.57,
+   "rot": 246.12,
+   "overrides": {
+    "width": 15.0,
+    "depth": 36.0,
+    "floors": 17
    },
-   "footprint": [
-    {
-     "x": -0.5,
-     "y": -0.5
-    },
-    {
-     "x": 0.5,
-     "y": -0.5
-    },
-    {
-     "x": 0.5,
-     "y": 0.5
-    },
-    {
-     "x": -0.5,
-     "y": 0.5
-    }
-   ]
+   "props": {
+    "osm": "way/1134315055",
+    "osm_building": "apartments",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_store_1134315055",
+   "typeId": "bt_shop",
+   "x": 4945.92,
+   "y": 1471.9,
+   "rot": 246.12,
+   "overrides": {
+    "width": 12.0,
+    "depth": 50.0,
+    "floors": 1
+   },
+   "props": {
+    "osm_building": "retail",
+    "service": "store",
+    "addr_street": "бульвар Адмирала Ушакова",
+    "addr_housenumber": "18",
+    "store_door_x": 4948.35,
+    "store_door_y": 1477.39,
+    "store_class": "medium"
+   }
   }
  ],
  "districts": [
@@ -425888,286 +425750,6 @@
    }
   },
   {
-   "id": "o_store_1703",
-   "asset": "store_door_mat",
-   "x": 4907.6,
-   "y": 1393.22,
-   "rot": 337.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
-   "id": "o_store_1704",
-   "asset": "store_security_gate",
-   "x": 4907.18,
-   "y": 1392.2,
-   "rot": 337.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
-   "id": "o_store_1705",
-   "asset": "store_cart_corral",
-   "x": 4901.2,
-   "y": 1395.04,
-   "rot": 337.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
-   "id": "o_store_1706",
-   "asset": "store_cart_corral",
-   "x": 4902.03,
-   "y": 1394.7,
-   "rot": 337.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
-   "id": "o_store_1707",
-   "asset": "store_basket_stack",
-   "x": 4909.13,
-   "y": 1392.86,
-   "rot": 337.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
-   "id": "o_store_1708",
-   "asset": "store_basket_stack",
-   "x": 4909.63,
-   "y": 1392.66,
-   "rot": 337.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
-   "id": "o_store_1709",
-   "asset": "store_basket_stack",
-   "x": 4910.14,
-   "y": 1392.45,
-   "rot": 337.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
-   "id": "o_store_1710",
-   "asset": "store_wet_sign",
-   "x": 4906.19,
-   "y": 1392.18,
-   "rot": 337.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
-   "id": "o_store_1711",
-   "asset": "store_chiller",
-   "x": 4907.04,
-   "y": 1377.29,
-   "rot": 157.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
-   "id": "o_store_1712",
-   "asset": "store_wall_shelf",
-   "x": 4904.89,
-   "y": 1377.96,
-   "rot": 157.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
-   "id": "o_store_1713",
-   "asset": "store_chiller",
-   "x": 4899.64,
-   "y": 1380.33,
-   "rot": 157.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
-   "id": "o_store_1714",
-   "asset": "store_chiller",
-   "x": 4897.33,
-   "y": 1381.28,
-   "rot": 157.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
-   "id": "o_store_1715",
-   "asset": "store_produce_stand",
-   "x": 4911.62,
-   "y": 1386.59,
-   "rot": 247.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
-   "id": "o_store_1716",
-   "asset": "store_bakery_rack",
-   "x": 4911.13,
-   "y": 1384.74,
-   "rot": 247.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
-   "id": "o_store_1717",
-   "asset": "store_wall_shelf",
-   "x": 4910.53,
-   "y": 1383.15,
-   "rot": 247.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
-   "id": "o_store_1718",
-   "asset": "store_chiller",
-   "x": 4909.49,
-   "y": 1381.15,
-   "rot": 247.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
-   "id": "o_store_1719",
-   "asset": "store_produce_stand",
-   "x": 4908.47,
-   "y": 1378.92,
-   "rot": 247.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
-   "id": "o_store_1720",
-   "asset": "store_chiller",
-   "x": 4899.58,
-   "y": 1391.49,
-   "rot": 67.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
-   "id": "o_store_1721",
-   "asset": "store_wall_shelf",
-   "x": 4898.54,
-   "y": 1389.48,
-   "rot": 67.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
-   "id": "o_store_1722",
-   "asset": "store_wall_shelf",
-   "x": 4897.78,
-   "y": 1387.63,
-   "rot": 67.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
-   "id": "o_store_1723",
-   "asset": "store_chiller",
-   "x": 4897.11,
-   "y": 1385.48,
-   "rot": 67.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
-   "id": "o_store_1724",
-   "asset": "store_wall_shelf",
-   "x": 4896.07,
-   "y": 1383.47,
-   "rot": 67.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
-   "id": "o_store_1725",
-   "asset": "store_gondola",
-   "x": 4902.34,
-   "y": 1389.38,
-   "rot": 337.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
-   "id": "o_store_1726",
-   "asset": "store_gondola",
-   "x": 4901.35,
-   "y": 1386.98,
-   "rot": 337.7,
-   "props": {
-    "store_of": "b_62281000",
-    "colors.p1": "#3b82c4",
-    "colors.p2": "#5aa9e6",
-    "colors.p3": "#2f6db3",
-    "colors.p4": "#9fd3ea",
-    "colors.p5": "#f4f4f0"
-   }
-  },
-  {
-   "id": "o_store_1727",
-   "asset": "store_gondola",
-   "x": 4900.36,
-   "y": 1384.57,
-   "rot": 337.7,
-   "props": {
-    "store_of": "b_62281000",
-    "colors.p1": "#e8b923",
-    "colors.p2": "#c98a5a",
-    "colors.p3": "#f2d98a",
-    "colors.p4": "#d9534f",
-    "colors.p5": "#8a5a33"
-   }
-  },
-  {
-   "id": "o_store_1728",
-   "asset": "store_promo_stack",
-   "x": 4910.29,
-   "y": 1387.68,
-   "rot": 337.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
-   "id": "o_store_1729",
-   "asset": "store_beverage_stack",
-   "x": 4908.88,
-   "y": 1388.48,
-   "rot": 337.7,
-   "props": {
-    "store_of": "b_62281000"
-   }
-  },
-  {
    "id": "o_store_1730",
    "asset": "store_door_mat",
    "x": 5319.21,
@@ -437278,491 +436860,6 @@
    }
   },
   {
-   "id": "o_store_2700",
-   "asset": "store_door_mat",
-   "x": 4238.8,
-   "y": 2365.51,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2701",
-   "asset": "store_security_gate",
-   "x": 4239.09,
-   "y": 2366.57,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2702",
-   "asset": "store_cart_corral",
-   "x": 4254.33,
-   "y": 2362.03,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2703",
-   "asset": "store_cart_corral",
-   "x": 4253.46,
-   "y": 2362.26,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2704",
-   "asset": "store_basket_stack",
-   "x": 4237.23,
-   "y": 2365.68,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2705",
-   "asset": "store_basket_stack",
-   "x": 4236.7,
-   "y": 2365.82,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2706",
-   "asset": "store_basket_stack",
-   "x": 4236.17,
-   "y": 2365.97,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2707",
-   "asset": "store_wet_sign",
-   "x": 4240.06,
-   "y": 2366.72,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2708",
-   "asset": "store_partition",
-   "x": 4226.33,
-   "y": 2379.61,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2709",
-   "asset": "store_partition",
-   "x": 4227.78,
-   "y": 2379.21,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2710",
-   "asset": "store_partition",
-   "x": 4229.23,
-   "y": 2378.81,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2711",
-   "asset": "store_partition",
-   "x": 4230.27,
-   "y": 2379.41,
-   "rot": 74.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2712",
-   "asset": "store_pallet",
-   "x": 4227.11,
-   "y": 2381.88,
-   "rot": 344.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2713",
-   "asset": "store_pallet",
-   "x": 4228.66,
-   "y": 2381.46,
-   "rot": 344.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2714",
-   "asset": "store_pallet",
-   "x": 4226.85,
-   "y": 2380.92,
-   "rot": 344.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2715",
-   "asset": "store_chiller",
-   "x": 4232.34,
-   "y": 2380.71,
-   "rot": 344.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2716",
-   "asset": "store_wall_shelf",
-   "x": 4234.56,
-   "y": 2380.31,
-   "rot": 344.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2717",
-   "asset": "store_chiller",
-   "x": 4236.68,
-   "y": 2379.52,
-   "rot": 344.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2718",
-   "asset": "store_chiller",
-   "x": 4239.09,
-   "y": 2378.86,
-   "rot": 344.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2719",
-   "asset": "store_wall_shelf",
-   "x": 4244.69,
-   "y": 2377.53,
-   "rot": 344.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2720",
-   "asset": "store_chiller",
-   "x": 4246.8,
-   "y": 2376.74,
-   "rot": 344.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2721",
-   "asset": "store_wall_shelf",
-   "x": 4249.03,
-   "y": 2376.34,
-   "rot": 344.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2722",
-   "asset": "store_chiller",
-   "x": 4251.14,
-   "y": 2375.55,
-   "rot": 344.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2723",
-   "asset": "store_chiller",
-   "x": 4253.55,
-   "y": 2374.89,
-   "rot": 344.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2724",
-   "asset": "store_wall_shelf",
-   "x": 4255.78,
-   "y": 2374.49,
-   "rot": 344.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2725",
-   "asset": "store_produce_stand",
-   "x": 4224.63,
-   "y": 2374.16,
-   "rot": 74.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2726",
-   "asset": "store_produce_stand",
-   "x": 4225.27,
-   "y": 2376.48,
-   "rot": 74.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2727",
-   "asset": "store_bakery_rack",
-   "x": 4225.53,
-   "y": 2378.38,
-   "rot": 74.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2728",
-   "asset": "store_chiller",
-   "x": 4255.51,
-   "y": 2365.75,
-   "rot": 254.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2729",
-   "asset": "store_wall_shelf",
-   "x": 4256.29,
-   "y": 2367.86,
-   "rot": 254.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2730",
-   "asset": "store_wall_shelf",
-   "x": 4256.82,
-   "y": 2369.79,
-   "rot": 254.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2731",
-   "asset": "store_chiller",
-   "x": 4257.22,
-   "y": 2372.01,
-   "rot": 254.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2732",
-   "asset": "store_gondola",
-   "x": 4228.4,
-   "y": 2374.11,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2733",
-   "asset": "store_gondola",
-   "x": 4232.26,
-   "y": 2373.06,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2734",
-   "asset": "store_gondola",
-   "x": 4236.12,
-   "y": 2372.0,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2735",
-   "asset": "store_gondola",
-   "x": 4243.35,
-   "y": 2370.01,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2736",
-   "asset": "store_gondola",
-   "x": 4247.21,
-   "y": 2368.96,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2737",
-   "asset": "store_gondola",
-   "x": 4251.07,
-   "y": 2367.9,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2738",
-   "asset": "store_freezer_chest",
-   "x": 4228.13,
-   "y": 2376.89,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2739",
-   "asset": "store_gondola",
-   "x": 4231.02,
-   "y": 2376.09,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599",
-    "colors.p1": "#3b82c4",
-    "colors.p2": "#5aa9e6",
-    "colors.p3": "#2f6db3",
-    "colors.p4": "#9fd3ea",
-    "colors.p5": "#f4f4f0"
-   }
-  },
-  {
-   "id": "o_store_2740",
-   "asset": "store_gondola",
-   "x": 4234.88,
-   "y": 2375.03,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599",
-    "colors.p1": "#3b82c4",
-    "colors.p2": "#5aa9e6",
-    "colors.p3": "#2f6db3",
-    "colors.p4": "#9fd3ea",
-    "colors.p5": "#f4f4f0"
-   }
-  },
-  {
-   "id": "o_store_2741",
-   "asset": "store_gondola",
-   "x": 4244.04,
-   "y": 2372.52,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599",
-    "colors.p1": "#3b82c4",
-    "colors.p2": "#5aa9e6",
-    "colors.p3": "#2f6db3",
-    "colors.p4": "#9fd3ea",
-    "colors.p5": "#f4f4f0"
-   }
-  },
-  {
-   "id": "o_store_2742",
-   "asset": "store_gondola",
-   "x": 4249.34,
-   "y": 2371.07,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599",
-    "colors.p1": "#3b82c4",
-    "colors.p2": "#5aa9e6",
-    "colors.p3": "#2f6db3",
-    "colors.p4": "#9fd3ea",
-    "colors.p5": "#f4f4f0"
-   }
-  },
-  {
-   "id": "o_store_2743",
-   "asset": "store_gondola",
-   "x": 4253.2,
-   "y": 2370.01,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599",
-    "colors.p1": "#3b82c4",
-    "colors.p2": "#5aa9e6",
-    "colors.p3": "#2f6db3",
-    "colors.p4": "#9fd3ea",
-    "colors.p5": "#f4f4f0"
-   }
-  },
-  {
-   "id": "o_store_2744",
-   "asset": "store_promo_stack",
-   "x": 4226.09,
-   "y": 2373.24,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
-   "id": "o_store_2745",
-   "asset": "store_beverage_stack",
-   "x": 4227.58,
-   "y": 2372.63,
-   "rot": 164.7,
-   "props": {
-    "store_of": "b_store_62798599"
-   }
-  },
-  {
    "id": "o_store_2782",
    "asset": "store_door_mat",
    "x": 2491.43,
@@ -439285,6 +438382,726 @@
    "rot": 336.5,
    "props": {
     "store_of": "b_172796106"
+   }
+  },
+  {
+   "id": "o_store_2921",
+   "asset": "store_door_mat",
+   "x": 4245.79,
+   "y": 2432.96,
+   "rot": 254.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2922",
+   "asset": "store_security_gate",
+   "x": 4244.73,
+   "y": 2433.25,
+   "rot": 254.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2923",
+   "asset": "store_cart_corral",
+   "x": 4240.2,
+   "y": 2415.41,
+   "rot": 254.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2924",
+   "asset": "store_cart_corral",
+   "x": 4240.44,
+   "y": 2416.28,
+   "rot": 254.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2925",
+   "asset": "store_basket_stack",
+   "x": 4246.44,
+   "y": 2434.39,
+   "rot": 254.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2926",
+   "asset": "store_basket_stack",
+   "x": 4246.59,
+   "y": 2434.92,
+   "rot": 254.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2927",
+   "asset": "store_basket_stack",
+   "x": 4246.73,
+   "y": 2435.45,
+   "rot": 254.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2928",
+   "asset": "store_wet_sign",
+   "x": 4244.11,
+   "y": 2432.49,
+   "rot": 254.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2929",
+   "asset": "store_chiller",
+   "x": 4233.43,
+   "y": 2417.94,
+   "rot": 74.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2930",
+   "asset": "store_wall_shelf",
+   "x": 4233.83,
+   "y": 2420.17,
+   "rot": 74.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2931",
+   "asset": "store_chiller",
+   "x": 4234.62,
+   "y": 2422.28,
+   "rot": 74.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2932",
+   "asset": "store_chiller",
+   "x": 4235.28,
+   "y": 2424.69,
+   "rot": 74.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2933",
+   "asset": "store_wall_shelf",
+   "x": 4235.68,
+   "y": 2426.92,
+   "rot": 74.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2934",
+   "asset": "store_chiller",
+   "x": 4236.47,
+   "y": 2429.03,
+   "rot": 74.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2935",
+   "asset": "store_wall_shelf",
+   "x": 4236.87,
+   "y": 2431.26,
+   "rot": 74.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2936",
+   "asset": "store_chiller",
+   "x": 4238.85,
+   "y": 2437.71,
+   "rot": 74.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2937",
+   "asset": "store_chiller",
+   "x": 4239.51,
+   "y": 2440.12,
+   "rot": 74.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2938",
+   "asset": "store_wall_shelf",
+   "x": 4239.92,
+   "y": 2442.35,
+   "rot": 74.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2939",
+   "asset": "store_chiller",
+   "x": 4240.7,
+   "y": 2444.46,
+   "rot": 74.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2940",
+   "asset": "store_wall_shelf",
+   "x": 4241.11,
+   "y": 2446.69,
+   "rot": 74.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2941",
+   "asset": "store_chiller",
+   "x": 4241.89,
+   "y": 2448.8,
+   "rot": 74.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2942",
+   "asset": "store_chiller",
+   "x": 4242.56,
+   "y": 2451.21,
+   "rot": 74.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2943",
+   "asset": "store_chiller",
+   "x": 4236.4,
+   "y": 2416.3,
+   "rot": 164.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2944",
+   "asset": "store_produce_stand",
+   "x": 4246.24,
+   "y": 2451.97,
+   "rot": 344.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2945",
+   "asset": "store_bakery_rack",
+   "x": 4244.47,
+   "y": 2452.71,
+   "rot": 344.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2946",
+   "asset": "store_promo_stack",
+   "x": 4246.28,
+   "y": 2450.24,
+   "rot": 254.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2947",
+   "asset": "store_beverage_stack",
+   "x": 4246.05,
+   "y": 2448.65,
+   "rot": 254.7,
+   "props": {
+    "store_of": "b_store_62798599"
+   }
+  },
+  {
+   "id": "o_store_2948",
+   "asset": "store_door_mat",
+   "x": 4947.9,
+   "y": 1476.38,
+   "rot": 336.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2949",
+   "asset": "store_security_gate",
+   "x": 4947.46,
+   "y": 1475.37,
+   "rot": 336.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2950",
+   "asset": "store_cart_corral",
+   "x": 4969.45,
+   "y": 1466.02,
+   "rot": 336.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2951",
+   "asset": "store_cart_corral",
+   "x": 4968.63,
+   "y": 1466.38,
+   "rot": 336.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2952",
+   "asset": "store_basket_stack",
+   "x": 4946.59,
+   "y": 1477.24,
+   "rot": 336.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2953",
+   "asset": "store_basket_stack",
+   "x": 4946.08,
+   "y": 1477.46,
+   "rot": 336.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2954",
+   "asset": "store_basket_stack",
+   "x": 4945.58,
+   "y": 1477.68,
+   "rot": 336.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2955",
+   "asset": "store_wet_sign",
+   "x": 4948.12,
+   "y": 1474.64,
+   "rot": 336.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2956",
+   "asset": "store_chiller",
+   "x": 4965.14,
+   "y": 1457.87,
+   "rot": 156.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2957",
+   "asset": "store_wall_shelf",
+   "x": 4963.0,
+   "y": 1458.6,
+   "rot": 156.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2958",
+   "asset": "store_chiller",
+   "x": 4961.02,
+   "y": 1459.69,
+   "rot": 156.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2959",
+   "asset": "store_chiller",
+   "x": 4958.73,
+   "y": 1460.7,
+   "rot": 156.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2960",
+   "asset": "store_wall_shelf",
+   "x": 4956.6,
+   "y": 1461.43,
+   "rot": 156.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2961",
+   "asset": "store_chiller",
+   "x": 4954.62,
+   "y": 1462.53,
+   "rot": 156.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2962",
+   "asset": "store_wall_shelf",
+   "x": 4952.48,
+   "y": 1463.25,
+   "rot": 156.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2963",
+   "asset": "store_chiller",
+   "x": 4950.51,
+   "y": 1464.35,
+   "rot": 156.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2964",
+   "asset": "store_chiller",
+   "x": 4948.22,
+   "y": 1465.36,
+   "rot": 156.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2965",
+   "asset": "store_wall_shelf",
+   "x": 4946.08,
+   "y": 1466.09,
+   "rot": 156.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2966",
+   "asset": "store_chiller",
+   "x": 4941.36,
+   "y": 1468.4,
+   "rot": 156.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2967",
+   "asset": "store_wall_shelf",
+   "x": 4939.22,
+   "y": 1469.12,
+   "rot": 156.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2968",
+   "asset": "store_chiller",
+   "x": 4937.25,
+   "y": 1470.22,
+   "rot": 156.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2969",
+   "asset": "store_chiller",
+   "x": 4934.96,
+   "y": 1471.23,
+   "rot": 156.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2970",
+   "asset": "store_wall_shelf",
+   "x": 4932.82,
+   "y": 1471.96,
+   "rot": 156.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2971",
+   "asset": "store_chiller",
+   "x": 4930.85,
+   "y": 1473.05,
+   "rot": 156.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2972",
+   "asset": "store_wall_shelf",
+   "x": 4928.71,
+   "y": 1473.78,
+   "rot": 156.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2973",
+   "asset": "store_chiller",
+   "x": 4926.73,
+   "y": 1474.87,
+   "rot": 156.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2974",
+   "asset": "store_chiller",
+   "x": 4924.44,
+   "y": 1475.88,
+   "rot": 156.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2975",
+   "asset": "store_wall_shelf",
+   "x": 4922.31,
+   "y": 1476.61,
+   "rot": 156.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2976",
+   "asset": "store_chiller",
+   "x": 4968.01,
+   "y": 1462.39,
+   "rot": 246.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2977",
+   "asset": "store_wall_shelf",
+   "x": 4967.28,
+   "y": 1460.25,
+   "rot": 246.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2978",
+   "asset": "store_produce_stand",
+   "x": 4924.14,
+   "y": 1481.87,
+   "rot": 66.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2979",
+   "asset": "store_produce_stand",
+   "x": 4923.17,
+   "y": 1479.68,
+   "rot": 66.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2980",
+   "asset": "store_bakery_rack",
+   "x": 4922.17,
+   "y": 1478.04,
+   "rot": 66.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2981",
+   "asset": "store_freezer_chest",
+   "x": 4965.13,
+   "y": 1462.68,
+   "rot": 336.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2982",
+   "asset": "store_gondola",
+   "x": 4962.39,
+   "y": 1463.9,
+   "rot": 336.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2983",
+   "asset": "store_gondola",
+   "x": 4958.73,
+   "y": 1465.52,
+   "rot": 336.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2984",
+   "asset": "store_gondola",
+   "x": 4955.08,
+   "y": 1467.14,
+   "rot": 336.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2985",
+   "asset": "store_gondola",
+   "x": 4950.05,
+   "y": 1469.36,
+   "rot": 336.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2986",
+   "asset": "store_gondola",
+   "x": 4942.73,
+   "y": 1472.6,
+   "rot": 336.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2987",
+   "asset": "store_gondola",
+   "x": 4939.07,
+   "y": 1474.22,
+   "rot": 336.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2988",
+   "asset": "store_gondola",
+   "x": 4934.04,
+   "y": 1476.45,
+   "rot": 336.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2989",
+   "asset": "store_gondola",
+   "x": 4930.39,
+   "y": 1478.07,
+   "rot": 336.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2990",
+   "asset": "store_gondola",
+   "x": 4926.73,
+   "y": 1479.69,
+   "rot": 336.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2991",
+   "asset": "store_promo_stack",
+   "x": 4925.85,
+   "y": 1481.66,
+   "rot": 336.1,
+   "props": {
+    "store_of": "b_store_1134315055"
+   }
+  },
+  {
+   "id": "o_store_2992",
+   "asset": "store_beverage_stack",
+   "x": 4927.4,
+   "y": 1481.19,
+   "rot": 336.1,
+   "props": {
+    "store_of": "b_store_1134315055"
    }
   }
  ]

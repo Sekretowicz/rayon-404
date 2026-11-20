@@ -4,6 +4,5 @@
   "max_alpha": 0.85,
   "text_at": 0.3,
   "volume": 0.12,
-  "ease_s": 0.35,
-  "damage_hp_s": 4
+  "ease_s": 0.35
 }
