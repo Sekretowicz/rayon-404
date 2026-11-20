@@ -32,6 +32,7 @@
     "air_drag": 0.2, "rolling": 0.015, "rolling_tracks": 0.06,
     "traction_g": { "fwd": 0.45, "rwd": 0.5, "awd": 0.75, "tracks": 0.7 }
   },
+  "steering": { "fade_kmh": 140, "lateral_g": 2, "cg_rear": 0.3 },
   "drift": {
     "slip_limit": 0.25, "regain": 0.45, "grip_ease": 0.25,
     "slide_grip": 0.955, "handbrake_grip": 0.972, "mass_grip": 0.25,

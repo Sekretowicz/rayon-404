@@ -132,6 +132,12 @@ function shiftGear(d){
 // улицы под ней, или null — не на улице, слишком медленно или угол слишком большой (тогда это поворот, а не «миллиметраж»).
 // Цель — точка той же улицы на lookahead впереди по ходу, сдвинутая вбок так же, как машина сейчас: на прямой это
 // просто «параллельно улице», на плавной дуге руль заранее доворачивает вслед за ней и машина держит свою полосу
+// Поворот — передними колёсами (велосипедная модель): угловая скорость = v·tg(угол колёс)/база, а не «вертимся на месте».
+// Угол колёс при полном руле падает с ростом скорости (1/(1+(v/fade)²)), поэтому на скорости дуга шире, а на месте не повернуть.
+// s.turn калиброван на 3 px/кадр (65 км/ч), как раньше. Гусеницы поворачивают бортами — у них своё.
+function steerTf(s,fw,thr){
+  if(s.tracks)return(fw<-.2||(fw<.2&&thr<0)?-1:1)*Math.max(Math.abs(clamp(fw/3,-1,1)),.7);
+  const f=fw/STEER.fade;return fw/3/(1+f*f);}
 function laneAssist(c,k){
   const s=c.spec,fw=fwdOf(c);if(Math.abs(fw)<LANE_AS.minV)return null;
   const ma=fw>0?c.a:c.a+PI;                        // куда машина едет (задним ходом — назад)
@@ -148,7 +154,7 @@ function laneAssist(c,k){
   if(Math.hypot(tx-c.x,ty-c.y)<1)return null;
   const want=Math.atan2(ty-c.y,tx-c.x)+(fw>0?0:PI),d=angDiff(want,c.a);
   // руль, который убрал бы ease-долю угла за кадр (как в carPhysics), не больше полного; задним ходом знак меняется сам (tf<0)
-  const tf=clamp(fw/3,-1,1),rate=s.turn*tf*k/(1+(s.mass-1)*.12*Math.abs(fw)/s.max);
+  const tf=steerTf(s,fw,0),rate=s.turn*tf*k/(1+(s.mass-1)*.12*Math.abs(fw)/s.max);
   return Math.abs(rate)<1e-6?null:clamp(d*LANE_AS.ease/rate,-1,1);
 }
 function carPhysics(c,thr,steer,hb,k){
@@ -181,12 +187,17 @@ function carPhysics(c,thr,steer,hb,k){
   const grip=s.grip+(gs+(s.grip-gs)*heavy-s.grip)*slide;
   if(slide>.05)fw*=Math.pow(1-DR.scrub*Math.min(3,Math.abs(lt)/L)*slide,k);   // боковое скольжение съедает скорость
   if(hb)fw*=Math.pow(s.mass>2?.985:DR.hbBrake,k);  // ручник тяжёлую машину почти не тормозит
-  lt*=Math.pow(grip,k);
+  // гусеницы: разворот на месте (назад — руль наоборот, как у машины)
+  const tf=steerTf(s,fw,thr);
+  let base=steer*s.turn*tf*k/(1+(s.mass-1)*.12*Math.abs(fw)/s.max);   // на скорости тяжёлые поворачивают шире
+  if(!s.tracks&&Math.abs(fw)>.01){const lim=STEER.latA*k/Math.abs(fw);base=clamp(base,-lim,lim);}   // предел бокового ускорения: на скорости машина «сносится» наружу дуги (недостаточная поворачиваемость)
+  const dyaw=base*(1+DR.yaw*slide+(hb&&!s.tracks?DR.hbYaw:hb?.4:0));   // в заносе руль доворачивает сильнее
+  // тело вращается вокруг задней оси, а не вокруг центра: центр масс уходит вбок на yaw·lr от неё (шины тянут боковую скорость к этой величине, а не к нулю)
+  const lat=s.tracks?0:dyaw/k*s.w*STEER.cgRear*(1-slide);
+  lt=lat+(lt-lat)*Math.pow(grip,k);
   c.vx=ca*fw-sa*lt;c.vy=sa*fw+ca*lt;
   carInWater(c,k);                                 // в воде вязнет и тонет (sink.js)
-  // гусеницы: разворот на месте (назад — руль наоборот, как у машины)
-  const tf=s.tracks?(fw<-.2||(fw<.2&&thr<0)?-1:1)*Math.max(Math.abs(clamp(fw/3,-1,1)),.7):clamp(fw/3,-1,1);
-  const na=c.a+steer*s.turn*tf*k*(1+DR.yaw*slide+(hb&&!s.tracks?DR.hbYaw:hb?.4:0))/(1+(s.mass-1)*.12*Math.abs(fw)/s.max)   // на скорости тяжёлые поворачивают шире; в заносе руль доворачивает сильнее
+  const na=c.a+dyaw
     +(c.av||0)*k;                                   // закрутка от удара
   c.av=(c.av||0)*Math.pow(.86,k);
   if(!carHits(c,c.x,c.y,na))c.a=na;else c.av=0;

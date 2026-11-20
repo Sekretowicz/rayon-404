@@ -29,6 +29,8 @@ const PT=(()=>{const p=DATA.vehicles.powertrain||{},w='vehicles.json › powertr
     launch:p.launch_rpm,upLight:p.upshift_light,down0:dn[0],down1:dn[1],hold:p.shift_hold_s,ebrake:p.engine_brake,air:p.air_drag,roll:p.rolling,rollTracks:p.rolling_tracks};
   nums(o,Object.keys(o),w);o.traction={};for(const k of['fwd','rwd','awd','tracks']){o.traction[k]=tg[k]*9.81;dcheck(Number.isFinite(o.traction[k]),w+' › traction_g: нет «'+k+'»');}
   return o;})();
+// угол передних колёс (js/vehicles.js, steerTf): скорость в px/кадр, на которой он вдвое меньше предельного
+const STEER=(()=>{const d=DATA.vehicles.steering||{},o={fade:d.fade_kmh/3.6*DATA_PXM/60,latA:d.lateral_g*9.81*DATA_PXM/3600,cgRear:d.cg_rear};nums(o,['fade','latA','cgRear'],'vehicles.json › steering');return o;})();
 // занос и дрифт (js/vehicles.js, carPhysics): пороги — доли максимальной скорости машины, скорости — км/ч → px/кадр
 const DRIFT=(()=>{const d=DATA.vehicles.drift||{},w='vehicles.json › drift';
   const o={limit:d.slip_limit,regain:d.regain,ease:d.grip_ease,slideGrip:d.slide_grip,hbGrip:d.handbrake_grip,massGrip:d.mass_grip,yaw:d.yaw_boost,hbYaw:d.handbrake_yaw,

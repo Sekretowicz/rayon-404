@@ -111,6 +111,15 @@
       "properties": { "base": { "type": "number" }, "per_condition": { "type": "number" } },
       "additionalProperties": false
     },
+    "steering": {
+      "type": "object", "description": "Поворот передними колёсами (js/vehicles.js, steerTf): угол колёс падает с ростом скорости, поворот — по велосипедной модели",
+      "required": ["fade_kmh", "lateral_g", "cg_rear"],
+      "properties": {
+        "lateral_g": { "type": "number", "exclusiveMinimum": 0, "description": "Предел бокового ускорения при повороте, в g (игровой, выше реального): быстрее — дуга шире, машину сносит наружу" },
+        "cg_rear": { "type": "number", "minimum": 0, "maximum": 0.5, "description": "Расстояние от задней оси до центра машины, доля длины: тело вращается вокруг задней оси, центр уходит вбок на поворот·это расстояние" },
+        "fade_kmh": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость, км/ч, на которой угол передних колёс (при полном руле) вдвое меньше предельного; выше — радиус дуги растёт, как у реальной машины" } },
+      "additionalProperties": false
+    },
     "drift": {
       "type": "object", "description": "Занос и дрифт (js/vehicles.js, carPhysics): срыв сцепления на скорости, с ручником (пробел) или газом на заднем приводе",
       "required": ["slip_limit", "regain", "grip_ease", "slide_grip", "handbrake_grip", "mass_grip", "yaw_boost", "handbrake_yaw", "scrub", "handbrake_brake", "handbrake_min_kmh", "power_slide", "smoke_slip"],
