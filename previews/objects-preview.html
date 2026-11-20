@@ -59,7 +59,7 @@ function shape(c,A,S,dx,dy,over){
   if(line||s){c.strokeStyle=over||s||f||'#555';c.lineWidth=S.lw||.1;c.lineCap='round';c.lineJoin='round';c.stroke();}
 }
 function draw(cv,id,A){
-  const B=bounds(A),pad=.8,W=B[2]-B[0]+pad*2,H=B[3]-B[1]+pad*2,S0=Math.min(Math.max(cv.width,1)/W,cv.height/H),k=Math.min(S0,st.big?60:42);
+  const B=bounds(A),pad=.8,W=B[2]-B[0]+pad*2,H=B[3]-B[1]+pad*2,S0=Math.min(Math.max(cv.width,1)/W,cv.height/H),k=Math.min(S0,st.big?110:70);
   const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
   c.fillStyle=st.night?'#2a2d33':'#6d7076';c.fillRect(0,0,cv.width,cv.height);
   const cx=(B[0]+B[2])/2,cy=(B[1]+B[3])/2;
