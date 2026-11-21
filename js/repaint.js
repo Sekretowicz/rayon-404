@@ -76,13 +76,11 @@ function drawOneShopFloor(S){
   const d0=F.w(U,0);if(Math.hypot(S.road[0]-d0[0],S.road[1]-d0[1])<UM(400)){
     ctx.strokeStyle='#55555b';ctx.lineWidth=h*2;ctx.lineCap='butt';ctx.beginPath();ctx.moveTo(d0[0],d0[1]);ctx.lineTo(S.road[0],S.road[1]);ctx.stroke();}
   ctx.save();ctx.translate(b.cx,b.cy);ctx.rotate(F.rot);
-  // площадка перед воротами: жёлто-чёрная кайма и стрелки внутрь
+  // площадка перед воротами: жёлто-чёрная кайма
   ctx.fillStyle='#4d4d53';ctx.fillRect(U,-h-8,34,2*h+16);
   ctx.save();ctx.beginPath();ctx.rect(U+28,-h-8,6,2*h+16);ctx.clip();
   for(let v=-h-14;v<h+14;v+=10){ctx.fillStyle='#e8b923';ctx.beginPath();ctx.moveTo(U+28,v);ctx.lineTo(U+34,v+6);ctx.lineTo(U+34,v+11);ctx.lineTo(U+28,v+5);ctx.fill();}
   ctx.restore();
-  {const p=.5+.5*Math.sin(time*4);ctx.fillStyle=`rgba(80,150,255,${S.job?.25:.45+p*.35})`;
-    for(const o of[0,11])for(const v of[-h*.45,h*.45]){ctx.beginPath();ctx.moveTo(U+8+o,v-6);ctx.lineTo(U+2+o,v);ctx.lineTo(U+8+o,v+6);ctx.lineTo(U+12+o,v+6);ctx.lineTo(U+6+o,v);ctx.lineTo(U+12+o,v-6);ctx.fill();}}
   // пол: бетон плиткой, масляные пятна
   ctx.fillStyle='#8e9094';ctx.fillRect(-U,-V,2*U,2*V);
   ctx.strokeStyle='rgba(0,0,0,.09)';ctx.lineWidth=1;ctx.beginPath();
