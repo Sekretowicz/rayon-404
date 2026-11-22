@@ -224,6 +224,14 @@
         },
         "seats": { "type": "integer", "minimum": 1, "description": "Мест вместе с водителем. Больше в машину не сядет: экипаж отряда (law.json › units), банды (factions.json › gangs › crew), бандиты патруля, пассажиры в трафике (traffic.json › passengers)" },
         "steal_bonus": { "type": "number", "description": "Доплата за угон этой машины" },
+        "rear_doors": { "type": "boolean", "description": "Задние распашные двери (фургон, скорая): при погрузке пострадавшего или ящика створки распахиваются" },
+        "door": {
+          "type": "object", "additionalProperties": false, "description": "Дверь водителя, если не такая, как у легковой (по умолчанию — доли длины из peds.json › board)",
+          "properties": {
+            "front_m": { "type": "number", "description": "Петля: метры от центра вперёд (у грузовиков — у задней кромки кабины)" },
+            "length_m": { "type": "number", "exclusiveMinimum": 0, "description": "Длина створки, м" }
+          }
+        },
         "convertible": { "type": "boolean", "description": "Бывает без крыши (кабриолет): у новой машины открытый верх выпадает 50 на 50, независимо от вариации — видно водителя и пассажиров" },
         "variants": {
           "type": "object", "minProperties": 1, "description": "Вариации кроме цвета (как в GTA): id → вес; у новой машины выбирается случайно по весам. Вид каждой рисует js/render/vehicles.js по c.variant",

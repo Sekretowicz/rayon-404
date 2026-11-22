@@ -51,7 +51,7 @@ function ptGearbox(s,e,v){
 const SPECS={};
 for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{},w='vehicles.json › '+id;
   const s=SPECS[id]={name:t('cars.'+id),role:t('car_roles.'+id),blurb:t('car_blurbs.'+id),w:Math.round(v.length_m*DATA_PXM),h:Math.round(v.width_m*DATA_PXM),acc:h.accel,brake:h.brake,
-    max:v.max_speed_kmh/3.6*DATA_PXM/60,turn:h.turn,hp:v.health,seats:v.seats,mass:v.mass_kg/DATA_KG,grip:h.grip,coast:h.coast,steer:h.steer??1,tracks:!!h.tracks,fireOnly:!!v.fire_only_damage,beep:!!v.reverse_beep,horn:v.horn||'car',emergency:v.emergency||null,colors:paintsOf(v.colors,w+' › colors'),bonus:v.steal_bonus||0};
+    max:v.max_speed_kmh/3.6*DATA_PXM/60,turn:h.turn,hp:v.health,seats:v.seats,mass:v.mass_kg/DATA_KG,grip:h.grip,coast:h.coast,steer:h.steer??1,tracks:!!h.tracks,fireOnly:!!v.fire_only_damage,beep:!!v.reverse_beep,horn:v.horn||'car',emergency:v.emergency||null,colors:paintsOf(v.colors,w+' › colors'),bonus:v.steal_bonus||0,rear:!!v.rear_doors,doorX:v.door&&v.door.front_m!=null?v.door.front_m*DATA_PXM:null,doorL:v.door&&v.door.length_m!=null?v.door.length_m*DATA_PXM:null};
   nums(s,['w','h','brake','max','turn','hp','seats','mass','grip','steer'],w);
   // такси (смена на Tab), непробиваемые шины, неон под днищем ([r,g,b] — для света ночью), в трафике только после N пассажиров (unlock)
   s.taxiJob=!!v.taxi_job;s.bpTires=!!v.bulletproof_tires;
@@ -115,11 +115,11 @@ const FFJ=(()=>{const F=DATA.jobs.firefighter,w='jobs.json › firefighter',m=DA
   for(const id of o.types)dcheck(SPECS[id],w+' › burning_cars: нет машины «'+id+'»');return o;})();
 // грабитель (missions/burglar.js): расстояния по карте — в метрах карты (PXM), у людей и фургона — как размеры машин (DATA_PXM)
 const BURG=(()=>{const B=DATA.jobs.burglar,w='jobs.json › burglar',m=DATA_PXM;
-  const o={vehicles:B.vehicles||[],night:B.night_hours||[22,6],morning:B.morning_hour,sellT:B.sell_time_s,tags:B.shop_tags||[],pool:B.target_pool,dist:(B.target_distance_m||[0,1e9]).map(x=>x*PXM),
-    crates:B.crates_per_store||[1,1],cap:B.van_capacity,vanMin:B.van_min_distance_m*m,noticeR:B.cop_notice_m*m,warnT:B.cop_warn_s,rewarnT:B.cop_rewarn_s,lingerT:B.cop_linger_s,copStop:B.cop_approach_m*m,off:B.entrance_offset_m*m,alarmR:B.alarm_radius_m*m,alarmT:B.alarm_time_s,hits:B.alarm_hits,maxMiss:B.alarm_max_misses,zone:B.alarm_zone,
+  const o={vehicles:B.vehicles||[],night:B.night_hours||[22,6],morning:B.morning_hour,sellT:B.sell_time_s,pool:B.target_pool,dist:(B.target_distance_m||[0,1e9]).map(x=>x*PXM),
+    crates:B.crates_per_store||[1,1],inset:(B.store_crate_inset_m??1.6)*m,doorMin:(B.store_crate_door_min_m??5)*m,gap:(B.store_crate_gap_m??3)*m,cap:B.van_capacity,vanMin:B.van_min_distance_m*m,noticeR:B.cop_notice_m*m,warnT:B.cop_warn_s,rewarnT:B.cop_rewarn_s,lingerT:B.cop_linger_s,copStop:B.cop_approach_m*m,off:B.entrance_offset_m*m,alarmR:B.alarm_radius_m*m,alarmT:B.alarm_time_s,hits:B.alarm_hits,maxMiss:B.alarm_max_misses,zone:B.alarm_zone,
     speed:B.alarm_speed,failStars:B.alarm_fail_stars,carry:B.carry_speed,pickR:B.pickup_radius_m*m,loadR:B.load_radius_m*m,seenStars:B.cop_sight_stars,
     price:B.crate_price,bonus:B.store_bonus,back:B.return_time_s,away:B.away_distance_m*m};
-  nums(o,['morning','sellT','pool','off','alarmR','alarmT','hits','maxMiss','zone','speed','failStars','carry','cap','vanMin','noticeR','warnT','rewarnT','lingerT','copStop','pickR','loadR','seenStars','price','bonus','back','away'],w);
+  nums(o,['inset','doorMin','gap','morning','sellT','pool','off','alarmR','alarmT','hits','maxMiss','zone','speed','failStars','carry','cap','vanMin','noticeR','warnT','rewarnT','lingerT','copStop','pickR','loadR','seenStars','price','bonus','back','away'],w);
   for(const id of o.vehicles)dcheck(SPECS[id],w+' › vehicles: нет машины «'+id+'»');return o;})();
 // сейчас ночь для начала смены (night_hours: [с, до), через полночь, если с > до)
 const burgNight=()=>{const[a,b]=BURG.night,h=CLOCK.h;return a<=b?h>=a&&h<b:h>=a||h<b;};
@@ -315,7 +315,7 @@ const TEMPER=(()=>{const m=PEDS.temper||{},o={fight:m.fight_back_chance,fightArm
 const BODY=(()=>{const m=PEDS.body||{},o={r:U(m.radius),player:m.player_share};nums(o,Object.keys(o),'peds.json › body');return o;})();
 // посадка в машину с анимацией (peds.json › board): подбежать к двери, открыть, выдернуть водителя, сесть (js/player.js, jackTick)
 const BOARD=(()=>{const m=PEDS.board||{},o={reach:m.reach_time,reachSpeed:U(m.reach_speed),open:m.door_open_time,pull:m.pull_time,enter:m.enter_time,close:m.door_close_time,
-  stand:U(m.stand_off),lean:U(m.lean),grab:U(m.grab_distance),giveSide:m.other_door_after,throwV:U(m.throw_speed),tumble:m.tumble_time,lie:m.lie_time,doorX:m.door_front,doorLen:m.door_length,doorAng:m.door_angle_deg*PI/180};
+  stand:U(m.stand_off),lean:U(m.lean),grab:U(m.grab_distance),giveSide:m.other_door_after,throwV:U(m.throw_speed),tumble:m.tumble_time,lie:m.lie_time,doorX:m.door_front,doorLen:m.door_length,doorAng:m.door_angle_deg*PI/180,rearOpen:m.rear_open_time??.45,rearClose:m.rear_close_time??.6,rearAng:(m.rear_angle_deg??105)*PI/180,rearStay:m.rear_stay_s??1.1};
   nums(o,Object.keys(o),'peds.json › board');return o;})();
 // разговоры (peds.json › talk): кто, когда и сколько болтает (js/peds.js, tryChat / tickChat)
 const TALK=(()=>{const m=PEDS.talk||{},du=m.duration||[],tu=m.turn||[],o={chance:m.chance,r:U(m.radius),dur0:du[0],dur1:du[1],cd:m.cooldown,turn0:tu[0],turn1:tu[1],
@@ -336,7 +336,8 @@ for(const[g,o]of Object.entries(DATA.vehicles.groups||{})){const w='vehicles.jso
 // припаркованные машины карты (traffic.json › parked), расстояния — px мира
 const PARK=(()=>{const p=TRAFFIC.parked||{spawn_m:100,despawn_m:150},w='traffic.json › parked';
   dcheck(Number.isFinite(p.spawn_m)&&p.spawn_m>0&&Number.isFinite(p.despawn_m)&&p.despawn_m>p.spawn_m,w+': нужны числа 0 < spawn_m < despawn_m');
-  return{spawn:p.spawn_m*DATA_PXM,despawn:p.despawn_m*DATA_PXM};})();
+  dcheck(p.fill==null||(Number.isFinite(p.fill)&&p.fill>=0&&p.fill<=1),w+': fill — число 0…1');
+  return{spawn:p.spawn_m*DATA_PXM,despawn:p.despawn_m*DATA_PXM,fill:p.fill==null?1:p.fill};})();
 const POP=TRAFFIC.population||{cars:20,peds:38};   // сколько машин и людей держать вокруг игрока (traffic.json › population)
 for(const tv in TRAFFIC.civilian_cars)dcheck(SPECS[tv],'traffic.json › civilian_cars: нет машины «'+tv+'»');
 // сколько пассажиров у гражданской машины: веса для 0, 1, 2… (traffic.json › passengers)

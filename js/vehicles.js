@@ -268,11 +268,39 @@ function followRoute(c,chase){
   }
   const p=c.path[c.pi];c.wx=p.x;c.wy=p.y;
 }
+// Объезд (traffic.json › dodge): ещё на подъезде (DODGE.look + скорость·lookS) видим стоящую машину в своей полосе — плавно уходим
+// вбок на соседнюю свободную полосу своего направления (слева, потом справа), а если и двусторонняя дорога, и своих нет, — на встречную,
+// когда там пусто (смотрим на 4 длины дальше). c.dodge — текущий сдвиг
+// вправо от своей полосы (px), c.dodgeT — куда идём; сдвиг добавляется к цели в updAI. Пока препятствие не позади — держимся рядом с ним.
+// Возвращает true, пока объезд идёт (машина едет осторожно).
+function dodgeStep(c){
+  const ca=Math.cos(c.a),sa=Math.sin(c.a),sp=c.spec,cur=c.dodge||0,tgt=c.dodgeT||0;
+  const rel=o=>{const dx=o.x-c.x,dy=o.y-c.y;return[dx*ca+dy*sa,-dx*sa+dy*ca];};
+  const inLane=o=>{const[lx,ly]=rel(o);return Math.abs(ly+cur)<Math.max(17,(o.spec.h+sp.h)/2+2)&&lx>-(o.spec.w+sp.w)/2-4&&lx<42+Math.max(0,fwdOf(c))*9+10;};   // машина в нашей (исходной) полосе рядом или впереди
+  const free=(sh,far)=>{for(const o of cars){if(o===c)continue;const[lx,ly]=rel(o);
+    if(Math.abs(ly-sh)<(sp.h+o.spec.h)/2+3&&lx>-DODGE.behind-o.spec.w/2&&lx<DODGE.ahead*far+(o.spec.w+sp.w)/2)return false;}return true;};
+  if(!tgt){
+    if(c.routeOk&&c.pi<=c.tIdx&&!c.ign){                         // на ходу: заметили впереди стоящую (или еле ползущую) машину — идём в обход заранее
+      const look=DODGE.look+Math.max(0,fwdOf(c))*DODGE.lookS,stuck=c.wait>DODGE.onWait;
+      let o=null;for(const q of cars){if(q===c)continue;const[lx,ly]=rel(q);
+        if(lx>12&&lx<look&&Math.abs(ly)<Math.max(17,(q.spec.h+sp.h)/2+2)&&Math.hypot(q.vx,q.vy)<DODGE.still&&(!o||lx<rel(o)[0]))o=q;}
+      if(o){const e=EDGES[c.e],lw=e.lw,ln=c.ln,opts=[];
+        if(ln>0)opts.push([-lw,1]);if(ln<e.nl-1)opts.push([lw,1]);
+        if(ln===0&&DODGE.oncoming&&!e.ow&&(stuck||Math.hypot(o.vx,o.vy)<.2))opts.push([-lw,4]);   // встречная — смотрим дальше: там едут навстречу
+        for(const[sh,far]of opts)if(free(sh,far)){c.dodgeT=sh;break;}}}
+  }else if(!c.routeOk||c.pi>c.tIdx||!cars.some(inLane))c.dodgeT=0;                // препятствие позади или поворот — возвращаемся на свою полосу
+  const want=c.dodgeT||0;
+  if(c.dodge||want){const st=DODGE.rate*dt;c.dodge=cur+clamp(want-cur,-st,st);if(!want&&Math.abs(c.dodge)<.3)c.dodge=0;}
+  return !!want;
+}
 function blocked(c){
   const ca=Math.cos(c.a),sa=Math.sin(c.a),look=42+Math.max(0,fwdOf(c))*9;
   const chk=(x,y,wid)=>{const dx=x-c.x,dy=y-c.y,lx=dx*ca+dy*sa,ly=-dx*sa+dy*ca;return lx>12&&lx<look&&Math.abs(ly)<wid;};
   if(rbAhead(chk))return 2;                          // блокпост: стоим в очереди
-  for(const o of cars)if(o!==c&&chk(o.x,o.y,17))return true;
+  const cur=c.dodge||0,dg=!!c.dodgeT;
+  for(const o of cars)if(o!==c&&chk(o.x,o.y,17)){
+    if(dg){const dx=o.x-c.x,dy=o.y-c.y;if(Math.abs(-dx*sa+dy*ca+cur)<Math.max(17,(o.spec.h+c.spec.h)/2+2))continue;}   // при объезде препятствие в исходной полосе не в счёт
+    return true;}
   if(!player.car&&!player.up&&state==='play'&&chk(player.x,player.y,14))return true;
   for(const p of peds)if(!p.dead&&!p.up&&chk(p.x,p.y,19))return true;   // на мосту над дорогой — не помеха
   return false;
@@ -309,11 +337,14 @@ function updAI(c){
   else{
     if(!c.routeOk||c.chaseMode!==chase){c.chaseMode=chase;initRoute(c,chase);}
     followRoute(c,chase);tx=c.wx;ty=c.wy;
+    const dodging=!chase&&dodgeStep(c);
+    if(c.dodge){const pp=c.pi>0?c.path[c.pi-1]:null,q=c.path[c.pi],h=pp&&Math.hypot(q.x-pp.x,q.y-pp.y)>1?Math.atan2(q.y-pp.y,q.x-pp.x):c.a;tx-=Math.sin(h)*c.dodge;ty+=Math.cos(h)*c.dodge;}   // объезд: цель смещена вбок от полосы
     tsp=chase==='flee'?Math.min(c.spec.max*.92,4.7)*(dpl<1100?1:.75):chase==='scene'?sceneSpeed(c):chase?c.spec.max*.9:(c.police?2.4:2.1);
     const tp=c.path[c.tIdx],dl=Math.hypot(tp.x-c.x,tp.y-c.y);
     if(c.turnAng>.5&&(c.pi>c.tIdx||dl<150))tsp=Math.min(tsp,chase&&chase!=='goal'?3.2:(c.turnAng>1.2?1.7:2));   // пожарная — тяжёлая, в поворот как обычный трафик
     if(c.ign>0){c.ign-=dt;tsp=Math.min(tsp,1.6);}                              // проползаем, взаимная блокировка
     else{const bl=!chase&&blocked(c);if(bl===2){tsp=0;c.wait=0;}else if(bl){tsp=0;c.wait+=dt;if(c.wait>3){c.wait=0;c.ign=1.4;}}else c.wait=0;}
+    if(dodging&&tsp>0)tsp=Math.min(tsp,DODGE.speed);   // объезжаем осторожно
   }
   const da=angDiff(Math.atan2(ty-c.y,tx-c.x),c.a);
   const steer=clamp(da*3,-1,1),fw=fwdOf(c);

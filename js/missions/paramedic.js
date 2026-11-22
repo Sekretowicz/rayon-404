@@ -72,6 +72,7 @@ function updPara(){
     if(d<PARA.board&&sp<.9&&!full&&stars()<2){
       const ex=bx-p.x,ey=by-p.y,e=Math.hypot(ex,ey);
       if(e<8){paraBoard(p);return;}
+      if(e<30)kickRear(A,.5);                                              // подходит — двери распахиваются
       if(!p.walk){p.walk=true;p.step=0;}
       const st=Math.min(.9*FOOT*dt*60,e);moveCircle(p,ex/e*st,ey/e*st,4.5);p.a=Math.atan2(ey,ex);p.step+=dt*8*FOOT;
     }else{if(p.walk&&d>PARA.board*1.4)p.walk=false;                       // уехали — снова ложится
@@ -82,7 +83,7 @@ function updPara(){
 }
 function paraBoard(p){
   const i=peds.indexOf(p);if(i>=0)peds.splice(i,1);
-  para.wait=para.wait.filter(q=>q!==p);para.aboard.push({shirt:p.shirt,skin:p.skin,hair:p.hair});
+  kickRear(para.car);para.wait=para.wait.filter(q=>q!==p);para.aboard.push({shirt:p.shirt,skin:p.skin,hair:p.hair});
   const h=nearestHospital(p.x,p.y),add=PARA.bonus+Math.hypot(h.x-p.x,h.y-p.y)*PARA.perM;para.T+=add;
   toast(t('paramedic.boarded',{n:para.aboard.length,cap:PARA.cap,s:Math.round(add)}),'#ff8a9a',2);
 }
@@ -90,7 +91,7 @@ function paraDeliver(A){
   const n=para.aboard.length,done=para.saved+n>=para.need,
     pay=done?levelReward(para.L)-para.paid:Math.round(levelReward(para.L)*n/para.need);   // награда уровня делится по доставленным; остаток — с последним
   para.paid+=pay;
-  para.aboard.forEach((o,i)=>{const p=paraUnload(A,o,i,false);p.flee=0;});para.aboard=[];
+  kickRear(A,BOARD.rearStay*1.5);para.aboard.forEach((o,i)=>{const p=paraUnload(A,o,i,false);p.flee=0;});para.aboard=[];
   para.saved+=n;money+=pay;addFloat(A.x,A.y-20,'+$'+pay,'#6dff8a');
   if(para.saved<para.need){toast(t('paramedic.delivered',{n:pay,left:para.need-para.saved}),'#9fe39f',2.4);return;}
   toast(t('paramedic.level_done',{level:para.L,n:levelReward(para.L)}),'#6dff8a',3.2);
@@ -135,7 +136,7 @@ let HOSP_PARK=null;
 function hospitalCars(force){
   if(!HOSP_PARK)HOSP_PARK=HOSPITALS.map(h=>{const e=EDGES[h.e],sp=SPECS[PARA.vehicle];let first=null;   // у входа, но не на месте уже стоящих машин (у главной — стартовые)
     for(const sd of[h.side,-h.side])for(const ds of[-UM(36),UM(36),-UM(80),UM(80),0,-UM(130),UM(130)]){
-      const o=sd*(e.hw-sp.h/2-1),p=pointAt(e,clamp(h.s+ds,e.ta+sp.w/2,e.len-e.tb-sp.w/2)),q={x:p[0]-p[3]*o,y:p[1]+p[2]*o,a:Math.atan2(p[3],p[2])+(sd<0?PI:0)};
+      const o=sd*(e.hw+sp.h/2+1),p=pointAt(e,clamp(h.s+ds,e.ta+sp.w/2,e.len-e.tb-sp.w/2)),q={x:p[0]-p[3]*o,y:p[1]+p[2]*o,a:Math.atan2(p[3],p[2])+(sd<0?PI:0)};
       if(!first)first=q;if(!cars.some(c=>Math.hypot(c.x-q.x,c.y-q.y)<(c.spec.w+sp.w)/2+4))return q;}
     return first;});
   HOSP_PARK.forEach((st,i)=>{

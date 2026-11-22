@@ -25,7 +25,8 @@
       "description": "Припаркованные машины карты (метки parked_car, js/parked.js): появляются, когда игрок ближе spawn_m и место вне экрана; исчезают дальше despawn_m. Угнанная, уехавшая или разбитая машина на месте возникает снова, когда игрок отходит дальше despawn_m и возвращается — как в GTA",
       "properties": {
         "spawn_m": { "type": "number", "exclusiveMinimum": 0, "description": "Ближе этого расстояния (м машин, 1 м = 10 px мира) место оживает" },
-        "despawn_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальше этого припаркованная машина исчезает, а место «взводится» для нового появления; больше spawn_m" }
+        "despawn_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальше этого припаркованная машина исчезает, а место «взводится» для нового появления; больше spawn_m" },
+        "fill": { "type": "number", "minimum": 0, "maximum": 1, "description": "Общая заполненность парковок: множитель к chance каждой метки (1 — как задано на карте, 0.4 — занято ~40% мест). Чем меньше, тем меньше машин в мире и нагрузка на игру" }
       },
       "additionalProperties": false
     },
@@ -48,6 +49,22 @@
         "min_width_m": { "type": "number", "exclusiveMinimum": 0, "description": "Самая узкая полоса, м карты: на узкой проезжей части полос меньше, чем в lanes" },
         "change_m": { "type": "number", "minimum": 0, "description": "На каком отрезке до перекрёстка машина перестраивается в полосу поворота, м карты" },
         "spread": { "$ref": "common.schema.json#/$defs/chance", "description": "Шанс, что машина, которая едет дальше прямо, перестроится на улице в случайную полосу" }
+      },
+      "additionalProperties": false
+    },
+    "dodge": {
+      "type": "object",
+      "description": "Объезд препятствий трафиком: упёрся в стоящую машину — после ожидания уходит на соседнюю свободную полосу своего направления, а если её нет и дорога двусторонняя — на встречную (когда там пусто)",
+      "properties": {
+        "look_m": { "type": "number", "exclusiveMinimum": 0, "description": "С какого расстояния впереди замечаем стоящую машину в своей полосе, м карты (на стоянии)" },
+        "look_per_speed": { "type": "number", "minimum": 0, "description": "Сколько px добавляется к дальности обзора на каждую единицу скорости" },
+        "speed": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость, не выше которой идёт объезд (px/кадр)" },
+        "still_speed": { "type": "number", "minimum": 0, "description": "Скорость (px/кадр), ниже которой машина впереди считается стоящей" },
+        "shift_mps": { "type": "number", "exclusiveMinimum": 0, "description": "Как быстро смещаемся вбок, м/с карты" },
+        "ahead_m": { "type": "number", "exclusiveMinimum": 0, "description": "Насколько вперёд смотрим, свободна ли полоса объезда, м карты" },
+        "behind_m": { "type": "number", "minimum": 0, "description": "Насколько назад (по борту) смотрим на полосе объезда, м карты" },
+        "oncoming": { "type": "boolean", "description": "Можно ли выезжать на встречную полосу двусторонней дороги, если своих свободных нет" },
+        "oncoming_wait_s": { "type": "number", "minimum": 0, "description": "Сколько секунд простоять, прежде чем выезжать на встречную" }
       },
       "additionalProperties": false
     },

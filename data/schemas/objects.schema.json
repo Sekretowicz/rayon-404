@@ -83,6 +83,18 @@
           "properties": { "radius_m": { "type": "number", "exclusiveMinimum": 0 }, "color": { "$ref": "common.schema.json#/$defs/color" }, "intensity": { "type": "number", "minimum": 0, "maximum": 1 }, "grid_m": { "type": "number", "exclusiveMinimum": 0, "description": "Шаг сетки светильников, м" }, "door_radius_m": { "type": "number", "exclusiveMinimum": 0 } },
           "additionalProperties": false
         },
+        "dark": {
+          "type": "object", "required": ["color", "fade_s", "ambient_m", "ambient_a"],
+          "description": "Тьма в магазине, который грабят (js/missions/burglar.js: сигнализация взломана — свет выключен): интерьер затемняется этим цветом, виден только луч фонарика и пятно вокруг игрока",
+          "properties": { "color": { "$ref": "common.schema.json#/$defs/color", "description": "Цвет, на который умножается интерьер (почти чёрный)" }, "fade_s": { "type": "number", "exclusiveMinimum": 0, "description": "За сколько секунд свет гаснет и возвращается" }, "ambient_m": { "type": "number", "minimum": 0, "description": "Радиус слабого пятна вокруг самого игрока, м" }, "ambient_a": { "$ref": "common.schema.json#/$defs/chance", "description": "Яркость этого пятна" } },
+          "additionalProperties": false
+        },
+        "flashlight": {
+          "type": "object", "required": ["color", "range_m", "spread_deg", "glow_a", "near_m"],
+          "description": "Фонарик игрока в тёмном магазине: конус по направлению взгляда",
+          "properties": { "color": { "$ref": "common.schema.json#/$defs/color" }, "range_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальность луча, м" }, "spread_deg": { "type": "number", "exclusiveMinimum": 0, "maximum": 80, "description": "Полуугол луча, градусы" }, "glow_a": { "$ref": "common.schema.json#/$defs/chance", "description": "Яркость цветного свечения луча" }, "near_m": { "type": "number", "minimum": 0, "description": "Радиус пятна света у ног (ночью, в общем тёмном слое), м" } },
+          "additionalProperties": false
+        },
         "layout": {
           "type": "object", "required": ["entry_m", "corridor_m", "aisle_m", "lane_pitch_m", "cross_aisle_m", "cross_every", "room_m"],
           "description": "Правила tools/stores.py fill (игра их не читает)",

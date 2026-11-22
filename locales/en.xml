@@ -233,6 +233,8 @@
     <s id="box_auto">Automatic (B — manual)</s>
     <s id="owner_back">The owner wants the car back!</s>
     <s id="repair_pickup">Repair kit: car as good as new</s>
+    <s id="cop_threw_out">The cop threw you out of the car — you're busted</s>
+    <s id="gang_threw_out">The gangster threw you out of the car!</s>
   </toast>
 
   <taxi>
@@ -349,7 +351,7 @@
     <s id="burg_wanted">Lose the cops, then go back to the store door</s>
     <s id="burg_mg_keys">Press SPACE in the green zone</s>
     <s id="burg_mg_touch">Tap in the green zone</s>
-    <s id="burg_carry">F — pick up a crate at the door, carry it to the van's rear</s>
+    <s id="burg_carry">F — pick up a crate (search the shop floor), carry it to the van's rear</s>
     <s id="burg_load">Carry the crate to the van's rear (F to drop)</s>
     <s id="burg_sell">Drive into the warehouse bay and stop to sell the goods</s>
     <s id="burg_take">F — pick up the crate</s>
@@ -649,7 +651,6 @@
     <s id="depot_pin">Burglar warehouse</s>
     <s id="depot_marker">WAREHOUSE</s>
     <s id="store_pin">Store</s>
-    <s id="crate_pin">Crate</s>
     <s id="van_pin">Van</s>
     <s id="hud">BURGLAR</s>
     <s id="status">crates: {c}/{m} · stores: {s}</s>

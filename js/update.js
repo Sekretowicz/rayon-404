@@ -33,7 +33,7 @@ function update(){
   if(!player.car)levelTick(player,dt);              // эскалатор везёт (world/levels.js)
   for(const p of peds)if(p.lv&&!p.dead)levelTick(p,dt);
   player.up=!player.car&&(player.z>0||onFootBridge(player.x,player.y));
-  actPress=false;player.punch=Math.max(0,player.punch-dt);
+  actPress=false;player.punch=Math.max(0,player.punch-dt);player.guard=Math.max(0,(player.guard||0)-dt);
   updWeapons();updWater();updTanks();updBfg();updHelis();updCyber();updFire();updSinking();updateMetro(dt);metroScenes(dt);   // metroScenes — сцены за окном метро (metroscenes.js)
 
   for(const c of cars){
@@ -46,6 +46,8 @@ function update(){
     else{hb=true;c.coast=false;}
     c.thr=thr;   // для звука мотора (engine.js)
     if(c.gm||c.hostile||c.bandit)updDriveBy(c);   // стрелок из окна (gangs.js)
+    if(c.spec.rear){const sp=Math.hypot(c.vx||0,c.vy||0);if(sp>1.6||c.dead)c.rearT=0;   // задние двери: открыты, пока грузят (kickRear), едущая машина их захлопывает
+      c.rearT=Math.max(0,(c.rearT||0)-dt);c.rear=c.rearT>0?Math.min(1,(c.rear||0)+dt/BOARD.rearOpen):Math.max(0,(c.rear||0)-dt/BOARD.rearClose);}
     if(c.door>0&&!(JACK&&JACK.c===c))c.door=Math.max(0,c.door-dt/BOARD.close);   // дверь закрывается сама
     if(c.spec.heli)heliPhysics(c,thr,st,k);else carPhysics(c,thr,st,hb,k);   // вертолёт — своя физика (heli.js)
     if(!c.dead){
@@ -110,6 +112,7 @@ function update(){
   if(decals.length>DECALS_MAX)decals.splice(0,decals.length-DECALS_MAX);   // следы шин, кровь, гарь: старые стираются
   for(const f of floats){f.y-=.7*k*(f.sz||16)/16;f.life-=dt;}   // мелкие реплики всплывают медленнее
   compact(floats,f=>f.life>0);
+  {const pc2=player.car;chunkWarm(player.x,player.y,pc2?pc2.vx:0,pc2?pc2.vy:0);}   // достроить куски маски впереди (world/collision.js)
   updObjects();                                     // сломанные объекты за краем экрана снова целые (objects.js)
   popT-=dt;if(popT<=0){population();popT=.5;
     const q=nearest(player.x,player.y),e=EDGES[q.e];streetName=q.d<e.hw+SW+UM(30)?e.name:streetName&&q.d<e.hw+SW+UM(120)?streetName:'';}

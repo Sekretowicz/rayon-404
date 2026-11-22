@@ -126,9 +126,9 @@ function carNightLights(c){
 // Белые (для выреза из тёмного слоя) и цветные (для свечения) пятна, нарисованные один раз попиксельно.
 // Пятно — круг SPR×SPR; конус — вершина в точке (0, SPR), длина SPR, по ширине 2·SPR.
 const SPR=128,sprCache=new Map();
-function lightSprite(col,cone){const key=(cone?'c':'p')+(col?col.join(','):'w');let cv=sprCache.get(key);if(cv)return cv;
+function lightSprite(col,cone,sp0){const sp=sp0||DAYTIME.head.spread,key=(cone?'c'+sp.toFixed(3):'p')+(col?col.join(','):'w');let cv=sprCache.get(key);if(cv)return cv;   // sp0 — полуугол конуса (по умолчанию как у фар)
   cv=document.createElement('canvas');cv.width=cone?SPR:SPR;cv.height=cone?SPR*2:SPR;
-  const g=cv.getContext('2d'),im=g.createImageData(cv.width,cv.height),d=im.data,[r,gg,b]=col||[255,255,255],sp=DAYTIME.head.spread;
+  const g=cv.getContext('2d'),im=g.createImageData(cv.width,cv.height),d=im.data,[r,gg,b]=col||[255,255,255];
   for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++){let a;
     if(cone){const dx=x+.5,dy=y+.5-SPR,dist=Math.hypot(dx,dy)/SPR,ang=Math.abs(Math.atan2(dy,dx));
       const edge=clamp((sp-ang)/(sp*.45),0,1);a=dist>=1?0:edge*edge*(1-dist)**1.4*clamp(dist*6+.35,0,1);}
@@ -146,6 +146,7 @@ function stampLight(g,L,m,k,spr){   // m — преобразование мир
 // Затем поверх — цветное свечение источников (lighter). Вызывается из draw() до интерфейса: HUD не затемняется.
 const LS=.5,lcv=document.createElement('canvas'),lctx=lcv.getContext('2d');
 function drawLighting(){
+  drawStoreDark();                                       // тьма в обворовываемом магазине и фонарик (stores.js) — и днём
   updateAmbient();
   if(lumOf(AMB)>.995){lights.length=0;return;}          // день: фильтра нет
   if(NIGHT>0)for(const fn of LIGHT_SOURCES)fn();
@@ -156,12 +157,12 @@ function drawLighting(){
   const g=lctx;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;
   g.fillStyle=`rgb(${AMB[0]},${AMB[1]},${AMB[2]})`;g.fillRect(0,0,lw,lh);
   g.globalCompositeOperation='destination-out';
-  for(const L of vis){g.globalAlpha=clamp(L.a*NIGHT,0,1);stampLight(g,L,m,LS,lightSprite(null,L.dir!=null));}
+  for(const L of vis){g.globalAlpha=clamp(L.a*NIGHT,0,1);stampLight(g,L,m,LS,lightSprite(null,L.dir!=null,L.spread));}
   g.globalAlpha=1;g.globalCompositeOperation='source-over';
   ctx.save();ctx.setTransform(1,0,0,1,0,0);
   ctx.globalCompositeOperation='multiply';ctx.drawImage(lcv,0,0,W,Hh);
   ctx.globalCompositeOperation='lighter';
-  for(const L of vis){ctx.globalAlpha=clamp(L.a*NIGHT*(L.dir!=null?.22:.4),0,1);stampLight(ctx,L,m,1,lightSprite(L.col,L.dir!=null));}
+  for(const L of vis){ctx.globalAlpha=clamp(L.a*NIGHT*(L.dir!=null?.22:.4),0,1);stampLight(ctx,L,m,1,lightSprite(L.col,L.dir!=null,L.spread));}
   ctx.restore();
   lights.length=0;
 }

@@ -15,7 +15,7 @@ ctx.rotate(p.a+1.2);ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,0,10,5.5,0
   if(lk==='fbi'){ctx.fillStyle='#f2c21b';ctx.fillRect(-4.6,-3.5,1.6,7);}                                     // жёлтое FBI на спине
   if(lk==='army'){ctx.fillStyle='#3a4623';ctx.beginPath();ctx.arc(-2,-4,1.8,0,7);ctx.arc(1.5,4.5,1.6,0,7);ctx.arc(-1,2,1.2,0,7);ctx.fill();   // камуфляж
     if(!p.aim&&!isPlayer&&isGun(p.gun)){ctx.save();ctx.rotate(-.55);ctx.fillStyle='#1d1d21';ctx.fillRect(-9,-1.1,17,2.2);ctx.fillStyle='#5a3e24';ctx.fillRect(-9,-1.3,5,2.6);ctx.restore();}}   // автомат за спиной на ремне
-  if(!isPlayer&&!p.aim&&(p.gest>.02||p.fight>0||p.punch>0))drawPedArms(p,shirt,skin);   // машет руками в разговоре, кулаки в драке
+  if(isPlayer?player.gun==='fist'&&!player.crate&&(p.punch>0||p.guard>0):!p.aim&&(p.gest>.02||p.fight>0||p.punch>0))drawPedArms(p,shirt,skin);   // машет руками в разговоре, кулаки в драке (у игрока — те же кулаки: стойка после удара и выброс руки)
   if(isPlayer&&player.crate)drawCarriedCrate(shirt,skin);   // ящик в обеих руках (missions/burglar.js)
   else if(isPlayer?player.gun!=='fist':p.aim){           // ствол в вытянутой правой руке
     const gid=isPlayer?player.gun:p.gun,fx=gid==='bfg'?34:gid==='shotgun'?28:gid==='rifle'?27:21;   // автомат и дробовик — у плеча, обеими руками
@@ -29,7 +29,6 @@ ctx.rotate(p.a+1.2);ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,0,10,5.5,0
       ctx.fillStyle=skin;ctx.beginPath();ctx.arc(7,3.6,2.6,0,7);ctx.arc(16,1.4,2.4,0,7);ctx.fill();}
     else{ctx.fillStyle=skin;ctx.beginPath();ctx.arc(9,2.4,2.8,0,7);ctx.fill();ctx.fillStyle='#1d1d21';ctx.fillRect(9,.8,9,3.2);}
     if(p.flash>0){ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.arc(fx,2.4,4.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(fx-1,2.4,2,0,7);ctx.fill();}}
-  if(isPlayer&&player.punch>0){ctx.fillStyle=skin;ctx.beginPath();ctx.arc(10+player.punch*20,4,3,0,7);ctx.fill();}
   if(!isPlayer&&p.chat&&!p.speak)ctx.translate(Math.max(0,Math.sin(time*4.4+p.step*3))*.9,0);   // слушатель кивает
   ctx.fillStyle=skin;ctx.beginPath();ctx.arc(1,0,4.3,0,7);ctx.fill();
   {const hr=isPlayer?PLAYER_LOOK.hair:p.hair;if(hr&&!p.uni&&lk!=='swat'&&lk!=='army'&&lk!=='fbi'){ctx.fillStyle=hr;ctx.beginPath();ctx.arc(-.5,0,4.4,PI*.5,PI*1.5);ctx.fill();}}   // причёска — как у сидящих в открытой машине (drawRider); под формой — свой головной убор
@@ -52,7 +51,7 @@ ctx.rotate(p.a+1.2);ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,0,10,5.5,0
 // в драке — кулаки перед лицом, удар (p.punch) выбрасывает правый вперёд
 function drawPedArms(p,shirt,skin){
   let H;
-  if(p.fight>0||p.punch>0){const pu=p.punch>0?Math.sin(p.punch/.22*PI)*9:0;H=[[6.5,-3.6],[6.5+pu,3.6-pu*.25]];}
+  if(p.fight>0||p.guard>0||p.punch>0){const pu=p.punch>0?Math.sin(p.punch/.22*PI)*9:0;const L=p.hand?1:0;H=[[6.5+pu*L,-3.6+pu*L*.25],[6.5+pu*(1-L),3.6-pu*(1-L)*.25]];}   // p.hand — какой рукой удар: бьют по очереди
   else{const g=p.gest,ph=time*(6+p.brave*4)+p.step*5;
     H=[[2.5+g*(3.5+2.6*Math.sin(ph)+1.2*Math.sin(ph*2.3)),-(5.4+g*2.4*Math.sin(ph*.71+1))],
        [2.5+g*(3.5+2.6*Math.sin(ph*1.29+2)),5.4+g*2.4*Math.sin(ph*.93+.4)]];}

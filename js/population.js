@@ -7,7 +7,7 @@ let popT=0,copT=0;
 const STATION=(()=>{const e=EDGES[COPS.e],sd=COPS.side,out=[],gap=10;
   let s=COPS.s-(STATION_TYPES.reduce((v,id)=>v+SPECS[id].w+gap,0)-gap)/2;   // ряд машин — по центру напротив участка
   for(const type of STATION_TYPES){const sp=SPECS[type];s+=sp.w/2;
-    const p=pointAt(e,clamp(s,e.ta+sp.w/2,e.len-e.tb-sp.w/2)),o=sd*(e.hw-sp.h/2-1);
+    const p=pointAt(e,clamp(s,e.ta+sp.w/2,e.len-e.tb-sp.w/2)),o=sd*(e.hw+sp.h/2+1);   // на тротуаре, у самого бордюра
     out.push({type,x:p[0]-p[3]*o,y:p[1]+p[2]*o,a:Math.atan2(p[3],p[2])+(sd<0?PI:0)});s+=sp.w/2+gap;}
   return out;})();
 function stationCars(force){

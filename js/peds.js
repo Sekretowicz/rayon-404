@@ -107,7 +107,7 @@ function punchAim(){
   return best;
 }
 function punch(){
-  player.punch=.22;
+  player.punch=.22;player.hand^=1;player.guard=1.5;   // guard — стойка с кулаками у лица после удара (рисуется как у дерущихся педов)
   for(const o of metroNpcNear(player.x,player.y,40,player.z||0))metroNpcPed(o);   // пассажиры метро рядом — обычные люди (metro.js): по ним можно попасть
   {const a=punchAim();if(a!=null)player.a=a;}
   const F=WEAPONS.fist,ca=Math.cos(player.a),sa=Math.sin(player.a),fx=player.x+ca*12,fy=player.y+sa*12;
@@ -152,7 +152,10 @@ function updReclaim(p,k){
   if(Math.hypot(c.x-p.x,c.y-p.y)>TEMPER.giveUp){p.reclaim=null;p.e=-1;return;}
   if(!runToDoor(p,c,TEMPER.speed,k)||Math.hypot(c.vx,c.vy)>1.2){p.tug=0;return;}
   const s=grabSide(p,c);p.tug=(p.tug||0)+dt;c.doorS=s;c.door=Math.max(c.door||0,Math.min(1,p.tug/BOARD.open));p.gest=1;
-  if(p.tug>=TEMPER.reclaimPull){throwOut(s);p.reclaim=null;p.tug=0;startBrawl(p);toast(t('toast.owner_back'),'#ff8a3a',2);}
+  if(p.tug>=(c.police||c.gang?BOARD.open:TEMPER.reclaimPull)){   // коп и бандит выкидывают сразу, гражданский тянет дольше
+    throwOut(s);p.reclaim=null;p.tug=0;
+    if(c.police){state='busted';stateT=3;bustT=0;toast(t('toast.cop_threw_out'),'#6fa8ff',2.5);return;}   // коп выкинул — сразу арест
+    startBrawl(p);toast(t(c.gang?'toast.gang_threw_out':'toast.owner_back'),'#ff8a3a',2);}
 }
 function updBrawler(p,k){                            // дерётся с игроком: подходит вплотную и бьёт кулаком
   const T=TEMPER;p.fight-=dt;p.cd-=dt;p.punch=Math.max(0,p.punch-dt);p.up=p.z>0||onFootBridge(p.x,p.y);
@@ -161,7 +164,7 @@ function updBrawler(p,k){                            // дерётся с игр
   if(state!=='play'||player.car||METRO_P||d>T.giveUp||p.fight<=0){p.fight=0;p.punch=0;p.e=-1;return;}   // отстал или остыл — идёт дальше по своим делам
   if(d>T.reach*.75){p.aim=false;copStep(p,player.x,player.y,T.speed,k);}
   p.a=Math.atan2(player.y-p.y,player.x-p.x);
-  if(d<T.reach&&p.cd<=0&&levelMate(p)){p.punch=.22;p.cd=T.rate*(.8+R()*.4);hurtPlayer(T.dmg,p);sfxPunch('body');
+  if(d<T.reach&&p.cd<=0&&levelMate(p)){p.punch=.22;p.hand^=1;p.cd=T.rate*(.8+R()*.4);hurtPlayer(T.dmg,p);sfxPunch('body');
     if(!DEV.god)moveCircle(player,Math.cos(p.a)*3,Math.sin(p.a)*3,5,true);}
 }
 // ---------- РАЗГОВОРЫ (peds.json › talk) ----------

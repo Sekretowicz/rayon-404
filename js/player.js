@@ -22,7 +22,7 @@ function toggleCar(){
   for(const c of cars){if(c.dead||c.sink)continue;const d=Math.hypot(c.x-player.x,c.y-player.y);if(d<bd){bd=d;best=c;}}
   if(!best){toast(t('toast.no_car'),'#ccc',1);return;}
   if(best.crew>0){if(best.gang)gangAlert(best.x,best.y,best.fac);else vigBail(best);}   // бандиты не сдают тачку — выскакивают и стреляют
-  else if(hasDoor(best)){                            // обычная машина — через дверь, с анимацией (jackTick)
+  if(hasDoor(best)){                            // обычная машина — через дверь, с анимацией (jackTick)
     const free=[1,-1].filter(s=>{const[x,y]=doorPt(best,s,BOARD.stand);return !solidCircle(x,y,5);}),   // к ближней свободной двери
       dd=s=>{const[x,y]=doorPt(best,s,BOARD.stand);return Math.hypot(x-player.x,y-player.y);},side=free.sort((a,b)=>dd(a)-dd(b))[0];
     if(side){if(best.driver==='ai')best.jacked=true;best.doorS=side;
@@ -37,7 +37,9 @@ function toggleCar(){
 // Пока идёт посадка, игрок не управляется (update.js), машину с водителем держим на месте (c.jacked)
 let JACK=null;
 // точка у двери водителя: s=1 — левый борт (руль слева), -1 — правый; out — насколько от борта
-function doorPt(c,s,out){const ca=Math.cos(c.a),sa=Math.sin(c.a),f=c.spec.w*(BOARD.doorX-BOARD.doorLen*.8),o=(c.spec.h/2+out)*s;
+// держать задние двери фургона открытыми ещё t секунд (по умолчанию rear_stay_s); анимация — update.js, вид — drawRearDoors
+function kickRear(c,t){if(c&&c.spec.rear&&!c.dead)c.rearT=Math.max(c.rearT||0,t??BOARD.rearStay);}
+function doorPt(c,s,out){const ca=Math.cos(c.a),sa=Math.sin(c.a),f=doorHinge(c)-doorLen(c)*.8,o=(c.spec.h/2+out)*s;
   return[c.x+ca*f+sa*o,c.y+sa*f-ca*o];}
 // игрок уже садится в машину c (или в любую) — его рисуют до машины, и кузов его закрывает
 function jackIn(c){return !!JACK&&JACK.ph==='in'&&(!c||JACK.c===c);}
@@ -56,9 +58,11 @@ function jackTick(){
   if(J.ph==='open'){player.x=dx;player.y=dy;player.a=c.a+PI/2*J.s;   // водителя тянем, когда дверь открыта до конца
     if(c.door>=1){ejectDriver(c,J.s);go('pull');}return;}
   if(J.ph==='pull'){const u=Math.min(1,J.t/BOARD.pull),b=Math.sin(u*PI)*BOARD.lean;   // откидывается назад, вытаскивая водителя
-    const[lx,ly]=doorPt(c,J.s,BOARD.stand+b);player.x=lx;player.y=ly;player.a=c.a+PI/2*J.s;if(u>=1){J.x0=dx;J.y0=dy;go('in');}return;}
+    const[lx,ly]=doorPt(c,J.s,BOARD.stand+b);player.x=lx;player.y=ly;player.a=c.a+PI/2*J.s;if(u>=1){J.x0=dx;J.y0=dy;J.fromPull=true;go('in');}return;}
   if(J.ph==='in'){const[sx,sy]=doorPt(c,1,-c.spec.h/4),T=Math.max(BOARD.enter,Math.hypot(sx-J.x0,sy-J.y0)/BOARD.reachSpeed),u=Math.min(1,J.t/T);   // на место водителя (слева), через салон — и с правой двери
-    player.x=J.x0+(sx-J.x0)*u;player.y=J.y0+(sy-J.y0)*u;player.step+=dt*12*FOOT;player.a=Math.atan2(sy-J.y0,sx-J.x0);   // рисуется под кузовом (render/world.js)
+    const e=J.fromPull?u*u*(3-2*u):u*(1.5-.5*u);   // после рывка с водителем — плавный старт; на бегу скорость не теряем, а к месту водителя замедляемся
+    player.x=J.x0+(sx-J.x0)*e;player.y=J.y0+(sy-J.y0)*e;player.step+=dt*12*FOOT;   // рисуется под кузовом (render/world.js), без уменьшения
+    const ta=Math.atan2(sy-J.y0,sx-J.x0),da=((ta-player.a+PI*3)%(PI*2))-PI;player.a+=da*Math.min(1,dt*16);   // корпус плавно разворачивается в салон — «ныряет» головой вперёд
     if(u>=1){JACK=null;c.jacked=false;boardCar(c);}}
 }
 // водитель-ИИ (и пассажиры) покидают машину: водителя выкидывают из двери стороны s — он кувыркается, лежит и убегает
@@ -74,10 +78,17 @@ function ejectDriver(c,s){
   const v=BOARD.throwV,bk=(R()-.3)*v*.5;      // вылетает вбок от борта, чуть вдоль кузова
   p.tvx=sa*s*v+ca*bk;p.tvy=-ca*s*v+sa*bk;p.a=Math.atan2(p.tvy,p.tvx);p.spin=(R()<.5?-1:1)*(8+R()*5);
   p.tumble=BOARD.tumble;p.down=BOARD.lie;p.lie=true;
-  // с характером (peds.json › temper › reclaim_chance): встаёт, выкидывает игрока из машины и лезет в драку (peds.js, updReclaim)
-  if(!c.police&&c.type!=='army'&&R()<(playerArmed()?TEMPER.fightArmed:TEMPER.reclaim))p.reclaim=c;
+  // копы и бандиты — всегда, из гражданских часть (peds.json › temper › reclaim_chance): встаёт, выкидывает игрока из машины и лезет в драку (peds.js, updReclaim)
+  if(c.police||c.gang)p.reclaim=c;   // копы и бандиты всегда возвращаются и сразу выкидывают угонщика (peds.js, updReclaim)
+  else if(c.type!=='army'&&R()<(playerArmed()?TEMPER.fightArmed:TEMPER.reclaim))p.reclaim=c;
   else{p.flee=6;p.fx=player.x;p.fy=player.y;}
   peds.push(p);c.driver=null;
+}
+// игрок летит из двери s машины c: кувырок, лежит, встаёт
+function flingPlayer(c,s){
+  const ca=Math.cos(c.a),sa=Math.sin(c.a),v=BOARD.throwV;
+  player.tvx=sa*s*v;player.tvy=-ca*s*v;player.a=Math.atan2(player.tvy,player.tvx);player.spin=(R()<.5?-1:1)*(8+R()*5);
+  player.tumble=BOARD.tumble;player.down=BOARD.lie;player.lie=true;shake=Math.max(shake,4);sfxPunch('body');
 }
 // у машины есть дверь водителя с анимацией (вертолёт, танк и гусеницы — без неё)
 function hasDoor(c){return !c.spec.heli&&!c.spec.cannon&&!c.spec.tracks;}
@@ -106,9 +117,7 @@ function throwOut(s){
   const c=player.car;if(!c)return;
   let[x,y]=doorPt(c,s,2);if(solidCircle(x,y,5)){s=-s;[x,y]=doorPt(c,s,2);}
   c.driver=null;c.coast=true;c.door=1;c.doorS=s;player.car=null;player.x=x;player.y=y;
-  const ca=Math.cos(c.a),sa=Math.sin(c.a),v=BOARD.throwV;
-  player.tvx=sa*s*v;player.tvy=-ca*s*v;player.a=Math.atan2(player.tvy,player.tvx);player.spin=(R()<.5?-1:1)*(8+R()*5);
-  player.tumble=BOARD.tumble;player.down=BOARD.lie;player.lie=true;shake=Math.max(shake,4);sfxPunch('body');
+  flingPlayer(c,s);
 }
 // выкинутый из машины (игрок или прохожий): кувыркается по инерции, лежит, встаёт
 function tumbleTick(o,k,r){

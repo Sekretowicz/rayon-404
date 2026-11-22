@@ -146,7 +146,7 @@ function controlPlayer(k){
   const aim=mm||player.gun!=='fist'&&mouseAim();   // с ПКМ, а со стволом и мышью и без неё смотрим на курсор, а идём куда угодно
   if(mm)player.a=mouseFacing();else if(aim){const[wx,wy]=mouseWorld();player.a=Math.atan2(wy-player.y,wx-player.x);}
   const sp=2.4*FOOT*(player.swim?FIRE.swim:1)*(player.crate?BURG.carry:1);   // с ящиком в руках — медленнее (jobs.json › burglar › carry_speed)                // в воде — медленнее (data/fire.json › swimming)
-  if(mx||my){if(!aim)player.a=Math.atan2(my,mx);player.step+=dt*(player.swim?6:12)*FOOT;moveCircle(player,mx*sp*k,my*sp*k,5,true);}
+  if(mx||my){player.mvT=time;if(!aim)player.a=Math.atan2(my,mx);player.step+=dt*(player.swim?6:12)*FOOT;moveCircle(player,mx*sp*k,my*sp*k,5,true);}
   if(player.crate){}                                // с ящиком в руках не бьют и не стреляют
   else if(actPress){if(player.gun==='fist')punch();else fire();}
   else if((hold||mouse.down)&&WEAPONS[player.gun].auto)fire(true);   // автомат: стреляет, пока держишь кнопку

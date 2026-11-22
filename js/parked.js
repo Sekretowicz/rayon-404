@@ -32,7 +32,7 @@ function parkSpawn(s){
   const w={};for(const[id,wt]of Object.entries(s.weights))if(carUnlocked(id))w[id]=wt;
   const type=Object.keys(w).length?pickWeighted(w):null;if(!type)return;
   if(cars.some(c=>Math.hypot(c.x-s.x,c.y-s.y)<SPECS[type].w*.8))return;       // место занято (машиной игрока, брошенной, чужой) — попробуем в следующий раз
-  if(R()>s.chance){s.off=true;PARK_OFF.add(s);return;}                        // на этот раз место пустует
+  if(R()>s.chance*PARK.fill){s.off=true;PARK_OFF.add(s);return;}                        // на этот раз место пустует
   const c=makeCar(type,s.x,s.y,s.a,null);c.park=s;s.c=c;s.off=true;PARK_OFF.add(s);cars.push(c);}
 // из population() раз в полсекунды; force — без проверки «вне экрана» (старт игры, возрождение)
 function parkedCars(force){

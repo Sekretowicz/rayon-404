@@ -57,7 +57,7 @@ function copStep(p,tx,ty,sp,k){sp*=FOOT;
   if(!p.aim)p.a=a;
 }
 function updCop(p,k){
-  p.flash=Math.max(0,p.flash-dt);p.cd-=dt;p.up=p.z>0||onFootBridge(p.x,p.y);
+  p.flash=Math.max(0,p.flash-dt);p.cd-=dt;p.punch=Math.max(0,(p.punch||0)-dt);p.up=p.z>0||onFootBridge(p.x,p.y);
   if(p.soldier&&soldierCalm(p)){soldierIdle(p,k);return;}   // солдат военной части не в бою — стоит у своих (army.js)
   if(burgCopHold(p,k))return;                       // коп заинтересовался ящиком в руках игрока: подходит и стоит рядом (missions/burglar.js)
   const c=p.car;p.out=(p.out||0)+dt;
@@ -83,7 +83,11 @@ function updCop(p,k){
   const arrest=stars()<2||(stars()===2&&!player.car&&player.gun==='fist'&&d<COP.range*.5);
   if(arrest){p.aim=false;   // бегом к игроку, вплотную — задержание; игрок в машине — к двери водителя, вытащить (player.js)
     if(player.car&&hasDoor(player.car))runToDoor(p,player.car,Math.max(COP.speed,2.3),k);
-    else if(d>16)copStep(p,tx,ty,Math.max(COP.speed,2.3),k);else p.a=Math.atan2(ty-p.y,tx-p.x);return;}
+    else{const flee=stars()<2&&state==='play'&&!METRO_P&&time-(player.mvT||-9)<.25;   // на одной звезде убегающего бьют кулаками (числа — peds.json › temper)
+      if(d>(flee?TEMPER.reach*.75:16))copStep(p,tx,ty,Math.max(COP.speed,2.3),k);else p.a=Math.atan2(ty-p.y,tx-p.x);
+      if(flee&&d<TEMPER.reach&&p.cd<=0&&levelMate(p)){p.a=Math.atan2(ty-p.y,tx-p.x);p.punch=.22;p.hand^=1;p.cd=TEMPER.rate*(.8+R()*.4);
+        hurtPlayer(TEMPER.dmg,p);sfxPunch('body');if(!DEV.god)moveCircle(player,Math.cos(p.a)*3,Math.sin(p.a)*3,5,true);}}
+    return;}
   const see=d<COP.range&&levelMate(p)&&(p.z>.5||rayClear(p.x,p.y,tx,ty));   // наверху стен нет
   if(see){
     if(!p.aim){p.aim=true;p.cd=Math.max(p.cd,COP.react*.6);}         // заметил — пауза на прицеливание

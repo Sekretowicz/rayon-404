@@ -3,8 +3,9 @@
   "civilian_cars": { "sedan": 48, "sport": 12, "van": 18, "police": 6, "taxi": 10, "lux": 6, "jeep": 8, "fire": 2, "utility": 3, "post": 5, "cash": 2, "coupe": 16, "wagon": 12, "ambulance": 2, "restomod": 9, "taxi_lux": 3, "suv": 5, "muscle": 4 },
   "passengers": [40, 30, 18, 12],
   "population": { "cars": 20, "peds": 38 },
-  "parked": { "spawn_m": 100, "despawn_m": 150 },
+  "parked": { "spawn_m": 100, "despawn_m": 150, "fill": 0.4 },
   "yard_drives": { "presets": ["lane"], "traffic": false, "curb_m": 0.4, "asphalt": "#46494d", "curb": "#6c6f72" },
   "lanes": { "min_width_m": 2.6, "change_m": 22, "spread": 0.3 },
+  "dodge": { "look_m": 30, "look_per_speed": 40, "speed": 1.8, "still_speed": 0.5, "shift_mps": 5, "ahead_m": 16, "behind_m": 9, "oncoming": true, "oncoming_wait_s": 2.5 },
   "street_gangs": { "chance": 0.025, "factions": { "skull": 65, "mafia": 35 } }
 }

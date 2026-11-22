@@ -9,6 +9,7 @@ function drawCar(c){
     sweepPoly(ctx,[[-w/2+2,-h/2+1],[w/2-2,-h/2+1],[w/2-2,h/2-1],[-w/2+2,h/2-1]],sx,sy);ctx.fill('nonzero');}
   (CAR_DRAW[c.type]||drawSedanCar)(c,w,h);   // без особого вида — как седан
   if(c.door>.02&&!c.dead)drawCarDoor(c,w,h);
+  if(c.rear>.01&&!c.dead)drawRearDoors(c,w,h);
   if(!c.dead&&!c.spec.heli&&isReversing(c)){if(c.type==='tank')reverseLights(w,h,3,h/2-7.3);else reverseLights(w,h);}
   ctx.restore();
   if(c.dead)return;
@@ -23,13 +24,28 @@ function drawCar(c){
 function drawGunner(c){const g=c.gm;ctx.save();ctx.globalAlpha=Math.min(1,c.lean*2);drawPed(g,g.shirt,g.skin,false);ctx.restore();}
 // открытая дверь водителя (посадка и выход, player.js): тёмный проём в борту и откинутая на петле створка цвета кузова со стеклом.
 // Общая накладка поверх любого вида машины; c.doorS — борт (1 — левый, -y в осях машины), c.door — насколько открыта (0…1)
+// петля и длина двери в px: свои у машины (vehicles.json › door) или доли длины кузова из peds.json › board
+function doorHinge(c){return c.spec.doorX??c.spec.w*BOARD.doorX;}
+function doorLen(c){return c.spec.doorL??c.spec.w*BOARD.doorLen;}
 function drawCarDoor(c,w,h){
-  const s=c.doorS||1,L=w*BOARD.doorLen,xh=w*BOARD.doorX,y0=-s*(h/2-.6),q=c.door*BOARD.doorAng,ex=xh-L*Math.cos(q),ey=y0-s*L*Math.sin(q);
+  const s=c.doorS||1,L=doorLen(c),xh=doorHinge(c),y0=-s*(h/2-.6),q=c.door*BOARD.doorAng,ex=xh-L*Math.cos(q),ey=y0-s*L*Math.sin(q);
   ctx.fillStyle='rgba(18,18,22,'+(.9*Math.min(1,c.door*3))+')';ctx.fillRect(xh-L,s>0?-h/2+.3:h/2-2.1,L,1.8);   // проём
   ctx.lineCap='round';ctx.strokeStyle=shade(c.col||'#888',-.25);ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(xh,y0);ctx.lineTo(ex,ey);ctx.stroke();
   ctx.strokeStyle=c.col||'#888';ctx.lineWidth=1.7;ctx.stroke();
   ctx.strokeStyle='rgba(150,190,220,.85)';ctx.lineWidth=.8;ctx.beginPath();   // стекло двери
   ctx.moveTo(xh+(ex-xh)*.3,y0+(ey-y0)*.3);ctx.lineTo(xh+(ex-xh)*.85,y0+(ey-y0)*.85);ctx.stroke();ctx.lineCap='butt';
+}
+// задние распашные двери фургона и скорой (c.rear 0…1, kickRear в player.js): тёмный проём в корме и две створки на угловых петлях, раскрывающиеся наружу
+function drawRearDoors(c,w,h){
+  const e=c.rear*c.rear*(3-2*c.rear),q=e*BOARD.rearAng,L=h/2-.4,sn=Math.sin(q),cs=Math.cos(q),col=c.col||'#888';   // сглаженный ход: плавный разгон и торможение
+  ctx.fillStyle='rgba(14,14,18,'+Math.min(.92,e*2.2)+')';ctx.fillRect(-w/2,-h/2+1.2,2.6,h-2.4);                  // проём
+  for(const s of[-1,1]){
+    const hy=s*(h/2-.3),tx=-w/2-L*sn,ty=hy-s*L*cs;                                                               // конец створки: поворот от кормы наружу
+    ctx.lineCap='round';ctx.strokeStyle='rgba(0,0,0,'+(.22*e)+')';ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(-w/2+.4,hy+s*.8);ctx.lineTo(tx+.4,ty+s*.8);ctx.stroke();   // тень створки
+    ctx.strokeStyle=shade(col,-.3);ctx.lineWidth=2.8;ctx.beginPath();ctx.moveTo(-w/2,hy);ctx.lineTo(tx,ty);ctx.stroke();
+    ctx.strokeStyle=shade(col,.06);ctx.lineWidth=1.8;ctx.stroke();
+    ctx.strokeStyle='rgba(20,22,26,.8)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(-w/2-L*sn*.3,hy-s*L*cs*.3);ctx.lineTo(-w/2-L*sn*.9,hy-s*L*cs*.9);ctx.stroke();   // окошко/внутренняя панель
+    ctx.lineCap='butt';}
 }
 const SIREN_HALO=new Set(['police','swat','fbi']);   // у армии и танка мигалок нет — и ореола тоже
 // задний ход: за рулём кто-то есть, скорость вдоль кузова отрицательная (перед — +x); оттолкнутая пустая машина не светится

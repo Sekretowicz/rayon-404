@@ -210,6 +210,8 @@ else{const PL=planarize(polys);makeGraph(PL.NP,PL.raw);
 // e.nl — полос в одну сторону (у односторонней — все полосы), e.lw — ширина полосы. Число полос — из карты (roads[].lanes),
 // но не уже LANES.minW; процедурный город — по одной в сторону. Полоса k: 0 — левая (у осевой), nl−1 — правая (у тротуара).
 const LANES=(()=>{const l=DATA.traffic.lanes||{};return{minW:(l.min_width_m??2.6)*PXM,change:(l.change_m??22)*PXM,spread:l.spread??.3};})();
+// объезд препятствий (traffic.json › dodge): ждёт wait, потом уходит на соседнюю свободную полосу (или на встречную, если нужно и там пусто)
+const DODGE=(()=>{const d=DATA.traffic.dodge||{};return{look:(d.look_m??30)*PXM,lookS:d.look_per_speed??40,speed:d.speed??1.8,still:d.still_speed??.5,rate:(d.shift_mps??5)*PXM,ahead:(d.ahead_m??16)*PXM,behind:(d.behind_m??9)*PXM,oncoming:d.oncoming!==false,onWait:d.oncoming_wait_s??2.5};})();
 function laneSetup(e){const tot=CM?e.ln:0;
   if(e.ow){e.nl=clamp(tot||1,1,Math.max(1,Math.floor(2*e.hw/LANES.minW)));e.lw=2*e.hw/e.nl;}
   else{e.nl=clamp(Math.floor(tot/2),1,Math.max(1,Math.floor(e.hw/LANES.minW)));e.lw=e.hw/e.nl;}}

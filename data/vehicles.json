@@ -21,7 +21,7 @@
   "engine_sound": { "voices": 4, "range_m": 70, "volume": 0.18, "traffic_volume": 0.45,
     "reverse_beep": { "hz": 1150, "on_s": 0.45, "off_s": 0.45, "volume": 0.5, "voices": 3, "range_m": 60 },
     "horn": { "car_hz": [420, 530], "truck_hz": [175, 220], "volume": 0.7, "range_m": 90, "hold_s": 0.22 },
-    "siren": { "volume": 3, "range_m": 140, "voices": 2,
+    "siren": { "volume": 3, "range_m": 140, "voices": 1,
       "police": { "kind": "wail", "lo_hz": 650, "hi_hz": 1500, "period_s": 2.6 },
       "ambulance": { "kind": "two_tone", "lo_hz": 770, "hi_hz": 960, "period_s": 1.1 },
       "fire": { "kind": "wail", "lo_hz": 420, "hi_hz": 900, "period_s": 3.6 } } },
@@ -99,26 +99,33 @@
       "length_m": 4.8, "width_m": 2.3, "mass_kg": 2040, "health": 150, "max_speed_kmh": 82, "seats": 4,
       "colors": "work_van", "steal_bonus": 0,
       "engine": { "idle_rpm": 800, "max_rpm": 4200, "power_hp": 120, "torque_nm": 280, "gears": 5, "drive": "rwd", "shift_s": 0.5, "cylinders": 4, "tone": 0.6, "rough": 0.4, "volume": 0.95, "growl": 0.4 },
-      "handling": { "brake": 0.22, "turn": 0.04, "grip": 0.86, "steer": 0.3 }
+      "handling": { "brake": 0.22, "turn": 0.04, "grip": 0.86, "steer": 0.3 },
+      "door": { "front_m": 1.4, "length_m": 0.8 },
+      "rear_doors": true
     },
     "ambulance": {
       "length_m": 4.8, "width_m": 2.3, "mass_kg": 2040, "health": 170, "max_speed_kmh": 95, "seats": 4, "emergency": "ambulance",
       "colors": [["#f2f2ee", "#d42a2a"]], "steal_bonus": 120,
       "engine": { "idle_rpm": 800, "max_rpm": 4200, "power_hp": 175, "torque_nm": 360, "gears": 5, "drive": "rwd", "shift_s": 0.45, "cylinders": 4, "tone": 0.6, "rough": 0.4, "volume": 0.95, "growl": 0.4 },
-      "handling": { "brake": 0.22, "turn": 0.04, "grip": 0.86, "steer": 0.3 }
+      "handling": { "brake": 0.22, "turn": 0.04, "grip": 0.86, "steer": 0.3 },
+      "door": { "front_m": 1.4, "length_m": 0.8 },
+      "rear_doors": true
     },
     "post": {
       "length_m": 4.8, "width_m": 2.3, "mass_kg": 2040, "health": 150, "max_speed_kmh": 82, "seats": 4,
       "colors": [["#eef0ee", "#1f4fa3"]], "steal_bonus": 30,
       "engine": { "idle_rpm": 800, "max_rpm": 4200, "power_hp": 120, "torque_nm": 280, "gears": 5, "drive": "rwd", "shift_s": 0.5, "cylinders": 4, "tone": 0.6, "rough": 0.4, "volume": 0.95, "growl": 0.4 },
-      "handling": { "brake": 0.22, "turn": 0.04, "grip": 0.86, "steer": 0.3 }
+      "handling": { "brake": 0.22, "turn": 0.04, "grip": 0.86, "steer": 0.3 },
+      "door": { "front_m": 1.4, "length_m": 0.8 },
+      "rear_doors": true
     },
     "utility": {
       "length_m": 7, "width_m": 2.4, "mass_kg": 3400, "health": 220, "max_speed_kmh": 80, "seats": 4, "horn": "truck",
       "colors": [["#ee7d1c", "#7d8288"], ["#f08a24", "#8a8f86"]], "steal_bonus": 60, "reverse_beep": true,
       "engine": { "idle_rpm": 600, "max_rpm": 2800, "power_hp": 165, "torque_nm": 650, "gears": 6, "drive": "rwd", "shift_s": 0.6, "cylinders": 6, "tone": 0.55, "rough": 0.45, "volume": 1.15, "growl": 0.4 },
       "handling": { "brake": 0.18, "turn": 0.037, "grip": 0.86, "steer": 0.15 },
-      "variants": { "flatbed": { "weight": 3 }, "dump": { "weight": 2 }, "garbage": { "weight": 3 }, "lift": { "weight": 2 } }
+      "variants": { "flatbed": { "weight": 3 }, "dump": { "weight": 2 }, "garbage": { "weight": 3 }, "lift": { "weight": 2 } },
+      "door": { "front_m": 3.0, "length_m": 1.0 }
     },
     "police": {
       "length_m": 4.7, "width_m": 2.0, "mass_kg": 1320, "health": 130, "max_speed_kmh": 112, "seats": 4, "emergency": "police",
@@ -159,13 +166,15 @@
       "length_m": 5.4, "width_m": 2.4, "mass_kg": 2880, "health": 260, "max_speed_kmh": 102, "seats": 4, "emergency": "police",
       "colors": [["#f4f4f4", "#1b2a4a"]], "steal_bonus": 250,
       "engine": { "idle_rpm": 650, "max_rpm": 3300, "power_hp": 340, "torque_nm": 800, "gears": 6, "drive": "awd", "shift_s": 0.45, "cylinders": 8, "tone": 0.6, "rough": 0.45, "volume": 1.1, "growl": 0.35 },
-      "handling": { "brake": 0.22, "turn": 0.042, "grip": 0.87, "steer": 0.2 }
+      "handling": { "brake": 0.22, "turn": 0.042, "grip": 0.87, "steer": 0.2 },
+      "door": { "front_m": 1.5, "length_m": 0.8 }
     },
     "cash": {
       "length_m": 5.4, "width_m": 2.4, "mass_kg": 2880, "health": 260, "max_speed_kmh": 96, "seats": 4, "horn": "truck",
       "colors": [["#9aa3a8", "#1f6b45"], ["#c9ccd2", "#1f6b45"]], "steal_bonus": 400,
       "engine": { "idle_rpm": 600, "max_rpm": 3500, "power_hp": 220, "torque_nm": 580, "gears": 5, "drive": "rwd", "shift_s": 0.5, "cylinders": 6, "tone": 0.55, "rough": 0.35, "volume": 1.05, "growl": 0.4 },
-      "handling": { "brake": 0.22, "turn": 0.042, "grip": 0.87, "steer": 0.2 }
+      "handling": { "brake": 0.22, "turn": 0.042, "grip": 0.87, "steer": 0.2 },
+      "door": { "front_m": 1.5, "length_m": 0.8 }
     },
     "fbi": {
       "length_m": 4.4, "width_m": 2.2, "mass_kg": 1560, "health": 170, "max_speed_kmh": 119, "seats": 4, "emergency": "police",
@@ -177,7 +186,8 @@
       "length_m": 8.0, "width_m": 2.8, "mass_kg": 4200, "health": 320, "max_speed_kmh": 91, "seats": 8, "horn": "truck",
       "colors": [["#55613a", "#3a3226"]], "steal_bonus": 250, "reverse_beep": true,
       "engine": { "idle_rpm": 650, "max_rpm": 2400, "power_hp": 220, "torque_nm": 850, "gears": 5, "drive": "awd", "shift_s": 0.6, "cylinders": 6, "tone": 0.5, "rough": 0.5, "volume": 1.2, "growl": 0.5 },
-      "handling": { "brake": 0.15, "turn": 0.034, "grip": 0.9, "steer": 0.1 }
+      "handling": { "brake": 0.15, "turn": 0.034, "grip": 0.9, "steer": 0.1 },
+      "door": { "front_m": 2.6, "length_m": 1.1 }
     },
     "jeep_army": {
       "length_m": 4.2, "width_m": 2.1, "mass_kg": 1650, "health": 170, "max_speed_kmh": 105, "seats": 4,
@@ -202,7 +212,8 @@
       "colors": [["#c8161d", "#f1f1ee"]], "steal_bonus": 200, "reverse_beep": true,
       "engine": { "idle_rpm": 550, "max_rpm": 2500, "power_hp": 285, "torque_nm": 1200, "gears": 6, "drive": "rwd", "shift_s": 0.6, "cylinders": 6, "tone": 0.5, "rough": 0.4, "volume": 1.3, "growl": 0.5 },
       "handling": { "brake": 0.17, "turn": 0.036, "grip": 0.89, "steer": 0.15 },
-      "water_cannon": { "range_m": 18, "min_range_m": 4, "arc_deg": 140, "turn_speed": 4, "car_push": 0.012, "ped_push": 0.6, "extinguish_s": 1.2 }
+      "water_cannon": { "range_m": 18, "min_range_m": 4, "arc_deg": 140, "turn_speed": 4, "car_push": 0.012, "ped_push": 0.6, "extinguish_s": 1.2 },
+      "door": { "front_m": 3.2, "length_m": 1.0 }
     },
     "tank": {
       "length_m": 7.2, "width_m": 3.6, "mass_kg": 9600, "health": 600, "max_speed_kmh": 60, "seats": 4, "horn": "truck",

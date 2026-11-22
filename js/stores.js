@@ -3,12 +3,15 @@
 // Дом полый для людей (стены по контуру, проём двери — как вестибюль метро, collision.js › hollowSolid) и сплошной для машин.
 // Внутри — обычные объекты карты (props.store_of: стеллажи, кассы, холодильники — ассеты категории «Магазин»), их рисует objects.js.
 // Здесь: стены с раздвижной стеклянной дверью, пол плиткой, крыша, которая тает, когда игрок внутри, козырёк с вывеской, свет ночью.
+// Тьма и фонарик: пока грабитель обворовывает магазин (burg.store, этап carry), интерьер затемняется (S.dk), у игрока внутри горит фонарик (drawStoreDark, зовётся из drawLighting).
 // Числа — data/objects.json › stores; расстановку интерьера пишет python tools/stores.py fill.
 'use strict';
 const STCFG=DATA.objects.stores||null;
 const STORES=[];
 if(STCFG){
   nums(STCFG,['wall_m','door_m','roof_alpha','roof_fade_s'],'objects.json › stores');
+  if(STCFG.dark)nums(STCFG.dark,['fade_s','ambient_m','ambient_a'],'objects.json › stores › dark');
+  if(STCFG.flashlight)nums(STCFG.flashlight,['range_m','spread_deg','glow_a','near_m'],'objects.json › stores › flashlight');
   const wallM=STCFG.wall_m*DATA_PXM/2,doorR=STCFG.door_m*DATA_PXM/2;
   for(const b of buildings){
     if(b.service!=='store'||!b.sdoor)continue;
@@ -25,7 +28,7 @@ if(STCFG){
     // потолочные светильники сеткой по контуру
     const lamps=[],g=STCFG.light.grid_m*DATA_PXM,ca=Math.cos(b.a),sa=Math.sin(b.a);
     for(let u=-b.hw+g/2;u<b.hw;u+=g)for(let v=-b.hh+g/2;v<b.hh;v+=g){const x=b.cx+ca*u-sa*v,y=b.cy+sa*u+ca*v;if(inPoly(P,x,y))lamps.push([x,y]);}
-    const S={b,door:d,di,tx,ty,nx,ny,fp,rp,lamps,roofA:1,open:0};
+    const S={b,door:d,di,tx,ty,nx,ny,fp,rp,lamps,roofA:1,open:0,dk:0};
     b.sint=S;STORES.push(S);
   }
   if(STORES.length){CHUNKS.clear();chLast=null;}                 // маска столкновений могла быть уже построена — перестроится
@@ -37,10 +40,16 @@ const STPAT=(()=>{if(!STCFG)return null;const F=STCFG.floor,T=Math.round(F.tile_
   return ctx.createPattern(c,'repeat');})();
 
 // ---------- логика (из update) ----------
+// тьма: в магазине, который сейчас грабят (грабитель взломал сигнализацию — свет выключен), игрок видит только в луче фонарика
+let storeFlash=null;                                  // магазин, где у игрока горит фонарик (иначе null)
+const storeDarkWant=b=>!!(typeof burg!=='undefined'&&burg&&burg.store===b&&burg.stage==='carry');
 function updStores(){
+  storeFlash=null;
   if(!STORES.length)return;
   const fade=dt/STCFG.roof_fade_s,od=STCFG.doors.open_dist_m*DATA_PXM;
   for(const S of STORES){const b=S.b;
+    const dw=STCFG.dark?storeDarkWant(b):false;S.dk=clamp(S.dk+(dw?1:-1)*dt/(STCFG.dark?STCFG.dark.fade_s:1),0,1);
+    if(S.dk>0&&STCFG.flashlight&&!player.car&&state==='play'&&inPoly(b.pts,player.x,player.y))storeFlash=S;
     const nearP=Math.abs(player.x-b.cx)<b.rad+400&&Math.abs(player.y-b.cy)<b.rad+400;
     if(!nearP){S.roofA=Math.min(1,S.roofA+fade);S.open=Math.max(0,S.open-dt*3);continue;}
     const inside=!player.car&&state==='play'&&inPoly(b.pts,player.x,player.y);
@@ -97,4 +106,31 @@ function drawStoreBuilding(b){
 // ночью: светильники под прозрачной крышей и лампа у входа
 LIGHT_SOURCES.push(()=>{if(!STCFG)return;const L=STCFG.light;
   for(const S of STORES){const D=S.door;addLight(D[0]+S.nx*DATA_PXM*2.2,D[1]+S.ny*DATA_PXM*2.2,L.door_radius_m*DATA_PXM,hexRGB(L.color),.9);
-    if(S.roofA<.98){const a=(1-S.roofA)*L.intensity;for(const q of S.lamps)addLight(q[0],q[1],L.radius_m*DATA_PXM,hexRGB(L.color),a);}}});
+    if(S.roofA<.98&&S.dk<.99){const a=(1-S.roofA)*L.intensity*(1-S.dk);for(const q of S.lamps)addLight(q[0],q[1],L.radius_m*DATA_PXM,hexRGB(L.color),a);}}});
+// конус фонарика: от груди игрока вперёд; общий для ночного слоя (addLight) и слоя тьмы магазина
+function storeFlashLight(){const F=STCFG.flashlight,ca=Math.cos(player.a),sa=Math.sin(player.a),o=6;
+  return{x:player.x+ca*o,y:player.y+sa*o,r:F.range_m*DATA_PXM,dir:player.a,spread:F.spread_deg*PI/180};}
+LIGHT_SOURCES.push(()=>{if(!storeFlash)return;const F=STCFG.flashlight,L=storeFlashLight();   // ночью фонарик вырезает дыру и в общем тёмном слое
+  addLight(L.x,L.y,L.r,hexRGB(F.color),1,L.dir,L.spread);addLight(player.x,player.y,F.near_m*DATA_PXM,hexRGB(F.color),.6);});
+// слой тьмы: полигон магазина затемняется (в отдельном холсте в половинном разрешении, как ночной слой), фонарик и «рука» вокруг игрока вырезают дыры
+const stCv=document.createElement('canvas'),stG=stCv.getContext('2d');
+function drawStoreDark(){
+  if(!STORES.length||!STCFG.dark)return;
+  const m=ctx.getTransform(),W=cv.width,Hh=cv.height;let any=null;
+  for(const S of STORES){if(S.dk<=.001)continue;const b=S.b,sx=m.a*b.cx+m.e,sy=m.d*b.cy+m.f,rs=b.rad*m.a;
+    if(sx<-rs||sx>W+rs||sy<-rs||sy>Hh+rs)continue;(any=any||[]).push(S);}
+  if(!any)return;
+  const lw=Math.ceil(W*LS),lh=Math.ceil(Hh*LS);if(stCv.width!==lw||stCv.height!==lh){stCv.width=lw;stCv.height=lh;}
+  const D=STCFG.dark,F=STCFG.flashlight,g=stG;
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,lw,lh);
+  g.fillStyle=D.color;
+  for(const S of any){g.globalAlpha=S.dk;g.setTransform(m.a*LS,0,0,m.d*LS,m.e*LS,m.f*LS);g.fill(S.fp);}
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='destination-out';
+  const fl=storeFlash&&any.includes(storeFlash)?storeFlashLight():null;
+  if(fl){g.globalAlpha=1;stampLight(g,fl,m,LS,lightSprite(null,true,fl.spread));
+    g.globalAlpha=D.ambient_a;stampLight(g,{x:player.x,y:player.y,r:D.ambient_m*DATA_PXM,dir:null},m,LS,lightSprite(null,false));}
+  g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='multiply';ctx.drawImage(stCv,0,0,W,Hh);
+  if(fl){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=F.glow_a;stampLight(ctx,fl,m,1,lightSprite(hexRGB(F.color),true,fl.spread));}   // тёплое свечение луча
+  ctx.restore();
+}

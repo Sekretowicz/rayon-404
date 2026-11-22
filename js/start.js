@@ -49,7 +49,7 @@ function teleportTo(x,y){
 }
 // машина у тротуара в точке spot (как машины у больницы в main.js); ds — сдвиг вдоль улицы
 function parkAt(type,spot,ds=0){
-  const e=EDGES[spot.e],sd=spot.side,sp=SPECS[type],o=sd*(e.hw-Math.max(11,sp.h/2+1));
+  const e=EDGES[spot.e],sd=spot.side,sp=SPECS[type],o=sd*(e.hw+sp.h/2+1);   // на тротуаре, у бордюра
   const p=pointAt(e,clamp(spot.s+ds,e.ta+sp.w/2,Math.max(e.ta+sp.w/2,e.len-e.tb-sp.w/2)));
   const c=makeCar(type,p[0]-p[3]*o,p[1]+p[2]*o,Math.atan2(p[3],p[2])+(sd<0?PI:0),null);cars.push(c);return c;
 }

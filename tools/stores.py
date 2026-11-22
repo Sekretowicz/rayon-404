@@ -3,7 +3,7 @@
     python tools/stores.py scan butovo                       # отдельные магазины и пристройки-«крылья» жилых домов с габаритами
     python tools/stores.py carve butovo <дом> <N>            # отделить N-е крыло дома (номер — из scan) в отдельный магазин
     python tools/stores.py split butovo <дом> <прямоугольник>   # в OSM магазин — отдельный прямоугольник, лежащий внутри контура дома: вырезать его из дома и сделать магазином
-    python tools/stores.py annex butovo <дом> [--len 46] [--depth 16] [--at center|start|end] [--shop <магазин>]   # типовая пристройка: дом → прямоугольник, магазин-прямоугольник вплотную к длинной стене, вход к дороге (--shop: магазин уже есть, только выпрямить дом)
+    python tools/stores.py annex butovo <дом> [--len 46] [--depth 16] [--at center|start|end] [--shop <магазин>] [--side w|e|n|s|nw…] [--inside] [--box]   # типовая пристройка (--side — с какой стороны дома по сторонам света; --inside — магазин вырезается из толщины дома, а не пристраивается снаружи; --box — дом берётся целиком по минимальному прямоугольнику контура): дом → прямоугольник, магазин-прямоугольник вплотную к длинной стене, вход к дороге (--shop: магазин уже есть, только выпрямить дом)
     python tools/stores.py mark butovo <здание…>             # здание карты — магазин с интерьером (props.service=store, дверь к дороге)
     python tools/stores.py unmark butovo <магазин…>          # снять признак магазина и убрать интерьер
     python tools/stores.py fill butovo <магазин…|all> [--class small|medium|large]   # расставить стеллажи, кассы, холодильники
@@ -350,12 +350,19 @@ def car_roads(doc):
     return out
 
 
+COMPASS = {"n": (0, -1), "s": (0, 1), "w": (-1, 0), "e": (1, 0), "nw": (-.7071, -.7071), "ne": (.7071, -.7071), "sw": (-.7071, .7071), "se": (.7071, .7071)}
+
+
 def annex(M, house_id, opts, flags):
     """Дом — прямоугольник (крупнейший вписанный в контур), магазин — прямоугольник вплотную к его длинной стене,
     вход в магазин с дальней от дома длинной стороны, к дороге (как на Лазарева, 62)."""
     b = M.by[house_id]
     P = M.poly(b)
     ang, u0, v0, u1, v1 = best_rect(P)
+    if opts.get("box"):                              # дом целиком — минимальный прямоугольник контура (ступени и выступы отбрасываются)
+        ang = mrect(P)[3]
+        Fq = to_frame(P, ang)
+        u0, u1, v0, v1 = min(q[0] for q in Fq), max(q[0] for q in Fq), min(q[1] for q in Fq), max(q[1] for q in Fq)
     hw, hd = u1 - u0, v1 - v0
     pr = dict(b.get("props", {}))
     if "footprint_fill" in pr:
@@ -371,7 +378,7 @@ def annex(M, house_id, opts, flags):
     others = [M.poly(o) for o in M.doc["buildings"] if o["id"] not in (house_id, sid) and abs(o["x"] - b["x"]) < 250 and abs(o["y"] - b["y"]) < 250]
     # остальные крупные части контура (ступени дома) — отдельными прямоугольными секциями, чтобы дом не «усох»
     secs = []
-    _, rs = wings(P, 1.0, ang)
+    rs = [] if opts.get("box") else wings(P, 1.0, ang)[1]
     for k, r in enumerate(rs[1:], 2):
         sw_, sd_ = r[2] - r[0], r[3] - r[1]
         mr = rs[0]
@@ -400,19 +407,34 @@ def annex(M, house_id, opts, flags):
             continue
         for ds in dss:
             for side in (-1, 1):                     # с какой длинной стороны дома
+                nw = rot_pt(0, side, ang) if long_u else rot_pt(side, 0, ang)
+                if opts.get("side") and nw[0] * COMPASS[opts["side"]][0] + nw[1] * COMPASS[opts["side"]][1] < .5:
+                    continue
                 for at in ("center", "start", "end"):
                     if opts.get("at") and at != opts["at"]:
                         continue
                     if long_u:
                         lo, hi = u0 + 3, u1 - 3 - ls
                         a0 = {"center": (u0 + u1) / 2 - ls / 2, "start": lo, "end": hi}[at]
-                        vin, vout = (v0, v0 - ds) if side < 0 else (v1, v1 + ds)
+                        if opts.get("inside"):               # магазин — в полосе толщины дома, дом становится тоньше
+                            vout = v0 if side < 0 else v1
+                            vin = vout + ds * (1 if side < 0 else -1)
+                            hb = (u0, vin, u1, v1) if side < 0 else (u0, v0, u1, vin)
+                        else:
+                            vin, vout = (v0, v0 - ds) if side < 0 else (v1, v1 + ds)
+                            hb = (u0, v0, u1, v1)
                         R = (a0, min(vin, vout), a0 + ls, max(vin, vout))
                         door = (a0 + ls / 2, vout)
                     else:
                         lo, hi = v0 + 3, v1 - 3 - ls
                         a0 = {"center": (v0 + v1) / 2 - ls / 2, "start": lo, "end": hi}[at]
-                        uin, uout = (u0, u0 - ds) if side < 0 else (u1, u1 + ds)
+                        if opts.get("inside"):
+                            uout = u0 if side < 0 else u1
+                            uin = uout + ds * (1 if side < 0 else -1)
+                            hb = (uin, v0, u1, v1) if side < 0 else (u0, v0, uin, v1)
+                        else:
+                            uin, uout = (u0, u0 - ds) if side < 0 else (u1, u1 + ds)
+                            hb = (u0, v0, u1, v1)
                         R = (min(uin, uout), a0, max(uin, uout), a0 + ls)
                         door = (uout, a0 + ls / 2)
                     Q = rect_poly(ang, *R)
@@ -421,16 +443,18 @@ def annex(M, house_id, opts, flags):
                     dw = rot_pt(*door, ang)
                     score = near_road(roads, dw[0], dw[1]) + (0 if at == "center" else 4) + (ls0 - ls) * .5 + (dss[0] - ds) * 1.5
                     if best is None or score < best[0]:
-                        best = (score, Q, dw, ls)
+                        best = (score, Q, dw, ls, hb)
         if best:
             break
     if not best:
         sys.exit(f"{house_id}: рядом с домом {max(w, d):.0f}×{min(w, d):.0f} нет места под магазин — задайте --len/--depth/--at или двигайте вручную")
-    _, Q, dw, ls = best
+    _, Q, dw, ls, hb = best
+    if opts.get("inside"):                           # дом стал тоньше
+        rec, w, d = make_record(b, house_id, b["typeId"], rect_poly(ang, *hb), math.degrees(ang) % 360, floors, pr)
+        rec.pop("footprint", None)
+        rec["overrides"] = {**(b.get("overrides") or {}), **{k: v for k, v in rec["overrides"].items() if k != "floors"}}
     sprops = {"osm_building": "retail", "service": "store"}
-    for key in ("addr_street", "addr_housenumber"):
-        if pr.get(key):
-            sprops[key] = pr[key]
+    # адрес остаётся только у дома: иначе номер на карте пишется дважды
     srec, sw, sd = make_record(b, sid, "bt_shop", Q, math.degrees(ang) % 360, 1, sprops)
     srec.pop("footprint", None)
     b.clear()
@@ -790,7 +814,7 @@ def plan(W, D, cls, door_frac):
 def main(argv):
     sys.stdout.reconfigure(encoding="utf-8")
     argv = list(argv[1:])
-    flags = {a for a in argv if a in ("--dry", "--no-build", "--force")}
+    flags = {a for a in argv if a in ("--dry", "--no-build", "--force", "--inside", "--box")}
     argv = [a for a in argv if a not in flags]
     cls = O.opt(argv, "--class", 1, None)
     door = O.opt(argv, "--door", 1, 0.5, float)
@@ -814,7 +838,7 @@ def main(argv):
         sid = split(M, ids[0], ids[1], flags)
         mark(M, [sid], flags)
     elif cmd == "annex":
-        opts = {"len": O.opt(argv, "--len", 1, None, float), "depth": O.opt(argv, "--depth", 1, None, float), "at": O.opt(argv, "--at", 1, None), "shop": O.opt(argv, "--shop", 1, None)}
+        opts = {"len": O.opt(argv, "--len", 1, None, float), "depth": O.opt(argv, "--depth", 1, None, float), "at": O.opt(argv, "--at", 1, None), "shop": O.opt(argv, "--shop", 1, None), "side": O.opt(argv, "--side", 1, None), "inside": "--inside" in flags, "box": "--box" in flags}
         ids = argv[2:]
         sid = annex(M, ids[0], opts, flags)
         if sid:
