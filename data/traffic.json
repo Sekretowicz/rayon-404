@@ -7,5 +7,6 @@
   "yard_drives": { "presets": ["lane"], "traffic": false, "curb_m": 0.4, "asphalt": "#46494d", "curb": "#6c6f72" },
   "lanes": { "min_width_m": 2.6, "change_m": 22, "spread": 0.3 },
   "dodge": { "look_m": 30, "look_per_speed": 40, "speed": 1.8, "still_speed": 0.5, "shift_mps": 5, "ahead_m": 16, "behind_m": 9, "oncoming": true, "oncoming_wait_s": 2.5 },
+  "ai": { "cruise_spread": [0.8, 1.3], "follow": { "min_gap_m": 2.2, "time_gap_s": 0.8, "brake": 0.035, "chase_gap_m": 0.8, "chase_time_s": 0.2 }, "overtake": { "enabled": true, "slow_ratio": 0.72, "patience_s": [0.6, 2.6], "look_m": 38, "rejoin_m": 3.5, "boost": 1.25, "cooldown_s": 4, "turn_clear_m": 22, "oncoming_margin_s": 1.2 }, "threat": { "enabled": true, "horizon_s": 1.4, "range_m": 16, "emergency_s": 0.45, "margin_m": 0.5 }, "objects": true },
   "street_gangs": { "chance": 0.025, "factions": { "skull": 65, "mafia": 35 } }
 }

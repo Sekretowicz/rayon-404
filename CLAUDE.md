@@ -8,7 +8,7 @@ Top-down игра в духе GTA. Без сборки и зависимосте
 `tools/` — утилиты, `previews/` — отдельные витрины машин.
 
 Запуск: `play.bat` / `python tools/play.py` (сервер + браузер), `python -m http.server` из корня или конфигурации `rayon404*` в `.claude/launch.json`;
-игра — `/` (без `?map` — Южное Бутово — центр (`butovo_center`; полное `butovo` — запасная, `?map=butovo`), `DEFAULT_MAP` в `index.html`; `?map=random` — процедурный город), `?dev=1` включает режим разработчика; редактор — `/editor/`.
+игра — `/` (без `?map` — Южное Бутово (урезанная карта; старое полное Бутово — только архив `citymaps/backup/butovo.full.citymap.json`), `DEFAULT_MAP` в `index.html`; `?map=random` — процедурный город), `?dev=1` включает режим разработчика; редактор — `/editor/`.
 
 ## Не читать целиком
 
@@ -54,6 +54,7 @@ Top-down игра в духе GTA. Без сборки и зависимосте
 
 - Игра из адреса без кликов: `/?dev=1&play=1&at=x,y&clock=12&stars=2&car=sport&mission=id&cutscene=id&pause=1&seed=7` (`at` — метры карты).
 - В консоли — объект `dbg` (`js/debug.js`, `dbg.help()`): `state()`, `near(r)`, `tp`, `place`, `pause` / `step(n)`, `log()`, `perf()`, `autoplay(id)`, `selfcheck()`.
+- ИИ машин (трафик и погони, `js/carai.js`) проверяется полигоном: `/?map=ai_test&dev=1&play=1`, в консоли `AITEST.runAll()` (все сценарии с вердиктом за пару секунд), `AITEST.watch(id)` — посмотреть; карта — `py tools/aitestmap.py`. После правки ИИ — прогнать `runAll()`.
 - Навыки проекта (`.claude/skills/`): `story-mission` (миссии и кат-сцены), `debug-game`, `map-edit`, `verify`.
 - На этой машине Python — `py` (в PATH `python` — заглушка Магазина). Если окно браузера скрыто, канвас 0×0 — см. `debug-game`.
 

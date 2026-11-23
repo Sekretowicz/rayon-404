@@ -63,7 +63,17 @@
         "side_m": { "type": "number", "minimum": 0, "description": "Боковой зазор при обгоне, метры" },
         "overtake": { "type": "number", "minimum": 1, "description": "Во сколько раз быстрее игрока идёт машина при обгоне" },
         "brake": { "type": "number", "minimum": 0, "maximum": 1, "description": "Доля скорости игрока после подрезания (притормаживает перед ним)" },
-        "reach_m": { "type": "number", "minimum": 0, "description": "С какого расстояния до игрока начинают манёвр, метры" }
+        "reach_m": { "type": "number", "minimum": 0, "description": "С какого расстояния до игрока начинают манёвр, метры" },
+        "direct_m": { "type": "number", "minimum": 0, "description": "С какого расстояния (м) машина едет на цель напрямую, если по прямой нет стен; дальше или за стеной — по улицам, по кратчайшему пути" },
+        "predict_s": { "type": "number", "minimum": 0, "description": "На сколько секунд вперёд берётся упреждение: целимся не в игрока, а в точку, где он будет" },
+        "intercept_s": { "type": "number", "minimum": 0, "description": "Перехватчик едет в точку на столько секунд хода игрока впереди него и встаёт поперёк" },
+        "intercept_min_stars": { "type": "integer", "minimum": 1, "description": "С какого розыска появляются перехватчики" },
+        "intercept_min_m": { "type": "number", "minimum": 0, "description": "Ближе этого расстояния до игрока перехватчиков не назначают (м)" },
+        "surround_m": { "type": "number", "minimum": 0, "description": "Радиус «коробочки» вокруг стоящего игрока, м" },
+        "surround_speed_kmh": { "type": "number", "minimum": 0, "description": "Игрок медленнее этого — копы берут его в коробочку, а не таранят" },
+        "surround_reach_m": { "type": "number", "minimum": 0, "description": "С какого расстояния до стоящего игрока копы становятся по местам, м" },
+        "feeler_m": { "type": "number", "minimum": 0, "description": "Длина «усов» для объезда стен и машин при езде напрямую, м (плюс скорость × 14 px)" },
+        "role_hold_s": { "type": "number", "minimum": 0, "description": "Минимум секунд, сколько полицейская машина держит роль (таран, подрезание, перехват, коробочка)" }
       },
       "additionalProperties": false
     },

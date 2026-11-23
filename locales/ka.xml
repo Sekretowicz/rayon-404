@@ -40,8 +40,6 @@
     <s id="butovo_note">OpenStreetMap · პროტოტიპი</s>
     <s id="garage_test">ტესტი: გარაჟები</s>
     <s id="garage_test_note">ცარიელი რუკა შენობებში შესვლის შესამოწმებლად</s>
-    <s id="butovo_center">სამხრეთ ბუტოვო — ცენტრი</s>
-    <s id="butovo_center_note">კერძო სექტორის გარეშე, ჩეჩიორსკის გამზირიდან ჩრდილოეთით</s>
     <s id="parking_test">ტესტი: პარკინგი</s>
     <s id="parking_test_note">ცარიელი რუკა გაჩერებული მანქანებისთვის</s>
   </maps>

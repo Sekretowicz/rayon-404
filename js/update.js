@@ -23,7 +23,7 @@ function attackerZoom(tz){
 }
 function update(){
   chTick++;devTick();storyTick();                   // сюжет: миссии и кат-сцены (story.js)
-  const k=dt*60;time+=dt;tickClock(dt);
+  const k=dt*60;time+=dt;tickClock(dt);if(AITEST.on)AITEST.step();
   if(state==='dead'||state==='busted'){stateT-=dt;if(stateT<=0){if(state==='dead'){money=Math.max(0,money-100);respawn(nearestHospital(player.x,player.y));toast(t('toast.hospital'),'#ff6b6b');}else{const armed=Object.keys(player.weapons).length>0;player.weapons={};player.gun='fist';player.rl=0;   // при задержании ствол изымают
     money=Math.floor(money*.7);respawn(COPS);toast(t(armed?'toast.released_armed':'toast.released'),'#7fb4ff');}}}
   let pc=null;
@@ -39,6 +39,7 @@ function update(){
   for(const c of cars){
     let thr=0,st=0,hb=false;
     if(c.dead){c.deadT+=dt;}
+    else if(c===player.car&&AITEST.ctl)[thr,st,hb]=AITEST.ctl(c);   // полигон ИИ: машину игрока ведёт сценарий (aitest.js)
     else if(c===player.car&&pc)[thr,st,hb]=pc;
     else if(c.jacked)hb=true;                        // игрок открывает дверь и выдёргивает водителя (player.js)
     else if(c.driver==='ai')[thr,st,hb]=updAI(c);
@@ -92,7 +93,7 @@ function update(){
   // деньги
   for(const m of cash){m.t+=dt;if(state==='play'&&Math.hypot(m.x-player.x,m.y-player.y)<(player.car?30:22)){money+=m.v;addFloat(m.x,m.y,'+$'+m.v,'#6dff8a');m.v=0;}}
   cash=cash.filter(m=>m.v>0);
-  updPolice();                                     // розыск: наряды, пешие копы, потеря звёзд, задержание (cops.js)
+  if(!AITEST.on)updPolice();                                     // розыск: наряды, пешие копы, потеря звёзд, задержание (cops.js)
   if(state==='play'){updTaxi();updVig();updPara();updFF();updBurg();}
   updGangCars();
   updShop();                                        // автомастерская: перекраска, ремонт, прозрачная крыша (repaint.js)
@@ -114,7 +115,7 @@ function update(){
   compact(floats,f=>f.life>0);
   {const pc2=player.car;chunkWarm(player.x,player.y,pc2?pc2.vx:0,pc2?pc2.vy:0);}   // достроить куски маски впереди (world/collision.js)
   updObjects();                                     // сломанные объекты за краем экрана снова целые (objects.js)
-  popT-=dt;if(popT<=0){population();popT=.5;
+  popT-=dt;if(popT<=0){if(!AITEST.on)population();popT=.5;
     const q=nearest(player.x,player.y),e=EDGES[q.e];streetName=q.d<e.hw+SW+UM(30)?e.name:streetName&&q.d<e.hw+SW+UM(120)?streetName:'';}
   toastT-=dt;carNameT-=dt;starCD=Math.max(0,starCD-dt);hurtFlash=Math.max(0,hurtFlash-dt);shake*=Math.pow(.85,k);
   // камера

@@ -68,6 +68,46 @@
       },
       "additionalProperties": false
     },
+    "ai": {
+      "type": "object",
+      "description": "Умный трафик (js/carai.js): у водителя свой темп, дистанция до переднего, обгон медленных, предсказание столкновений на перекрёстках",
+      "properties": {
+        "cruise_spread": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "minItems": 2, "maxItems": 2, "description": "[мин, макс] — множитель крейсерской скорости водителя (у каждой машины свой, поэтому быстрые догоняют медленных и обгоняют)" },
+        "follow": {
+          "type": "object", "description": "Езда за передним: скорость подстраивается под него и плавно доходит до нуля у минимального зазора",
+          "properties": {
+            "min_gap_m": { "type": "number", "minimum": 0, "description": "Зазор между бамперами, у которого останавливаемся, м" },
+            "time_gap_s": { "type": "number", "minimum": 0, "description": "Дистанция за передним на скорости, секунд" },
+            "brake": { "type": "number", "exclusiveMinimum": 0, "description": "Комфортное замедление, px/кадр² (чем больше, тем позже и резче тормозят)" },
+            "chase_gap_m": { "type": "number", "minimum": 0, "description": "То же, зазор для погони (машины в погоне едут вплотную)" },
+            "chase_time_s": { "type": "number", "minimum": 0, "description": "То же, дистанция в погоне, секунд" }
+          }, "additionalProperties": false },
+        "overtake": {
+          "type": "object", "description": "Обгон: перестроиться в свободную полосу (или на встречную, если там хватает просвета), пройти и вернуться",
+          "properties": {
+            "enabled": { "type": "boolean", "description": "Обгонять медленно едущих (стоящих объезжают всегда, traffic.json › dodge)" },
+            "slow_ratio": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Передний медленнее этой доли своего темпа — повод обгонять" },
+            "patience_s": { "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 2, "maxItems": 2, "description": "[мин, макс] — сколько секунд водитель терпит медленного, прежде чем обгонять" },
+            "look_m": { "type": "number", "exclusiveMinimum": 0, "description": "С какого расстояния присматриваемся к обгону, м" },
+            "rejoin_m": { "type": "number", "minimum": 0, "description": "На сколько метров обогнанная машина должна остаться позади, чтобы вернуться в полосу" },
+            "boost": { "type": "number", "minimum": 1, "description": "Во сколько раз быстрее своего темпа идём на обгоне" },
+            "cooldown_s": { "type": "number", "minimum": 0, "description": "Пауза после обгона до следующего, секунд" },
+            "turn_clear_m": { "type": "number", "minimum": 0, "description": "Не начинать обгон, если до поворота маршрута ближе, м" },
+            "oncoming_margin_s": { "type": "number", "minimum": 0, "description": "Запас по времени до встречной машины при обгоне по встречке, секунд" }
+          }, "additionalProperties": false },
+        "threat": {
+          "type": "object", "description": "Предсказание столкновений: по скоростям прикидываем положение на секунду-две вперёд; уступают тем, кто справа, и пешеходам",
+          "properties": {
+            "enabled": { "type": "boolean", "description": "Включить предсказание (перекрёстки, пешеходы, пересекающие путь)" },
+            "horizon_s": { "type": "number", "exclusiveMinimum": 0, "description": "На сколько секунд вперёд смотрим" },
+            "range_m": { "type": "number", "exclusiveMinimum": 0, "description": "Радиус, в котором рассматриваем другие машины, м" },
+            "emergency_s": { "type": "number", "minimum": 0, "description": "Столкновение ближе этого времени — экстренное торможение, даже если право проезда у нас" },
+            "margin_m": { "type": "number", "minimum": 0, "description": "Запас по бокам кузова при расчёте, м" }
+          }, "additionalProperties": false },
+        "objects": { "type": "boolean", "description": "Объезжать твёрдые объекты карты в полосе (контейнеры, столбики…), а не только машины и людей" }
+      },
+      "additionalProperties": false
+    },
     "street_gangs": {
       "type": "object", "required": ["chance", "factions"],
       "properties": {

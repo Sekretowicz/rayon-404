@@ -32,16 +32,18 @@ const ENG_REF=60;
 function engRattle(id,e){
   if(ENG_RATTLE[id])return ENG_RATTLE[id];
   const sr=AC.sampleRate,P=Math.max(16,e.cyl*8),per=sr/ENG_REF,n=Math.round(P*per),buf=AC.createBuffer(1,n,sr),d=buf.getChannelData(0);
-  const g=e.growl||0,r=Math.min(.75,e.rough+g*.9),cyl=[];for(let i=0;i<e.cyl;i++)cyl.push(1-r*.55*Math.random());   // цилиндры немного разные: «хромающий» ритм
-  const clack=.15+r*.9+g*.25;                                                               // щелчок: у дизеля громкий
+  const g=e.growl||0,dz=e.diesel||0,r=Math.min(.8,e.rough+g*.9+dz*.2),cyl=[];for(let i=0;i<e.cyl;i++)cyl.push(1-r*.55*Math.random());   // цилиндры немного разные: «хромающий» ритм
+  const clack=.15+r*.9+g*.25+dz*1.6;                                                        // щелчок: у дизеля громкий
+  let prev=0;
   for(let p=0;p<P;p++){
     let amp=cyl[p%e.cyl]*(1-r*.4*Math.random());
     if(Math.random()<r*.05)amp*=.25;                                                  // пропуск зажигания
-    const t0=Math.round((p+(Math.random()-.5)*r*.25)*per),len=Math.round(per*1.6);
+    if(dz&&Math.random()<dz*.12)amp*=1.5;                                             // дизель: время от времени «жирная» вспышка
+    const t0=Math.round((p+(Math.random()-.5)*(r*.25+dz*.3))*per),len=Math.round(per*1.6);
     const ring=2.1+Math.random()*.3,ck=clack*(.6+.8*Math.random());
-    for(let i=0;i<len;i++){const x=i/per,j=(t0+i+n)%n;
-      d[j]+=amp*(Math.exp(-x*3.2)*Math.sin(2*Math.PI*ring*x)                          // толчок газов
-        +ck*Math.exp(-x*22)*(Math.random()*2-1));}}                                   // щелчок
+    for(let i=0;i<len;i++){const x=i/per,j=(t0+i+n)%n,nz=Math.random()*2-1;
+      d[j]+=amp*(Math.exp(-x*(3.2+dz*2.5))*Math.sin(2*Math.PI*ring*x)                 // толчок газов (у дизеля короче и резче)
+        +ck*Math.exp(-x*(22+dz*18))*(dz?nz-prev:nz));prev=nz;}}                       // щелчок (у дизеля — сухой, «звонкий»: разность шума)
   let m=0;for(let i=0;i<n;i++)m=Math.max(m,Math.abs(d[i]));for(let i=0;i<n;i++)d[i]/=m;
   return ENG_RATTLE[id]=buf;
 }
@@ -105,11 +107,12 @@ function updEngines(on){
     const dist=mine?1:clamp(1-Math.hypot(c.x-player.x,c.y-player.y)/ENGSND.range,0,1)**1.5*ENGSND.traffic;
     const base=e.vol*dist*(.5+.5*st.load)*(.75+.25*(v.rpm-e.idle)/(e.max-e.idle));
     v.src.playbackRate.setTargetAtTime(f/ENG_REF,now,.02);v.sub.frequency.setTargetAtTime(f/2,now,.02);v.lfo.frequency.setTargetAtTime(crank,now,.02);
-    v.lp.frequency.setTargetAtTime(Math.min(9000,e.tone*(f*3.5+220+1600*st.load)),now,.03);
+    const dz=e.diesel||0;                                          // дизель: фильтр не гасит стук вспышек даже на низких оборотах
+    v.lp.frequency.setTargetAtTime(Math.min(9000,e.tone*(f*3.5+220+1600*st.load)+dz*(1500+1500*st.load)),now,.03);
     const gr=e.growl||0;
     v.shG.gain.setTargetAtTime(gr*(.5+.5*st.load)*2.2,now,.05);       // рык сильнее под газом, на сбросе — тарахтение
     v.amp.gain.setTargetAtTime(base,now,.04);
-    v.lfoG.gain.setTargetAtTime(base*Math.min(.9,e.rough+gr*.9)*.35,now,.04);          // поверх петли громкость слегка «качается» с каждым оборотом
+    v.lfoG.gain.setTargetAtTime(base*Math.min(.9,e.rough+gr*.9+dz*.4)*.35,now,.04);          // поверх петли громкость слегка «качается» с каждым оборотом
     const tracks=c.spec.tracks;                                    // гусеницы лязгают тем громче, чем быстрее
     v.bp.frequency.setTargetAtTime(tracks?700+500*st.s:Math.min(6000,f*4*e.tone+300),now,.05);
     v.nG.gain.setTargetAtTime((.08+.3*st.load)*(.25+e.rough)*e.tone+(tracks?1.4*st.s:0),now,.05);

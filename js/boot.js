@@ -24,6 +24,7 @@ const GAME_FILES=[
   'data.js',
   'state.js',
   'vehicles.js',
+  'carai.js',
   'peds.js',
   'weapons.js',
   'engine.js',
@@ -67,6 +68,7 @@ const GAME_FILES=[
   'start.js',
   'dev.js',
   'debug.js',
+  'aitest.js',
   'main.js'
 ];
 const GAME_SRC=new Map(GAME_FILES.map(f=>[f,fetchText('js/'+f)]));

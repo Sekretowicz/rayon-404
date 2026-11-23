@@ -65,8 +65,8 @@ for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{}
     dcheck(Object.keys(s.variants).length>0,w+' › variants: пусто');}
   // мотор и автомат (разгон — ptDrive в js/vehicles.js, звук — js/engine.js); у вертолёта записи нет — звук как у седана, разгон свой (heli.js)
   const en=v.engine;
-  s.engine=en?{idle:en.idle_rpm,max:en.max_rpm,hp:en.power_hp,nm:en.torque_nm,gears:en.gears,shift:en.shift_s,cyl:en.cylinders,tone:en.tone,rough:en.rough,vol:en.volume,growl:en.growl||0}
-    :{idle:750,max:6000,hp:120,nm:170,gears:4,shift:.45,cyl:4,tone:.8,rough:.15,vol:.8,growl:0};
+  s.engine=en?{idle:en.idle_rpm,max:en.max_rpm,hp:en.power_hp,nm:en.torque_nm,gears:en.gears,shift:en.shift_s,cyl:en.cylinders,tone:en.tone,rough:en.rough,vol:en.volume,growl:en.growl||0,diesel:en.diesel||0}
+    :{idle:750,max:6000,hp:120,nm:170,gears:4,shift:.45,cyl:4,tone:.8,rough:.15,vol:.8,growl:0,diesel:0};
   nums(s.engine,Object.keys(s.engine),w+' › engine');dcheck(s.engine.max>s.engine.idle,w+' › engine: max_rpm должно быть больше idle_rpm');
   s.engine.drive=en?en.drive:'fwd';s.engine.kw=s.engine.hp*.7355;   // л.с. → кВт для расчёта тяги
   dcheck(s.engine.drive in PT.traction,w+' › engine › drive: fwd, rwd, awd или tracks');
@@ -229,7 +229,17 @@ const CREW_OUT=(()=>{const o=LAW.crew_out||{},r={min:o.min_out_s??4,chase:o.chas
   nums(r,['min','chase','again'],'law.json › crew_out');return r;})();
 // подрезание в погоне (law.json › pursuit): скорости — px/кадр, расстояния — px
 const PURSUIT=(()=>{const o=LAW.pursuit||{},r={share:o.cut_share??0,minSp:(o.min_speed_kmh??25)/3.6*DATA_PXM/60,lead:o.lead_s??.9,side:(o.side_m??3.2)*DATA_PXM,over:o.overtake??1.25,brake:o.brake??.85,reach:(o.reach_m??90)*DATA_PXM};
-  nums(r,['share','minSp','lead','side','over','brake','reach'],'law.json › pursuit');return r;})();
+  Object.assign(r,{direct:(o.direct_m??48)*DATA_PXM,predict:o.predict_s??1.1,intercept:o.intercept_s??2.6,interceptStars:o.intercept_min_stars??2,interceptMin:(o.intercept_min_m??35)*DATA_PXM,   // умная погоня (js/carai.js)
+    surround:(o.surround_m??6)*DATA_PXM,surroundV:(o.surround_speed_kmh??8)/3.6*DATA_PXM/60,surroundReach:(o.surround_reach_m??60)*DATA_PXM,feeler:(o.feeler_m??7)*DATA_PXM,hold:o.role_hold_s??2.5});
+  nums(r,['share','minSp','lead','side','over','brake','reach','direct','predict','intercept','interceptStars','interceptMin','surround','surroundV','surroundReach','feeler','hold'],'law.json › pursuit');return r;})();
+// умный трафик (traffic.json › ai, js/carai.js): скорости — px/кадр, расстояния — px, время — кадры там, где так проще считать
+const AIP=(()=>{const a=DATA.traffic.ai||{},f=a.follow||{},o=a.overtake||{},h=a.threat||{};
+  const r={cruise:a.cruise_spread||[1,1],patience:o.patience_s||[1,2],gap:(f.min_gap_m??2.2)*PXM,time:f.time_gap_s??.8,brake:f.brake??.035,chaseGap:(f.chase_gap_m??.8)*PXM,chaseTime:f.chase_time_s??.2,
+    ovt:o.enabled!==false,slow:o.slow_ratio??.72,look:(o.look_m??38)*PXM,rejoin:(o.rejoin_m??3.5)*PXM,boost:o.boost??1.25,cool:o.cooldown_s??4,turnClear:(o.turn_clear_m??22)*PXM,oncMargin:o.oncoming_margin_s??1.2,
+    thr:h.enabled!==false,hor:(h.horizon_s??1.4)*60,range:(h.range_m??16)*PXM,emerg:(h.emergency_s??.45)*60,margin:(h.margin_m??.5)*PXM,objects:a.objects!==false};
+  dcheck(r.cruise.length===2&&r.cruise.every(v=>Number.isFinite(v)&&v>0)&&r.cruise[0]<=r.cruise[1],'traffic.json › ai › cruise_spread: нужно [мин, макс]');
+  dcheck(r.patience.length===2&&r.patience.every(Number.isFinite)&&r.patience[0]<=r.patience[1],'traffic.json › ai › overtake › patience_s: нужно [мин, макс]');
+  nums(r,['gap','time','brake','chaseGap','chaseTime','slow','look','rejoin','boost','cool','turnClear','oncMargin','hor','range','emerg','margin'],'traffic.json › ai');return r;})();
 // блокпосты (law.json › roadblocks; нет поля — блокпостов нет). Дистанции — px до K, ширина дороги — метры
 const RBLK=(()=>{const b=LAW.roadblocks;if(!b)return null;const w='law.json › roadblocks';
   const pair=k=>{const v=b[k];dcheck(Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)&&v[0]<=v[1],w+' › '+k+': нужно [от, до]');return Array.isArray(v)?v:[1,1];};

@@ -35,10 +35,10 @@
     <s id="butovo_note">OpenStreetMap · prototype</s>
     <s id="garage_test">Test: garages</s>
     <s id="garage_test_note">empty map for building bays</s>
-    <s id="butovo_center">South Butovo — center</s>
-    <s id="butovo_center_note">no private sector, north of Chechersky Proyezd</s>
     <s id="parking_test">Test: parking</s>
     <s id="parking_test_note">empty map for parked cars</s>
+    <s id="ai_test">Test: car AI</s>
+    <s id="ai_test_note">traffic, overtaking, chases — AITEST scenarios</s>
   </maps>
 
   <buttons>

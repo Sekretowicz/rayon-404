@@ -220,8 +220,9 @@ function chooseNext(c,chase){
   else if(chase==='scene'){const T=c.hunt;let bd=1e18;for(const o of cand){const fn=NODES[o.d>0?o.f.b:o.f.a];   // сцена за окном метро: погоня — к цели, удирающий — вдоль линии (metroscenes.js)
     const dd=T?(fn.x-T.x)**2+(fn.y-T.y)**2:-((fn.x-c.x)*c.runX+(fn.y-c.y)*c.runY)*(.8+R()*.4)+o.turn*60;if(dd<bd){bd=dd;pick=o;}}}
   else if(chase==='goal'&&c.goal){const D=goalDist(c.goal);let bd=1e18;for(const o of cand){const fn=o.d>0?o.f.b:o.f.a,dd=(o.id===D.e?0:D.d[fn])+o.turn*5;if(dd<bd){bd=dd;pick=o;}}}   // по кратчайшему пути
-  else if(chase){const T=player;let bd=1e18;for(const o of cand){const fn=NODES[o.d>0?o.f.b:o.f.a],dd=(fn.x-T.x)**2+(fn.y-T.y)**2;if(dd<bd){bd=dd;pick=o;}}}
+  else if(chase){const D=chaseField(chaseAim(c));let bd=1e18;for(const o of cand){const fn=o.d>0?o.f.b:o.f.a,dd=(o.id===D.e?0:D.d[fn])+o.turn*5;if(dd<bd){bd=dd;pick=o;}}}   // по улицам до цели (carai.js › chaseField); перехватчик — до точки впереди игрока
   else{let tw=0;for(const o of cand){o.w=o.turn<.5?2.4:1;tw+=o.w;}let r=R()*tw;for(const o of cand){r-=o.w;if(r<=0){pick=o;break;}}}
+  if(c.fixTurn)pick=cand.reduce((u,v)=>v.turn<u.turn?v:u);   // полигон ИИ: на перекрёстке едем прямо (aitest.js)
   c.ne=pick.id;c.ndir=pick.d;c.turnAng=pick.turn;c.turnR=pick.right;
 }
 // точка на расстоянии st от начала ребра по ходу движения, сдвинутая от оси на o (laneOff в world/roads.js)
@@ -268,31 +269,7 @@ function followRoute(c,chase){
   }
   const p=c.path[c.pi];c.wx=p.x;c.wy=p.y;
 }
-// Объезд (traffic.json › dodge): ещё на подъезде (DODGE.look + скорость·lookS) видим стоящую машину в своей полосе — плавно уходим
-// вбок на соседнюю свободную полосу своего направления (слева, потом справа), а если и двусторонняя дорога, и своих нет, — на встречную,
-// когда там пусто (смотрим на 4 длины дальше). c.dodge — текущий сдвиг
-// вправо от своей полосы (px), c.dodgeT — куда идём; сдвиг добавляется к цели в updAI. Пока препятствие не позади — держимся рядом с ним.
-// Возвращает true, пока объезд идёт (машина едет осторожно).
-function dodgeStep(c){
-  const ca=Math.cos(c.a),sa=Math.sin(c.a),sp=c.spec,cur=c.dodge||0,tgt=c.dodgeT||0;
-  const rel=o=>{const dx=o.x-c.x,dy=o.y-c.y;return[dx*ca+dy*sa,-dx*sa+dy*ca];};
-  const inLane=o=>{const[lx,ly]=rel(o);return Math.abs(ly+cur)<Math.max(17,(o.spec.h+sp.h)/2+2)&&lx>-(o.spec.w+sp.w)/2-4&&lx<42+Math.max(0,fwdOf(c))*9+10;};   // машина в нашей (исходной) полосе рядом или впереди
-  const free=(sh,far)=>{for(const o of cars){if(o===c)continue;const[lx,ly]=rel(o);
-    if(Math.abs(ly-sh)<(sp.h+o.spec.h)/2+3&&lx>-DODGE.behind-o.spec.w/2&&lx<DODGE.ahead*far+(o.spec.w+sp.w)/2)return false;}return true;};
-  if(!tgt){
-    if(c.routeOk&&c.pi<=c.tIdx&&!c.ign){                         // на ходу: заметили впереди стоящую (или еле ползущую) машину — идём в обход заранее
-      const look=DODGE.look+Math.max(0,fwdOf(c))*DODGE.lookS,stuck=c.wait>DODGE.onWait;
-      let o=null;for(const q of cars){if(q===c)continue;const[lx,ly]=rel(q);
-        if(lx>12&&lx<look&&Math.abs(ly)<Math.max(17,(q.spec.h+sp.h)/2+2)&&Math.hypot(q.vx,q.vy)<DODGE.still&&(!o||lx<rel(o)[0]))o=q;}
-      if(o){const e=EDGES[c.e],lw=e.lw,ln=c.ln,opts=[];
-        if(ln>0)opts.push([-lw,1]);if(ln<e.nl-1)opts.push([lw,1]);
-        if(ln===0&&DODGE.oncoming&&!e.ow&&(stuck||Math.hypot(o.vx,o.vy)<.2))opts.push([-lw,4]);   // встречная — смотрим дальше: там едут навстречу
-        for(const[sh,far]of opts)if(free(sh,far)){c.dodgeT=sh;break;}}}
-  }else if(!c.routeOk||c.pi>c.tIdx||!cars.some(inLane))c.dodgeT=0;                // препятствие позади или поворот — возвращаемся на свою полосу
-  const want=c.dodgeT||0;
-  if(c.dodge||want){const st=DODGE.rate*dt;c.dodge=cur+clamp(want-cur,-st,st);if(!want&&Math.abs(c.dodge)<.3)c.dodge=0;}
-  return !!want;
-}
+// Объезд, обгон, езда за передним, предсказание столкновений и тактика погони — js/carai.js (dodgeStep, aiFollow, aiThreat, pursueDirect…)
 function blocked(c){
   const ca=Math.cos(c.a),sa=Math.sin(c.a),look=42+Math.max(0,fwdOf(c))*9;
   const chk=(x,y,wid)=>{const dx=x-c.x,dy=y-c.y,lx=dx*ca+dy*sa,ly=-dx*sa+dy*ca;return lx>12&&lx<look&&Math.abs(ly)<wid;};
@@ -308,14 +285,26 @@ function blocked(c){
 function updAI(c){
   const chase=c.goal?'goal':c.sceneCar?'scene':c.bandit&&state==='play'?'flee':c.hostile&&state==='play'?true:c.police&&stars()>0&&state==='play';
   const dpl=Math.hypot(player.x-c.x,player.y-c.y),T=chase==='scene'?c.hunt:player,dT=T?Math.hypot(T.x-c.x,T.y-c.y):1e9;   // T — кого догоняют (сцена метро — свою цель)
-  let tx,ty,tsp;
+  const A=aiSt(c),cop=chase===true&&c.police;                                      // cop — полиция в погоне за игроком (тактика — carai.js)
+  let tx,ty,tsp,ut=null;
+  if(cop){copRoles();c.aimPt=chaseAim(c);}
+  const aim=cop?c.aimPt:player,dA=cop?Math.hypot(aim.x-c.x,aim.y-c.y):dpl;
   if(chase==='goal'){                                  // пожарная машина едет на пожар: по улицам, вблизи — напрямую; достаёт струёй — встаёт и тушит
     const g=c.goal,dg=Math.hypot(g.x-c.x,g.y-c.y);c.hoseAt=dg<c.spec.water.range*1.6?flameInReach(c,g):null;
     if(c.hoseAt){const fw=fwdOf(c);return[fw>.15?-1:fw<-.15?1:0,0,true];}
     if(dg<220){tx=g.x;ty=g.y;c.routeOk=false;c.chaseMode=null;tsp=Math.max(.8,Math.min(2,dg/40));}
   }
   if(tx!==undefined){/* пожар рядом — едем прямо на него (выше) */}
-  else if(chase===true&&dpl<270||chase==='scene'&&dT<230){
+  else if(cop&&dA<PURSUIT.direct&&(dA<70||aiLine(c,aim.x,aim.y))){   // полиция: цель рядом и по прямой нет стен — едем напрямую (роль: таран, подрезание, перехват, коробочка)
+    c.routeOk=false;c.chaseMode=null;
+    [tx,ty,tsp]=pursueDirect(c,aim,dA);
+    const av=aiAvoid(c,tx,ty,player.car);tx=av[0];ty=av[1];tsp*=av[2];
+  }
+  else if(cop&&(ut=copUturn(c,aim,dA))){                 // цель за спиной — разворачиваемся (carai.js)
+    [tx,ty,tsp]=ut;c.chaseMode=null;
+    const av=aiAvoid(c,tx,ty,player.car);tx=av[0];ty=av[1];tsp*=av[2];
+  }
+  else if(!cop&&chase===true&&dpl<270||chase==='scene'&&dT<230){
     tx=T.x;ty=T.y;c.routeOk=false;
     const da=Math.abs(angDiff(Math.atan2(ty-c.y,tx-c.x),c.a));
     tsp=c.spec.max*(da>1.1?.45:1);
@@ -333,18 +322,26 @@ function updAI(c){
       }
     }
     if(chase==='scene')tsp=T.caught?(dT<110?0:Math.min(tsp,2.5)):dT<90?Math.min(tsp,fwdOf(T)+.7):tsp;   // вплотную — прижимается, а не таранит насмерть; зажали — встаёт рядом
+    if(chase===true){const av=aiAvoid(c,tx,ty,player.car);tx=av[0];ty=av[1];tsp*=av[2];}   // стены и чужие машины на пути — объезд усами
   }else if(chase==='scene'&&c.track){[tx,ty,tsp]=sceneTrackStep(c);c.routeOk=false;}   // погоня сцены метро — по треку вдоль линии (metroscenes.js)
   else{
-    if(!c.routeOk||c.chaseMode!==chase){c.chaseMode=chase;initRoute(c,chase);}
+    if(!c.routeOk||c.chaseMode!==chase||cop&&c.roleX!==c.role){c.chaseMode=chase;c.roleX=c.role;initRoute(c,chase);}
     followRoute(c,chase);tx=c.wx;ty=c.wy;
-    const dodging=!chase&&dodgeStep(c);
+    const e=EDGES[c.e],v0=Math.max(0,fwdOf(c)),fr=aiFrame(c),scan=aiScan(c,DODGE.look+v0*DODGE.lookS+80,AIP.rejoin+150,e.lw*2.4,fr.h);   // что впереди и рядом, в осях полосы (carai.js)
+    const base=chase==='flee'?Math.min(c.spec.max*.92,4.7)*(dpl<1100?1:.75):chase==='scene'?sceneSpeed(c):chase?c.spec.max*.9:Math.min((c.police?2.4:2.1)*A.cm,c.spec.max*.9);   // у водителя свой темп (traffic.json › ai › cruise_spread)
+    const dodging=chase!=='scene'&&dodgeStep(c,scan,base,chase,fr);
     if(c.dodge){const pp=c.pi>0?c.path[c.pi-1]:null,q=c.path[c.pi],h=pp&&Math.hypot(q.x-pp.x,q.y-pp.y)>1?Math.atan2(q.y-pp.y,q.x-pp.x):c.a;tx-=Math.sin(h)*c.dodge;ty+=Math.cos(h)*c.dodge;}   // объезд: цель смещена вбок от полосы
-    tsp=chase==='flee'?Math.min(c.spec.max*.92,4.7)*(dpl<1100?1:.75):chase==='scene'?sceneSpeed(c):chase?c.spec.max*.9:(c.police?2.4:2.1);
+    tsp=base;
     const tp=c.path[c.tIdx],dl=Math.hypot(tp.x-c.x,tp.y-c.y);
     if(c.turnAng>.5&&(c.pi>c.tIdx||dl<150))tsp=Math.min(tsp,chase&&chase!=='goal'?3.2:(c.turnAng>1.2?1.7:2));   // пожарная — тяжёлая, в поворот как обычный трафик
     if(c.ign>0){c.ign-=dt;tsp=Math.min(tsp,1.6);}                              // проползаем, взаимная блокировка
-    else{const bl=!chase&&blocked(c);if(bl===2){tsp=0;c.wait=0;}else if(bl){tsp=0;c.wait+=dt;if(c.wait>3){c.wait=0;c.ign=1.4;}}else c.wait=0;}
-    if(dodging&&tsp>0)tsp=Math.min(tsp,DODGE.speed);   // объезжаем осторожно
+    else{
+      const fl=aiFollow(c,scan,chase),th=chase==='scene'?Infinity:aiThreat(c,base),lim=Math.min(fl.cap,th);   // езда за передним и уступание тем, кто пересекает путь
+      tsp=Math.min(tsp,lim);
+      const bl=!chase&&blocked(c),held=bl===true||lim<.15&&Math.abs(fwdOf(c))<.4;
+      if(bl===2){tsp=0;c.wait=0;}else if(bl){tsp=0;c.wait+=dt;if(c.wait>3){c.wait=0;c.ign=1.4;}}
+      else if(held){c.wait+=dt;if(c.wait>(chase?1.6:3)){c.wait=0;c.ign=1.4;}}else c.wait=0;}
+    if(dodging&&tsp>0)tsp=A.pass?Math.min(c.spec.max*.92,Math.max(tsp,base*AIP.boost)):Math.min(tsp,DODGE.speed);   // стоящего объезжаем осторожно, медленного — обгоняем бодро
   }
   const da=angDiff(Math.atan2(ty-c.y,tx-c.x),c.a);
   const steer=clamp(da*3,-1,1),fw=fwdOf(c);
