@@ -188,6 +188,13 @@ function makeGraph(NP,raw,opt={}){
     SEG.push({e:e.id,x1:a[0],y1:a[1],x2:b[0],y2:b[1],s0:e.cum[k],len:e.cum[k+1]-e.cum[k],hw:e.hw});
     for(let cx=Math.floor((Math.min(a[0],b[0])-m)/HC);cx<=Math.floor((Math.max(a[0],b[0])+m)/HC);cx++)
       for(let cy=Math.floor((Math.min(a[1],b[1])-m)/HC);cy<=Math.floor((Math.max(a[1],b[1])+m)/HC);cy++){const key=hkey(cx,cy);let arr=SH.get(key);if(!arr)SH.set(key,arr=[]);arr.push(si);}}});
+  // тупики: «обдираем» граф с висячих узлов; у снятого ребра deadDir — направление, в котором оно ведёт в тупик
+  // (обычный трафик туда не заезжает: развернуться на двусторонней улице без места нечем — chooseNext, spawnRoadPos)
+  const dg=nodes.map(n=>n.edges.filter(id=>edges[id].a!==edges[id].b).length),st=[];
+  nodes.forEach((n,i)=>{if(dg[i]===1)st.push(i);});
+  while(st.length){const n=st.pop();if(dg[n]!==1)continue;
+    const e=nodes[n].edges.map(id=>edges[id]).find(f=>f.a!==f.b&&f.deadDir===undefined);if(!e)continue;
+    e.deadDir=e.b===n?1:-1;dg[n]=0;const o=e.a===n?e.b:e.a;if(--dg[o]===1)st.push(o);}
 }
 // улицы, которые идут почти параллельно и наезжают друг на друга, убираем (сначала второстепенные)
 function findConflicts(){

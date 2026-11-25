@@ -215,6 +215,7 @@ function chooseNext(c,chase){
   let opts=n.edges.filter(id=>id!==c.e);if(!opts.length)opts=[c.e];
   let cand=opts.map(id=>{const f=EDGES[id],d=id===c.e?-c.dir:(f.a===nid?1:-1),ad=angDiff(headAt(f,d,false),h0);return{id,d,f,turn:Math.abs(ad),right:ad>0};});
   const legal=cand.filter(o=>!o.f.ow||o.d===o.f.ow);if(legal.length&&chase!=='goal')cand=legal;   // спецмашина на вызове может и против одностороннего   // против одностороннего — только если иначе тупик
+  if(!chase||chase==='flee'){const open=cand.filter(o=>o.f.deadDir!==o.d);if(open.length&&c.e!==undefined&&EDGES[c.e].deadDir!==c.dir)cand=open;}   // в тупик без разворота не едем (если мы сами не в тупике)
   let pick=cand[0];
   if(chase==='flee'){let bd=-1;for(const o of cand){const fn=NODES[o.d>0?o.f.b:o.f.a],dd=((fn.x-player.x)**2+(fn.y-player.y)**2)*(.55+R()*.9)*(o.turn<.5?1.2:1);if(dd>bd){bd=dd;pick=o;}}}   // бандиты: подальше от игрока, но не всегда предсказуемо
   else if(chase==='scene'){const T=c.hunt;let bd=1e18;for(const o of cand){const fn=NODES[o.d>0?o.f.b:o.f.a];   // сцена за окном метро: погоня — к цели, удирающий — вдоль линии (metroscenes.js)

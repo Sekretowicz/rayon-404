@@ -10,13 +10,16 @@ function edgeNear(minD,maxD,cx=player.x,cy=player.y){
   return best?{e:EDGES[best.e],x,y}:null;
 }
 // cx,cy — центр кольца (по умолчанию игрок); away — не ближе этого к игроку (чтобы машина не возникла на глазах)
+// точка внутри игровой карты (с запасом от края и внутри границы BOUND) — вне её ничего не появляется
+function spawnInside(x,y,m=UM(120)){return x>m&&y>m&&x<MW-m&&y<MH-m&&inBound(x,y);}
 function spawnRoadPos(minD,maxD,cx=player.x,cy=player.y,away=0){
   for(let k=0;k<40;k++){
     const near=edgeNear(minD,maxD,cx,cy);if(!near)continue;
-    const e=near.e,dir=e.ow||(R()<.5?1:-1),L=e.lane[dir>0?0:1];if(L.length<3)continue;
+    const e=near.e,dir=e.ow||(R()<.5?1:-1);if(e.deadDir===dir)continue;   // не ставим машину лицом в тупик
+    const L=e.lane[dir>0?0:1];if(L.length<3)continue;
     let i=1,bi=1e18;for(let tv=1;tv<L.length-1;tv++){const v=(L[tv].x-near.x)**2+(L[tv].y-near.y)**2;if(v<bi){bi=v;i=tv;}}
     const ln=(R()*e.nl)|0,p=lanePt(e,dir,L[i].s,laneOff(e,dir,ln)),q=L[i+1],dd=Math.hypot(p.x-cx,p.y-cy);   // полоса — любая из своего направления
-    if(dd<minD||dd>maxD||Math.hypot(p.x-player.x,p.y-player.y)<away)continue;
+    if(dd<minD||dd>maxD||Math.hypot(p.x-player.x,p.y-player.y)<away||!spawnInside(p.x,p.y))continue;
     if(cars.some(c=>Math.abs(c.x-p.x)+Math.abs(c.y-p.y)<80))continue;
     return{x:p.x,y:p.y,a:Math.atan2(q.y-L[i].y,q.x-L[i].x),e:e.id,dir,i,ln};
   }
@@ -36,7 +39,7 @@ function sidewalkSpot(minD,maxD){
     for(let j=-1;j<=1;j++)for(let ii=-1;ii<=1;ii++){const arr=PSH.get(hkey(cx+ii,cy+j));if(arr)for(const si of arr){const sg=PSEG[si],v=segD(nx,ny,sg);if(v<bd){bd=v;best=sg;}}}
     if(!best)continue;const e=PEDGES[best.e],span=e.len-e.ta-e.tb;if(span<10)continue;
     const s=clamp(best.s0+R()*best.len,e.ta,e.len-e.tb),side=R()<.5?1:-1,q=pointAt(e,s),o=side*pedOff(e),x=q[0]-q[3]*o,y=q[1]+q[2]*o,d=Math.hypot(x-player.x,y-player.y);
-    if(d<minD||d>maxD||solidCircle(x,y,7))continue;
+    if(d<minD||d>maxD||!spawnInside(x,y)||solidCircle(x,y,7))continue;
     return{x,y,e:e.id,s,side};}
   return null;
 }
