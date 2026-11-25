@@ -98,6 +98,7 @@
         "work_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд идёт покраска (машина стоит, ворота закрыты)" },
         "door_m": { "type": "number", "exclusiveMinimum": 0, "description": "Ширина ворот, м машины (1 м = 10 px, седан — 2 м шириной)" },
         "wall_m": { "type": "number", "exclusiveMinimum": 0, "description": "Толщина стен, м машины" },
+        "pocket_wall_m": { "type": "number", "minimum": 0, "description": "Ниша-гараж в цельном доме (bays): запас у края ниши, м. Стен у ниши нет — это выемка в доме, ворота во всю её ширину (по умолчанию 0.2)" },
         "min_size_m": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "minItems": 2, "maxItems": 2, "description": "Дом без метки подходит, если он не меньше [короткая, длинная] сторона, м машины" },
         "roof_alpha": { "type": "number", "minimum": 0, "maximum": 1, "description": "Непрозрачность крыши, когда игрок внутри (0 — крыши не видно)" },
         "roof_fade_s": { "type": "number", "exclusiveMinimum": 0, "description": "За сколько секунд крыша тает и возвращается" },

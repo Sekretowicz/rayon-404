@@ -105,7 +105,8 @@ function makeShop(b,cfg){
   // ворота — на стороне, чья наружная нормаль смотрит на ближайшую дорогу: (nx, ny) — нормаль в осях дома
   let nx=1,ny=0,bestDot=-2;for(const[ux,uy]of[[1,0],[-1,0],[0,1],[0,-1]]){const wx=ca*ux-sa*uy,wy=sa*ux+ca*uy,dd=(wx*rx+wy*ry)/(Math.hypot(rx,ry)||1);if(dd>bestDot){bestDot=dd;nx=ux;ny=uy;}}
   if(b.doorSide){nx=b.doorSide[0];ny=b.doorSide[1];}   // карман-гараж: ворота на заданной стороне (props.garage_door)
-  const wt=cfg.wall_m*10,half=Math.min(cfg.door_m*10,(nx?b.hh:b.hw)*2-2*wt-8)/2,dep=nx?b.hw:b.hh;   // dep — от центра до стены с воротами
+  // ниша в цельном доме — просто выемка: стен толщиной нет (её бока — тело дома, pocket_wall_m — лишь запас у края), ворота во всю ширину ниши
+  const wt=(b.pocket?(cfg.pocket_wall_m??.2):cfg.wall_m)*10,half=b.pocket?(nx?b.hh:b.hw)-wt:Math.min(cfg.door_m*10,(nx?b.hh:b.hw)*2-2*wt-8)/2,dep=nx?b.hw:b.hh;   // dep — от центра до стены с воротами
   const toW=(lx,ly)=>[b.cx+ca*lx-sa*ly,b.cy+sa*lx+ca*ly];
   // оси «от ворот»: u — наружу через ворота, v — вдоль стены с воротами; U, V — полуразмеры по ним; w(u, v) — в мир
   const S={b,cfg,ca,sa,nx,ny,wt,half,dep,toW,U:dep,V:nx?b.hh:b.hw,rot:b.a+Math.atan2(ny,nx),w:(u,v)=>toW(u*nx-v*ny,u*ny+v*nx),bayU:-dep*.12,

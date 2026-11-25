@@ -135,7 +135,8 @@ function updDriveBy(c){
   if(c.lean===undefined){c.lean=0;c.gs=1;}                    // пассажир сидит справа и всегда высовывается в своё окно
   const want=ok?1:0;
   c.lean=clamp(c.lean+(want?1:-1)*dt/D.lean,0,1);
-  placeGunner(c);g.a=Math.atan2(ty-g.y,tx-g.x);g.aim=c.lean>.6;
+  placeGunner(c);                                              // угол — плавно к цели (резкий поворот и сдвиг ствола дёргали руку)
+  const ta=Math.atan2(ty-g.y,tx-g.x),da=((ta-(g.a||0)+PI*3)%(PI*2))-PI;g.a=(g.a||0)+(c.lean<.1?da:da*Math.min(1,dt*14));g.aim=c.lean>.6;
   if(c.lean>=1&&want&&g.cd<=0){bulletSkip=c;npcShoot(g,tx,ty,S,c.gang?'gang':'bandit',.6);bulletSkip=null;g.cd*=D.slow;}   // свою машину пуля не задевает: стреляет и через крышу
 }
 function placeGunner(c){                                      // где стрелок: у окна своего борта, наполовину снаружи

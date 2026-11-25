@@ -56,9 +56,13 @@ function jackTick(){
     if(u>=1){J.x0=dx;J.y0=dy;go(c.driver==='ai'?'open':'in');}return;}
   c.door=Math.min(1,(c.door||0)+dt/BOARD.open);
   if(J.ph==='open'){player.x=dx;player.y=dy;player.a=c.a+PI/2*J.s;   // водителя тянем, когда дверь открыта до конца
-    if(c.door>=1){ejectDriver(c,J.s);go('pull');}return;}
-  if(J.ph==='pull'){const u=Math.min(1,J.t/BOARD.pull),b=Math.sin(u*PI)*BOARD.lean;   // откидывается назад, вытаскивая водителя
-    const[lx,ly]=doorPt(c,J.s,BOARD.stand+b);player.x=lx;player.y=ly;player.a=c.a+PI/2*J.s;if(u>=1){J.x0=dx;J.y0=dy;J.fromPull=true;go('in');}return;}
+    if(c.door>=1){   // с левой стороны тянем водителя; с правой — только переднего пассажира (если есть), водитель вылетит сам, когда игрок нырнёт внутрь
+      if(J.s===1){ejectDriver(c,J.s);go('pull');}
+      else if(ejectFrontPax(c,J.s))go('pull');
+      else{jackStartIn(c,J);go('in');}}
+    return;}
+  if(J.ph==='pull'){const u=Math.min(1,J.t/BOARD.pull),b=Math.sin(u*PI)*BOARD.lean;   // откидывается назад, вытаскивая водителя (или пассажира)
+    const[lx,ly]=doorPt(c,J.s,BOARD.stand+b);player.x=lx;player.y=ly;player.a=c.a+PI/2*J.s;if(u>=1){jackStartIn(c,J);J.fromPull=true;go('in');}return;}
   if(J.ph==='in'){const[sx,sy]=doorPt(c,1,-c.spec.h/4),T=Math.max(BOARD.enter,Math.hypot(sx-J.x0,sy-J.y0)/BOARD.reachSpeed),u=Math.min(1,J.t/T);   // на место водителя (слева), через салон — и с правой двери
     const e=J.fromPull?u*u*(3-2*u):u*(1.5-.5*u);   // после рывка с водителем — плавный старт; на бегу скорость не теряем, а к месту водителя замедляемся
     player.x=J.x0+(sx-J.x0)*e;player.y=J.y0+(sy-J.y0)*e;player.step+=dt*12*FOOT;   // рисуется под кузовом (render/world.js), без уменьшения
@@ -69,7 +73,7 @@ function jackTick(){
 function ejectDriver(c,s){
   const ca=Math.cos(c.a),sa=Math.sin(c.a),[x,y]=doorPt(c,s,2),p=mkPed(x,y);
   if(c.drv){p.shirt=c.drv.shirt;p.skin=c.drv.skin;p.hair=c.drv.hair;}
-  if(c.pax)for(const[i,o]of c.pax.entries()){const q=i===1?-s:s,f=i===0?4:-10,r=mkPed(c.x+ca*f-sa*22*q,c.y+sa*f+ca*22*q);   // пассажиры выскакивают сами: передний — с другой стороны
+  if(c.pax)for(const[i,o]of c.pax.entries()){if(!o)continue;const q=i===1?-s:s,f=i===0?4:-10,r=mkPed(c.x+ca*f-sa*22*q,c.y+sa*f+ca*22*q);   // пассажиры выскакивают сами: передний — с другой стороны
     r.shirt=o.shirt;r.skin=o.skin;r.hair=o.hair;r.flee=6;r.fx=player.x;r.fy=player.y;peds.push(r);}
   if(c.pax)c.pax=[];
   if(c.police){const u=UNITS[c.type];p.shirt=u.shirt;p.unit=c.type==='police'?undefined:c.type;p.uni=c.type==='police';}
@@ -84,6 +88,17 @@ function ejectDriver(c,s){
   else{p.flee=6;p.fx=player.x;p.fy=player.y;}
   peds.push(p);c.driver=null;
 }
+// игрок лезет через правую дверь s: переднего пассажира (c.pax[0]) выкидывает из неё — кувырок, лежит, убегает; на его месте остаётся пустота (null)
+function ejectFrontPax(c,s){
+  const o=c.pax&&c.pax[0];if(!o)return false;
+  const ca=Math.cos(c.a),sa=Math.sin(c.a),[x,y]=doorPt(c,s,2),p=mkPed(x,y),v=BOARD.throwV,bk=(R()-.3)*v*.5;
+  p.shirt=o.shirt;p.skin=o.skin;p.hair=o.hair;
+  p.tvx=sa*s*v+ca*bk;p.tvy=-ca*s*v+sa*bk;p.a=Math.atan2(p.tvy,p.tvx);p.spin=(R()<.5?-1:1)*(8+R()*5);
+  p.tumble=BOARD.tumble;p.down=BOARD.lie;p.lie=true;p.flee=6;p.fx=player.x;p.fy=player.y;
+  peds.push(p);c.pax[0]=null;return true;
+}
+// игрок уже внутри и ныряет к рулю: если сел справа, водитель сам вываливается налево (его дверь, s=1)
+function jackStartIn(c,J){J.x0=player.x;J.y0=player.y;if(J.s<0&&c.driver==='ai')ejectDriver(c,1);}
 // игрок летит из двери s машины c: кувырок, лежит, встаёт
 function flingPlayer(c,s){
   const ca=Math.cos(c.a),sa=Math.sin(c.a),v=BOARD.throwV;

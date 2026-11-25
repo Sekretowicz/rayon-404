@@ -21,7 +21,8 @@ function drawCar(c){
   if((SIREN_HALO.has(c.type)||!CAR_DRAW[c.type])&&copLights(c)){const f=(time*8|0)%2===0;ctx.fillStyle=f?'rgba(255,40,40,.13)':'rgba(60,90,255,.13)';ctx.beginPath();ctx.arc(c.x,c.y,52,0,7);ctx.fill();}
 }
 // стрелок из окна: человек (вид сверху, как на тротуаре) наполовину над бортом; чем сильнее высунулся (c.lean), тем крупнее виден; рука со стволом — к игроку
-function drawGunner(c){const g=c.gm;ctx.save();ctx.globalAlpha=Math.min(1,c.lean*2);drawPed(g,g.shirt,g.skin,false);ctx.restore();}
+// место стрелка пересчитываем при рисовании, по уже сдвинутой физикой и расталкиванием машине (иначе он отстаёт на кадр и дрожит)
+function drawGunner(c){const g=c.gm;placeGunner(c);ctx.save();ctx.globalAlpha=Math.min(1,c.lean*2);drawPed(g,g.shirt,g.skin,false);ctx.restore();}
 // открытая дверь водителя (посадка и выход, player.js): тёмный проём в борту и откинутая на петле створка цвета кузова со стеклом.
 // Общая накладка поверх любого вида машины; c.doorS — борт (1 — левый, -y в осях машины), c.door — насколько открыта (0…1)
 // петля и длина двери в px: свои у машины (vehicles.json › door) или доли длины кузова из peds.json › board
