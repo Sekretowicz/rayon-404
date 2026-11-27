@@ -431,6 +431,7 @@
     <s id="taxi_touch">LLAMAR TAXI</s>
     <s id="taxi_cancel">CANCELAR TAXI</s>
     <s id="taxi_cab">Taxi</s>
+    <s id="last">Continuar</s>
   </map>
   <garage>
     <s id="title">Coches de la ciudad</s>
@@ -836,4 +837,34 @@
     <s id="w_plasma">Pistola de plasma</s>
     <s id="d_plasma">Azul, mala y se come las baterías</s>
   </dshop>
+
+  <pause>
+    <s id="title">PAUSA</s>
+    <s id="resume">Reanudar</s>
+    <s id="save">Guardar partida</s>
+    <s id="cars">Guía de coches</s>
+    <s id="controls">Controles</s>
+    <s id="new_game">Nueva partida</s>
+    <s id="new_confirm">¿Seguro? Se borrará el progreso actual (las ranuras se conservan)</s>
+    <s id="to_menu">Menú principal</s>
+    <s id="load">Cargar partida</s>
+  </pause>
+
+  <saves>
+    <s id="title">Partidas guardadas</s>
+    <s id="auto">Autoguardado</s>
+    <s id="slot">Ranura {n}</s>
+    <s id="empty">vacía</s>
+    <s id="do_save">Guardar</s>
+    <s id="do_load">Cargar</s>
+    <s id="overwrite">¿Sobrescribir?</s>
+    <s id="sure">¿Seguro? Se perderá lo no guardado</s>
+    <s id="cant">Aquí no se puede</s>
+    <s id="back">Atrás</s>
+    <s id="why_story">misión</s>
+    <s id="why_taxi">taxi</s>
+    <s id="why_shop">compra</s>
+    <s id="why_hell">infierno</s>
+    <s id="why_job">turno</s>
+  </saves>
 </locale>

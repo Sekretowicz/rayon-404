@@ -450,6 +450,7 @@
     <s id="taxi_touch">ТАКСИ ШАҚЫРУ</s>
     <s id="taxi_cancel">ТАКСИДІ ЖОЮ</s>
     <s id="taxi_cab">Такси</s>
+    <s id="last">Жалғастыру</s>
   </map>
 
   <garage>
@@ -865,4 +866,34 @@
     <s id="w_plasma">Плазмаган</s>
     <s id="d_plasma">Көк, ашулы, батареяны жейді</s>
   </dshop>
+
+  <pause>
+    <s id="title">ПАУЗА</s>
+    <s id="resume">Жалғастыру</s>
+    <s id="save">Ойынды сақтау</s>
+    <s id="cars">Көліктер анықтамалығы</s>
+    <s id="controls">Басқару</s>
+    <s id="new_game">Жаңа ойын</s>
+    <s id="new_confirm">Растайсың ба? Ағымдағы прогресс өшеді (слоттар сақталады)</s>
+    <s id="to_menu">Басты мәзірге</s>
+    <s id="load">Ойынды жүктеу</s>
+  </pause>
+
+  <saves>
+    <s id="title">Сақтаулар</s>
+    <s id="auto">Автосақтау</s>
+    <s id="slot">{n}-слот</s>
+    <s id="empty">бос</s>
+    <s id="do_save">Сақтау</s>
+    <s id="do_load">Жүктеу</s>
+    <s id="overwrite">Үстіне жазасың ба?</s>
+    <s id="sure">Растайсың ба? Сақталмағаны жоғалады</s>
+    <s id="cant">Мұнда мүмкін емес</s>
+    <s id="back">Артқа</s>
+    <s id="why_story">тапсырма</s>
+    <s id="why_taxi">такси</s>
+    <s id="why_shop">сатып алу</s>
+    <s id="why_hell">тозақ</s>
+    <s id="why_job">ауысым</s>
+  </saves>
 </locale>

@@ -452,6 +452,7 @@
     <s id="taxi_touch">ტაქსის გამოძახება</s>
     <s id="taxi_cancel">ტაქსის გაუქმება</s>
     <s id="taxi_cab">ტაქსი</s>
+    <s id="last">გაგრძელება</s>
   </map>
 
   <garage>
@@ -866,4 +867,34 @@
     <s id="w_plasma">პლაზმის იარაღი</s>
     <s id="d_plasma">ლურჯი, ბოროტი, ბატარეებს ჭამს</s>
   </dshop>
+
+  <pause>
+    <s id="title">პაუზა</s>
+    <s id="resume">გაგრძელება</s>
+    <s id="save">თამაშის შენახვა</s>
+    <s id="cars">მანქანების ცნობარი</s>
+    <s id="controls">მართვა</s>
+    <s id="new_game">ახალი თამაში</s>
+    <s id="new_confirm">დარწმუნებული ხარ? მიმდინარე პროგრესი წაიშლება (სლოტები დარჩება)</s>
+    <s id="to_menu">მთავარ მენიუში</s>
+    <s id="load">თამაშის ჩატვირთვა</s>
+  </pause>
+
+  <saves>
+    <s id="title">შენახვები</s>
+    <s id="auto">ავტოშენახვა</s>
+    <s id="slot">სლოტი {n}</s>
+    <s id="empty">ცარიელია</s>
+    <s id="do_save">შენახვა</s>
+    <s id="do_load">ჩატვირთვა</s>
+    <s id="overwrite">გადაწერო?</s>
+    <s id="sure">დარწმუნებული ხარ? შეუნახავი დაიკარგება</s>
+    <s id="cant">აქ შეუძლებელია</s>
+    <s id="back">უკან</s>
+    <s id="why_story">მისია</s>
+    <s id="why_taxi">ტაქსი</s>
+    <s id="why_shop">შენაძენი</s>
+    <s id="why_hell">ჯოჯოხეთი</s>
+    <s id="why_job">ცვლა</s>
+  </saves>
 </locale>

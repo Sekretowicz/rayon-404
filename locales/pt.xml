@@ -431,6 +431,7 @@
     <s id="taxi_touch">CHAMAR TÁXI</s>
     <s id="taxi_cancel">CANCELAR TÁXI</s>
     <s id="taxi_cab">Táxi</s>
+    <s id="last">Continuar</s>
   </map>
   <garage>
     <s id="title">Carros da cidade</s>
@@ -836,4 +837,34 @@
     <s id="w_plasma">Pistola de plasma</s>
     <s id="d_plasma">Azul, malvada e devora células</s>
   </dshop>
+
+  <pause>
+    <s id="title">PAUSADO</s>
+    <s id="resume">Retomar</s>
+    <s id="save">Salvar jogo</s>
+    <s id="cars">Guia de carros</s>
+    <s id="controls">Controles</s>
+    <s id="new_game">Novo jogo</s>
+    <s id="new_confirm">Tem certeza? O progresso atual será apagado (os slots permanecem)</s>
+    <s id="to_menu">Menu principal</s>
+    <s id="load">Carregar jogo</s>
+  </pause>
+
+  <saves>
+    <s id="title">Jogos salvos</s>
+    <s id="auto">Salvamento automático</s>
+    <s id="slot">Slot {n}</s>
+    <s id="empty">vazio</s>
+    <s id="do_save">Salvar</s>
+    <s id="do_load">Carregar</s>
+    <s id="overwrite">Sobrescrever?</s>
+    <s id="sure">Tem certeza? O que não foi salvo será perdido</s>
+    <s id="cant">Não dá para salvar aqui</s>
+    <s id="back">Voltar</s>
+    <s id="why_story">missão</s>
+    <s id="why_taxi">táxi</s>
+    <s id="why_shop">compra</s>
+    <s id="why_hell">inferno</s>
+    <s id="why_job">turno</s>
+  </saves>
 </locale>
