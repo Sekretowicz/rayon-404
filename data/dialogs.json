@@ -116,6 +116,10 @@
     "hell_ammo": {
       "poor": "dshop.poor",
       "items": [
+        { "id": "w_pistol", "name": "dshop.w_pistol", "price": 150, "if": { "not": { "has": "pistol" } }, "give": "pistol", "say": "dshop.s_ok" },
+        { "id": "w_shotgun", "name": "dshop.w_shotgun", "price": 400, "if": { "not": { "has": "shotgun" } }, "give": "shotgun", "say": "dshop.s_ok" },
+        { "id": "w_rifle", "name": "dshop.w_rifle", "price": 600, "if": { "not": { "has": "rifle" } }, "give": "rifle", "say": "dshop.s_ok" },
+        { "id": "w_plasma", "name": "dshop.w_plasma", "desc": "dshop.d_plasma", "price": 1500, "if": { "not": { "has": "plasma" } }, "give": "plasma", "say": "dshop.s_ok" },
         { "id": "pistol", "name": "dshop.i_pistol", "price": 40, "if": { "has": "pistol" }, "do": [ { "ammo": { "gun": "pistol", "n": 36 } } ], "say": "dshop.s_ok" },
         { "id": "rifle", "name": "dshop.i_rifle", "price": 90, "if": { "has": "rifle" }, "do": [ { "ammo": { "gun": "rifle", "n": 60 } } ], "say": "dshop.s_ok" },
         {

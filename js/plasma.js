@@ -41,7 +41,7 @@ function updPlasma(){
     const step=B.speed*k,r=bulletRay(b.x,b.y,b.dx,b.dy,step+2,false,b.z);   // луч на длину шага этого кадра: не пролетит сквозь цель
     if(r.hit){plasmaImpact(b,r);b.done=true;continue;}
     b.x+=b.dx*step;b.y+=b.dy*step;b.left-=step;
-    if(R()<.5*k)puff(b.x,b.y,PLASMA_COL,1,1,.25,2);
+    if(R()<.12*k)puff(b.x,b.y,PLASMA_COL,1,1,.15,2);
     if(b.left<=0){puff(b.x,b.y,PLASMA_COL,4,2,.2,2);b.done=true;}}
   plasmaBolts=plasmaBolts.filter(b=>!b.done);
   for(const s of plasmaSplats)s.life-=dt;plasmaSplats=plasmaSplats.filter(s=>s.life>0);
@@ -50,8 +50,8 @@ function drawPlasma(){
   if(!plasmaBolts.length&&!plasmaSplats.length)return;
   const B=WEAPONS.plasma.plasma;
   ctx.save();ctx.globalCompositeOperation='lighter';
-  for(const b of plasmaBolts){const r=B.rad*(1+.15*Math.sin(b.t*50)),tl=B.speed*5;   // tl — длина светящегося хвоста
-    ctx.strokeStyle='rgba(60,190,255,.45)';ctx.lineWidth=r*1.6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(b.x-b.dx*tl,b.y-b.dy*tl);ctx.lineTo(b.x,b.y);ctx.stroke();
+  for(const b of plasmaBolts){const r=B.rad*(1+.15*Math.sin(b.t*50)),tl=B.speed*1.2;   // tl — длина светящегося хвоста
+    ctx.strokeStyle='rgba(60,190,255,.4)';ctx.lineWidth=r*1.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(b.x-b.dx*tl,b.y-b.dy*tl);ctx.lineTo(b.x,b.y);ctx.stroke();
     const g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,r*3);
     g.addColorStop(0,'rgba(240,252,255,.95)');g.addColorStop(.35,'rgba(90,215,255,.75)');g.addColorStop(1,'rgba(30,120,255,0)');
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,r*3,0,7);ctx.fill();
