@@ -18,13 +18,23 @@ ctx.rotate(p.a+1.2);ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,0,10,5.5,0
   if(isPlayer?player.gun==='fist'&&!player.crate&&(p.punch>0||p.guard>0):!p.aim&&(p.gest>.02||p.fight>0||p.punch>0))drawPedArms(p,shirt,skin);   // машет руками в разговоре, кулаки в драке (у игрока — те же кулаки: стойка после удара и выброс руки)
   if(isPlayer&&player.crate)drawCarriedCrate(shirt,skin);   // ящик в обеих руках (missions/burglar.js)
   else if(isPlayer?player.gun!=='fist':p.aim){           // ствол в вытянутой правой руке
-    const gid=isPlayer?player.gun:p.gun,fx=gid==='bfg'?34:gid==='shotgun'?28:gid==='rifle'?27:21;   // автомат и дробовик — у плеча, обеими руками
-    if(gid==='shotgun'){ctx.fillStyle='#6b4a2a';ctx.fillRect(-1,1,9,3);ctx.fillStyle='#1d1d21';ctx.fillRect(7,1.2,19,2.4);ctx.fillRect(8,3.3,2.2,2.6);   // приклад, ствол, рукоять
+    const gid=isPlayer?player.gun:p.gun,fx=gid==='bfg'?34:gid==='shotgun'||gid==='sshotgun'?28:gid==='rifle'||gid==='plasma'?27:21;   // автомат и дробовик — у плеча, обеими руками
+    if(gid==='hamon'){const sw=isPlayer&&player.punch>0?Math.sin((1-player.punch/.22)*PI)*1.3:0;   // свиная нога в правой руке: замах вперёд-вниз
+      ctx.save();ctx.translate(9,2.4);ctx.rotate(-.7+sw);ctx.fillStyle='#e8dcc0';ctx.fillRect(-1,-1,9,2);ctx.beginPath();ctx.arc(8,-1.6,1.7,0,7);ctx.arc(8,1.6,1.7,0,7);ctx.fill();
+      ctx.fillStyle='#c9776a';ctx.beginPath();ctx.ellipse(13,0,7.5,5,0,0,7);ctx.fill();ctx.strokeStyle='#f0c9b8';ctx.lineWidth=1.3;ctx.beginPath();ctx.ellipse(13,0,7.5,5,0,.4,PI*1.6);ctx.stroke();
+      ctx.fillStyle=skin;ctx.beginPath();ctx.arc(1,0,2.6,0,7);ctx.fill();ctx.restore();}
+    else if(gid==='sshotgun'){ctx.fillStyle='#6b4a2a';ctx.fillRect(-1,1,9,3.4);ctx.fillStyle='#1d1d21';ctx.fillRect(7,.6,20,1.9);ctx.fillRect(7,2.7,20,1.9);ctx.fillRect(8,3.6,2.2,2.6);   // приклад, два ствола, рукоять
+      ctx.fillStyle='#5a3e24';ctx.fillRect(15,.5,6,4.2);ctx.fillStyle='#8a8f98';ctx.fillRect(7,2.4,5,.5);
+      ctx.fillStyle=skin;ctx.beginPath();ctx.arc(7,3.8,2.6,0,7);ctx.arc(18,1.6,2.4,0,7);ctx.fill();}
+    else if(gid==='shotgun'){ctx.fillStyle='#6b4a2a';ctx.fillRect(-1,1,9,3);ctx.fillStyle='#1d1d21';ctx.fillRect(7,1.2,19,2.4);ctx.fillRect(8,3.3,2.2,2.6);   // приклад, ствол, рукоять
       ctx.fillStyle='#5a3e24';ctx.fillRect(15,1,6,3.4);                                                                                 // цевьё
       ctx.fillStyle=skin;ctx.beginPath();ctx.arc(7,3.6,2.6,0,7);ctx.arc(18,1.4,2.4,0,7);ctx.fill();}
     else if(gid==='bfg'){ctx.fillStyle='#2b3a2e';ctx.fillRect(-1,.4,8,4.4);ctx.fillStyle='#1d1d21';ctx.fillRect(6,.8,24,3.6);   // приклад-короб, ствол
       ctx.fillStyle='#39ff7a';ctx.globalAlpha=.55+.3*Math.sin(time*9);ctx.fillRect(9,1.6,14,1.6);ctx.globalAlpha=1;ctx.fillStyle='#46604a';ctx.fillRect(26,-.4,6,5.6);   // светящийся канал, раструб
       ctx.fillStyle=skin;ctx.beginPath();ctx.arc(7,4.8,2.6,0,7);ctx.arc(19,.6,2.4,0,7);ctx.fill();}
+    else if(gid==='plasma'){ctx.fillStyle='#2a3340';ctx.fillRect(-1,.6,9,3.8);ctx.fillStyle='#1d1d21';ctx.fillRect(6,1,16,3.2);ctx.fillStyle='#3b4b5e';ctx.fillRect(18,.2,7,4.6);   // приклад, корпус, излучатель
+      ctx.fillStyle='#4fd8ff';ctx.globalAlpha=.55+.3*Math.sin(time*9);ctx.fillRect(8,1.8,9,1.4);ctx.fillRect(24,1.2,2,2.4);ctx.globalAlpha=1;   // светящийся бак и дуло
+      ctx.fillStyle=skin;ctx.beginPath();ctx.arc(7,3.6,2.6,0,7);ctx.arc(16,1.4,2.4,0,7);ctx.fill();}
     else if(fx>21){ctx.fillStyle='#1d1d21';ctx.fillRect(1,1.2,23,2.6);ctx.fillRect(10,3.4,2.4,3);ctx.fillStyle='#5a3e24';ctx.fillRect(15,.9,5,3.2);
       ctx.fillStyle=skin;ctx.beginPath();ctx.arc(7,3.6,2.6,0,7);ctx.arc(16,1.4,2.4,0,7);ctx.fill();}
     else{ctx.fillStyle=skin;ctx.beginPath();ctx.arc(9,2.4,2.8,0,7);ctx.fill();ctx.fillStyle='#1d1d21';ctx.fillRect(9,.8,9,3.2);}
@@ -169,6 +179,7 @@ function drawTracers(hi){ctx.lineCap='round';
   for(const tv of tracers){if(!!tv.hi!==hi)continue;ctx.strokeStyle=`rgba(255,236,170,${clamp(tv.life/.09,0,1)*.85})`;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(tv.x1,tv.y1);ctx.lineTo(tv.x2,tv.y2);ctx.stroke();}
   ctx.lineCap='butt';}
 function draw(){
+  if(HELLK){drawHell();return;}                     // ад подменяет весь кадр (hell.js)
   lvFrame++;                                        // люди на высоте рисуются по одному разу за кадр (world/levels.js)
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#22331f';ctx.fillRect(0,0,cv.width,cv.height);
   const z=cam.z,shx=(R()-.5)*shake,shy=(R()-.5)*shake;
@@ -263,7 +274,7 @@ function draw(){
     b.pts.forEach((q,i)=>i?ctx.lineTo(q[0]+ox,q[1]+oy):ctx.moveTo(q[0]+ox,q[1]+oy));ctx.closePath();ctx.stroke();}
   for(const p of parts){if(p.x<L||p.x>Rr||p.y<Tp||p.y>B)continue;const a=clamp(p.life/p.ml,0,1);ctx.globalAlpha=a;ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1.6-a*.6),0,7);ctx.fill();}
   ctx.globalAlpha=1;
-  drawFires();drawWater();drawShells();drawBfg();drawCyberRockets();drawHelisAloft(L,Rr,Tp,B);
+  drawFires();drawWater();drawShells();drawBfg();drawPlasma();drawCyberRockets();drawHelisAloft(L,Rr,Tp,B);
   drawLighting();                                   // время суток: всё выше (и вертолёт в воздухе) затемняется одним слоем, ниже (указатели, трассеры, цифры, HUD) — нет
   drawObjectsGlow(L,Rr,Tp,B);                       // горящие плафоны фонарей — поверх затемнения
   drawParaPointers();drawFFPointers();drawBurgPointers();
@@ -276,7 +287,9 @@ function draw(){
   drawCyberBar();                                    // полоса здоровья кибердемона (cyberdemon.js)
   drawEdge();                                        // край мира: череп и «404» за пределами карты (edge.js)
   drawHUD();
+  drawDialog();                                      // окно диалога и магазина (dialog.js)
   drawMetroScream();                                 // пасхалка метро: скример поверх всего (metro.js)
+  if(hellFx)hellDrawFx();                            // белая вспышка при выходе из ада (hell.js)
 }
 // больница (state.js › HOSPITALS): на крыше — белый круг с красным крестом, как вертолётная площадка
 function hospRoof(b,ox,oy){

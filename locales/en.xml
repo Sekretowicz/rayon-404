@@ -27,6 +27,7 @@
     <s id="language">Language</s>
     <s id="start">Start at</s>
     <s id="dev">Developer mode</s>
+    <s id="cars">CARS</s>
   </menu>
 
   <maps>
@@ -86,6 +87,7 @@
     <s id="taxi_lux">Luxury Taxi</s>
     <s id="suv">SUV</s>
     <s id="muscle">Muscle car</s>
+    <s id="hell_limo">Hell Limo</s>
   </cars>
 
   <car_roles>
@@ -115,6 +117,7 @@
     <s id="taxi_lux">Taxi · luxury · shift with Tab</s>
     <s id="suv">Civilian · black and tinted</s>
     <s id="muscle">Civilian · supercharged V8</s>
+    <s id="hell_limo">Reward · plasma turret</s>
   </car_roles>
 
   <car_blurbs>
@@ -144,6 +147,7 @@
     <s id="taxi_lux">Same taxi, but the driver keeps quiet. Double fare.</s>
     <s id="suv">Like the FBI one, minus the FBI. Tinted windows, no warrant.</s>
     <s id="muscle">The hood won't shut over the blower, but the neighbours wake up on their own.</s>
+    <s id="hell_limo">A reward for gutting a Cyberdemon or beating hell: waits by the Buninskaya Alley station. The cabin is warm, thanks to the flames.</s>
   </car_blurbs>
 
   <weapons>
@@ -152,6 +156,9 @@
     <s id="rifle">assault rifle</s>
     <s id="shotgun">shotgun</s>
     <s id="bfg">BFG 9000</s>
+    <s id="sshotgun">double-barrel</s>
+    <s id="hamon">holy ham</s>
+    <s id="plasma">plasma gun</s>
   </weapons>
 
   <gangs>
@@ -419,6 +426,8 @@
     <s id="story">Story</s>
     <s id="story_stop">Abort</s>
     <s id="story_skip">Skip</s>
+    <s id="hell_won">Hell cleared</s>
+    <s id="hell_go">To hell</s>
   </dev>
 
   <map>
@@ -433,8 +442,10 @@
     <s id="random">Random</s>
     <s id="hint_touch">Drag — move · pinch — zoom · tap — waypoint</s>
     <s id="hint_keys">M / Esc — close · wheel — zoom · drag or WASD — move · click — waypoint</s>
-    <s id="cars_touch">CARS</s>
-    <s id="cars_keys">CARS (G)</s>
+    <s id="taxi_keys">CALL TAXI (G)</s>
+    <s id="taxi_touch">CALL TAXI</s>
+    <s id="taxi_cancel">CANCEL TAXI</s>
+    <s id="taxi_cab">Taxi</s>
   </map>
 
   <garage>
@@ -630,6 +641,7 @@
     <s id="m">m</s>
     <s id="arrives">The skull fades — a CYBERDEMON steps out nearby!</s>
     <s id="killed">Cyberdemon down! +${n} and a BFG 9000</s>
+    <s id="reward_car">Reward: the Hell Limo with a plasma cannon!</s>
   </cyber>
 
   <story>
@@ -693,4 +705,153 @@
     <s id="cop_ok">The cop is lingering nearby — lie low</s>
     <s id="in_hands">crate in hands</s>
   </burglar>
+
+  <ride>
+    <s id="busy">Taxi is already ordered</s>
+    <s id="on_foot">You order a taxi on foot</s>
+    <s id="no_mark">Set a marker on the big map (M) first</s>
+    <s id="refuse">The driver won't take passengers while the cops are after you</s>
+    <s id="no_cab">No cabs available, try again later</s>
+    <s id="called">A cab is on its way. Wait here</s>
+    <s id="cancelled">Order cancelled</s>
+    <s id="seated_dest">Heading to your marker. F to get out</s>
+    <s id="seated">You're in the passenger seat. F to get out</s>
+    <s id="arrived">Your cab is here — walk up and press F or G</s>
+    <s id="left">The cab didn't wait and left</s>
+    <s id="no_car_near">No car with a driver nearby</s>
+    <s id="no_exit">Can't get out while moving</s>
+    <s id="passenger">You're a passenger — the driver is driving</s>
+    <s id="paid">We're here. Fare ${n}</s>
+    <s id="paid_short">We're here. Not enough money — the driver took what you had</s>
+    <s id="seated_stranger">You're in the passenger seat. The driver didn't invite you…</s>
+    <s id="kick1">Who the hell are you?! Get out!</s>
+    <s id="kick2">Hey, where did you come from?! Out of my car!</s>
+    <s id="kick3">I didn't invite you! Get lost!</s>
+  </ride>
+
+  <hell>
+    <s id="place">Hell</s>
+    <s id="arrive">Last stop. Only fire from here on. Find the double-barrel and the gate to the Baron.</s>
+    <s id="gate_open">The gate to the Baron of Hell is open!</s>
+    <s id="back">You crawled out of hell. The subway is just a subway again.</s>
+    <s id="boss">Samael, Baron of Hell</s>
+    <s id="boss_dead">The Baron is down! Take the soul sphere and leave through the portal.</s>
+    <s id="reward_first">Soul sphere: +${n}, full health and armor, max health +{hp}!</s>
+    <s id="reward">Soul sphere: +${n}, health and armor restored.</s>
+    <s id="goal_gun">Find the double-barrel in the armory — it opens the gate</s>
+    <s id="goal_boss">The gate is open — kill the Baron of Hell</s>
+    <s id="goal_exit">Step into the portal to go back</s>
+    <s id="left">Demons left: {n}</s>
+    <s id="joke">What happens if you miss the last stop? Nothing! You just get arrested!</s>
+    <s id="kabbalah">These aren't just demons — they're the Qliphoth, the Kabbalistic "husks", the dark side of the Tree of Life.</s>
+    <s id="again">You died, but hell won't let go. Start over — with just a pistol.</s>
+    <s id="goal_lobby">Peaceful hell: ammo from Doomguy, the portal home is to the east</s>
+    <s id="lobby_toast">Welcome.</s>
+    <s id="welcome">Welcome</s>
+  </hell>
+
+  <dlg>
+    <s id="talk">F — talk</s>
+    <s id="hint">1–9 or ↑↓ + Enter — reply · Esc — leave</s>
+    <s id="poor">No money? Ay, ay, ay. Only indulgences are free, and they're out of stock down here.</s>
+    <s id="owned">You already have one, amigo. You can't hold a second.</s>
+    <s id="have">owned</s>
+  </dlg>
+
+  <pork>
+    <s id="name">Don Gonzalo de Montalbán</s>
+    <s id="title">pork merchant · Toledo, eternal branch</s>
+    <s id="greet_first">¡Ave María Purísima! A living soul in these parts! Come closer, don't be afraid: I am Don Gonzalo de Montalbán, finest pork man of Toledo and the last honest merchant in all of Hell. Ham, chorizo, lard — all first grade, with no impurities, as it should be.</s>
+    <s id="greet_again">Ah, amigo! Still alive? Wonders never cease. The boss must be waiting — and my ham, as everyone knows, is the best cure for any foulness.</s>
+    <s id="greet_armed">I see you carry the ham! Then go and reconquer that hall the way we reconquered Spain: step by step, blow by blow — like at Las Navas de Tolosa!</s>
+    <s id="c_who">Who are you, and what are you doing in Hell?</s>
+    <s id="c_shop">What do you have for sale?</s>
+    <s id="c_boss">What's the boss ahead?</s>
+    <s id="c_rec">Tell me about the Reconquista.</s>
+    <s id="c_bye">I'm off.</s>
+    <s id="c_back">Let's talk about something else.</s>
+    <s id="c_why">And why were you sent here?</s>
+    <s id="c_why_a">Maybe precisely for that?</s>
+    <s id="c_rec_a">You profited from other people's misfortune.</s>
+    <s id="c_buy">Show me your ham.</s>
+    <s id="who">Me? I traded pork in Toledo under the Catholic Monarchs, señor! For eight hundred years we won this land back — from Covadonga to Granada — and all that time someone had to feed the army. Every soldier of the Reconquista marched with my ham in his belly. And whoever turned up his nose at pork — well, the whole street looked at him sideways.</s>
+    <s id="why">I can't make it out! I was a model Christian: Mass on Sundays, tithes paid, and I knew everyone on my street — whose chimney stayed cold on Saturdays, whose pots never saw a scrap of lard. I informed, of course — a matter of conscience! The Holy Inquisition said 'gracias'. Heaven, it seems, did not.</s>
+    <s id="why_a">¡Ay, you reason just like my devils! The sentence: an eternity of selling hams to those who devour them by the ton — and not one denunciation, not one 'purity of blood' inspection for hundreds of leagues around! The Baron's pedigree must run a thousand years, and not a single Christian in the line! There is my true Hell: an eternity without the right to report my neighbor.</s>
+    <s id="rec">The Reconquista? Ha! In 1492 Granada fell, King Ferdinand and Queen Isabella signed the edict — and all Spain sighed in relief: the country was 'purified'. That week I sold so many hams I could afford a new house. The house, mind you, came from a neighbor who was packing in a hurry and asked very little. Very little indeed.</s>
+    <s id="rec_a">'Profited'! That's exactly how Satan wrote it in my sentence. I call it thrift. All right, all right, amigo, don't look at me like that — it gives even Hell goosebumps. Buy a sausage instead.</s>
+    <s id="boss">The boss? Samael, Baron of Hell: horns, green fireballs, an entourage of flying skulls. Against such foulness there is but one weapon of the true faith — the holy ham, blessed at the relics of Saint James in Compostela. Two good blows, and your Baron becomes pot roast.</s>
+    <s id="shop">Choose, amigo. Goods from Extremadura, pure-blooded, no impurities — as it should be.</s>
+    <s id="i_hamon">Holy ham</s>
+    <s id="d_hamon">A pig's leg blessed at Compostela. Fells the boss of Hell in two blows.</s>
+    <s id="s_hamon">¡Olé! Hold it tight. Strike between the horns — and remember Las Navas de Tolosa!</s>
+    <s id="o_hamon">You already have one! You can't hold a second — you're no centaur.</s>
+    <s id="i_chorizo">Chorizo</s>
+    <s id="d_chorizo">+60 health</s>
+    <s id="s_chorizo">Eat, eat. A good Christian at once — look, the colour's back in your cheeks!</s>
+    <s id="i_tocino">Lard cuirass</s>
+    <s id="d_tocino">+50 armor</s>
+    <s id="s_tocino">Three fingers of lard — the best armor there is. My grandfather stood in one before Granada.</s>
+    <s id="poor">No money? Ay, ay, ay. A secret: in the west room there's a cracked wall, and behind it my stash. Not blessed, though.</s>
+  </pork>
+
+  <muzhik>
+    <s id="name">Yerofey</s>
+    <s id="title">Peasant. In for a goose</s>
+    <s id="greet_first">Oh, my lord... don't be cross, I'm not here by choice. I stole a goose. Just the one! And now I'm up to my neck in the cauldron.</s>
+    <s id="greet_again">You again, my lord. Strolling about like it's a fair.</s>
+    <s id="c_why">For a goose? In hell?!</s>
+    <s id="why">Just so, my lord. The elder said thief. The priest said sin. The devil said sign here. And the goose was so cunning, it just kept looking at me... so I took it.</s>
+    <s id="c_goose">Where's the goose?</s>
+    <s id="goose">Right there, wandering about. A sinner too, mind you — hisses at the devils. They fear him worse than holy water.</s>
+    <s id="c_help">How do I get out of here?</s>
+    <s id="help">Folk in the know say there's a double-barrel on the altar in the armory. Take it and the gate to the Baron opens. Kill the Baron and they let you home. They won't let me out — I've got the goose.</s>
+    <s id="c_gun">Where can I get a weapon?</s>
+    <s id="gun">That one over there in the green armor, the silent type. Hands out iron for free: won't say a word but he'll give. Not one of ours, must be, not Orthodox.</s>
+    <s id="c_bye">So long, Yerofey</s>
+    <s id="c_back">Back</s>
+  </muzhik>
+
+  <doom>
+    <s id="name">Doomguy</s>
+    <s id="title">Doom Slayer</s>
+    <s id="greet_first">(Nods silently. Looks at you, then at the demons, then at you again.) Need a gun?</s>
+    <s id="greet_again">(Nods.) Well?</s>
+    <s id="greet_all">(Looks over your arsenal and grunts approvingly.) You're set. Go rip and tear.</s>
+    <s id="c_pistol">Give me a pistol</s>
+    <s id="c_shotgun">Give me a shotgun</s>
+    <s id="c_rifle">Give me a rifle</s>
+    <s id="gave">(Silently hands over the weapon and ammo.) Free. Rip and tear.</s>
+    <s id="c_who">Who are you?</s>
+    <s id="who">(Gestures at the heaps of demon corpses around.) I've been here a while. They come on their own. I give them lead.</s>
+    <s id="c_ok">Got it</s>
+    <s id="c_bye">See you</s>
+    <s id="c_plasma">Give me a plasma gun</s>
+  </doom>
+
+  <skull>
+    <s id="name">Hellish Maître d'</s>
+    <s id="title">in a tuxedo and bow tie</s>
+    <s id="welcome">Welcome! Delighted to see you on this side of the fire. You passed every trial without so much as a loose tie — well, without a tie at all, but who's counting. Make yourself at home. To the right, Doomguy keeps the best ammo selection in hell, and for guests, a fair price. The portal home is below whenever you wish.</s>
+    <s id="again">At your service. Ammo is with Doomguy on the right, the way home is the portal below.</s>
+    <s id="c_who">And who are you?</s>
+    <s id="c_thanks">Thanks, I'll look around.</s>
+    <s id="c_ok">I see.</s>
+    <s id="who">The maître d'. I greet those who make it to the end: there are few, and they're usually in a bad mood and out of ammo. The suit is my own. So is the bow tie.</s>
+  </skull>
+
+  <dshop>
+    <s id="title">ammo dealer</s>
+    <s id="greet">(Nods at a rack of ammo and shows the prices on his fingers.) You buy, I sell cheap.</s>
+    <s id="greet_bfg">(Spots the BFG on your back, grunts approvingly and pulls green cells from the bottom shelf.) Special price for your favourite gun.</s>
+    <s id="no_guns">(Spreads his hands.) Gun first, ammo second. Come back when you have something to shoot.</s>
+    <s id="poor">(Shakes his head and slides the ammo under the counter.) Not enough cash.</s>
+    <s id="s_ok">(Silently hands over the box.)</s>
+    <s id="s_bfg">(Hands over the cells like a newborn.) Just not at the ceiling.</s>
+    <s id="i_pistol">Pistol ammo ×36</s>
+    <s id="i_rifle">Rifle ammo ×60</s>
+    <s id="i_bfg">BFG cells ×6</s>
+    <s id="d_bfg">Green, warm, delivered straight to the enemy's face</s>
+    <s id="i_shells">Shotgun and super shotgun shells ×12</s>
+    <s id="i_cells">Plasma cells ×120</s>
+  </dshop>
 </locale>

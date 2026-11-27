@@ -1,0 +1,100 @@
+<!doctype html><meta charset=utf-8><title>Адский лимузин</title>
+<body style="margin:0;background:#1b1b1f"><canvas id=c width=1400 height=760 style="display:block;margin:auto"></canvas>
+<script>
+const PI=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));let time=0,ctx;
+function shade(hex,p){const n=parseInt(hex.slice(1),16);const f=v=>clamp(Math.round(p<0?v*(1+p):v+(255-v)*p),0,255);return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`;}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function lum(hex){const n=parseInt(hex.slice(1),16);return((n>>16)*.299+(n>>8&255)*.587+(n&255)*.114)/255;}
+function neonGlow(c,w,h){
+  if(c.dead||!c.spec.neon)return;
+  const p=.5+Math.sin(time*3.2)*.5;
+  ctx.fillStyle=c.spec.neon;
+  ctx.globalAlpha=.1+p*.07;rr(-w/2-6,-h/2-6,w+12,h+12,10);ctx.fill();
+  ctx.globalAlpha=.26+p*.14;rr(-w/2-2.5,-h/2-2.5,w+5,h+5,7);ctx.fill();
+  ctx.globalAlpha=1;
+}
+function drawLuxCar(c,w,h,o={}){   // лимузин: длинный капот с рёбрами, хромовая решётка и бленда, панорамная крыша, тонкие фары, сплошная полоса фонарей
+  const col=c.dead?'#2a2626':c.col,lite=lum(c.col)>.55,chrome=o.chrome||'#d5d9de',badge=o.badge||chrome,glass='#0b0f15';
+  const roof=o.roof||c.col2,rl=lum(roof)>.55;                       // крыша — вторичным цветом (двухцветный кузов)
+  const fx=w/2,hoodE=fx-16,wsE=hoodE-5,roofE=-w/2+13,rwE=roofE-4;   // перед капота → лобовое → крыша → заднее стекло → багажник
+  ctx.fillStyle=col;rr(-w/2,-h/2,w,h,6);ctx.fill();
+  if(c.dead){ctx.fillStyle='#111';ctx.fillRect(-w*.32,-h/2+3,w*.62,h-6);return;}
+  ctx.fillStyle=shade(col,lite?-.18:-.35);ctx.fillRect(-w/2+3,-h/2,w-6,1.6);ctx.fillRect(-w/2+3,h/2-1.6,w-6,1.6);   // боковины
+  // капот: две сходящиеся к решётке грани и «силовой купол» посередине
+  ctx.fillStyle=shade(col,lite?.12:.1);ctx.beginPath();ctx.moveTo(hoodE,-4.5);ctx.lineTo(fx-3,-2.6);ctx.lineTo(fx-3,2.6);ctx.lineTo(hoodE,4.5);ctx.fill();
+  ctx.strokeStyle=shade(col,lite?-.25:.28);ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(hoodE,-4.5);ctx.lineTo(fx-3,-2.6);ctx.moveTo(hoodE,4.5);ctx.lineTo(fx-3,2.6);ctx.stroke();
+  // решётка: хромовая рамка с вертикальными ламелями, на ней — круглый стоячий значок
+  ctx.fillStyle=chrome;ctx.fillRect(fx-2.6,-4,2.6,8);ctx.fillStyle='#2a2e34';for(let y=-3.2;y<3.2;y+=1.6)ctx.fillRect(fx-2.2,y,1.8,.7);
+  ctx.strokeStyle=badge;ctx.lineWidth=.8;ctx.beginPath();ctx.arc(fx-4.6,0,1.5,0,7);ctx.stroke();ctx.fillStyle=badge;ctx.fillRect(fx-4.9,-.3,.6,.6);
+  // фары: узкие стреловидные, с ДХО-«бровью»
+  for(const s of[-1,1]){ctx.fillStyle='#e9f3ff';ctx.beginPath();ctx.moveTo(fx-.4,s*4.4);ctx.lineTo(fx-.4,s*(h/2-1.2));ctx.lineTo(fx-6,s*(h/2-1));ctx.lineTo(fx-4,s*(h/2-2.6));ctx.fill();
+    ctx.fillStyle='#8fd0ff';ctx.fillRect(fx-5.4,s*(h/2-1.6)-.35,4.6,.7);}
+  // остекление одним обтекаемым «колпаком» в хромовой окантовке: видно лобовое, узкие боковые окна и заднее
+  ctx.fillStyle=glass;rr(rwE,-h/2+2.2,hoodE-rwE,h-4.4,3.5);ctx.fill();
+  ctx.fillStyle=chrome;ctx.fillRect(rwE+2,-h/2+1.7,hoodE-rwE-4,.5);ctx.fillRect(rwE+2,h/2-2.2,hoodE-rwE-4,.5);   // хром по линии окон
+  ctx.fillStyle='rgba(255,255,255,.14)';ctx.beginPath();ctx.moveTo(hoodE-1.5,-h/2+4);ctx.lineTo(hoodE-.5,-h/2+4);ctx.lineTo(wsE+1.5,h/2-4);ctx.lineTo(wsE+.5,h/2-4);ctx.fill();   // блик на лобовом
+  // зеркала — маленькие капли у основания лобового
+  ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(hoodE-1.8,-h/2-.6,1.6,1.1,0,0,7);ctx.ellipse(hoodE-1.8,h/2+.6,1.6,1.1,0,0,7);ctx.fill();
+  // длинная крыша почти во всю ширину стёкол (по бокам остаются узкие окна) и тонированная панорама
+  ctx.fillStyle=shade(roof,rl?-.05:.1);rr(roofE,-h/2+3,wsE-roofE,h-6,2.5);ctx.fill();
+  ctx.fillStyle=o.blackout?'#050608':rl?'rgba(20,26,34,.62)':'rgba(4,6,10,.55)';rr(roofE+2,-h/2+5,wsE-roofE-4,h-10,1.5);ctx.fill();
+  if(!o.blackout){ctx.fillStyle='rgba(170,200,235,.16)';ctx.fillRect(roofE+3,-h/2+5.6,(wsE-roofE-6)*.55,.9);}
+  ctx.fillStyle=shade(roof,rl?-.05:.1);ctx.fillRect(roofE+(wsE-roofE)*.55,-h/2+5,.7,h-10);   // перемычка панорамы
+  ctx.fillStyle=shade(roof,rl?-.2:-.25);ctx.fillRect(roofE+(wsE-roofE)*.42,-h/2+2.2,.6,.8);ctx.fillRect(roofE+(wsE-roofE)*.42,h/2-3,.6,.8);   // средняя стойка (длинная задняя дверь)
+  // багажник с хромовой планкой
+  ctx.fillStyle=shade(col,lite?-.06:.06);ctx.fillRect(-w/2+2,-h/2+4,rwE+w/2-3,h-8);
+  ctx.fillStyle=chrome;ctx.fillRect(-w/2+1.4,-h/2+4,.7,h-8);
+  // фонари — сплошная красная полоса во всю корму, по краям ярче
+  ctx.fillStyle='#6d0f12';ctx.fillRect(-w/2,-h/2+2.2,1.6,h-4.4);
+  ctx.fillStyle='#e0262b';ctx.fillRect(-w/2,-h/2+2,1.8,4);ctx.fillRect(-w/2,h/2-6,1.8,4);
+}
+function drawHellLimoCar(c,w,h){
+  neonGlow(c,w,h);
+  drawLuxCar(c,w,h,{chrome:'#7a1d16',badge:'#ff5a1c',blackout:true,roof:c.col});
+  if(c.dead)return;
+  const fx=w/2,hoodE=fx-16,roofE=-w/2+13,tm=time;
+  // раскалённые щели в капоте и решётка-пасть
+  ctx.fillStyle='#ff5a1c';for(const s of[-1,1])ctx.fillRect(hoodE+2,s*2.2-.3,fx-hoodE-7,.6);
+  ctx.fillStyle=c.col2;ctx.fillRect(fx-2.6,-4,2.6,8);ctx.fillStyle='#ffb02e';for(let y=-3.2;y<3.2;y+=1.6)ctx.fillRect(fx-2.2,y,1.8,.7);
+  // рога: два загнутых шипа по краям капота
+  ctx.fillStyle='#1b0d0b';for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(hoodE+1,s*6.4);ctx.quadraticCurveTo(hoodE+7,s*8.8,fx-4,s*(h/2-1.2));ctx.lineTo(fx-6,s*(h/2-3.2));ctx.quadraticCurveTo(hoodE+7,s*6.4,hoodE+1,s*5.2);ctx.fill();}
+  // пламя вдоль бортов: языки бегут к корме
+  for(const s of[-1,1])for(let i=0;i<9;i++){
+    const x=fx-14-i*4.4,ph=tm*9+i*1.7+(s>0?2:0),l=2.4+Math.sin(ph)*1.1+(i%2)*.8;
+    ctx.fillStyle='rgba(255,90,28,.9)';ctx.beginPath();ctx.moveTo(x,s*(h/2-.2));ctx.lineTo(x-1.6,s*(h/2-l*.5));ctx.lineTo(x-3.6,s*(h/2+.4-l));ctx.lineTo(x-3,s*(h/2-.2));ctx.fill();
+    ctx.fillStyle='rgba(255,210,90,.95)';ctx.beginPath();ctx.moveTo(x-.4,s*(h/2-.2));ctx.lineTo(x-1.8,s*(h/2-l*.28));ctx.lineTo(x-2.6,s*(h/2-.2));ctx.fill();}
+  // череп на багажнике и красные фонари-«глаза»
+  ctx.fillStyle='#e9dcc4';ctx.beginPath();ctx.arc(-w/2+4.2,0,2,0,7);ctx.fill();ctx.fillRect(-w/2+3.2,1.2,2,1.6);
+  ctx.fillStyle='#ff2a14';ctx.fillRect(-w/2+3.4,-1.2,.9,.9);ctx.fillRect(-w/2+3.4,.4,.9,.9);
+  hellTurret(c);
+}
+function hellTurret(c){
+  const C=c.spec.cannon,mx=C.mount,bl=C.barrel,rc=(c.recoil||0)**2*3,ch=C?1-Math.min(1,(c.reload||0)/C.reload):0,p=.5+Math.sin(time*6)*.5;
+  ctx.save();ctx.translate(mx,0);
+  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.arc(1.5,1.5,7.6,0,7);ctx.fill();
+  ctx.fillStyle='#17090a';ctx.beginPath();ctx.arc(0,0,7,0,7);ctx.fill();ctx.strokeStyle='#7a1d16';ctx.lineWidth=1;ctx.stroke();   // погон
+  ctx.rotate(c.tur||0);
+  ctx.fillStyle='#241012';ctx.fillRect(4-rc,-1.9,bl-4,3.8);                                                                   // ствол
+  for(let x=8;x<bl-3;x+=4){ctx.fillStyle='rgba(60,170,255,'+(.45+.4*p*ch)+')';ctx.fillRect(x-rc,-2.4,1.5,4.8);}                  // катушки
+  ctx.fillStyle='#3a1618';ctx.fillRect(bl-4-rc,-2.6,4,5.2);                                                                    // дульный срез
+  ctx.fillStyle='rgba(120,210,255,'+(.35+.55*ch)+')';ctx.beginPath();ctx.arc(bl+.5-rc,0,2.1+ch*.9,0,7);ctx.fill();            // эмиттер заряжается
+  ctx.fillStyle='#2a1214';ctx.beginPath();ctx.moveTo(5,-4.6);ctx.lineTo(1,-6.4);ctx.lineTo(-5,-5.4);ctx.lineTo(-6.6,0);ctx.lineTo(-5,5.4);ctx.lineTo(1,6.4);ctx.lineTo(5,4.6);ctx.closePath();ctx.fill();   // кожух
+  ctx.fillStyle='#4a1d1d';ctx.beginPath();ctx.moveTo(4,-3.4);ctx.lineTo(.5,-5);ctx.lineTo(-4,-4.2);ctx.lineTo(-4,-1.5);ctx.closePath();ctx.fill();   // блик
+  ctx.fillStyle='rgba(90,190,255,'+(.5+.4*p)+')';ctx.beginPath();ctx.arc(-1.5,0,2.2,0,7);ctx.fill();ctx.fillStyle='#d8f2ff';ctx.beginPath();ctx.arc(-1.5,0,.9,0,7);ctx.fill();   // ядро
+  if((c.recoil||0)>.8){const g=ctx.createRadialGradient(bl+3,0,0,bl+3,0,9);g.addColorStop(0,'rgba(220,245,255,.95)');g.addColorStop(1,'rgba(40,140,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(bl+3,0,9,0,7);ctx.fill();}   // вспышка
+  ctx.restore();
+}
+const cv=document.getElementById('c');ctx=cv.getContext('2d');
+const spec={neon:'#ff3a10',cannon:{mount:-4,barrel:26,reload:.45}};
+function car(x,y,a,tur,rec,rel,sc){const c={col:'#1a0b0c',col2:'#8a1410',tur,recoil:rec,reload:rel,spec,dead:false};
+ ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);ctx.rotate(a);
+ ctx.fillStyle='rgba(0,0,0,.35)';rr(-26+2,-10.5+3,52,21,6);ctx.fill();drawHellLimoCar(c,52,21);ctx.restore();}
+function ball(x,y){const g=ctx.createRadialGradient(x,y,0,x,y,40);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.35,'rgba(110,200,255,.8)');g.addColorStop(1,'rgba(30,100,255,0)');ctx.fillStyle='rgba(60,150,255,.28)';ctx.fillRect(x-170,y-9,170,18);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,40,0,7);ctx.fill();}
+function frame(t){time=t/1000;ctx.fillStyle='#34353a';ctx.fillRect(0,0,1400,760);
+ ctx.fillStyle='#e8e0b0';for(let x=0;x<1400;x+=120)ctx.fillRect(x,372,70,6);
+ car(430,200,0,0,0,0,7);                                   // вид сбоку-сверху: башня прямо, готова
+ const k=Math.sin(t/1400);car(330,570,-0.15,-.9+k*.5,(t%1400<260)?1:0,(t%1400<260)?.4:0,5);ball(690,520+k*20);
+ car(1010,570,PI*.15,.7,0,0,5);
+ requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script>

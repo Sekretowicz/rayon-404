@@ -138,7 +138,8 @@
         "fare_dodge_wanted": { "type": "number", "minimum": 0, "description": "Сколько розыска за проход без оплаты (1 — звезда)" },
         "walk_speed": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость ходьбы по платформе, px за кадр" },
         "ghost_ride_s": { "type": "number", "minimum": 0, "description": "Пасхалка: не вышел на конечной — столько секунд поезд везёт игрока дальше (свет мигает и гаснет), потом скример и смерть" },
-        "scream_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько длится скример с черепом" }
+        "scream_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько длится скример с черепом" },
+        "welcome_s": { "type": "number", "exclusiveMinimum": 0, "description": "Победителю ада вместо скримера — скелет в смокинге с «Добро пожаловать» (после чего приёмная, hell.js › hellLobby); столько секунд" }
       },
       "additionalProperties": false
     },

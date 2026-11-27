@@ -31,6 +31,7 @@ canvas{display:block;width:100vw;height:100vh}
 #menu .pick{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;color:#aaa;font-size:14px;max-width:460px}
 #menu .pick>span{width:100%;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#888}
 #menu .pick button{font:700 14px system-ui;padding:7px 14px;border-radius:20px;border:1px solid #555;background:rgba(255,255,255,.06);color:#ddd;cursor:pointer;display:flex;align-items:center;gap:7px}
+#carsBtn{margin-top:14px;font:700 15px system-ui;padding:9px 26px;border-radius:30px;border:1px solid #666;background:rgba(255,255,255,.07);color:#ddd;cursor:pointer}
 #menu .pick button small{font-weight:500;font-size:11px;opacity:.75}
 #menu .pick button.on{background:#ffd23a;border-color:#ffd23a;color:#1a1a1a}
 #menu .pick .ico{font-size:18px;line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}   /* флаги: на Windows — шрифт Noto (см. js/boot.js) */
@@ -73,6 +74,7 @@ window.MAP_ID=(function(){const m=new URLSearchParams(location.search).get('map'
   <div class="pick" id="langs"></div>
   <div class="pick" id="devrow"></div>
   <button id="play" data-i18n="menu.play"></button>
+  <button id="carsBtn" data-i18n="menu.cars"></button>
 </div>
 <div id="credit" data-i18n="menu.credit"></div>
 <button id="devBtn"></button>

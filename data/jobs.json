@@ -65,5 +65,20 @@
     "store_bonus": 120,
     "return_time_s": 40,
     "away_distance_m": 80
+  },
+  "ride": {
+    "spawn_distance_m": [60, 160],
+    "wait_s": 90,
+    "leave_distance_m": 120,
+    "sit_distance_m": 6,
+    "approach_m": 22,
+    "stop_m": 5,
+    "arrive_m": 9,
+    "exit_speed": 2.5,
+    "max_stars": 1,
+    "fare_base": 20,
+    "fare_per_m": 0.12,
+    "kick_speed": 0.8,
+    "kick_delay_s": 0.8
   }
 }

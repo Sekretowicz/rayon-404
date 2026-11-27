@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gorodok.local/data/schemas/dialogs.schema.json",
+  "title": "Диалоги и магазины: собеседники (npcs), их реплики-узлы и прилавки (shops); движок — js/dialog.js",
+  "type": "object",
+  "required": ["ui", "npcs", "shops"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "ui": {
+      "type": "object", "required": ["range_m", "type_cps", "max_w"], "additionalProperties": false,
+      "properties": {
+        "range_m": { "type": "number", "exclusiveMinimum": 0, "description": "С какого расстояния игрок может заговорить (F), м" },
+        "type_cps": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость печати реплики, символов в секунду" },
+        "max_w": { "type": "integer", "minimum": 200, "description": "Ширина окна диалога, px" }
+      }
+    },
+    "npcs": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+      "additionalProperties": {
+        "type": "object", "required": ["name", "start", "nodes"], "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "description": "Ключ перевода: имя над репликой" },
+          "title": { "type": "string", "description": "Ключ перевода: подпись под именем (звание, ремесло)" },
+          "look": {
+            "type": "object", "additionalProperties": false,
+            "description": "Вид собеседника: shirt / skin — цвета тела, accent — цвет рамки окна, hat — головной убор (morion — шлем, bast — лыковая шапка, doom — зелёный шлем), cloak — цвет плаща, goose — рядом ходит гусь",
+            "properties": {
+              "shirt": { "type": "string" }, "skin": { "type": "string" }, "accent": { "type": "string" },
+              "hat": { "enum": ["morion", "bast", "doom"] }, "cloak": { "type": "string" }, "goose": { "type": "boolean" }
+            }
+          },
+          "start": { "type": "string", "description": "Узел, с которого начинается разговор" },
+          "nodes": {
+            "type": "object", "minProperties": 1,
+            "additionalProperties": {
+              "type": "object", "additionalProperties": false,
+              "description": "Узел: реплика собеседника (text или texts — первая подошедшая по условию), действия при входе (do), прилавок (shop) и варианты ответа (choices)",
+              "properties": {
+                "text": { "type": "string", "description": "Ключ перевода реплики" },
+                "texts": {
+                  "type": "array", "minItems": 1,
+                  "description": "Варианты реплики: берётся первая, у которой условие if верно (последняя — без if)",
+                  "items": { "type": "object", "required": ["text"], "additionalProperties": false, "properties": { "if": { "$ref": "#/$defs/cond" }, "text": { "type": "string" } } }
+                },
+                "do": { "$ref": "#/$defs/effects" },
+                "shop": { "type": "string", "description": "id прилавка из shops: его товары идут в список перед вариантами ответа" },
+                "choices": {
+                  "type": "array",
+                  "items": {
+                    "type": "object", "required": ["text"], "additionalProperties": false,
+                    "properties": {
+                      "text": { "type": "string", "description": "Ключ перевода ответа игрока" },
+                      "if": { "$ref": "#/$defs/cond" },
+                      "do": { "$ref": "#/$defs/effects" },
+                      "to": { "type": "string", "description": "Узел, в который идём; end — закончить разговор; без to — остаться в узле" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "shops": {
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+      "additionalProperties": {
+        "type": "object", "required": ["items"], "additionalProperties": false,
+        "properties": {
+          "poor": { "type": "string", "description": "Ключ перевода: что отвечает продавец, если не хватает денег (по умолчанию — dlg.poor)" },
+          "items": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object", "required": ["id", "name", "price"], "additionalProperties": false,
+              "properties": {
+                "id": { "$ref": "common.schema.json#/$defs/id" },
+                "name": { "type": "string", "description": "Ключ перевода: название товара" },
+                "desc": { "type": "string", "description": "Ключ перевода: пояснение (что даёт)" },
+                "price": { "type": "integer", "minimum": 0, "description": "Цена, $" },
+                "if": { "$ref": "#/$defs/cond" },
+                "give": { "type": "string", "description": "Оружие (id из weapons.json); ближнее, которое уже есть, второй раз не продаётся" },
+                "heal": { "type": "number", "minimum": 0, "description": "Сколько здоровья вернуть" },
+                "armor": { "type": "number", "minimum": 0, "description": "Сколько брони добавить" },
+                "do": { "$ref": "#/$defs/effects", "description": "Любые другие действия после покупки" },
+                "say": { "type": "string", "description": "Ключ перевода: реплика после покупки" },
+                "say_owned": { "type": "string", "description": "Ключ перевода: реплика, если товар уже есть (по умолчанию — dlg.owned)" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "cond": {
+      "type": "object", "minProperties": 1,
+      "description": "Условие: все перечисленные поля верны. money — денег не меньше N; has — есть оружие; flag — поставлен флаг собеседника; talked — говорили уже не меньше N раз; not / all / any — вложенные условия. Новый вид — dialogCondDef в js/dialog.js",
+      "properties": {
+        "money": { "type": "integer" }, "has": { "type": "string" }, "flag": { "type": "string" }, "talked": { "type": "integer" },
+        "not": { "$ref": "#/$defs/cond" },
+        "all": { "type": "array", "items": { "$ref": "#/$defs/cond" } },
+        "any": { "type": "array", "items": { "$ref": "#/$defs/cond" } }
+      },
+      "additionalProperties": false
+    },
+    "effects": {
+      "type": "array",
+      "description": "Действия по порядку. money — прибавить / отнять деньги; give — выдать оружие; heal, armor — здоровье и броня; flag / unflag — флаг собеседника; toast — ключ перевода в подсказку; call — имя глобальной функции js (получает {npc}); ammo — добавить n патронов к оружию gun, если оно есть. Новый вид — dialogFxDef в js/dialog.js",
+      "items": {
+        "type": "object", "minProperties": 1,
+        "properties": {
+          "money": { "type": "integer" }, "give": { "type": "string" }, "heal": { "type": "number" }, "armor": { "type": "number" },
+          "flag": { "type": "string" }, "unflag": { "type": "string" }, "toast": { "type": "string" }, "call": { "type": "string" },
+          "ammo": { "type": "object", "required": ["gun", "n"], "additionalProperties": false, "properties": { "gun": { "type": "string" }, "n": { "type": "integer", "minimum": 1 } } }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

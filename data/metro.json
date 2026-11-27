@@ -79,7 +79,8 @@
     "fare_dodge_wanted": 0.6,
     "walk_speed": 1.6,
     "ghost_ride_s": 4,
-    "scream_s": 1.6
+    "scream_s": 1.6,
+    "welcome_s": 3.6
   },
   "sound": {
     "range_m": 120,

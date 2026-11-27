@@ -28,7 +28,9 @@ Object.assign(dbg,{
     'dbg.mission(id) / dbg.cut(id) / dbg.skip() / dbg.story() — сюжет: запустить, пропустить, состояние',
     'dbg.log(n=30)           — последние события: реплики, шаги сюжета, надписи, предупреждения',
     'dbg.perf(n=120)         — n шагов update()+draw() подряд, среднее время в мс (игра при этом продвигается)',
+    'dbg.hellWon(true|false) — флаг «ад пройден» (приёмная вместо скримера на конечной метро);  в адресе &hellwon=1',
     'dbg.errors              — ошибки страницы (пусто — хорошо)'].join('\n');},
+  hellWon(v){return devHellWon(v);},
   state(){
     const c=player.car,o={map:window.MAP_ID||'random',state,time:+time.toFixed(1),clock:clockText(),fps:dbg.fps,paused:dbg.paused,
       player:{m:[dbgM(player.x),dbgM(player.y)],hp:Math.round(player.hp),armor:Math.round(player.armor),gun:player.gun,z:player.z||0,
@@ -100,7 +102,8 @@ window.dbg=dbg;
 // только в режиме разработчика (?dev=1); setTimeout — чтобы main.js успел создать стартовые машины и людей
 setTimeout(()=>{
   const q=new URLSearchParams(location.search);if(!DEV.on)return;
-  const wants=['play','mission','cutscene','at','place','clock','stars','car','pause'].some(k=>q.has(k));
+  if(q.get('hellwon')==='1')devHellWon(true);
+  const wants=['play','hellwon','mission','cutscene','at','place','clock','stars','car','pause'].some(k=>q.has(k));
   if(!wants)return;
   document.getElementById('play').click();                  // «Играть»: меню закрывается, срабатывает выбор стартовой точки (start.js)
   if(q.has('place'))dbg.place(q.get('place'));

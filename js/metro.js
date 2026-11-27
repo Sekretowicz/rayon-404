@@ -193,7 +193,7 @@ function updateMetro(dt){if(!MLINE)return;
     under=!!q&&Math.abs(q.v)<metroHt(q.s)+METRO.trainW/2+METRO.edge+(player.car?carRad(player.car)*.6:.8*DATA_PXM);
   metroFade+=((under?METRO.fade:1)-metroFade)*Math.min(1,dt*6);
   if(METRO_P)metroPassenger();
-  metroDoorsTick(dt);
+  if(!HELLK)metroDoorsTick(dt);
   metroNpcUpd(dt);
   metroPolice(dt);
 }
@@ -218,7 +218,7 @@ if(MLINE)for(const b of buildings){const{C,H}=METRO_HASH,cx=Math.floor(b.cx/C),c
 // двери открыты, F — выход: из двери своего вагона на платформу (mode 'alight'). На последней
 // станции по ходу (дальше тупик или край карты) просят выйти; кто остался — пасхалка: поезд увозит его во тьму
 // (ride.ghost_ride_s), свет мигает и гаснет, потом скример с черепом (ride.scream_s) и смерть. На первой станции оси
-// (Скобелевская) в поезд, уходящий в депо за край карты, можно и сесть — с язвительным «конечная!» и той же пасхалкой.
+// (Скобелевская) в поезд, уходящий в депо за край карты, и на последней (Бунинская аллея) в поезд, уходящий в тупик-депо, можно и сесть — с язвительным «конечная!» и той же пасхалкой.
 // В поезде игрока не ранить и не задержать (player.x/y — у его двери в его вагоне, по ним следит камера).
 // Станция без вестибюля (павильон сбоку, будка на платформе): у двери павильона F — сразу на платформу, с неё без поезда F — назад.
 let METRO_P=null;
@@ -290,8 +290,9 @@ function metroDoorsTick(dt){if(!METRO_GEO.vests.length)return;metroDoorCD=Math.m
     else metroPedIn(p,d);}}                                                    // прохожий — дальше пассажир метро (METRO_NPC)
 // последняя остановка по ходу: дальше тупик (вперёд) или край карты (обратно) — сюда не садятся, отсюда всех высаживают
 function metroLast(tr){return tr.dir>0?!!(tr.stops[tr.k]&&tr.stops[tr.k].rev):tr.k>=tr.stops.length;}
-// поезд дальше уходит в депо: стоит на последней станции хода «обратно» (за ней — край карты)
-const metroDepot=tr=>tr.dir<0&&metroLast(tr);
+// поезд дальше уходит в депо: стоит на последней станции своего хода — «обратно» (за ней край карты, депо Скобелевской)
+// или «вперёд» (за ней тупик-депо Бунинской аллеи)
+const metroDepot=tr=>metroLast(tr);
 // поезд, стоящий у станции i с открытыми дверями, в который можно сесть (и в депо — пасхалка): если их два — тот, к чьему краю платформы ближе игрок
 function metroBoardable(i){const ok=trains.filter(tr=>{const st=tr.stops[tr.k-1];return tr.wait>1&&tr.doors>.5&&st&&st.dwell&&st.st===i&&(!metroLast(tr)||metroDepot(tr));});
   if(ok.length<2)return ok[0]||null;const q=metroLocal(player.x,player.y),v=q?q.v:0;
@@ -363,8 +364,8 @@ function metroPassenger(){const P=METRO_P;
   const tr=P.tr,gone=!trains.includes(tr),st=tr.stops[tr.k-1],atLast=!gone&&tr.wait>0&&st&&st.dwell&&metroLast(tr);
   if(atLast&&!P.warned&&tr.doors>.8){P.warned=true;P.term=st.st;toast(t('toast.metro_last'),'#bcd3ff',3);}   // конечная: просят выйти
   if(P.warned&&!atLast){if(!P.doom)toast(t('toast.metro_doom'),'#ffb36b',3);P.doom=(P.doom||0)+dt;            // не вышел — поезд увозит дальше
-    if(P.doom>=METRO.ride.ghost&&!P.scream){P.scream=1e-6;sfxScream();}}
-  if(P.scream){P.scream+=dt;if(P.scream>=METRO.ride.scream){metroDie(P);return;}}
+    if(P.doom>=METRO.ride.ghost&&!P.scream){P.scream=1e-6;P.welcome=hellClears>0;if(P.welcome)sfxWelcomeChord();else sfxScream();}}   // ад уже пройден — вместо скримера скелет в смокинге с приветствием
+  if(P.scream){P.scream+=dt;if(P.scream>=(P.welcome?METRO.ride.welcome:METRO.ride.scream)){metroDie(P);return;}}
   if(!gone){const D=metroTrainDoors(tr)[P.door]||metroTrainDoors(tr)[1],q=metroDoorPath(D).in;   // едет в своём вагоне, у своей двери
     player.x=q[0];player.y=q[1];player.a=Math.atan2(D[2],-D[3]);}}
 // ---------- ЛЮДИ В МЕТРО ----------
@@ -467,11 +468,18 @@ function metroCopRoute(p,k){if(!METRO_GEO)return false;const P=DATA_PXM;
   if(Math.hypot(d.dx-p.x,d.dy-p.y)>1.5*P&&!p.metroDoor)copStep(p,d.dx,d.dy,COP.speed,k);
   else{p.metroDoor=true;copStep(p,d.x-d.nx*1.2*P,d.y-d.ny*1.2*P,COP.speed,k);}   // в проём — metroDoorsTick поставит на эскалатор
   return true;}
-// конец пасхалки: игрок — у входа конечной станции, мёртв (как после любой смерти — в больницу). В режиме бессмертия — просто там стоит
+// конец пасхалки: игрок — у входа конечной станции, и его утаскивает в ад (hell.js): оттуда выход — портал после босса (возврат сюда же) или смерть (больница)
 function metroDie(P){const S=METRO_GEO.stations[P.term],e=S.doors[0]||S.ents.find(q=>q.pav).pav;METRO_P=null;player.x=e.dx;player.y=e.dy;lvReset(player);
   if(solidCircle(player.x,player.y,7)){const q=sidewalkNear(player.x,player.y);player.x=q.x;player.y=q.y;}
-  if(DEV.god)return;player.hp=0;state='dead';stateT=3.2;shake=10;}
+  hellMiss();}   // пропустил конечную — не смерть, а ад (hell.js), а во второй раз — шутка и звёзды; умрёшь в аду — очнёшься в больнице как обычно
 // крик скримера: рваный хор пил вниз по тону с вибрато, шипение, перегруз — синтез, без файлов
+// вместо вопля — вежливый аккорд Cmaj7, ноты по очереди: C–E–G–B (до, ми, соль, си пятой октавы), каждая звенит и тянется до конца приветствия
+function sfxWelcomeChord(){try{audio();const now=AC.currentTime,end=METRO.ride.welcome,step=.5,out=AC.createGain();
+  out.gain.value=.3;out.connect(AC.destination);
+  [523.25,659.25,783.99,987.77].forEach((f,i)=>{const t0=now+.2+i*step,tail=Math.max(1,end-.2-i*step);
+    for(const[type,mul,vol]of[['sine',1,.5],['triangle',2,.12]]){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f*mul;
+      g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+tail);
+      o.connect(g);g.connect(out);o.start(t0);o.stop(t0+tail+.05);}});}catch(_){}}
 function sfxScream(){try{audio();engBus();const now=AC.currentTime,dur=METRO.ride.scream,out=AC.createGain(),ws=AC.createWaveShaper(),n=1024,c=new Float32Array(n);
   for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(x*6);}ws.curve=c;ws.connect(out);out.connect(AC.destination);
   out.gain.setValueAtTime(.0001,now);out.gain.exponentialRampToValueAtTime(.55,now+.015);out.gain.setValueAtTime(.55,now+dur*.7);out.gain.exponentialRampToValueAtTime(.0001,now+dur);
@@ -480,7 +488,16 @@ function sfxScream(){try{audio();engBus();const now=AC.currentTime,dur=METRO.rid
     l.connect(lg);lg.connect(o.frequency);o.connect(g);g.connect(ws);o.start(now);l.start(now);o.stop(now+dur+.05);l.stop(now+dur+.05);}
   noiseHit(now,dur,'bandpass',2600,700,.7,.5,ws,true);}catch(_){}}
 // поверх всего: череп на весь экран, мигает чёрное/красное, трясётся, рябит (зовётся в конце draw)
+// вместо скримера для победителя ада: тёмный зал, скелет в смокинге с бабочкой кланяется, под ним «Добро пожаловать»
+function drawMetroWelcome(u){ctx.setTransform(DPR,0,0,DPR,0,0);
+  const a=Math.min(1,u/.6),g=ctx.createRadialGradient(VW/2,VH*.5,0,VW/2,VH*.5,Math.max(VW,VH)*.7);g.addColorStop(0,'#3a1208');g.addColorStop(1,'#050101');
+  ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);
+  const s=VH*.55/40;ctx.save();ctx.globalAlpha=a;ctx.translate(VW/2,VH*.56);ctx.scale(s,s);ctx.translate(0,Math.sin(u*2)*1);
+  dialogDrawSkull({x:0,y:0,gest:u>.8&&u<2.2?1:0});ctx.restore();
+  ctx.globalAlpha=Math.min(1,Math.max(0,(u-.7)/.6));ctx.textAlign='center';ctx.font='900 '+Math.round(Math.min(VW*.07,VH*.09))+'px system-ui';
+  outlined(t('hell.welcome'),VW/2,VH*.9,'#f2e6c4',5);ctx.globalAlpha=1;}
 function drawMetroScream(){const P=METRO_P;if(!P||!P.scream)return;const u=P.scream,rnd=Math.random;
+  if(P.welcome){drawMetroWelcome(u);return;}
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=(u*14|0)%2?'#000':'#2a0000';ctx.fillRect(0,0,VW,VH);
   const R=Math.min(VW,VH)*.46*(.55+.6*Math.min(1,u/.18)),x=VW/2+(rnd()-.5)*R*.16,y=VH/2+(rnd()-.5)*R*.16;
   drawSkull(x,y,R,u);

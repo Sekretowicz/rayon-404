@@ -49,11 +49,15 @@ function ptGearbox(s,e,v){
 // за кадр (меньше — цепче); steer — как быстро руль доходит до упора (1 — мгновенно). Разгоняет машину мотор (engine, ptDrive);
 // accel и coast — только у вертолёта
 const SPECS={};
+// виды урона по машине (vehicles.json › damage_kinds): mass_soak — вычет из урона на единицу массы (js/vehicles.js › carDamageTaken)
+const DMG_KINDS={};
+for(const[k,v]of Object.entries(DATA.vehicles.damage_kinds||{})){DMG_KINDS[k]={soak:v.mass_soak};nums(DMG_KINDS[k],['soak'],'vehicles.json › damage_kinds › '+k);}
 for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{},w='vehicles.json › '+id;
   const s=SPECS[id]={name:t('cars.'+id),role:t('car_roles.'+id),blurb:t('car_blurbs.'+id),w:Math.round(v.length_m*DATA_PXM),h:Math.round(v.width_m*DATA_PXM),acc:h.accel,brake:h.brake,
-    max:v.max_speed_kmh/3.6*DATA_PXM/60,turn:h.turn,hp:v.health,seats:v.seats,mass:v.mass_kg/DATA_KG,grip:h.grip,coast:h.coast,steer:h.steer??1,tracks:!!h.tracks,fireOnly:!!v.fire_only_damage,beep:!!v.reverse_beep,horn:v.horn||'car',emergency:v.emergency||null,colors:paintsOf(v.colors,w+' › colors'),bonus:v.steal_bonus||0,rear:!!v.rear_doors,doorX:v.door&&v.door.front_m!=null?v.door.front_m*DATA_PXM:null,doorL:v.door&&v.door.length_m!=null?v.door.length_m*DATA_PXM:null};
+    max:v.max_speed_kmh/3.6*DATA_PXM/60,turn:h.turn,hp:v.health,seats:v.seats,mass:v.mass_kg/DATA_KG,grip:h.grip,coast:h.coast,steer:h.steer??1,tracks:!!h.tracks,dmgMul:{...v.damage_taken},beep:!!v.reverse_beep,horn:v.horn||'car',emergency:v.emergency||null,colors:paintsOf(v.colors,w+' › colors'),bonus:v.steal_bonus||0,rear:!!v.rear_doors,doorX:v.door&&v.door.front_m!=null?v.door.front_m*DATA_PXM:null,doorL:v.door&&v.door.length_m!=null?v.door.length_m*DATA_PXM:null};
   nums(s,['w','h','brake','max','turn','hp','seats','mass','grip','steer'],w);
   // такси (смена на Tab), непробиваемые шины, неон под днищем ([r,g,b] — для света ночью), в трафике только после N пассажиров (unlock)
+  for(const k of Object.keys(s.dmgMul))dcheck(k==='*'||k in DMG_KINDS,w+' › damage_taken: нет вида урона «'+k+'» (damage_kinds)');
   s.taxiJob=!!v.taxi_job;s.bpTires=!!v.bulletproof_tires;
   if(v.unlock){s.unlock={rides:v.unlock.taxi_rides};dcheck(Number.isInteger(s.unlock.rides)&&s.unlock.rides>=1,w+' › unlock › taxi_rides: нужно целое ≥ 1');}
   if(v.neon!=null){dcheck(typeof v.neon==='string'&&HEX.test(v.neon),w+' › neon: нужен цвет #rrggbb');s.neon=v.neon;s.neonRGB=[1,3,5].map(i=>parseInt(String(v.neon).slice(i,i+2),16)||0);}
@@ -76,8 +80,8 @@ for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{}
     nums(s.water,Object.keys(s.water),w+' › water_cannon');}
   const cn=v.cannon;   // пушка танка (стреляет только игрок): метры → px, м/с → px/кадр
   if(cn){s.cannon={range:cn.range_m*DATA_PXM,min:cn.min_range_m*DATA_PXM,reload:cn.reload_s,speed:cn.shell_speed_mps*DATA_PXM/60,radius:cn.blast_radius_m*DATA_PXM,
-      carDmg:cn.car_damage,plDmg:cn.player_damage,push:cn.push,turn:cn.turret_speed};
-    nums(s.cannon,Object.keys(s.cannon),w+' › cannon');}
+      carDmg:cn.car_damage,mobDmg:cn.mob_damage??cn.car_damage*.6,plDmg:cn.player_damage,push:cn.push,turn:cn.turret_speed,plasma:cn.kind==='plasma',mount:(cn.mount_m??-.5)*DATA_PXM,barrel:(cn.barrel_m??4)*DATA_PXM};
+    nums(s.cannon,Object.keys(s.cannon).filter(k=>k!=='plasma'),w+' › cannon');}
   const hl=v.heli;   // вертолёт (js/heli.js): метры → px, м/с → px/кадр, градусы → рад
   if(hl){const g=hl.gun||{};s.heli={spoolUp:hl.spool_up_s,spoolDown:hl.spool_down_s,climb:hl.climb_s,descend:hl.descend_s,liftOff:hl.lift_off,shadow:hl.shadow_m*DATA_PXM,grow:hl.grow,search:hl.land_search_m*DATA_PXM};
     nums(s.heli,Object.keys(s.heli),w+' › heli');
@@ -105,6 +109,9 @@ const PARA=(()=>{const P=DATA.jobs.paramedic,w='jobs.json › paramedic',m=DATA_
   nums(o,['cap','start','perM','bonus','board','hosp','crash','back','perkL','perkHp'],w);
   if(dcheck(SPECS[o.vehicle],w+' › vehicle: нет машины «'+o.vehicle+'»'))o.cap=Math.min(o.cap,SPECS[o.vehicle].seats-1);return o;})();
 // награда за прохождение уровня L у всех подработок: step × L × (L+1) / 2 (50, 150, 300, 500…)
+// пассажир и заказ такси (missions/ride.js): расстояния из метров в пиксели
+const RIDEC=(()=>{const D=DATA.jobs.ride,m=PXM;return{spawn:D.spawn_distance_m.map(x=>x*m),waitT:D.wait_s,leave:D.leave_distance_m*m,sit:D.sit_distance_m*m,approach:D.approach_m*m,
+  stop:D.stop_m*m,arrive:D.arrive_m*m,exitV:D.exit_speed,maxStars:D.max_stars,base:D.fare_base,perM:D.fare_per_m,kickV:D.kick_speed,kickT:D.kick_delay_s};})();
 const levelReward=L=>Math.round((DATA.jobs.level_reward_step||0)*L*(L+1)/2);
 const FFJ=(()=>{const F=DATA.jobs.firefighter,w='jobs.json › firefighter',m=DATA_PXM;
   const o={vehicle:F.vehicle,spawn:(F.spawn_distance_m||[0,0]).map(x=>x*PXM),spread:F.spread_m*PXM,start:F.start_time_s,perM:F.time_per_meter_s/PXM,perT:F.time_per_target_s,
@@ -153,7 +160,7 @@ const METRO=(()=>{const M=DATA.metro,w='metro.json',V=M.viaduct,T=M.train,L=M.li
   nums(o.vest,['run','escW','speed','npcMax','streetR'],w+' › vestibule');
   const po=M.police||{};o.police={chance:po.chance,byStars:po.cops_by_stars,walkIn:po.walk_in_s,max:po.max};   // копы в метро
   nums(o.police,['chance','max'],w+' › police');dcheck(Array.isArray(o.police.byStars)&&Array.isArray(o.police.walkIn),w+' › police: нужны cops_by_stars и walk_in_s');
-  const ri=M.ride||{};o.ride={fare:ri.fare,enter:ri.enter_distance_m*px,dodge:ri.fare_dodge_wanted,walk:ri.walk_speed,ghost:ri.ghost_ride_s,scream:ri.scream_s};   // поездка игрока
+  const ri=M.ride||{};o.ride={fare:ri.fare,enter:ri.enter_distance_m*px,dodge:ri.fare_dodge_wanted,walk:ri.walk_speed,ghost:ri.ghost_ride_s,scream:ri.scream_s,welcome:ri.welcome_s||3.6};   // поездка игрока
   nums(o.ride,Object.keys(o.ride),w+' › ride');
   nums(o,['h','edge','track','split','pillarStep','pillarW','platL','platW','canopyH','xover','fade','secs','secL','trainW','vmax','acc','dec','dwell','rev','headway'],w);
   for(const[id,ln]of Object.entries(o.lines||{}))dcheck(Array.isArray(ln.path)&&ln.path.length>=2&&Array.isArray(ln.stations)&&ln.stations.length>=1,w+' › lines › '+id+': нужны path (≥ 2 точек) и stations');
@@ -235,11 +242,11 @@ const PURSUIT=(()=>{const o=LAW.pursuit||{},r={share:o.cut_share??0,minSp:(o.min
 // умный трафик (traffic.json › ai, js/carai.js): скорости — px/кадр, расстояния — px, время — кадры там, где так проще считать
 const AIP=(()=>{const a=DATA.traffic.ai||{},f=a.follow||{},o=a.overtake||{},h=a.threat||{};
   const r={cruise:a.cruise_spread||[1,1],patience:o.patience_s||[1,2],gap:(f.min_gap_m??2.2)*PXM,time:f.time_gap_s??.8,brake:f.brake??.035,chaseGap:(f.chase_gap_m??.8)*PXM,chaseTime:f.chase_time_s??.2,
-    ovt:o.enabled!==false,slow:o.slow_ratio??.72,look:(o.look_m??38)*PXM,rejoin:(o.rejoin_m??3.5)*PXM,boost:o.boost??1.25,cool:o.cooldown_s??4,turnClear:(o.turn_clear_m??22)*PXM,oncMargin:o.oncoming_margin_s??1.2,
+    ovt:o.enabled!==false,slow:o.slow_ratio??.72,goalSlow:o.goal_slow_ratio??.72,goalTurn:o.goal_turn_mult??1,look:(o.look_m??38)*PXM,rejoin:(o.rejoin_m??3.5)*PXM,boost:o.boost??1.25,cool:o.cooldown_s??4,turnClear:(o.turn_clear_m??22)*PXM,oncMargin:o.oncoming_margin_s??1.2,
     thr:h.enabled!==false,hor:(h.horizon_s??1.4)*60,range:(h.range_m??16)*PXM,emerg:(h.emergency_s??.45)*60,margin:(h.margin_m??.5)*PXM,objects:a.objects!==false};
   dcheck(r.cruise.length===2&&r.cruise.every(v=>Number.isFinite(v)&&v>0)&&r.cruise[0]<=r.cruise[1],'traffic.json › ai › cruise_spread: нужно [мин, макс]');
   dcheck(r.patience.length===2&&r.patience.every(Number.isFinite)&&r.patience[0]<=r.patience[1],'traffic.json › ai › overtake › patience_s: нужно [мин, макс]');
-  nums(r,['gap','time','brake','chaseGap','chaseTime','slow','look','rejoin','boost','cool','turnClear','oncMargin','hor','range','emerg','margin'],'traffic.json › ai');return r;})();
+  nums(r,['gap','time','brake','chaseGap','chaseTime','slow','goalSlow','goalTurn','look','rejoin','boost','cool','turnClear','oncMargin','hor','range','emerg','margin'],'traffic.json › ai');return r;})();
 // блокпосты (law.json › roadblocks; нет поля — блокпостов нет). Дистанции — px до K, ширина дороги — метры
 const RBLK=(()=>{const b=LAW.roadblocks;if(!b)return null;const w='law.json › roadblocks';
   const pair=k=>{const v=b[k];dcheck(Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)&&v[0]<=v[1],w+' › '+k+': нужно [от, до]');return Array.isArray(v)?v:[1,1];};
@@ -251,11 +258,13 @@ const RBLK=(()=>{const b=LAW.roadblocks;if(!b)return null;const w='law.json › 
 // разброс (рад), радиус, в котором выстрел слышат и пугаются, патроны в найденном стволе
 const WEAPONS={};
 for(const[id,g]of Object.entries(DATA.weapons.weapons)){
-  WEAPONS[id]=g.melee?{label:t('weapons.'+id),melee:true,dmg:g.damage??34,carDmg:g.car_damage??0,objDmg:g.object_damage??0,assistR:g.assist_radius??0,assistCone:(g.assist_cone_deg??0)*PI/180}:{label:t('weapons.'+id),dmg:g.damage,carDmg:g.car_damage,rate:g.fire_interval,clip:g.clip,reload:g.reload,range:U(g.range),spread:g.spread,noise:g.noise,start:g.pickup_ammo,drop:g.drop_ammo??g.clip,dropCrim:g.drop_ammo_criminal??Math.ceil((g.drop_ammo??g.clip)/2),auto:!!g.auto,
+  WEAPONS[id]=g.melee?{label:t('weapons.'+id),slot:g.slot||1,melee:true,dmg:g.damage??34,carDmg:g.car_damage??0,objDmg:g.object_damage??0,assistR:g.assist_radius??0,assistCone:(g.assist_cone_deg??0)*PI/180,bossMul:g.boss_mult??1}:{label:t('weapons.'+id),slot:g.slot||4,ammoType:g.ammo_type||null,dmg:g.damage,carDmg:g.car_damage,rate:g.fire_interval,clip:g.clip,reload:g.reload,range:U(g.range),spread:g.spread,noise:g.noise,start:g.pickup_ammo,drop:g.drop_ammo??g.clip,dropCrim:g.drop_ammo_criminal??Math.ceil((g.drop_ammo??g.clip)/2),auto:!!g.auto,
     pellets:g.pellets||1,step:(g.pellet_step_deg||0)*PI/180,falloff:!!g.falloff,   // дробовик: веер из pellets дробин через step рад, урон падает до нуля к range
     bfg:g.bfg?(b=>({speed:b.ball_speed_mps*DATA_PXM/60,range:b.ball_range_m*DATA_PXM,rad:b.ball_radius_m*DATA_PXM,blastR:b.blast_radius_m*DATA_PXM,blastCar:b.blast_car_damage,blastPl:b.blast_player_damage,push:b.blast_push,
       delay:b.ray_delay_s,rayR:b.ray_radius_m*DATA_PXM,rayRange:b.ray_range_m*DATA_PXM,rayDmg:b.ray_damage,rayCar:b.ray_car_damage,rayCyber:b.ray_cyber_damage}))(g.bfg):null,   // BFG (bfg.js): шар и лучи, метры → px, скорость — px/кадр
+    plasma:g.plasma?(b=>({speed:b.bolt_speed_mps*DATA_PXM/60,rad:b.bolt_radius_m*DATA_PXM,splashR:b.splash_radius_m*DATA_PXM,splashDmg:b.splash_damage_mult,splashCar:b.splash_car_mult}))(g.plasma):null,   // плазмомёт (plasma.js): метры → px, скорость — px/кадр
     npc:g.npc?{dmg:g.npc.damage_mult,burst:g.npc.burst||null,pause:g.npc.pause_mult||1}:null};
+  if(g.plasma)nums(WEAPONS[id].plasma,Object.keys(WEAPONS[id].plasma),'weapons.json › '+id+' › plasma');
   if(g.bfg)nums(WEAPONS[id].bfg,Object.keys(WEAPONS[id].bfg),'weapons.json › '+id+' › bfg');
   if(!g.melee)nums(WEAPONS[id],['dmg','carDmg','rate','clip','reload','range','spread','noise','start'],'weapons.json › '+id);}
 dcheck(WEAPONS.fist&&WEAPONS.pistol,'weapons.json: нужны fist и pistol (на них пока ссылается код)');
@@ -399,9 +408,30 @@ dcheck(DATA.objects.format==='r404-objects'&&DATA.objects.version===1,'objects.j
 for(const id in DATA.objects.objects)OBJASSETS[id]=parseObjAsset(DATA.objects.objects[id],'objects.json › '+id);
 // кибердемон (data/cyberdemon.json, js/cyberdemon.js): метры → px, скорости — px/кадр (как у ракет вертолёта)
 const CYBER=(()=>{const C=DATA.cyberdemon,f=C.fire,r=C.rocket,s=C.spawn,w='cyberdemon.json',m=DATA_PXM;
-  const o={hp:C.hp,rad:C.radius_m*m,speed:C.speed_mps*m/60,turn:C.turn_rad_s,reward:C.reward,stompDmg:C.stomp.car_damage_s,stompPush:C.stomp.push,
+  const o={hp:C.hp,rad:C.radius_m*m,speed:C.speed_mps*m/60,turn:C.turn_rad_s,reward:C.reward,rewardCar:C.reward_car,stompDmg:C.stomp.car_damage_s,stompPush:C.stomp.push,
     charge:s.charge_s,decay:s.decay_s,floor:s.skull_floor,minD:s.min_m*m,maxD:s.max_m*m,portal:s.portal_s,
     range:f.range_m*m,stand:f.stand_m*m,burst:f.burst,gap:f.burst_gap_s,reload:f.reload_s,aim:f.aim_deg*PI/180,lead:f.lead,spread:f.spread_deg*PI/180,
+    copMul:C.cop_damage_mul,
+    melee:{range:C.melee.range_m*m,chase:C.melee.chase_m*m,arc:C.melee.arc_deg*PI/180,swing:C.melee.swing_s,cooldown:C.melee.cooldown_s,dmg:C.melee.damage,carDmg:C.melee.car_damage,push:C.melee.push},   // ближняя атака когтями
     rk:{speed:r.speed_mps*m/60,range:r.range_m*m,radius:r.blast_radius_m*m,carDmg:r.car_damage,plDmg:r.player_damage,push:r.push,demon:true}};
-  nums(o,Object.keys(o).filter(k=>k!=='rk'),w);nums(o.rk,Object.keys(o.rk).filter(k=>k!=='demon'),w+' › rocket');return o;})();
+  nums(o,Object.keys(o).filter(k=>k!=='rk'&&k!=='melee'&&k!=='rewardCar'),w);nums(o.melee,Object.keys(o.melee),w+' › melee');nums(o.rk,Object.keys(o.rk).filter(k=>k!=='demon'),w+' › rocket');return o;})();
+// ад (data/hell.json, js/hell.js): метры → px, скорости — px/с (в аду шаг по времени dt, а не по кадру)
+const HELLC=(()=>{const C=DATA.hell,m=DATA_PXM,w='hell.json',mobs={};
+  for(const[id,s]of Object.entries(C.mobs)){const sh=s.shot,me=s.melee,ch=s.charge,rm=s.ram,sm=s.summon,en=s.enrage,
+    o={hp:s.hp,r:s.radius_m*m,speed:s.speed_mps*m,turn:s.turn_rad_s,sight:s.sight_m*m,ai:s.ai,fly:!!s.fly,drop:s.drop_chance||0,
+      melee:me?{range:me.range_m*m,dmg:me.damage,cd:me.cooldown_s}:null,
+      shot:sh?{kind:sh.kind,dmg:sh.damage,speed:(sh.speed_mps||0)*m,cd:sh.cooldown_s,wind:sh.wind_s,range:sh.range_m*m,keep:sh.keep_m*m,count:sh.count||1,fan:(sh.fan_deg||0)*PI/180,
+        spread:(sh.spread_deg||0)*PI/180,rad:(sh.radius_m||.5)*m,col:sh.color||'orange'}:null,
+      charge:ch?{range:ch.range_m*m,mul:ch.speed_mult,time:ch.time_s,cd:ch.cooldown_s}:null,
+      ram:rm?{dmg:rm.damage,cd:rm.cooldown_s,bounce:rm.bounce_s}:null,
+      summon:sm?{mob:sm.mob,n:sm.count,at:sm.at_hp}:null,enrage:en?{at:en.at_hp,speed:en.speed_mult,cd:en.cooldown_mult}:null};
+    nums(o,['hp','r','speed','turn','sight','drop'],w+' › '+id);if(o.shot)nums(o.shot,['dmg','speed','cd','wind','range','keep','rad'],w+' › '+id+' › shot');
+    if(sm)dcheck(C.mobs[sm.mob],w+' › '+id+' › summon: нет врага «'+sm.mob+'»');
+    mobs[id]=o;}
+  const rows=C.map,o={cell:C.cell_m*m,lava:C.lava_damage_s,gateOn:C.gate_opens_on,startGun:C.start_gun,reward:C.reward,drops:C.drops,pick:C.pickups,mobs,rows,w:rows[0].length,h:rows.length};
+  dcheck(rows.every(r=>r.length===o.w),w+' › map: все строки должны быть одной длины');
+  for(const id of[o.gateOn,o.startGun.gun,o.pick.gun,o.pick.ammo_gun])dcheck(WEAPONS[id],w+': нет оружия «'+id+'»');
+  for(const k of['@','G','B','E'])dcheck(rows.filter(r=>r.includes(k)).length===1&&rows.join('').split(k).length===2,w+' › map: символ «'+k+'» должен встречаться ровно один раз');
+  o.peace={greet:C.peace?C.peace.greet_delay_s:0};
+  nums(o,['cell','lava','w','h'],w);return o;})();
 if(DERR.length){dataFail(DERR.join('\n'));throw new Error('data: '+DERR.join('; '));}

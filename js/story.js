@@ -83,7 +83,7 @@ function storyEnd(ok,textKey,reward){
 // игрок умер или арестован: миссия и кат-сцена прерываются (вызывает respawn в population.js)
 function storyAbort(){if(STORY.cut)cutEnd();if(STORY.main)storyEnd(false,'story.aborted');}
 const storyFlag=name=>{STORY.flags.add(name);storyLog('flag',name);};
-const storyLocked=()=>CUT.on;                         // ввод игрока заблокирован (кат-сцена)
+const storyLocked=()=>CUT.on||DLG.on;                         // ввод игрока заблокирован (кат-сцена)
 
 // ---------- КАТ-СЦЕНЫ ----------
 function cutscenePlay(id){

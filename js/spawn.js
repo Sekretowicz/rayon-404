@@ -12,7 +12,7 @@ function edgeNear(minD,maxD,cx=player.x,cy=player.y){
 // cx,cy — центр кольца (по умолчанию игрок); away — не ближе этого к игроку (чтобы машина не возникла на глазах)
 // точка внутри игровой карты (с запасом от края и внутри границы BOUND) — вне её ничего не появляется
 function spawnInside(x,y,m=UM(120)){return x>m&&y>m&&x<MW-m&&y<MH-m&&inBound(x,y);}
-function spawnRoadPos(minD,maxD,cx=player.x,cy=player.y,away=0){
+function spawnRoadPos(minD,maxD,cx=player.x,cy=player.y,away=0,ok=null){   // ok(p) — дополнительное условие на точку
   for(let k=0;k<40;k++){
     const near=edgeNear(minD,maxD,cx,cy);if(!near)continue;
     const e=near.e,dir=e.ow||(R()<.5?1:-1);if(e.deadDir===dir)continue;   // не ставим машину лицом в тупик
@@ -21,12 +21,14 @@ function spawnRoadPos(minD,maxD,cx=player.x,cy=player.y,away=0){
     const ln=(R()*e.nl)|0,p=lanePt(e,dir,L[i].s,laneOff(e,dir,ln)),q=L[i+1],dd=Math.hypot(p.x-cx,p.y-cy);   // полоса — любая из своего направления
     if(dd<minD||dd>maxD||Math.hypot(p.x-player.x,p.y-player.y)<away||!spawnInside(p.x,p.y))continue;
     if(cars.some(c=>Math.abs(c.x-p.x)+Math.abs(c.y-p.y)<80))continue;
-    return{x:p.x,y:p.y,a:Math.atan2(q.y-L[i].y,q.x-L[i].x),e:e.id,dir,i,ln};
+    const r={x:p.x,y:p.y,a:Math.atan2(q.y-L[i].y,q.x-L[i].x),e:e.id,dir,i,ln};
+    if(ok&&!ok(r))continue;
+    return r;
   }
   return null;
 }
-function spawnCar(minD,maxD,police,force,at){
-  const p=at?spawnRoadPos(minD,maxD,at.x,at.y,at.away):spawnRoadPos(minD,maxD);if(!p)return null;
+function spawnCar(minD,maxD,police,force,at,ok){
+  const p=at?spawnRoadPos(minD,maxD,at.x,at.y,at.away,ok):spawnRoadPos(minD,maxD,player.x,player.y,0,ok);if(!p)return null;
   const type=force?force:police?lawType():pickWeighted(trafficWeights());
   const c=makeCar(type,p.x,p.y,p.a,'ai');c.e=p.e;c.dir=p.dir;c.ln=p.ln;buildCarPath(c,EDGES[p.e].lane[p.dir>0?0:1][p.i].s+36,false);c.routeOk=true;
   const sp=police?3.4:2.1;c.vx=Math.cos(c.a)*sp;c.vy=Math.sin(c.a)*sp;

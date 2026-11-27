@@ -16,11 +16,13 @@
             "type": "object", "required": ["melee"],
             "properties": {
               "melee": { "const": true },
+              "slot": { "type": "integer", "minimum": 1, "maximum": 9, "description": "Слот выбора цифрой на клавиатуре: 1 — рукопашное, 2 — пистолеты, 3 — дробовики, 4 — автоматы, 5 — БФГ. Оружие одного слота переключается повторным нажатием той же цифры; Q — по кругу по всем" },
               "damage": { "type": "number", "minimum": 0, "description": "Урон удара по людям" },
               "car_damage": { "type": "number", "minimum": 0, "description": "Урон удара по машине" },
               "object_damage": { "type": "number", "minimum": 0, "description": "Урон удара по разрушаемому объекту карты (breakable.hp)" },
               "assist_radius": { "type": "number", "minimum": 0, "description": "Подгонка удара: противник (коп, бандит, банда, драчун) ближе этого, px (удар достаёт примерно на 32), — игрок сам поворачивается к нему, в любую сторону" },
-              "assist_cone_deg": { "type": "number", "minimum": 0, "maximum": 180, "description": "Подгонка удара к прохожему — только в пределах ± этого угла от взгляда, градусы" }
+              "assist_cone_deg": { "type": "number", "minimum": 0, "maximum": 180, "description": "Подгонка удара к прохожему — только в пределах ± этого угла от взгляда, градусы" },
+              "boss_mult": { "type": "number", "minimum": 0, "description": "Во сколько раз сильнее бьёт босса ада (hell.json): святой окорок торговца" }
             },
             "additionalProperties": false
           },
@@ -29,6 +31,7 @@
             "required": ["damage", "car_damage", "fire_interval", "clip", "reload", "range", "spread", "noise", "pickup_ammo"],
             "properties": {
               "damage": { "type": "number", "minimum": 0, "description": "Урон по людям" },
+              "slot": { "type": "integer", "minimum": 1, "maximum": 9, "description": "Слот выбора цифрой на клавиатуре: 1 — рукопашное, 2 — пистолеты, 3 — дробовики, 4 — автоматы, 5 — БФГ. Оружие одного слота переключается повторным нажатием той же цифры; Q — по кругу по всем" },
               "car_damage": { "type": "number", "minimum": 0, "description": "Урон по машинам" },
               "fire_interval": { "type": "number", "exclusiveMinimum": 0, "description": "Секунд между выстрелами" },
               "clip": { "type": "integer", "minimum": 1, "description": "Патронов в магазине" },
@@ -36,6 +39,7 @@
               "range": { "type": "number", "exclusiveMinimum": 0, "description": "Дальность, px до K" },
               "spread": { "type": "number", "minimum": 0, "description": "Разброс, рад" },
               "noise": { "type": "number", "minimum": 0, "description": "Радиус, в котором выстрел слышат и пугаются, px" },
+              "ammo_type": { "type": "string", "description": "Вид патронов: оружие с одинаковым видом (дробовик и двустволка — shells) делит один запас; магазины у каждого свои" },
               "pickup_ammo": { "type": "integer", "minimum": 0, "description": "Патронов в найденном стволе" },
               "drop_ammo": { "type": "integer", "minimum": 0, "description": "Патронов в стволе, выпавшем у убитого силовика" },
               "drop_ammo_criminal": { "type": "integer", "minimum": 0, "description": "Патронов в стволе, выпавшем у бандита или члена банды (по умолчанию — половина drop_ammo)" },
@@ -60,6 +64,18 @@
                   "ray_damage": { "type": "number", "minimum": 0, "description": "Урон лучом по человеку" },
                   "ray_car_damage": { "type": "number", "minimum": 0, "description": "Урон лучом по машине" },
                   "ray_cyber_damage": { "type": "number", "minimum": 0, "description": "Урон лучом по кибердемону" }
+                },
+                "additionalProperties": false
+              },
+              "plasma": {
+                "type": "object", "description": "Плазмомёт: вместо мгновенной пули — быстрый сгусток плазмы; при попадании — урон damage / car_damage и небольшой разлёт вокруг (js/plasma.js)",
+                "required": ["bolt_speed_mps", "bolt_radius_m", "splash_radius_m", "splash_damage_mult", "splash_car_mult"],
+                "properties": {
+                  "bolt_speed_mps": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость сгустка, м/с" },
+                  "bolt_radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Радиус сгустка (вид), м" },
+                  "splash_radius_m": { "type": "number", "minimum": 0, "description": "Радиус разлёта плазмы в точке попадания, м" },
+                  "splash_damage_mult": { "type": "number", "minimum": 0, "description": "Урон людям в разлёте — доля от damage" },
+                  "splash_car_mult": { "type": "number", "minimum": 0, "description": "Урон машинам в разлёте — доля от car_damage" }
                 },
                 "additionalProperties": false
               },

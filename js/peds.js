@@ -99,7 +99,8 @@ function hurtPlayer(d,src,quiet){
 // прочие люди — только в конусе ±assist_cone_deg перед игроком; угол на цель или null
 const punchFoe=p=>p.cop||p.bandit||p.gang&&p.angry||p.fight>0;                   // у солдата в бою fight=true
 function punchAim(){
-  const F=WEAPONS.fist;let best=null,bs=1e18;
+  const F=WEAPONS[player.gun]&&WEAPONS[player.gun].melee?WEAPONS[player.gun]:WEAPONS.fist;let best=null,bs=1e18;
+  if(HELLK)for(const m of HELLK.mobs){if(m.dead)continue;const dx=m.x-player.x,dy=m.y-player.y,d=Math.hypot(dx,dy)-m.r;if(d>F.assistR||d<-m.r)continue;const a=Math.atan2(dy,dx),s=d*(1+Math.abs(angDiff(a,player.a)))*.5;if(s<bs){bs=s;best=a;}}   // враги ада (hell.js)
   for(const p of peds){if(p.dead||p.fare||!levelMate(p))continue;
     const dx=p.x-player.x,dy=p.y-player.y,d=Math.hypot(dx,dy);if(d>F.assistR||d<1)continue;
     const a=Math.atan2(dy,dx),da=Math.abs(angDiff(a,player.a)),foe=punchFoe(p);
@@ -108,10 +109,13 @@ function punchAim(){
   return best;
 }
 function punch(){
+  const MW2=WEAPONS[player.gun],mel=!!MW2&&MW2.melee&&player.gun!=='fist';   // mel — свиная нога: удар с паузой
+  if(mel){if(player.cd>0)return;player.cd=.55;}
   player.punch=.22;player.hand^=1;player.guard=1.5;   // guard — стойка с кулаками у лица после удара (рисуется как у дерущихся педов)
   for(const o of metroNpcNear(player.x,player.y,40,player.z||0))metroNpcPed(o);   // пассажиры метро рядом — обычные люди (metro.js): по ним можно попасть
   {const a=punchAim();if(a!=null)player.a=a;}
-  const F=WEAPONS.fist,ca=Math.cos(player.a),sa=Math.sin(player.a),fx=player.x+ca*12,fy=player.y+sa*12;
+  const F=mel?MW2:WEAPONS.fist,ca=Math.cos(player.a),sa=Math.sin(player.a),fx=player.x+ca*12,fy=player.y+sa*12;
+  if(HELLK){for(const m of HELLK.mobs)if(!m.dead&&Math.hypot(m.x-fx,m.y-fy)<m.r+14){hellHurt(m,F.dmg*(m===HELLK.boss?F.bossMul||1:1),m.x,m.y,player.a);sfxPunch('body');shake=Math.max(shake,mel?5:1);return;}}   // враг ада (hell.js)
   for(const p of peds)if(!p.dead&&levelMate(p)&&Math.hypot(p.x-fx,p.y-fy)<20){
     p.hp-=F.dmg;const vx=ca*3,vy=sa*3;
     moveCircle(p,vx*4,vy*4,4.5);addWanted(.25);if(p.cop&&!p.soldier)wantedAtLeast(1);sfxPunch('body');
@@ -122,7 +126,7 @@ function punch(){
   for(const c of cars){if(heliAir(c)||c.sink)continue;
     const cc=Math.cos(c.a),cs=Math.sin(c.a),lx=(fx-c.x)*cc+(fy-c.y)*cs,ly=-(fx-c.x)*cs+(fy-c.y)*cc;
     if(Math.abs(lx)>=c.spec.w/2+6||Math.abs(ly)>=c.spec.h/2+6)continue;
-    damageCar(c,F.carDmg,true);sfxPunch('car');puff(fx,fy,'#cfd6dc',3,1.5,.2,2);
+    damageCar(c,F.carDmg,true,'melee');sfxPunch('car');puff(fx,fy,'#cfd6dc',3,1.5,.2,2);
     if(c.police&&(c.driver==='ai'||c.copsOut))wantedAtLeast(1);if(c.gang)gangAlert(c.x,c.y,c.fac);
     return;
   }

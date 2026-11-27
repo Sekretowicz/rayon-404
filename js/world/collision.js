@@ -104,7 +104,7 @@ function buildChunk(i,j){
   return c;
 }
 // стоит ли точка на пешеходном мосту (тогда машины внизу её не задевают)
-function onFootBridge(x,y){if(!CM||x<0||y<0||x>=W||y>=W)return false;const it=CHI.get(ckey((x/CSP)|0,(y/CSP)|0));
+function onFootBridge(x,y){if(!CM||HELLK||x<0||y<0||x>=W||y>=W)return false;const it=CHI.get(ckey((x/CSP)|0,(y/CSP)|0));
   if(it&&it.fbr)for(const s of it.fbr)if(segD(x,y,s)<s.m)return true;return false;}
 function chunk(i,j){const c=CHUNKS.get(ckey(i,j))||buildChunk(i,j);c.used=chTick;return c;}
 // Прогрев: у куска три ленивых этапа — маска (buildChunk, 5–16 мс), список деревьев и их сетка (treeCells). Если первый запрос придёт
@@ -118,8 +118,10 @@ function chunkWarm(px,py,vx,vy){
       const c=CHUNKS.get(ckey(i,j));if(c&&c.tg)continue;
       treeCells(c||chunk(i,j));return;}}
 // значение клетки в мировых координатах (за пределами карты — 1)
+let HELLK=null;   // ад (hell.js): пока не null, мир подменён ареной — стены и лава берутся из неё, а не из карты
 function maskAt(x,y){
   if(x<0||y<0||x>=W||y>=W)return 1;
+  if(HELLK)return hellSolid(x,y)?1:0;
   const cx=(x/RES)|0,cy=(y/RES)|0,i=(cx/CSC)|0,j=(cy/CSC)|0;
   let c=chLast;if(!c||c.i!==i||c.j!==j)c=chLast=chunk(i,j);else c.used=chTick;
   return c.m[(cy-c.cy0)*CSC+cx-c.cx0];
@@ -135,7 +137,7 @@ function solidAt(x,y){const m=maskAt(x,y);return m===1||m===2;}
 const OBJ_HOOK={solid:null,ray:null,any:null};
 // для людей: у стен — точная проверка по контуру дома; swim — вода проходима (игрок плывёт); объекты-ассеты тоже твёрдые
 function solidPt(x,y,swim){
-  if(x<0||y<0||x>=W||y>=W)return true;const m=maskAt(x,y);
+  if(x<0||y<0||x>=W||y>=W)return true;if(HELLK)return hellSolid(x,y);const m=maskAt(x,y);
   if(OBJ_HOOK.solid&&OBJ_HOOK.solid(x,y))return true;
   if(m===0||m===4)return false;if(m===2)return !swim;
   if(!CM&&Math.hypot(x-C.x,y-C.y)<UM(42))return true;
@@ -166,7 +168,7 @@ function solidCircle(x,y,r,swim){if(solidPt(x,y,swim))return true;for(const[u,v]
 // стены — края его уровня, а не дома; рядом с переходом на земле после шага проверяется, не ступил ли он на него
 function moveCircle(o,dx,dy,r,swim){
   if(!dx&&!dy)return;
-  const lv=o.lv||levelNear(o.x+dx,o.y+dy),
+  const lv=HELLK?null:o.lv||levelNear(o.x+dx,o.y+dy),
     hit=lv?(x,y)=>levelSolid(o,x,y,r,swim):(x,y)=>solidCircle(x,y,r,swim),
     pt=o.lv?(x,y)=>levelSolid(o,x,y,0,swim):(x,y)=>solidPt(x,y,swim);
   mvSlide(o,dx,dy,r,hit,pt);

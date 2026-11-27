@@ -1,7 +1,7 @@
-// «Район 404» — справочник машин (G).
+// «Район 404» — справочник машин (кнопка «МАШИНЫ» в главном меню).
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 'use strict';
-// ---------- СПРАВОЧНИК МАШИН (G / кнопка «МАШИНЫ» на большой карте) ----------
+// ---------- СПРАВОЧНИК МАШИН (кнопка «МАШИНЫ» в главном меню) ----------
 // рисуется той же drawCar по SPECS — новая машина в data/vehicles.json появится здесь сама. Пока открыт — игра на паузе.
 // все машины в одном масштабе (видно, кто крупнее); клик/тап по карточке — другой цвет; колесо/тяни — прокрутка
 const GR={open:false,cars:null,scroll:0,t:0,drag:null};
@@ -35,11 +35,12 @@ function grLayout(){
 }
 function grClamp(){const L=grLayout();GR.scroll=clamp(GR.scroll,0,Math.max(0,L.top+L.total-VH));}
 function openGarage(){
-  if(state==='menu'||GR.open)return;if(BM.open)closeBigMap();
+  if(GR.open)return;if(BM.open)closeBigMap();
+  if(state==='menu')document.getElementById('menu').style.display='none';   // из главного меню: меню прячем, на закрытии вернём
   GR.cars=Object.keys(SPECS).map(tv=>makeCar(tv,0,0,0,null));GR.open=true;GR.scroll=0;GR.drag=null;
   joy=null;ptrs.clear();pinch=null;btnAct=false;document.getElementById('btns').style.visibility='hidden';
 }
-function closeGarage(){if(!GR.open)return;GR.open=false;GR.cars=null;document.getElementById('btns').style.visibility='';last=performance.now();}
+function closeGarage(){if(!GR.open)return;GR.open=false;GR.cars=null;if(state==='menu')document.getElementById('menu').style.display='';document.getElementById('btns').style.visibility='';last=performance.now();}
 function grTap(sx,sy){
   const r=bmCloseRect();if(sx>=r.x&&sx<=r.x+r.w&&sy>=r.y&&sy<=r.y+r.h){closeGarage();return;}
   const L=grLayout(),y=sy+GR.scroll-L.top-L.pad;if(y<0)return;
@@ -81,4 +82,3 @@ function drawGarage(){
   const r=bmCloseRect();ctx.fillStyle='rgba(20,20,20,.75)';ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;rr(r.x,r.y,r.w,r.h,10);ctx.fill();ctx.stroke();
   ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(r.x+14,r.y+14);ctx.lineTo(r.x+r.w-14,r.y+r.h-14);ctx.moveTo(r.x+r.w-14,r.y+14);ctx.lineTo(r.x+14,r.y+r.h-14);ctx.stroke();
 }
-const bmCarsRect=()=>({x:VW-56-112,y:12,w:104,h:44});   // кнопка «МАШИНЫ» на большой карте

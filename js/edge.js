@@ -15,7 +15,7 @@ function edgeOut(x,y){
 const edgeFade=()=>BOUND.length&&BBUF>0?Math.min(EDGE.fade,BBUF):EDGE.fade;
 // сила эффекта: считается каждый кадр в updEdge (зовётся из main.js и тогда, когда игра на паузе — тогда гаснет)
 function edgeTarget(){
-  if(state!=='play'||METRO_P)return 0;                     // в метро своя пасхалка (поезд в депо как раз уезжает за край)
+  if(state!=='play'||METRO_P||HELLK)return 0;                     // в метро своя пасхалка (поезд в депо как раз уезжает за край)
   return clamp(edgeOut(player.x,player.y)/edgeFade(),0,1);}
 // вой: тот же хор пил с вибрато через перегруз и шипение, что в крике скримера (sfxScream), только длится,
 // а тон ползёт вверх с силой (у крика — падает вниз за полторы секунды)

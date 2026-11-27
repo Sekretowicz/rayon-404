@@ -45,7 +45,7 @@ function startSinking(c){
 function ejectFromSinking(c){
   const ca=Math.cos(c.a),sa=Math.sin(c.a);let x=c.x,y=c.y;
   for(const s of[-1,1]){const ex=c.x+sa*(c.spec.h/2+10)*s,ey=c.y-ca*(c.spec.h/2+10)*s;if(!solidCircle(ex,ey,6,true)){x=ex;y=ey;break;}}
-  player.x=x;player.y=y;player.a=c.a;c.driver=null;player.car=null;player.swim=true;
+  player.x=x;player.y=y;player.a=c.a;if(c.pass){c.pass=false;if(c.goal&&c.goal.ride)c.goal=null;}else c.driver=null;player.car=null;player.swim=true;
   toast(t('toast.car_sinking'),'#9ecbff',2.4);
 }
 // убрать утонувшие машины (из update)

@@ -88,7 +88,7 @@ function dodgeStep(c,scan,cruise,chase,fr){
       for(const o of scan)if(o.gap>0&&o.gap<look&&Math.abs(o.ly+me)<lim(o)&&(!L||o.gap<L.gap))L=o;
       if(!L)A.hold=Math.max(0,A.hold-dt*2);
       else{
-        const stopped=Math.abs(L.v)<DODGE.still,slow=!stopped&&L.k==='car'&&AIP.ovt&&L.v<cruise*AIP.slow;
+        const stopped=Math.abs(L.v)<DODGE.still,slow=!stopped&&L.k==='car'&&AIP.ovt&&L.v<cruise*(chase==='goal'?AIP.goalSlow:AIP.slow);
         if(slow&&v<L.v+.5&&L.gap<AIP.gap*3+v*60*AIP.time*1.6)A.hold+=dt;else if(!slow)A.hold=0;
         const turnD=c.turnAng>.5?Math.hypot(c.path[c.tIdx].x-c.x,c.path[c.tIdx].y-c.y):1e9;
         if(stopped||slow&&A.hold>=(chase?0:A.pat)){

@@ -12,6 +12,10 @@
 // Устройство: cyber — сам демон (или null), cyberRk — его ракеты, cyberCh — заряд (с), cyberVis — доля заряда, плавно, для черепа.
 let cyber=null,cyberRk=[],cyberCh=0,cyberVis=0,cyberDone=false;   // cyberDone — демона уже убили: больше не придёт, череп края не показывается
 try{if(new URLSearchParams(location.search).get('cyber')==='1')cyberCh=CYBER.charge;}catch(_){}      // ?cyber=1 — сразу, для отладки
+let cyberQuiet=0;                                   // после гибели демона ещё пару секунд звёзды не начисляются (его последний взрыв, добитые рядом машины)
+const cyberLive=()=>!!cyber&&!cyber.dying&&cyber.portalT<=0;   // демон в бою: вышел из портала и не умирает
+const cyberBrawl=()=>!!cyber||cyberQuiet>0||!!HELLK;         // идёт схватка: розыск не растёт (addWanted и wantedAtLeast в state.js)
+const cyberNear=(p,d)=>cyberLive()&&Math.hypot(cyber.x-p.x,cyber.y-p.y)-cyber.r<d;   // демон ближе d от точки p (cops.js: силовики бьют его первым делом)
 const cyberInside=(x,y)=>BOUND.length?inBound(x,y):x>0&&y>0&&x<MW&&y<MH;
 // свободная точка внутри карты в кольце minD…maxD от игрока (кольцо понемногу расширяется); null — не нашлась
 function cyberNearSpot(){
@@ -42,13 +46,13 @@ function cyberCharge(can){
 function spawnCyber(){
   if(cyber)return cyber;const C=CYBER,sp=cyberNearSpot();if(!sp)return null;
   cyber={cyber:true,x:sp.x,y:sp.y,a:Math.atan2(player.y-sp.y,player.x-sp.x),ga:0,hp:C.hp,mhp:C.hp,r:C.rad,step:0,flash:0,portalT:C.portal,pt0:C.portal,
-    burst:0,gapT:0,reloadT:1.2,recoil:0,mflash:0,stuckT:0,side:0,sideT:0,dying:0,pvx:0,pvy:0,lx:player.x,ly:player.y,ramT:0,stepSfx:0,seen:false};
+    burst:0,gapT:0,reloadT:1.2,swing:0,swingHit:false,meleeCd:0,recoil:0,mflash:0,stuckT:0,side:0,sideT:0,dying:0,pvx:0,pvy:0,lx:player.x,ly:player.y,ramT:0,stepSfx:0,seen:false};
   cyber.ga=cyber.a;
   toast(t('cyber.arrives'),'#ff5a3a',4);
   sfxCyberRoar(clamp(1-Math.hypot(sp.x-player.x,sp.y-player.y)/2400,.25,1));shake=Math.max(shake,5);
   return cyber;}
 // больница или участок (resetWorld): демон и его ракеты исчезают, заряд края с нуля; убитый остаётся убитым
-function cyberReset(){cyber=null;cyberRk=[];cyberCh=0;cyberVis=0;}
+function cyberReset(){cyber=null;cyberRk=[];cyberCh=0;cyberVis=0;cyberQuiet=0;}
 // отладка из консоли: devCyber() — выпустить сейчас
 function devCyber(){return spawnCyber();}
 // плечо ракетной руки в мире (точка, из которой вытянута пусковая) и дуло по текущему углу руки ga
@@ -66,6 +70,22 @@ function cyberFire(c){
   puff(m.x,m.y,'#ffcf6a',5,3,.12,5);puff(m.x-ca*6,m.y-sa*6,'#d8d2c4',7,2.2,.6,7);
   sfxRocket();panic(c.x,c.y,520);}
 // пуля (или осколок) в точке x,y попала в корпус? тогда урон dmg; возвращает true — снаряд израсходован
+// враг демона среди силовиков: ближайший пеший коп/солдат или патрульная машина в зоне огня (null — нет)
+function cyberFoe(c){let best=null,bd=CYBER.range;
+  for(const p of peds)if(p.cop&&!p.dead&&!(p.z>1)){const d=Math.hypot(p.x-c.x,p.y-c.y);if(d<bd){bd=d;best=p;}}
+  for(const v of cars)if(v.police&&!v.dead&&!heliAir(v)){const d=Math.hypot(v.x-c.x,v.y-c.y);if(d<bd){bd=d;best=v;}}
+  return best;}
+// удар когтями: всё в секторе перед демоном — людей насмерть, машины мнёт и отбрасывает, игроку пешком — урон и отброс
+function cyberMelee(c){
+  const M=CYBER.melee,ca=Math.cos(c.a),sa=Math.sin(c.a);
+  const inArc=(x,y,pad)=>{const dx=x-c.x,dy=y-c.y,dd=Math.hypot(dx,dy);return dd<M.range+pad&&(dd<c.r*.5||Math.abs(angDiff(Math.atan2(dy,dx),c.a))<M.arc);};
+  for(const p of peds)if(!p.dead&&!(p.z>1)&&inArc(p.x,p.y,0))killPed(p,false,ca*3,sa*3);
+  for(const v of cars){if(v.dead||heliAir(v)||!inArc(v.x,v.y,carRad(v)*.5))continue;
+    damageCar(v,M.carDmg,false,'melee');v.vx+=ca*M.push/v.spec.mass;v.vy+=sa*M.push/v.spec.mass;
+    if(v===player.car)shake=Math.max(shake,7);}
+  if(!player.car&&state==='play'&&!METRO_P&&!(player.z>1)&&inArc(player.x,player.y,0)){
+    hurtPlayer(M.dmg,c);moveCircle(player,ca*14,sa*14,6);shake=Math.max(shake,6);}
+  const fx=c.x+ca*c.r*1.5,fy=c.y+sa*c.r*1.5;puff(fx,fy,'#ffd7a0',6,3.5,.2,3);puff(fx,fy,'#7a1208',4,2.5,.35,3);sfxPunch('body');}
 function cyberHitAt(x,y,dmg){
   const c=cyber;if(!c||c.dying||c.portalT>0)return false;
   if((c.x-x)**2+(c.y-y)**2>c.r*c.r*.72)return false;
@@ -81,7 +101,8 @@ function cyberBlast(x,y,r,dmg){
   const dd=Math.hypot(c.x-x,c.y-y)||1,d=Math.max(0,dd-c.r*.7);if(d>=r)return;
   cyberHurt(dmg*(1-d/r*.6)*1.4,c.x-(c.x-x)/dd*c.r*.5,c.y-(c.y-y)/dd*c.r*.5);}
 function updCyber(){
-  const k=dt*60,C=CYBER;
+  if(HELLK)return;                                   // в аду (hell.js) кибердемон замирает вместе с миром
+  const k=dt*60,C=CYBER;cyberQuiet=Math.max(0,cyberQuiet-dt);
   // ракеты — шагами по 5 px, чтобы не проскочить человека или угол машины
   for(const r of cyberRk){const ca=Math.cos(r.a),sa=Math.sin(r.a);
     r.age+=dt;const sp=Math.min(C.rk.speed,Math.hypot(r.vx,r.vy)+C.rk.speed*.05*k);
@@ -95,14 +116,16 @@ function updCyber(){
       if(hc&&heliAir(hc))continue;                                   // над взлетевшим вертолётом ракета проходит
       const pl=!player.car&&state==='play'&&!METRO_P&&!(player.z>1)&&(player.x-r.x)**2+(player.y-r.y)**2<100;
       if(hc||wall||pl||r.left<=0||peds.some(p=>!p.dead&&!p.up&&(p.x-r.x)**2+(p.y-r.y)**2<64)){
-        if(hc&&!hc.spec.fireOnly)hc.byPlayer=false;
+        if(hc&&carDmgMul(hc.spec,'explosion')>0)hc.byPlayer=false;
         blast(wall?r.x-sx:r.x,wall?r.y-sy:r.y,C.rk,false,sfxRocketBoom);r.done=true;}}}
   cyberRk=cyberRk.filter(r=>!r.done);
   // появление
   cyberCharge(!cyber);if(!cyber)return;
   const c=cyber;c.flash=Math.max(0,c.flash-dt);c.recoil=Math.max(0,c.recoil-dt*2.5);c.mflash=Math.max(0,c.mflash-dt);c.ramT=Math.max(0,c.ramT-dt);
   // скорость цели (сглаженная) — для упреждения
-  const tg=cyberTarget(),pc=player.car||player;
+  // цель: игрок или ближайший к демону силовик — кто ближе (копы и армия, которых привёл игрок, достаются ему первыми)
+  const pt=cyberTarget(),fo=cyberFoe(c),pc=player.car||player;
+  const tg=fo&&(!pt||Math.hypot(fo.x-c.x,fo.y-c.y)<Math.hypot(pt.x-c.x,pt.y-c.y))?fo:pt,onFoe=!!tg&&tg===fo;
   if(dt>0){c.pvx+=((pc.x-c.lx)/dt-c.pvx)*Math.min(1,dt*6);c.pvy+=((pc.y-c.ly)/dt-c.pvy)*Math.min(1,dt*6);}c.lx=pc.x;c.ly=pc.y;
   if(c.portalT>0){c.portalT-=dt;                                      // выходит из огня: стоит, вокруг искры
     if(R()<.7*k)puff(c.x+(R()-.5)*c.r*2,c.y+(R()-.5)*c.r*2,R()<.5?'#ff7a1c':'#ffd27a',1,2.5,.7,4);
@@ -119,12 +142,16 @@ function updCyber(){
       decals.push({k:2,x:c.x,y:c.y,r:c.r*2});
       money+=C.reward;addFloat(c.x,c.y,'+$'+C.reward,'#6dff8a',24,2.2);toast(t('cyber.killed',{n:C.reward}),'#6dff8a',4);
       items.push({x:c.x,y:c.y,kind:'gun',gun:'bfg',n:WEAPONS.bfg.start});   // из кибердемона выпадает BFG, как у Doom
-      cyber=null;cyberDone=true;}   // убит — больше не придёт
+      if(C.rewardCar&&SPECS[C.rewardCar]){const rc=makeCar(C.rewardCar,c.x+Math.cos(c.a+1.2)*c.r*2.6,c.y+Math.sin(c.a+1.2)*c.r*2.6,c.a+PI/2,null);   // награда: лимузин встаёт рядом с трупом, пустой
+        if(solidCircle(rc.x,rc.y,carRad(rc)*.6)){rc.x=c.x;rc.y=c.y;}cars.push(rc);toast(t('cyber.reward_car'),'#ff8a3a',5);}
+      cyber=null;cyberDone=true;cyberQuiet=4;}   // убит — больше не придёт; пока гаснет последний взрыв, звёзды не растут
     return;}
   // прицел и ход
   let d=1e9,hasLos=false,ta=c.a;
   if(tg){d=Math.hypot(tg.x-c.x,tg.y-c.y);ta=Math.atan2(tg.y-c.y,tg.x-c.x);hasLos=rayClear(c.x,c.y,tg.x,tg.y);}
-  const want=tg&&!(hasLos&&d<C.stand);                                // подошёл на дистанцию выстрела и видит — встал
+  const M=C.melee,tr=tg?(onFoe?(tg.spec?carRad(tg)*.5:0):(player.car?carRad(player.car)*.5:0)):0;   // tr — «толщина» цели
+  const close=tg&&hasLos&&d<M.chase;                                  // цель рядом — идёт вплотную бить когтями, а не стоит и стреляет
+  const want=tg&&(!(hasLos&&d<C.stand)||(close&&d>M.range*.7+tr));    // подошёл на дистанцию выстрела и видит — встал
   c.sideT=Math.max(0,c.sideT-dt);if(c.sideT<=0)c.side=0;
   const turn=C.turn*dt;if(tg)c.a+=clamp(angDiff(ta+c.side,c.a),-turn,turn);
   c.a=angDiff(c.a,0);
@@ -140,15 +167,19 @@ function updCyber(){
   c.stepSfx=Math.sin(c.step)>=0?.1:-.1;
   // рука с ракетницей: наводится на упреждённую точку независимо от корпуса
   const sh=cyberShoulder(c);let aimOk=false;
-  if(tg){const sp=C.rk.speed*60,tf=Math.min(2.2,Math.hypot(tg.x-sh.x,tg.y-sh.y)/sp),ax=tg.x+c.pvx*tf*C.lead,ay=tg.y+c.pvy*tf*C.lead,
+  if(tg){const sp=C.rk.speed*60,tf=Math.min(2.2,Math.hypot(tg.x-sh.x,tg.y-sh.y)/sp),vx=onFoe?0:c.pvx,vy=onFoe?0:c.pvy,ax=tg.x+vx*tf*C.lead,ay=tg.y+vy*tf*C.lead,
       aa=Math.atan2(ay-sh.y,ax-sh.x),da=angDiff(aa,c.ga),mx=C.turn*2.4*dt;
-    c.ga=angDiff(c.ga+clamp(da,-mx,mx),0);aimOk=Math.abs(angDiff(aa,c.ga))<C.aim&&hasLos&&d<C.range;}
+    c.ga=angDiff(c.ga+clamp(da,-mx,mx),0);aimOk=Math.abs(angDiff(aa,c.ga))<C.aim&&hasLos&&d<C.range&&d>M.range*1.5+tr;}   // в упор ракеты не пускает — бьёт когтями
   else c.ga=angDiff(c.ga+clamp(angDiff(c.a,c.ga),-C.turn*dt,C.turn*dt),0);
   // залп: burst ракет с паузой между ними, потом перезарядка
   c.reloadT=Math.max(0,c.reloadT-dt);c.gapT=Math.max(0,c.gapT-dt);
   if(c.burst>0&&!(tg&&hasLos&&d<C.range*1.1))c.burst=0;              // потерял цель — залп сорван
   if(c.burst===0&&c.reloadT<=0&&aimOk)c.burst=C.burst;
   if(c.burst>0&&c.gapT<=0&&aimOk){cyberFire(c);c.burst--;c.gapT=C.gap;if(c.burst===0)c.reloadT=C.reload;}
+  // ближний бой: цель в досягаемости и перед ним — замах; удар приходится на середину замаха (cyberMelee)
+  c.meleeCd=Math.max(0,c.meleeCd-dt);
+  if(c.swing>0){c.swing-=dt;if(!c.swingHit&&c.swing<=M.swing*.5){c.swingHit=true;cyberMelee(c);}}
+  else if(tg&&hasLos&&c.meleeCd<=0&&d<M.range+tr&&Math.abs(angDiff(ta,c.a))<M.arc){c.swing=M.swing;c.swingHit=false;c.meleeCd=M.cooldown;sfxCyberRoar(.35);}
   // топчет: людей насмерть, машины расталкивает и мнёт; игрока на ногах бьёт
   for(const p of peds)if(!p.dead&&!(p.z>1)&&(p.x-c.x)**2+(p.y-c.y)**2<(c.r*.85)**2)killPed(p,false,(p.x-c.x)*.12,(p.y-c.y)*.12);
   for(const v of cars){if(v.dead||heliAir(v))continue;const dx=v.x-c.x,dy=v.y-c.y,dd=Math.hypot(dx,dy)||1;if(dd>=c.r*.95+carRad(v)*.5)continue;
@@ -157,10 +188,10 @@ function updCyber(){
       const rv=-(v.vx*nx+v.vy*ny),sp=Math.hypot(v.vx,v.vy);
       if(rv>1&&c.ramT<=0){c.ramT=.35;cyberHurt(Math.min(500,rv*rv*v.spec.mass*14),c.x+nx*c.r*.8*-1,c.y+ny*c.r*.8*-1);
         damageCar(v,Math.min(300,rv*rv*18),false);v.vx*=.35;v.vy*=.35;shake=Math.max(shake,6);}
-      else if(sp<=1)damageCar(v,C.stompDmg*dt*.4,false);}
-    else damageCar(v,C.stompDmg*dt,false);}
+      else if(sp<=1)damageCar(v,C.stompDmg*dt*.4,false,'melee');}
+    else damageCar(v,C.stompDmg*dt,false,'melee');}
   if(!player.car&&state==='play'&&!METRO_P&&!(player.z>1)){const dx=player.x-c.x,dy=player.y-c.y,dd=Math.hypot(dx,dy)||1;
-    if(dd<c.r*.9){hurtPlayer(70*dt,c);moveCircle(player,dx/dd*3*k,dy/dd*3*k,6);}}
+    if(dd<c.r*.9)moveCircle(player,dx/dd*3*k,dy/dd*3*k,6);}   // влез в тушу — выталкивает (урон — только когтями)
 }
 // ---------- РИСОВАНИЕ ----------
 // тело демона: вид сверху, смотрит вдоль +x. u — масштаб (радиус / 22 px), s — фаза шага, c.ga — угол руки с ракетницей в мире
@@ -174,8 +205,10 @@ function cyberBody(c,u){
     g.fillStyle='#17110f';const hs=1+lift;                                  // копыто — два сегмента
     for(const o of[-.1,.1]){g.beginPath();g.ellipse(hx+r*.16*hs,hy+o*r,r*.2*hs,r*.1*hs,0,0,7);g.fill();}
     g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.ellipse(hx+r*.1,hy-r*.02,r*.1,r*.04,0,0,7);g.fill();}
-  // левая (живая) рука: болтается в такт шагу, кулак с когтями
-  {const sw=-s*r*.28,fx=r*.2+sw,fy=-r*1.18;
+  // левая (живая) рука: болтается в такт шагу, кулак с когтями; в ударе — замах назад и взмах поперёк перед собой (c.swing: swing_s → 0)
+  {const sw=-s*r*.28;let fx=r*.2+sw,fy=-r*1.18;
+    if(c.swing>0){const q=clamp(1-c.swing/CYBER.melee.swing,0,1),L=(a,b,u)=>a+(b-a)*u,wx=-r*.1,wy=-r*1.65,sx=r*1.9,sy=r*.15;
+      if(q<.4){const u=q/.4;fx=L(fx,wx,u);fy=L(fy,wy,u);}else if(q<.6){const u=(q-.4)/.2;fx=L(wx,sx,u);fy=L(wy,sy,u);}else{const u=(q-.6)/.4;fx=L(sx,r*.2+sw,u);fy=L(sy,-r*1.18,u);}}
     g.strokeStyle=fur[2];g.lineWidth=r*.56;g.beginPath();g.moveTo(r*.05,-r*.78);g.lineTo(fx,fy);g.stroke();
     g.strokeStyle=fur[0];g.lineWidth=r*.4;g.beginPath();g.moveTo(r*.05,-r*.78);g.lineTo(fx,fy);g.stroke();
     g.fillStyle=fur[1];g.beginPath();g.arc(fx,fy,r*.3,0,7);g.fill();

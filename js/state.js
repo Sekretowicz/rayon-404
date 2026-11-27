@@ -62,10 +62,10 @@ function puff(x,y,col,n,spd,life,r){for(let i=0;i<n;i++)parts.push({x,y,vx:(R()-
 let starCD=0,roadKills=0;                          // roadKills — недавно сбитые без свидетелей-копов (law.json › roadkill), гаснут со временем
 const STAR_GAP=LAW.star_cooldown;
 // розыск не ниже n звёзд (стрельба по копам — сразу две)
-function wantedAtLeast(n){if(DEV.noWanted||stars()>=n)return;wanted=n+.05;calm=0;starCD=STAR_GAP[n];toast('★'.repeat(n)+'  '+(t.list('wanted.by_stars')[n]||''),'#ffd23a',2);}
+function wantedAtLeast(n){if(DEV.noWanted||stars()>=n||cyberBrawl())return;wanted=n+.05;calm=0;starCD=STAR_GAP[n];toast('★'.repeat(n)+'  '+(t.list('wanted.by_stars')[n]||''),'#ffd23a',2);}
 // serious — тяжкое: убийство силовика или уничтоженная спецтехника. Остальное (сбитые прохожие, угоны, стрельба)
 // поднимает розыск только до LAW.minor_max_stars звёзд, дальше лишь не даёт полиции успокоиться
-function addWanted(v,serious=false){if(DEV.noWanted)return;const before=stars();calm=0;
+function addWanted(v,serious=false){if(DEV.noWanted||cyberBrawl())return;const before=stars();calm=0;
   if(!serious&&before>=MINOR_MAX)return;
   v/=LAW.gain_div_by_stars[before];
   let cap=starCD>0?before+.95:before+1.5;        // за одно событие — максимум одна звезда

@@ -159,7 +159,7 @@ function updHeliShots(){
       // с высоты снаряды идут сверху: стены «ловят» их только в конце пути, у земли
       if(s.left<G.range*.3&&bulletWall(s.x,s.y)){heliHit(s.x-sx,s.y-sy,'#ffcf7a');s.done=true;break;}
       const hc=carAt(s.x,s.y,player.car);
-      if(hc&&!heliAir(hc)){damageCar(hc,G.carDmg,true);const v=Math.hypot(s.vx,s.vy)||1;hc.vx+=s.vx/v*G.push/hc.spec.mass;hc.vy+=s.vy/v*G.push/hc.spec.mass;
+      if(hc&&!heliAir(hc)){damageCar(hc,G.carDmg,true,'bullet');const v=Math.hypot(s.vx,s.vy)||1;hc.vx+=s.vx/v*G.push/hc.spec.mass;hc.vy+=s.vy/v*G.push/hc.spec.mass;
         if(hc.police&&(hc.driver==='ai'||hc.copsOut)){addWanted(.15);wantedAtLeast(2);}if(hc.gang)gangAlert(hc.x,hc.y,hc.fac);
         heliHit(s.x,s.y,'#ffe08a');s.done=true;break;}
       const p=peds.find(q=>!q.dead&&!q.up&&(q.x-s.x)**2+(q.y-s.y)**2<49);

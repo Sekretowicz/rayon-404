@@ -88,7 +88,7 @@ function toggleTaxi(){                               // Tab / кнопка ТА�
 }
 function updTaxi(){
   const c=player.car;
-  if(!taxi){if(isTaxiCar(c)&&!c.dead&&taxiHinted!==c){taxiHinted=c;toast(t(isCoarse()?'taxi.hint_touch':'taxi.hint_keys'),'#ffe27a',3);}
+  if(!taxi){if(isTaxiCar(c)&&!c.dead&&!c.pass&&taxiHinted!==c){taxiHinted=c;toast(t(isCoarse()?'taxi.hint_touch':'taxi.hint_keys'),'#ffe27a',3);}
     if(!c)taxiHinted=null;return;}
   if(c!==taxi.car||c.dead||c.burnT>0){                // вышел, сгорел или сдал машину
     if(taxi.stage==='ride'){taxiDropPed(taxi.car,true);taxiEnd(t('taxi.left_unpaid'),'#ff6b6b');}

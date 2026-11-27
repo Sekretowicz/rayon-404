@@ -50,9 +50,10 @@ function closeBigMap(){if(!BM.open)return;BM.open=false;BM.ptrs.clear();BM.pinch
 function bmToWorld(sx,sy){return[BM.x+(sx-VW/2)/BM.z,BM.y+(sy-VH/2)/BM.z];}
 function bmZoomAt(sx,sy,nz){const[wx,wy]=bmToWorld(sx,sy);BM.z=nz;bmClamp();BM.x=wx-(sx-VW/2)/BM.z;BM.y=wy-(sy-VH/2)/BM.z;bmClamp();}
 const bmCloseRect=()=>({x:VW-56,y:12,w:44,h:44});
+const bmTaxiRect=()=>({x:VW-56-8-168,y:12,w:168,h:44});   // кнопка «ВЫЗВАТЬ ТАКСИ» левее кнопки закрытия (missions/ride.js)
 function bmTap(sx,sy){
   const r=bmCloseRect();if(sx>=r.x&&sx<=r.x+r.w&&sy>=r.y&&sy<=r.y+r.h){closeBigMap();return;}
-  const g=bmCarsRect();if(sx>=g.x&&sx<=g.x+g.w&&sy>=g.y&&sy<=g.y+g.h){openGarage();return;}
+  const o=bmTaxiRect();if(sx>=o.x&&sx<=o.x+o.w&&sy>=o.y&&sy<=o.y+o.h){rideOrder();return;}
   const[wx,wy]=bmToWorld(sx,sy);if(wx<0||wy<0||wx>BMX||wy>BMY)return;
   if(DEV.on&&DEV.tpClick&&state==='play'){const q=nearest(wx,wy);closeBigMap();teleportTo(q.x,q.y);return;}   // режим разработчика: телепорт по клику
   if(waypoint&&Math.hypot((waypoint.x-wx)*BM.z,(waypoint.y-wy)*BM.z)<22){waypoint=null;return;}
@@ -121,6 +122,7 @@ function drawBigMap(){
   if(SHOPS.length)for(const S of SHOPS)bmPin(S.apron[0],S.apron[1],'#3d8bff',t('map.repaint'),'🛠️');else bmPin(GARAGE.x,GARAGE.y,'#3d8bff',t('map.repaint'),'🛠️');
   if(mission)bmPin(mission.x,mission.y,'#2ee66b','');   // без подписи
   {const tv=taxiTarget();if(tv)bmPin(tv.x,tv.y,'#ffd23a',tv.pin);}
+  {const rt=rideTarget();if(rt)bmPin(rt.x,rt.y,'#ffd23a',t('map.taxi_cab'),'🚕');}
   for(const v of vigTargets())if(v.car)bmPin(v.x,v.y,'#ff3a3a',t('map.bandits'));
   for(const S of DEPOTS)bmPin(S.apron[0],S.apron[1],'#b36bff',t('burglar.depot_pin'),'📦');
   for(const g of paraTargets())if(!g.hosp)bmPin(g.x,g.y,g.col,g.pin);
@@ -139,8 +141,8 @@ function drawBigMap(){
     ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.font='bold 12px system-ui';outlined(m>=1000?t('hud.km',{n:m/1000}):t('hud.meters',{n:m}),x0+len+8,y0+1,'#fff',3);}
   ctx.textAlign='center';ctx.font='bold 13px system-ui';
   outlined(t(isCoarse()?'map.hint_touch':'map.hint_keys'),VW/2,VH-(isCoarse()?40:18),'#ddd',3);
-  {const g=bmCarsRect();ctx.fillStyle='rgba(20,20,20,.75)';ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;rr(g.x,g.y,g.w,g.h,10);ctx.fill();ctx.stroke();
-    ctx.textAlign='center';ctx.font='800 13px system-ui';ctx.fillStyle='#fff';ctx.fillText(t(isCoarse()?'map.cars_touch':'map.cars_keys'),g.x+g.w/2,g.y+27);}
+  {const o=bmTaxiRect(),on=state==='play'&&!!waypoint;ctx.fillStyle=on?'rgba(150,115,10,.85)':'rgba(20,20,20,.75)';ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;rr(o.x,o.y,o.w,o.h,10);ctx.fill();ctx.stroke();
+    ctx.textAlign='center';ctx.font='800 13px system-ui';ctx.fillStyle=on?'#fff':'#999';ctx.fillText(t(RIDE?'map.taxi_cancel':isCoarse()?'map.taxi_touch':'map.taxi_keys'),o.x+o.w/2,o.y+27);}
   const r=bmCloseRect();ctx.fillStyle='rgba(20,20,20,.75)';ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;rr(r.x,r.y,r.w,r.h,10);ctx.fill();ctx.stroke();
   ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(r.x+14,r.y+14);ctx.lineTo(r.x+r.w-14,r.y+r.h-14);ctx.moveTo(r.x+r.w-14,r.y+14);ctx.lineTo(r.x+14,r.y+r.h-14);ctx.stroke();
 }

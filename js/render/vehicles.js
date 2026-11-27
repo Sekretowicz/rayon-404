@@ -549,6 +549,45 @@ function neonGlow(c,w,h){
   ctx.globalAlpha=.26+p*.14;rr(-w/2-2.5,-h/2-2.5,w+5,h+5,7);ctx.fill();
   ctx.globalAlpha=1;
 }
+// адский лимузин — награда за кибердемона: чёрно-багровый лимузин с копытным неоном, рогами на капоте, живым пламенем по бортам
+// и плазменной башней на крыше (vehicles.json › cannon.kind=plasma; ось и длина ствола — cannon.mount_m / barrel_m, башню поворачивает tank.js)
+function drawHellLimoCar(c,w,h){
+  neonGlow(c,w,h);
+  drawLuxCar(c,w,h,{chrome:'#7a1d16',badge:'#ff5a1c',blackout:true,roof:c.col});
+  if(c.dead)return;
+  const fx=w/2,hoodE=fx-16,roofE=-w/2+13,tm=time;
+  // раскалённые щели в капоте и решётка-пасть
+  ctx.fillStyle='#ff5a1c';for(const s of[-1,1])ctx.fillRect(hoodE+2,s*2.2-.3,fx-hoodE-7,.6);
+  ctx.fillStyle=c.col2;ctx.fillRect(fx-2.6,-4,2.6,8);ctx.fillStyle='#ffb02e';for(let y=-3.2;y<3.2;y+=1.6)ctx.fillRect(fx-2.2,y,1.8,.7);
+  // рога: два загнутых шипа по краям капота
+  ctx.fillStyle='#1b0d0b';for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(hoodE+1,s*6.4);ctx.quadraticCurveTo(hoodE+7,s*8.8,fx-4,s*(h/2-1.2));ctx.lineTo(fx-6,s*(h/2-3.2));ctx.quadraticCurveTo(hoodE+7,s*6.4,hoodE+1,s*5.2);ctx.fill();}
+  // пламя вдоль бортов: языки бегут к корме
+  for(const s of[-1,1])for(let i=0;i<9;i++){
+    const x=fx-14-i*4.4,ph=tm*9+i*1.7+(s>0?2:0),l=2.4+Math.sin(ph)*1.1+(i%2)*.8;
+    ctx.fillStyle='rgba(255,90,28,.9)';ctx.beginPath();ctx.moveTo(x,s*(h/2-.2));ctx.lineTo(x-1.6,s*(h/2-l*.5));ctx.lineTo(x-3.6,s*(h/2+.4-l));ctx.lineTo(x-3,s*(h/2-.2));ctx.fill();
+    ctx.fillStyle='rgba(255,210,90,.95)';ctx.beginPath();ctx.moveTo(x-.4,s*(h/2-.2));ctx.lineTo(x-1.8,s*(h/2-l*.28));ctx.lineTo(x-2.6,s*(h/2-.2));ctx.fill();}
+  // череп на багажнике и красные фонари-«глаза»
+  ctx.fillStyle='#e9dcc4';ctx.beginPath();ctx.arc(-w/2+4.2,0,2,0,7);ctx.fill();ctx.fillRect(-w/2+3.2,1.2,2,1.6);
+  ctx.fillStyle='#ff2a14';ctx.fillRect(-w/2+3.4,-1.2,.9,.9);ctx.fillRect(-w/2+3.4,.4,.9,.9);
+  hellTurret(c);
+}
+// плазменная башня на крыше: кольцо погона, вращающийся кожух с синими катушками, ствол-эмиттер; перед выстрелом разгорается, после — отдача и вспышка
+function hellTurret(c){
+  const K=.7,C=c.spec.cannon,mx=C.mount,bl=C.barrel/K,rc=(c.recoil||0)**2*3,ch=C?1-Math.min(1,(c.reload||0)/C.reload):0,p=.5+Math.sin(time*6)*.5;
+  ctx.save();ctx.translate(mx,0);ctx.scale(K,K);   // башня уменьшена: K — общий масштаб, дульный срез остаётся на barrel_m
+  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.arc(1.5,1.5,7.6,0,7);ctx.fill();
+  ctx.fillStyle='#17090a';ctx.beginPath();ctx.arc(0,0,7,0,7);ctx.fill();ctx.strokeStyle='#7a1d16';ctx.lineWidth=1;ctx.stroke();   // погон
+  ctx.rotate(c.tur||0);
+  ctx.fillStyle='#241012';ctx.fillRect(4-rc,-1.9,bl-4,3.8);                                                                   // ствол
+  for(let x=8;x<bl-3;x+=4){ctx.fillStyle='rgba(60,170,255,'+(.45+.4*p*ch)+')';ctx.fillRect(x-rc,-2.4,1.5,4.8);}                  // катушки
+  ctx.fillStyle='#3a1618';ctx.fillRect(bl-4-rc,-2.6,4,5.2);                                                                    // дульный срез
+  ctx.fillStyle='rgba(120,210,255,'+(.35+.55*ch)+')';ctx.beginPath();ctx.arc(bl+.5-rc,0,2.1+ch*.9,0,7);ctx.fill();            // эмиттер заряжается
+  ctx.fillStyle='#2a1214';ctx.beginPath();ctx.moveTo(5,-4.6);ctx.lineTo(1,-6.4);ctx.lineTo(-5,-5.4);ctx.lineTo(-6.6,0);ctx.lineTo(-5,5.4);ctx.lineTo(1,6.4);ctx.lineTo(5,4.6);ctx.closePath();ctx.fill();   // кожух
+  ctx.fillStyle='#4a1d1d';ctx.beginPath();ctx.moveTo(4,-3.4);ctx.lineTo(.5,-5);ctx.lineTo(-4,-4.2);ctx.lineTo(-4,-1.5);ctx.closePath();ctx.fill();   // блик
+  ctx.fillStyle='rgba(90,190,255,'+(.5+.4*p)+')';ctx.beginPath();ctx.arc(-1.5,0,2.2,0,7);ctx.fill();ctx.fillStyle='#d8f2ff';ctx.beginPath();ctx.arc(-1.5,0,.9,0,7);ctx.fill();   // ядро
+  if((c.recoil||0)>.8){const g=ctx.createRadialGradient(bl+3,0,0,bl+3,0,9);g.addColorStop(0,'rgba(220,245,255,.95)');g.addColorStop(1,'rgba(40,140,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(bl+3,0,9,0,7);ctx.fill();}   // вспышка
+  ctx.restore();
+}
 // такси люкс — награда за пассажиров: жёлтый лимузин (крыша тоже кузовным цветом) с золотым хромом, шашечки по бортам
 // в два ряда, как у обычного такси, золотые молдинги, световой короб с короной на крыше (тусклый, когда занято), неон под днищем
 function drawTaxiLuxCar(c,w,h){
@@ -767,4 +806,5 @@ function drawRestomodCar(c,w,h){
     ctx.save();ctx.translate((hoodE+fx-3.4)/2+.2,0);ctx.rotate(PI/2+c.stTilt);ctx.drawImage(st,-5.8,-5.8,11.6,11.6);ctx.restore();}
   if(c.open)openRiders(c,wsE-4.2,rwE+4);
 }
-const CAR_DRAW={sedan:drawSedanCar,restomod:drawRestomodCar,ambulance:drawAmbulanceCar,wagon:(c,w,h)=>drawSedanCar(c,w,h,{wagon:true}),coupe:drawCoupeCar,police:drawPoliceCar,taxi:drawTaxiCar,sport:drawSportCar,van:drawVanCar,swat:drawSwatCar,utility:drawUtilityCar,post:(c,w,h)=>drawVanCar(c,w,h,{post:true}),cash:(c,w,h)=>drawSwatCar(c,w,h,{cash:true}),fbi:drawFbiCar,suv:(c,w,h)=>drawFbiCar(c,w,h,true),muscle:drawMuscleCar,army:drawArmyCar,jeep_army:drawJeepCar,jeep:(c,w,h)=>drawJeepCar(c,w,h,true),gang:drawGangCar,lux:drawLuxCar,mafia:drawMafiaCar,taxi_lux:drawTaxiLuxCar,fire:drawFireCar,tank:drawTankCar,heli:drawHeliCar};
+const CAR_DRAW={sedan:drawSedanCar,restomod:drawRestomodCar,ambulance:drawAmbulanceCar,wagon:(c,w,h)=>drawSedanCar(c,w,h,{wagon:true}),coupe:drawCoupeCar,police:drawPoliceCar,taxi:drawTaxiCar,sport:drawSportCar,van:drawVanCar,swat:drawSwatCar,utility:drawUtilityCar,post:(c,w,h)=>drawVanCar(c,w,h,{post:true}),cash:(c,w,h)=>drawSwatCar(c,w,h,{cash:true}),fbi:drawFbiCar,suv:(c,w,h)=>drawFbiCar(c,w,h,true),muscle:drawMuscleCar,army:drawArmyCar,jeep_army:drawJeepCar,jeep:(c,w,h)=>drawJeepCar(c,w,h,true),gang:drawGangCar,lux:drawLuxCar,mafia:drawMafiaCar,taxi_lux:drawTaxiLuxCar,hell_limo:drawHellLimoCar,fire:drawFireCar,tank:drawTankCar,heli:drawHeliCar};
+CAR_DRAW.hell_limo=CAR_DRAW.hell_limo;   // tools/new.py: выглядит как hell_limo

@@ -13,6 +13,15 @@
       "additionalProperties": { "$ref": "#/$defs/paints" }
     },
     "instant_explode_overkill": { "type": "number", "minimum": 0, "description": "Две отметки урона: прочность 0 — машина загорается и взрывается через пару секунд; прочность ниже −(эта доля × макс. прочность) — взрывается сразу (добили горящую, мощный удар)" },
+    "damage_kinds": {
+      "type": "object", "description": "Виды урона по машине (damageCar в js/vehicles.js): collision — столкновения и удары о препятствия, bullet — пули, explosion — взрывы и снаряды, melee — удары и топтание, fire — огонь. У каждого — mass_soak: отрицательная добавка к урону на единицу массы машины (седан 1200 кг = 1): из урона вычитается mass_soak × масса, и если урон перекрыт — не проходит вовсе; затем урон умножается на vehicles.*.damage_taken",
+      "required": ["collision", "bullet", "explosion", "melee", "fire"],
+      "properties": {
+        "collision": { "$ref": "#/$defs/damageKind" }, "bullet": { "$ref": "#/$defs/damageKind" }, "explosion": { "$ref": "#/$defs/damageKind" },
+        "melee": { "$ref": "#/$defs/damageKind" }, "fire": { "$ref": "#/$defs/damageKind" }
+      },
+      "additionalProperties": false
+    },
     "engine_sound": {
       "type": "object", "description": "Звук моторов (js/engine.js): пешком слышны ближайшие машины с водителем, в своей машине — только её мотор",
       "required": ["voices", "range_m", "volume", "traffic_volume"],
@@ -191,6 +200,11 @@
   },
   "additionalProperties": false,
   "$defs": {
+    "damageKind": {
+      "type": "object", "required": ["mass_soak"],
+      "properties": { "mass_soak": { "type": "number", "minimum": 0, "description": "Сколько урона гасит единица массы машины (седан = 1); 0 — масса не защищает" } },
+      "additionalProperties": false
+    },
     "sirenTune": {
       "type": "object", "description": "Напев сирены: wail — плавный подъём и спад между lo_hz и hi_hz за period_s; two_tone — две ноты по очереди, смена каждые period_s / 2",
       "required": ["kind", "lo_hz", "hi_hz", "period_s"],
@@ -274,7 +288,11 @@
           "properties": { "taxi_rides": { "type": "integer", "minimum": 1, "description": "Сколько пассажиров нужно довезти в такси (всего, за все игры)" } },
           "additionalProperties": false
         },
-        "fire_only_damage": { "type": "boolean", "description": "Урон только от огня (очаги пожара); пули, взрывы и удары не берут (танк)" },
+        "damage_taken": {
+          "type": "object", "description": "Доля урона, которую машина получает от каждого вида (по умолчанию 1): 0.5 — броня, вдвое меньше; 0 — неуязвима. Ключ «*» — для всех видов, не названных явно. Виды — damage_kinds. Танк: { \"*\": 0, \"fire\": 1 } — берёт только огонь",
+          "properties": { "*": { "type": "number", "minimum": 0 } },
+          "additionalProperties": { "type": "number", "minimum": 0 }
+        },
         "horn": { "enum": ["car", "truck"], "description": "Гудок (Shift, js/horn.js): car — легковой (по умолчанию), truck — грузовой, ниже тоном; ноты — engine_sound › horn" },
         "emergency": { "enum": ["police", "ambulance", "fire"], "description": "Служебная машина с мигалками и сиреной: тап Shift в ней включает / выключает сирену с мигалками (js/horn.js); вид сирены — engine_sound › siren" },
         "reverse_beep": { "type": "boolean", "description": "Пищит «пик-пик» задним ходом (большие машины, танк); звук — engine_sound › reverse_beep" },
@@ -288,9 +306,13 @@
             "shell_speed_mps": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость снаряда, м/с" },
             "blast_radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Радиус взрыва: люди в нём гибнут, машины получают урон, м" },
             "car_damage": { "type": "number", "minimum": 0, "description": "Урон машине в центре взрыва (к краю — 40%)" },
+            "mob_damage": { "type": "number", "minimum": 0, "description": "Урон врагам ада в центре взрыва (по умолчанию 0.6 × car_damage)" },
             "player_damage": { "type": "number", "minimum": 0, "description": "Урон игроку пешком в центре взрыва" },
             "push": { "type": "number", "minimum": 0, "description": "Как сильно взрыв отбрасывает машины (делится на массу), px/кадр" },
-            "turret_speed": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость поворота башни, рад/с" }
+            "turret_speed": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость поворота башни, рад/с" },
+            "kind": { "enum": ["shell", "plasma"], "description": "shell — снаряд танка (по умолчанию); plasma — быстрый синий плазменный шар лимузина (машина остаётся с дверями, взрыв синий)" },
+            "mount_m": { "type": "number", "description": "Ось башни от центра корпуса вдоль машины, м (по умолчанию -0.5, как у танка)" },
+            "barrel_m": { "type": "number", "exclusiveMinimum": 0, "description": "Длина ствола от оси башни, м (по умолчанию 4)" }
           },
           "additionalProperties": false
         },

@@ -1,23 +1,42 @@
 {
   "$schema": "schemas/weapons.schema.json",
   "weapons": {
-    "fist": { "melee": true, "damage": 34, "car_damage": 3, "object_damage": 12, "assist_radius": 32, "assist_cone_deg": 50 },
+    "fist": { "slot": 1, "melee": true, "damage": 34, "car_damage": 3, "object_damage": 12, "assist_radius": 32, "assist_cone_deg": 50 },
+    "hamon": { "slot": 1, "melee": true, "damage": 420, "boss_mult": 1.25, "car_damage": 60, "object_damage": 80, "assist_radius": 44, "assist_cone_deg": 60 },
     "pistol": {
+      "slot": 2,
       "damage": 40, "car_damage": 14, "fire_interval": 0.28, "clip": 12, "reload": 1.2,
       "range": 380, "spread": 0.035, "noise": 360, "pickup_ammo": 36, "drop_ammo": 12
     },
     "rifle": {
+      "slot": 4,
       "damage": 26, "car_damage": 8, "fire_interval": 0.1, "clip": 30, "reload": 2.0,
       "range": 430, "spread": 0.06, "noise": 460, "pickup_ammo": 60, "drop_ammo": 30, "drop_ammo_criminal": 30, "auto": true,
       "npc": { "damage_mult": 0.5, "burst": [3, 6], "pause_mult": 1.4 }
     },
+    "plasma": {
+      "slot": 4,
+      "damage": 22, "car_damage": 26, "fire_interval": 0.09, "clip": 40, "reload": 1.8,
+      "range": 520, "spread": 0.02, "noise": 300, "pickup_ammo": 120, "drop_ammo": 0, "drop_ammo_criminal": 0, "auto": true,
+      "ammo_type": "cells",
+      "plasma": { "bolt_speed_mps": 70, "bolt_radius_m": 0.45, "splash_radius_m": 2.2, "splash_damage_mult": 0.5, "splash_car_mult": 0.5 }
+    },
     "shotgun": {
+      "slot": 3, "ammo_type": "shells",
       "damage": 34, "car_damage": 9, "fire_interval": 1.0, "clip": 1, "reload": 0,
       "range": 210, "spread": 0.02, "noise": 480, "pickup_ammo": 5, "drop_ammo": 5, "drop_ammo_criminal": 5,
       "pellets": 6, "pellet_step_deg": 10, "falloff": true,
       "npc": { "damage_mult": 2 }
     },
+    "sshotgun": {
+      "slot": 3, "ammo_type": "shells",
+      "damage": 22, "car_damage": 12, "fire_interval": 1.0, "clip": 2, "reload": 1.5,
+      "range": 240, "spread": 0.03, "noise": 600, "pickup_ammo": 8, "drop_ammo": 0, "drop_ammo_criminal": 0,
+      "pellets": 14, "pellet_step_deg": 3.6, "falloff": true,
+      "npc": { "damage_mult": 2 }
+    },
     "bfg": {
+      "slot": 5,
       "damage": 0, "car_damage": 0, "fire_interval": 1.8, "clip": 1, "reload": 0,
       "range": 700, "spread": 0, "noise": 1400, "pickup_ammo": 6, "drop_ammo": 0, "drop_ammo_criminal": 0,
       "bfg": {

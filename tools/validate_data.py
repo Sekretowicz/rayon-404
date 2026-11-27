@@ -23,7 +23,7 @@ except ImportError:
     sys.exit("Нужен пакет jsonschema: python -m pip install jsonschema")
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-FILES = ["vehicles", "weapons", "law", "factions", "peds", "traffic", "pickups", "fire", "daytime", "camera", "jobs", "metro", "objects", "levels", "edge", "cyberdemon", "story"]
+FILES = ["vehicles", "weapons", "law", "factions", "peds", "traffic", "pickups", "fire", "daytime", "camera", "jobs", "metro", "objects", "levels", "edge", "cyberdemon", "hell", "story", "dialogs"]
 
 
 def load_registry(schemas_dir):
@@ -194,6 +194,58 @@ def cross_refs(d):
     err += object_refs(d["objects"].get("objects", {}))
     err += scatter_refs(d["objects"])
     err += story_refs(d)
+    if "dialogs" in d:
+        err += dialog_refs(d)
+    return err
+
+
+def dialog_keys(doc):
+    """Ключи строк перевода, на которые ссылаются диалоги и прилавки (data/dialogs.json)."""
+    keys = set()
+    for npc in doc.get("npcs", {}).values():
+        keys.add(npc["name"])
+        if "title" in npc:
+            keys.add(npc["title"])
+        for node in npc["nodes"].values():
+            if "text" in node:
+                keys.add(node["text"])
+            keys |= {v["text"] for v in node.get("texts", [])}
+            keys |= {c["text"] for c in node.get("choices", [])}
+    for sh in doc.get("shops", {}).values():
+        keys |= {sh["poor"]} if "poor" in sh else set()
+        for it in sh["items"]:
+            keys |= {it[k] for k in ("name", "desc", "say", "say_owned") if k in it}
+    return keys
+
+
+def dialog_refs(d):
+    """data/dialogs.json: узлы существуют, ответы ведут куда надо, прилавки и оружие найдены, нет тупиков."""
+    doc, err = d["dialogs"], []
+    weapons = d["weapons"].get("weapons", {})
+    for nid, npc in doc["npcs"].items():
+        nodes = npc["nodes"]
+        if npc["start"] not in nodes:
+            err.append(f"dialogs.json › {nid}: нет узла start «{npc['start']}»")
+        for name, node in nodes.items():
+            where = f"dialogs.json › {nid} › {name}"
+            if "text" not in node and "texts" not in node:
+                err.append(f"{where}: нужна реплика (text или texts)")
+            if "texts" in node and any("if" not in v for v in node["texts"][:-1]):
+                err.append(f"{where} › texts: без условия может быть только последняя реплика")
+            if node.get("shop") and node["shop"] not in doc["shops"]:
+                err.append(f"{where}: нет прилавка «{node['shop']}»")
+            if not node.get("choices") and not node.get("do"):
+                err.append(f"{where}: нет ни одного ответа — из узла не выйти")
+            for c in node.get("choices", []):
+                if c.get("to") not in (None, "end") and c["to"] not in nodes:
+                    err.append(f"{where}: ответ ведёт в несуществующий узел «{c['to']}»")
+    for sid, sh in doc["shops"].items():
+        for it in sh["items"]:
+            for fx in it.get("do", []):
+                if "ammo" in fx and fx["ammo"]["gun"] not in weapons:
+                    err.append(f"dialogs.json › shops › {sid} › {it['id']}: нет оружия «{fx['ammo']['gun']}»")
+            if it.get("give") and it["give"] not in weapons:
+                err.append(f"dialogs.json › shops › {sid} › {it['id']}: нет оружия «{it['give']}»")
     return err
 
 
@@ -435,6 +487,8 @@ def check_locales(loc_dir, game_dir, docs):
             need |= {f"metro.{st.get('id')}" for st in ln.get("stations", [])}
         if "story" in docs:
             need |= story_keys(docs["story"])
+        if "dialogs" in docs:
+            need |= dialog_keys(docs["dialogs"])
         stars = docs["law"].get("max_stars", 0)
         if dkeys.get("wanted.by_stars", ("list", 0))[1] <= stars:
             err.append(f"{dfile}: в <wanted> › by_stars нужно {stars + 1} строк (от 0 до {stars} звёзд)")

@@ -30,7 +30,8 @@ const PLACES=[
   {id:'repaint',name:()=>t('map.repaint'),get:()=>GARAGE},   // первая мастерская (SHOPS[0])
   {id:'base',name:()=>t('map.base'),get:baseSpot},
   {id:'random',name:()=>t('map.random'),get:randomSpot},
-].filter(p=>(p.id!=='base'||BASES.length)&&(p.id!=='metro'||START_STATION));   // военная часть — только на реальной карте с landuse=military, метро — где задана start_station
+  {id:'hell',name:()=>t('hell.place'),get:()=>metroSpot()||HOSP},   // отладка: начать игру сразу в аду (только в режиме разработчика)
+].filter(p=>(p.id!=='base'||BASES.length)&&(p.id!=='metro'||START_STATION)&&(p.id!=='hell'||DEV.on));   // военная часть — только на реальной карте с landuse=military, метро — где задана start_station
 
 // ---------- ТЕЛЕПОРТ ----------
 // Пешком — на тротуар рядом с точкой, в машине — вместе с машиной на ближайшую дорогу.
@@ -64,6 +65,7 @@ try{const v=localStorage.getItem('r404start');if(PLACES.some(p=>p.id===v))startP
     startPlace=p.id;try{localStorage.setItem('r404start',p.id);}catch(_){}
     for(const b of box.querySelectorAll('button'))b.classList.toggle('on',b===e.currentTarget);}})));}
 document.getElementById('play').addEventListener('click',()=>{   // после обработчика в input.js (state уже 'play')
+  if(startPlace==='hell'){const s=metroSpot()||HOSP;teleportTo(s.x,s.y);hellEnter({x:player.x,y:player.y});return;}   // сразу в ад (hell.js)
   if(startPlace==='hospital')return;
   const P=PLACES.find(p=>p.id===startPlace),s=P&&P.get();if(!s)return;
   teleportTo(s.x,s.y);

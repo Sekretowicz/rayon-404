@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gorodok.local/data/schemas/hell.schema.json",
+  "title": "Ад: арена, куда попадает пропустивший конечную метро; враги, награда (data/hell.json, код — js/hell.js)",
+  "type": "object",
+  "required": ["cell_m", "lava_damage_s", "gate_opens_on", "start_gun", "reward", "drops", "pickups", "mobs", "map"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "cell_m": { "type": "number", "exclusiveMinimum": 0, "description": "Сторона клетки карты арены, м (1 м = 10 px)" },
+    "lava_damage_s": { "type": "number", "minimum": 0, "description": "Урон в секунду тому, кто стоит в лаве" },
+    "gate_opens_on": { "type": "string", "description": "Оружие (id из weapons.json): подобрал его в аду — ворота к боссу (клетки D) открываются" },
+    "start_gun": {
+      "type": "object", "required": ["gun", "ammo"], "additionalProperties": false,
+      "description": "Что выдать на старте, если у игрока нет ни одного огнестрельного оружия (без ствола в аду не выжить)",
+      "properties": { "gun": { "type": "string" }, "ammo": { "type": "integer", "minimum": 1 } }
+    },
+    "reward": {
+      "type": "object", "required": ["money", "money_repeat", "max_hp", "armor", "soul_heal"], "additionalProperties": false,
+      "description": "Награда за босса: сфера души на месте его гибели. Первое прохождение — деньги money и прибавка к максимуму здоровья max_hp; повторные — только money_repeat",
+      "properties": {
+        "money": { "type": "integer", "minimum": 0 }, "money_repeat": { "type": "integer", "minimum": 0 },
+        "max_hp": { "type": "integer", "minimum": 0 }, "armor": { "type": "number", "minimum": 0 }, "soul_heal": { "type": "number", "minimum": 0 }
+      }
+    },
+    "drops": {
+      "type": "object", "required": ["ammo_mult", "med_chance"], "additionalProperties": false,
+      "description": "Что падает с убитых: патроны к оружию в руках (доля ammo от pickup_ammo из weapons.json; шанс — drop_chance врага) и аптечки",
+      "properties": { "ammo_mult": { "type": "number", "minimum": 0 }, "med_chance": { "type": "number", "minimum": 0, "maximum": 1 } }
+    },
+    "pickups": {
+      "type": "object", "required": ["ammo", "ammo_gun", "gun_ammo", "gun", "med", "armor"], "additionalProperties": false,
+      "description": "Предметы на карте арены: коробка патронов s (ammo штук к ammo_gun), оружие G (gun, gun_ammo патронов), аптечка m и бронежилет a",
+      "properties": {
+        "ammo": { "type": "integer", "minimum": 1 }, "ammo_gun": { "type": "string" },
+        "gun_ammo": { "type": "integer", "minimum": 1 }, "gun": { "type": "string" },
+        "med": { "type": "integer", "minimum": 1 }, "armor": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "mobs": {
+      "type": "object", "minProperties": 1, "description": "Виды врагов по id (z — zombie, i — imp, p — demon, c — caco, l — soul, B — baron на карте)",
+      "additionalProperties": {
+        "type": "object", "required": ["hp", "radius_m", "speed_mps", "turn_rad_s", "sight_m", "ai"], "additionalProperties": false,
+        "properties": {
+          "hp": { "type": "number", "exclusiveMinimum": 0 },
+          "radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Радиус тела: в него попадают пули, им он упирается в стены" },
+          "speed_mps": { "type": "number", "exclusiveMinimum": 0 },
+          "turn_rad_s": { "type": "number", "exclusiveMinimum": 0 },
+          "sight_m": { "type": "number", "exclusiveMinimum": 0, "description": "С какого расстояния замечает игрока по прямой видимости (выстрел будит всех, кто рядом, — слышимость weapons.json › noise)" },
+          "ai": { "enum": ["gun", "caster", "charger", "ram", "boss"], "description": "gun — стрелок (стоит и бьёт на расстоянии), caster — подходит на keep_m и бросает шары, charger — рывок в упор, ram — летающий череп-таран, boss — как caster + призыв и ярость" },
+          "fly": { "type": "boolean", "description": "Летает: над лавой, обходит только стены" },
+          "drop_chance": { "type": "number", "minimum": 0, "maximum": 1, "description": "Шанс выронить коробку патронов" },
+          "melee": {
+            "type": "object", "required": ["range_m", "damage", "cooldown_s"], "additionalProperties": false,
+            "properties": { "range_m": { "type": "number", "exclusiveMinimum": 0 }, "damage": { "type": "number", "minimum": 0 }, "cooldown_s": { "type": "number", "exclusiveMinimum": 0 } }
+          },
+          "shot": {
+            "type": "object", "required": ["kind", "damage", "cooldown_s", "wind_s", "range_m", "keep_m"], "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["scan", "ball"], "description": "scan — мгновенный выстрел (с разбросом), ball — летящий огненный шар" },
+              "damage": { "type": "number", "minimum": 0 },
+              "speed_mps": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость шара" },
+              "cooldown_s": { "type": "number", "exclusiveMinimum": 0 },
+              "wind_s": { "type": "number", "minimum": 0, "description": "Замах до выстрела — время, чтобы увернуться (враг светится)" },
+              "range_m": { "type": "number", "exclusiveMinimum": 0 },
+              "keep_m": { "type": "number", "minimum": 0, "description": "Ближе этого к игроку не подходит, пока видит его" },
+              "count": { "type": "integer", "minimum": 1, "description": "Шаров за выстрел (веер)" },
+              "fan_deg": { "type": "number", "minimum": 0, "description": "Раствор веера, градусов" },
+              "spread_deg": { "type": "number", "minimum": 0, "description": "Разброс выстрела scan" },
+              "radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Радиус шара" },
+              "color": { "enum": ["orange", "blue", "green"] }
+            }
+          },
+          "charge": {
+            "type": "object", "required": ["range_m", "speed_mult", "time_s", "cooldown_s"], "additionalProperties": false,
+            "description": "Рывок: с расстояния range_m на time_s секунд скорость умножается на speed_mult",
+            "properties": { "range_m": { "type": "number" }, "speed_mult": { "type": "number" }, "time_s": { "type": "number" }, "cooldown_s": { "type": "number" } }
+          },
+          "ram": {
+            "type": "object", "required": ["damage", "cooldown_s", "bounce_s"], "additionalProperties": false,
+            "description": "Таран: удар при касании и отскок на bounce_s секунд",
+            "properties": { "damage": { "type": "number" }, "cooldown_s": { "type": "number" }, "bounce_s": { "type": "number" } }
+          },
+          "summon": {
+            "type": "object", "required": ["mob", "count", "at_hp"], "additionalProperties": false,
+            "description": "Босс зовёт count врагов mob, когда доля его здоровья падает ниже каждого значения at_hp",
+            "properties": { "mob": { "type": "string" }, "count": { "type": "integer", "minimum": 1 }, "at_hp": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 } } }
+          },
+          "enrage": {
+            "type": "object", "required": ["at_hp", "speed_mult", "cooldown_mult"], "additionalProperties": false,
+            "description": "Ярость: ниже доли at_hp ходит быстрее и стреляет чаще",
+            "properties": { "at_hp": { "type": "number", "minimum": 0, "maximum": 1 }, "speed_mult": { "type": "number" }, "cooldown_mult": { "type": "number" } }
+          }
+        }
+      }
+    },
+    "map": {
+      "type": "array", "minItems": 8, "items": { "type": "string", "pattern": "^[#.~=DEG@BMPKSmaszipcLl]+$" },
+      "description": "План арены, строка = ряд клеток. # стена, . пол, ~ лава (ходить можно, жжёт; летающие над ней), = мост, D ворота к боссу, @ старт игрока, G оружие (pickups.gun), E портал домой (после босса), S адский метрдотель (виден только в мирном аду, см. peace), B барон; m аптечка, a бронежилет, s патроны; враги: z зомби, i имп, p демон, c какодемон, l потерянная душа. M — торговец свининой (data/dialogs.json › hell_pork). Все строки одной длины"
+    },
+    "peace": {
+      "type": "object", "required": ["greet_delay_s"], "additionalProperties": false,
+      "description": "Мирный ад для победителя (пропустил конечную метро после победы над Бароном): та же арена, но враги не нападают и неуязвимы, ворота и портал домой открыты; рядом со стартом — адский метрдотель (S), Думгай продаёт патроны (data/dialogs.json › hell_doomguy_shop)",
+      "properties": { "greet_delay_s": { "type": "number", "minimum": 0, "description": "Через сколько секунд после входа метрдотель сам заговаривает" } }
+    }
+  },
+  "additionalProperties": false
+}

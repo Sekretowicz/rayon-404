@@ -46,6 +46,7 @@ Top-down игра в духе GTA. Без сборки и зависимосте
 | метро: трасса, станции, поезда, вестибюли | `data/metro.json` (ось и станции в метрах карты; вестибюли — дома OSM `transportation`/`train_station` на оси), рисование, расписание, эскалаторы, пассажиры — `js/metro.js` |
 | сцены за окном метро (кордон, погоня, разборка, поджог, военная колонна на перегоне) | заданные и числа — `data/metro.json › lines › scenes`, `scenes`; код — `js/metroscenes.js` |
 | миссия, кат-сцена, диалог | **данные**: `data/story.json` (шаги `say`, `goto`, `cutscene`, `cam`, `spawn_*`, `win`… — формат в `data/README.md › «Сюжет»`), движок `js/story.js`; навык `story-mission`; смотреть — `py tools/story.py show <id>`; место действия — метка `story_point` на карте |
+| диалог с собеседником / магазин (не сюжетная кат-сцена) | **данные**: `data/dialogs.json` (формат — `data/README.md`), движок `js/dialog.js`; новое условие или действие — `dialogCondDef` / `dialogFxDef`; поставить в мир — `dialogPlace` |
 | текст в игре | только `t('группа.id')`, строку — через `i18n.py set` |
 | новое поле в JSON | ещё схема `data/schemas/*.schema.json`, чтение в `js/data.js`, описание в `data/README.md` |
 | новый JS-файл | `GAME_FILES` в `js/boot.js` (порядок важен) + строка в `js/README.md` |

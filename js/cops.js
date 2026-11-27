@@ -6,7 +6,8 @@
 // с одной звезды бегут задерживать, с двух — стреляют на поражение. Каждый помнит свою машину и место (дверь).
 // Игрок уезжает (law.json › crew_out) — бегут к своим дверям, садятся и продолжают погоню; звёзды сбросились — уезжают.
 // После посадки — пауза, прежде чем выйти снова
-let copChaseT=0;                                    // сколько секунд подряд игрок едет (обновляет update())
+let pullT=0;                                       // сколько секунд коп тянет игрока из стоящей машины (updPolice)
+let copChaseT=0;                                   // сколько секунд подряд игрок едет (обновляет update())
 // сколько бойцов выходит из машины этого типа при текущих звёздах
 function crewOf(c){const u=UNITS[c.type]||UNITS.police;return Math.min(c.spec.seats,c.type==='army'?c.troops+c.cab:Array.isArray(u.crew)?u.crew[stars()]:u.crew);}   // не больше мест в машине
 function deployCops(c,n){
@@ -32,7 +33,8 @@ function copFire(p,tx,ty,S=COP,by=true,m=1){
   for(const{x,y,hit,a:ra,k,obj}of rays){const q=m*k;
     if(hit==='player'){hurtPlayer(S.dmg*q,p);puff(x,y,'#9e1414',5,2.5,.35,3);shake=Math.max(shake,4);}
     else if(hit==='wall'){puff(x,y,'#cfc6b0',4,2.5,.3,2.5);if(obj)shootObject(obj,S.dmg*q,ra,false);}
-    else if(hit&&hit.spec){damageCar(hit,S.carDmg*q);puff(x,y,'#ffe08a',5,3,.2,2);if(hit===player.car)shake=Math.max(shake,3);}
+    else if(hit&&hit.cyber){cyberHurt(S.dmg*q*CYBER.copMul,x,y);}   // пуля силовика в кибердемона (cyberdemon.js)
+    else if(hit&&hit.spec){damageCar(hit,S.carDmg*q,false,'bullet');puff(x,y,'#ffe08a',5,3,.2,2);if(hit===player.car)shake=Math.max(shake,3);}
     else if(hit){hit.hp-=S.dmg*2*q;puff(x,y,'#9e1414',6,2.5,.35,3.5);if(hit.hp<=0)killPed(hit,false,Math.cos(ra)*2,Math.sin(ra)*2);}}
   panic(p.x,p.y,300);
 }
@@ -58,13 +60,14 @@ function copStep(p,tx,ty,sp,k){sp*=FOOT;
 }
 function updCop(p,k){
   p.flash=Math.max(0,p.flash-dt);p.cd-=dt;p.punch=Math.max(0,(p.punch||0)-dt);p.up=p.z>0||onFootBridge(p.x,p.y);
-  if(p.soldier&&soldierCalm(p)){soldierIdle(p,k);return;}   // солдат военной части не в бою — стоит у своих (army.js)
+  if(p.soldier&&!cyberNear(p,CVG.r*2.4)&&soldierCalm(p)){soldierIdle(p,k);return;}   // солдат военной части не в бою — стоит у своих (army.js)
   if(burgCopHold(p,k))return;                       // коп заинтересовался ящиком в руках игрока: подходит и стоит рядом (missions/burglar.js)
   const c=p.car;p.out=(p.out||0)+dt;
   const calm=stars()<1||state!=='play',hasCar=c&&!c.dead&&!c.driver&&cars.includes(c);
   // стреляющие бандиты рядом: без розыска — сразу по ним; в розыске — если бандит заметно ближе игрока
-  const foe=state==='play'&&!p.post&&HOSTILES.length?copFoe(p):null;
-  if(foe&&(calm||Math.hypot(foe.x-p.x,foe.y-p.y)<Math.hypot(player.x-p.x,player.y-p.y)*.6)){copFight(p,foe,k);return;}
+  let foe=state==='play'&&HOSTILES.length?copFoe(p):null;
+  if(foe&&p.post&&!foe.cyber)foe=null;              // пост блокпоста бандитов не гоняет, а кибердемона — да
+  if(foe&&(foe.cyber||calm||Math.hypot(foe.x-p.x,foe.y-p.y)<Math.hypot(player.x-p.x,player.y-p.y)*.6)){copFight(p,foe,k);return;}
   if(p.beat){if(calm){p.aim=false;walkRoute(p,k);return;}p.e=-1;}   // пеший патруль: без розыска гуляет по тротуарам, в розыске — как все
   // отбой — назад в машину; игрок уехал — тоже к машине, догонять (пеший пост блокпоста и солдаты части остаются)
   if(calm||(hasCar&&!p.post&&p.out>=CREW_OUT.min&&copChaseT>=CREW_OUT.chase)){p.aim=false;
@@ -81,12 +84,14 @@ function updCop(p,k){
   const tx=player.car?player.car.x:player.x,ty=player.car?player.car.y:player.y,d=Math.hypot(tx-p.x,ty-p.y);
   // не стреляют, а идут задерживать: на одной звезде — всегда; на двух — если игрок пешком рядом и убрал оружие; с трёх — стреляют
   const arrest=stars()<2||(stars()===2&&!player.car&&player.gun==='fist'&&d<COP.range*.5);
-  if(arrest){p.aim=false;   // бегом к игроку, вплотную — задержание; игрок в машине — к двери водителя, вытащить (player.js)
-    if(player.car&&hasDoor(player.car))runToDoor(p,player.car,Math.max(COP.speed,2.3),k);
-    else{const flee=stars()<2&&state==='play'&&!METRO_P&&time-(player.mvT||-9)<.25;   // на одной звезде убегающего бьют кулаками (числа — peds.json › temper)
-      if(d>(flee?TEMPER.reach*.75:16))copStep(p,tx,ty,Math.max(COP.speed,2.3),k);else p.a=Math.atan2(ty-p.y,tx-p.x);
-      if(flee&&d<TEMPER.reach&&p.cd<=0&&levelMate(p)){p.a=Math.atan2(ty-p.y,tx-p.x);p.punch=.22;p.hand^=1;p.cd=TEMPER.rate*(.8+R()*.4);
-        hurtPlayer(TEMPER.dmg,p);sfxPunch('body');if(!DEV.god)moveCircle(player,Math.cos(p.a)*3,Math.sin(p.a)*3,5,true);}}
+  if(arrest){p.aim=false;   // бегом к игроку; пешему без оружия — вплотную задержание (полоска, updPolice), иначе на 1★ бьют кулаками (числа — peds.json › temper)
+    const canBust=!player.car&&player.gun==='fist',flee=stars()<2&&state==='play'&&!METRO_P&&time-(player.mvT||-9)<.25,
+      beat=stars()<2&&!player.car&&(!canBust||flee),car=player.car&&hasDoor(player.car)?player.car:null;   // в машине, с оружием или убегающего — бьют, не задерживают
+    let near;
+    if(car)near=runToDoor(p,car,Math.max(COP.speed,2.3),k);   // к двери водителя
+    else{near=d<=(beat?TEMPER.reach*.75:16);if(!near)copStep(p,tx,ty,Math.max(COP.speed,2.3),k);else p.a=Math.atan2(ty-p.y,tx-p.x);}
+    if(beat&&(near||d<TEMPER.reach)&&p.cd<=0&&levelMate(p)){p.a=Math.atan2(ty-p.y,tx-p.x);p.punch=.22;p.hand^=1;p.cd=TEMPER.rate*(.8+R()*.4);
+      hurtPlayer(TEMPER.dmg,p);sfxPunch('body');if(!DEV.god&&!player.car)moveCircle(player,Math.cos(p.a)*3,Math.sin(p.a)*3,5,true);}
     return;}
   const see=d<COP.range&&levelMate(p)&&(p.z>.5||rayClear(p.x,p.y,tx,ty));   // наверху стен нет
   if(see){
@@ -105,11 +110,12 @@ function updCop(p,k){
 // ---------- КОПЫ ПРОТИВ БАНДИТОВ, СВИДЕТЕЛИ, ПАТРУЛЬ ----------
 let HOSTILES=[];                                     // бандиты, стрелявшие за последние CVG.hostile секунд (обновляет updPolice)
 function copFoe(p){let best=null,bd=CVG.r;
-  for(const q of HOSTILES){const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;best=q;}}return best;}
+  if(cyberNear(p,CVG.r*2.4))return cyber;           // кибердемон рядом — первая цель, важнее игрока и бандитов
+  for(const q of HOSTILES){if(q.cyber)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;best=q;}}return best;}
 // коп ведёт бой с бандитом q: подходит на дистанцию оружия и стреляет (пули копов копов не задевают)
 function copFight(p,q,k){
   if(p.beat)p.e=-1;
-  const d=Math.hypot(q.x-p.x,q.y-p.y),wp=WEAPONS[p.gun]||WEAPONS.pistol,rr=wp.falloff?Math.min(COP.range,wp.range):COP.range;
+  const d=Math.hypot(q.x-p.x,q.y-p.y)-(q.cyber?q.r*.6:0),wp=WEAPONS[p.gun]||WEAPONS.pistol,rr=wp.falloff?Math.min(COP.range,wp.range):COP.range;   // у кибердемона — до края туловища
   if(d<rr&&rayClear(p.x,p.y,q.x,q.y)){
     if(!p.aim){p.aim=true;p.cd=Math.max(p.cd,COP.react*.6);}
     p.a=Math.atan2(q.y-p.y,q.x-p.x);
@@ -140,13 +146,14 @@ function fire(held){                                // held — кнопка з�
   const a=player.a+(R()-.5)*2*wp.spread;
   const ca=Math.cos(player.a),sa=Math.sin(player.a),mz=(longGun(player.gun)?24:18)*PED_S,x0=player.x+ca*mz-sa*1.6*PED_S,y0=player.y+sa*mz+ca*1.6*PED_S;   // дуло: в правой руке
   if(wp.bfg){bfgLaunch(x0,y0,a,ca,sa);if(stars()===0)addWanted(.5);panic(player.x,player.y,wp.noise);if(g.clip===0&&g.ammo>0)startReload();return;}   // BFG: шар вместо пули (bfg.js)
-  const rays=pelletRays(wp,x0,y0,a,wp.range,false,player.z||0),once=new Set();   // once — за одну цель звёзды и тревога один раз, сколько бы дробин ни попало
-  volleyFx(player,x0,y0,rays,ca,sa);
+  const rays=wp.plasma?[]:pelletRays(wp,x0,y0,a,wp.range,false,player.z||0),once=new Set();   // once — за одну цель звёзды и тревога один раз, сколько бы дробин ни попало
+  if(wp.plasma)plasmaLaunch(x0,y0,a);else volleyFx(player,x0,y0,rays,ca,sa);   // плазмомёт: сгусток вместо пули (plasma.js), тревога и розыск — ниже, как у любого выстрела
   let bandit=false;
   for(const{x,y,hit,a:ra,k,obj}of rays){const dx=Math.cos(ra),dy=Math.sin(ra),first=hit&&hit!=='wall'&&!once.has(hit);if(first)once.add(hit);
     if(hit==='wall'){puff(x,y,'#cfc6b0',4,2.5,.3,2.5);if(obj)shootObject(obj,wp.dmg*k,ra,true);}
     else if(hit&&hit.cyber){cyberHurt(wp.dmg*k,x,y);}   // кибердемон (cyberdemon.js)
-    else if(hit&&hit.spec){damageCar(hit,wp.carDmg*k,true);puff(x,y,'#ffe08a',5,3,.2,2);if(first){if(hit.police&&(hit.driver==='ai'||hit.copsOut)){addWanted(.4);wantedAtLeast(2);}if(hit.gang)gangAlert(hit.x,hit.y,hit.fac);}}
+    else if(hit&&hit.hmob){hellHurt(hit,wp.dmg*k,x,y,ra);}   // враг ада (hell.js)
+    else if(hit&&hit.spec){damageCar(hit,wp.carDmg*k,true,'bullet');puff(x,y,'#ffe08a',5,3,.2,2);if(first){if(hit.police&&(hit.driver==='ai'||hit.copsOut)){addWanted(.4);wantedAtLeast(2);}if(hit.gang)gangAlert(hit.x,hit.y,hit.fac);}}
     else if(hit){if(hit.bandit)bandit=true;hit.hp-=wp.dmg*k;puff(x,y,'#9e1414',6,2.5,.35,3.5);
       if(first){if(!hit.bandit&&!(hit.gang&&hit.angry)){addWanted(hit.cop?.6:.25);if(hit.cop)wantedAtLeast(2);}if(hit.gang)gangAlert(hit.x,hit.y,hit.fac);if(hit.soldier)soldierAlarm(hit);}
       if(hit.hp<=0)killPed(hit,true,dx*2.5,dy*2.5);else if(!hit.cop&&!hit.bandit&&!hit.gang){hit.flee=6;hit.fx=player.x;hit.fy=player.y;}}}
@@ -176,7 +183,8 @@ function updWeapons(){
     else if(it.kind==='armor'){if(player.armor>=player.maxArmor)continue;const v=Math.min(player.maxArmor-player.armor,ARMORPT);player.armor+=v;addFloat(it.x,it.y,t('toast.armor_float',{n:Math.round(v)}),'#8fc4ff');puff(it.x,it.y,'#bcd8ff',10,3,.5,4);it.n=0;}
     else if(it.kind==='repair'){if(pc.hp>=pc.spec.hp&&!pc.flat&&pc.burnT<0)continue;pc.hp=pc.spec.hp;pc.burnT=-1;pc.flat=false;toast(t('toast.repair_pickup'),'#7fb4ff',2);puff(it.x,it.y,'#bcd8ff',14,4,.6,5);it.n=0;}   // чинилка: машина как новая
     else if(it.kind==='star'){if(wanted<=0)continue;wanted=Math.max(0,Math.floor(wanted)-1);calm=0;starCD=0;bustT=0;toast(wanted<1?t('wanted.lost'):'★'.repeat(stars())+'  '+t('wanted.star_pickup'),'#9fe39f',2.5);puff(it.x,it.y,'#fff3a0',16,4,.6,4);it.n=0;}   // звезда снимает одну звезду розыска
-    else if(player.weapons[it.gun]){player.weapons[it.gun].ammo+=it.n;addFloat(it.x,it.y,t('toast.ammo_float',{n:it.n}),'#ffd23a');it.n=0;}}
+    else{if(HELLK&&!ammoGunOf(it.gun))hellAmmoFix(it);   // в аду коробка под чужой ствол даёт патроны к тому, что в руках
+      const ag=ammoGunOf(it.gun);if(ag){player.weapons[ag].ammo+=it.n;addFloat(it.x,it.y,t('toast.ammo_float',{n:it.n}),'#ffd23a');it.n=0;}}}
   items=items.filter(it=>it.n>0);
 }
 const MEDHP=PICK.medkit.heal,ARMORPT=PICK.armor.armor;                         // сколько даёт аптечка / бронежилет
@@ -226,7 +234,7 @@ function drawRifleIcon(g,s,col){g.save();g.scale(s,s);g.fillStyle=col||'#26262b'
   g.beginPath();g.moveTo(0,1.5);g.lineTo(3.5,1.5);g.quadraticCurveTo(4,5,6,7.5);g.lineTo(3,8.5);g.quadraticCurveTo(.8,5.5,0,1.5);g.closePath();g.fill();
   g.fillStyle=col?'rgba(0,0,0,.25)':'#6b4a2a';g.fillRect(5,-2.6,5,3.6);
   g.fillStyle='rgba(255,255,255,.25)';g.fillRect(-6,-3,13,1.2);g.restore();}
-function drawGunIcon(g,id,s,col){if(id==='bfg')drawBfgIcon(g,s,col);else if(id==='rifle')drawRifleIcon(g,s,col);else if(id==='shotgun')drawShotgunIcon(g,s,col);else drawPistolIcon(g,s,col);}
+function drawGunIcon(g,id,s,col){if(id==='bfg')drawBfgIcon(g,s,col);else if(id==='plasma')drawPlasmaIcon(g,s,col);else if(id==='rifle')drawRifleIcon(g,s,col);else if(id==='shotgun')drawShotgunIcon(g,s,col);else if(id==='sshotgun')drawSshotgunIcon(g,s,col);else if(id==='hamon')drawPigIcon(g,s,col);else drawPistolIcon(g,s,col);}
 
 // ---------- РОЗЫСК ----------
 // каждый шаг update(): вызов нарядов по числу звёзд, блокпосты, пешие копы выходят из машин, звёзды гаснут, когда игрока не видно,
@@ -235,6 +243,7 @@ function updPolice(){
   if(state==='play'){
     copT-=dt;roadKills=Math.max(0,roadKills-dt/RK.forget_s);
     HOSTILES=peds.filter(q=>!q.dead&&(q.gang||q.bandit)&&time-(q.shotAt??-1e9)<CVG.hostile);
+    if(cyberLive())HOSTILES.push(cyber);              // кибердемон — враг силовиков номер один (cyberdemon.js)
     const cops=cars.filter(c=>c.police&&!c.dead&&c.driver==='ai');
     const foot=peds.filter(p=>p.cop&&!p.dead),footCars=new Set(foot.map(p=>p.car));   // машина, чьи копы ушли пешком, — тоже в деле
     const need=LAW.cars_by_stars[stars()];
@@ -243,7 +252,7 @@ function updPolice(){
     const pv=player.car?Math.hypot(player.car.vx,player.car.vy):0;copChaseT=pv>=1.2?copChaseT+dt:0;   // игрок едет — копы снаружи бегут к машинам (cops.js)
     for(const c of cops)if(c.redeploy>0)c.redeploy-=dt;
     if(HOSTILES.length)for(const c of cops){if(c.redeploy>0)continue;const k=crewOf(c);   // бандиты стреляют рядом — экипаж выходит разобраться
-      if(k>0&&Math.abs(fwdOf(c))<3.5&&HOSTILES.some(q=>Math.hypot(q.x-c.x,q.y-c.y)<CVG.car&&rayClear(c.x,c.y,q.x,q.y)))deployCops(c,k);}
+      if(k>0&&Math.abs(fwdOf(c))<3.5&&HOSTILES.some(q=>Math.hypot(q.x-c.x,q.y-c.y)-(q.r||0)<CVG.car*(q.cyber?3:1)&&rayClear(c.x,c.y,q.x,q.y)))deployCops(c,k);}
     if(stars()>=1){let n=foot.filter(p=>!p.rb&&!p.soldier&&!p.beat).length;const cap=LAW.foot_cap_by_stars[stars()];   // выходят, если игрок пешком в досягаемости или его машина стоит рядом; столкновения мало
       for(const c of cops){if(n>=cap)break;if(c.redeploy>0||c.copsOut)continue;const d=Math.hypot(c.x-player.x,c.y-player.y),k=crewOf(c);
         const reach=player.car?pv<1.2&&!heliAir(player.car)&&d<200&&Math.abs(fwdOf(c))<2.2:d<COP.range&&Math.abs(fwdOf(c))<3.5;
@@ -251,18 +260,16 @@ function updPolice(){
     if(stars()>0){
       const seen=cops.some(c=>Math.hypot(c.x-player.x,c.y-player.y)<SEEN_D)||foot.some(p=>Math.hypot(p.x-player.x,p.y-player.y)<SEEN_D);
       if(seen)calm=0;else{calm+=dt;if(calm>LAW.lose_star_after_s[stars()]){wanted=Math.max(0,Math.floor(wanted)-1);calm=0;toast(t(wanted<1?'wanted.lost':'wanted.losing'),'#9fe39f',2);}}
-      let near=false;const pspd=player.car?Math.hypot(player.car.vx,player.car.vy):0;
-      // задержание только двумя способами: 1) игрок пешком, без оружия, 1–2 звезды, коп рядом (пеший или в машине);
-      // 2) игрок в машине почти стоит, а у машины — пеший коп. Иначе полоски нет
+      // задержание (и полоска) — только когда игрок пешком, без оружия (кулаки), 1–2 звезды и коп рядом (пеший или в машине).
+      // В машине полоски нет: копы выкидывают из неё (pullT ниже), и дальше арест — пешим
       const dP=o=>sameLevel(o,player)?Math.hypot(o.x-player.x,o.y-player.y):1e9;   // задерживают только на том же уровне (world/levels.js)
-      const pcD=player.car&&hasDoor(player.car)?player.car:null;let ds=1;
-      if(pcD){const g=foot.find(p=>{if(p.grabC!==pcD||!sameLevel(p,player))return false;const d=doorPt(pcD,p.grabS,BOARD.stand);return Math.hypot(p.x-d[0],p.y-d[1])<BOARD.grab*1.5;});   // коп у двери тянет игрока наружу
-        near=pspd<1.2&&!!g;if(g)ds=g.grabS;}
-      else if(player.car)near=!heliAir(player.car)&&pspd<1.2&&foot.some(p=>dP(p)<player.car.spec.w/2+22);
-      else near=stars()<=2&&player.gun==='fist'&&(foot.some(p=>dP(p)<26)||cops.some(c=>dP(c)<62&&Math.abs(fwdOf(c))<2.6));
+      const near=!player.car&&stars()<=2&&player.gun==='fist'&&(foot.some(p=>dP(p)<26)||cops.some(c=>dP(c)<62&&Math.abs(fwdOf(c))<2.6));
       if(near&&!METRO_P)bustT+=dt;else bustT=0;     // в метро не задержать
-      if(near&&pcD){pcD.doorS=ds;pcD.door=Math.max(pcD.door||0,Math.min(1,bustT/BOARD.open));}   // дверь открыта, пока тянут
-      if(bustT>(player.car?2.6:1.4)){if(pcD)throwOut(ds);state='busted';stateT=3;bustT=0;if(player.car){player.car.driver=null;}}   // вытащили — кувырок и задержание
+      if(bustT>1.4){state='busted';stateT=3;bustT=0;}
+      // игрок в машине, и она почти стоит: коп у двери тянет его наружу (дверь открывается, без полоски) и выкидывает — дальше он пешком, и его берут как обычно
+      const pcD=player.car&&hasDoor(player.car)&&!heliAir(player.car)?player.car:null,pspd=player.car?Math.hypot(player.car.vx,player.car.vy):0;
+      const g=pcD&&!METRO_P&&pspd<1.2&&foot.find(p=>{if(p.grabC!==pcD||!sameLevel(p,player))return false;const d=doorPt(pcD,p.grabS,BOARD.stand);return Math.hypot(p.x-d[0],p.y-d[1])<BOARD.grab*1.5;});
+      if(g){pullT+=dt;pcD.doorS=g.grabS;pcD.door=Math.max(pcD.door||0,Math.min(1,pullT/BOARD.open));if(pullT>2.6){pullT=0;throwOut(g.grabS);}}else pullT=0;
     }else{calm=0;bustT=0;}
   }
 }

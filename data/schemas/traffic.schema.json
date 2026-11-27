@@ -87,6 +87,8 @@
           "properties": {
             "enabled": { "type": "boolean", "description": "Обгонять медленно едущих (стоящих объезжают всегда, traffic.json › dodge)" },
             "slow_ratio": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Передний медленнее этой доли своего темпа — повод обгонять" },
+            "goal_slow_ratio": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "То же для машин с заданием (такси с пассажиром, пожарная): обгоняют любого, кто едет медленнее этой доли своего темпа" },
+            "goal_turn_mult": { "type": "number", "minimum": 1, "description": "Во сколько раз быстрее машины с заданием (такси с пассажиром) проходят повороты" },
             "patience_s": { "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 2, "maxItems": 2, "description": "[мин, макс] — сколько секунд водитель терпит медленного, прежде чем обгонять" },
             "look_m": { "type": "number", "exclusiveMinimum": 0, "description": "С какого расстояния присматриваемся к обгону, м" },
             "rejoin_m": { "type": "number", "minimum": 0, "description": "На сколько метров обогнанная машина должна остаться позади, чтобы вернуться в полосу" },

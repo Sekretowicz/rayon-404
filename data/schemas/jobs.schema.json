@@ -3,7 +3,7 @@
   "$id": "https://gorodok.local/data/schemas/jobs.schema.json",
   "title": "Подработки: парамедик, пожарный, грабитель (data/jobs.json)",
   "type": "object",
-  "required": ["level_reward_step", "paramedic", "firefighter", "burglar"],
+  "required": ["level_reward_step", "paramedic", "firefighter", "burglar", "ride"],
   "properties": {
     "$schema": { "type": "string" },
     "level_reward_step": { "type": "integer", "minimum": 0, "description": "Награда за уровень L у парамедика, пожарного и патруля (как в GTA): step × L × (L+1) / 2 — при 50: 50, 150, 300, 500, 750, 1050…" },
@@ -88,6 +88,27 @@
         "store_bonus": { "type": "integer", "minimum": 0, "description": "Надбавка за каждый полностью вынесенный магазин, $" },
         "return_time_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд можно быть вдали от фургона (или в чужой машине) без ящика в руках, прежде чем смена сорвётся" },
         "away_distance_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальше стольких метров от фургона — «вдали» (отсчёт return_time_s)" }
+      },
+      "additionalProperties": false
+    },
+    "ride": {
+      "type": "object",
+      "description": "Пассажир и заказ такси в точку (js/missions/ride.js): сесть на пассажирское место (T), вызвать такси на метку большой карты",
+      "required": ["spawn_distance_m", "wait_s", "leave_distance_m", "sit_distance_m", "approach_m", "stop_m", "arrive_m", "exit_speed", "max_stars", "fare_base", "fare_per_m", "kick_speed", "kick_delay_s"],
+      "properties": {
+        "spawn_distance_m": { "$ref": "#/$defs/range", "description": "Откуда выезжает вызванное такси: от игрока, м" },
+        "wait_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько такси ждёт игрока после приезда, с" },
+        "leave_distance_m": { "type": "number", "exclusiveMinimum": 0, "description": "Отошёл от ждущего такси дальше — оно уезжает, м" },
+        "sit_distance_m": { "type": "number", "exclusiveMinimum": 0, "description": "С какого расстояния можно сесть пассажиром, м" },
+        "approach_m": { "type": "number", "exclusiveMinimum": 0, "description": "Последние метры до цели такси едет напрямую и сбавляет ход, м" },
+        "stop_m": { "type": "number", "exclusiveMinimum": 0, "description": "Остановка у игрока (вызов): ближе этого — встаёт, м" },
+        "arrive_m": { "type": "number", "exclusiveMinimum": 0, "description": "Приехали: ближе этого к метке — стоп и расчёт, м" },
+        "exit_speed": { "type": "number", "exclusiveMinimum": 0, "description": "Быстрее этого (ед. скорости машины) из пассажирского места не выйти" },
+        "max_stars": { "type": "integer", "minimum": 0, "description": "При большем розыске водитель не берёт пассажира" },
+        "fare_base": { "type": "number", "minimum": 0, "description": "Плата за поездку: посадка, $" },
+        "fare_per_m": { "type": "number", "minimum": 0, "description": "Плата за поездку: за метр по прямой, $" },
+        "kick_speed": { "type": "number", "minimum": 0, "description": "Машина (не вызванное такси) едет быстрее этого, когда игрок садится пассажиром — водитель выкинет его" },
+        "kick_delay_s": { "type": "number", "minimum": 0, "description": "Через сколько секунд после посадки водитель выкидывает незваного пассажира" }
       },
       "additionalProperties": false
     }

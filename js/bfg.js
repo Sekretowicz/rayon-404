@@ -35,10 +35,11 @@ function bfgStrike(s){
     if(p.gang)gangAlert(p.x,p.y,p.fac);if(p.soldier)soldierAlarm(p);
     if(p.hp<=0)killPed(p,true,(p.x-s.x)*.05,(p.y-s.y)*.05);else if(!p.cop&&!p.bandit&&!p.gang){p.flee=6;p.fx=player.x;p.fy=player.y;}}
   for(const c of cars){if(c.dead||c===player.car||heliAir(c)||!seen(c.x,c.y))continue;
-    zap(c.x,c.y);hits++;damageCar(c,B.rayCar,true);
+    zap(c.x,c.y);hits++;damageCar(c,B.rayCar,true,'explosion');
     if(c.police&&(c.driver==='ai'||c.copsOut)){wanted+=.4;cop=true;}if(c.gang)gangAlert(c.x,c.y,c.fac);}
   if(cyber&&!cyber.dying&&cyber.portalT<=0&&Math.hypot(cyber.x-s.x,cyber.y-s.y)<B.rayR+cyber.r&&rayClear(player.x,player.y,cyber.x,cyber.y)){
     zap(cyber.x,cyber.y);hits++;cyberHurt(B.rayCyber,cyber.x,cyber.y);}
+  if(HELLK)for(const m of HELLK.mobs)if(!m.dead&&Math.hypot(m.x-s.x,m.y-s.y)<B.rayR+m.r&&seen(m.x,m.y)){zap(m.x,m.y);hits++;hellHurt(m,B.rayDmg,m.x,m.y,null);}   // враги ада (hell.js)
   if(wanted>0)addWanted(Math.min(wanted,1.5));if(cop)wantedAtLeast(2);   // один раз за залп, сколько бы целей ни зацепило
   if(hits){shake=Math.max(shake,8);sfxBfgZap(1);}
 }
@@ -51,7 +52,7 @@ function updBfg(){
       s.x+=sx;s.y+=sy;s.left-=step/n;
       if(bulletWall(s.x,s.y)){bfgDetonate(s.x-sx,s.y-sy);s.done=true;break;}
       const hc=carAt(s.x,s.y,player.car),cy=cyber&&!cyber.dying&&cyber.portalT<=0&&(cyber.x-s.x)**2+(cyber.y-s.y)**2<cyber.r*cyber.r*.72;
-      if(hc||cy||peds.some(p=>!p.dead&&!p.up&&(p.x-s.x)**2+(p.y-s.y)**2<100)||s.left<=0){bfgDetonate(s.x,s.y);s.done=true;break;}}}
+      if(hc||cy||(HELLK&&hellMobAt(s.x,s.y))||peds.some(p=>!p.dead&&!p.up&&(p.x-s.x)**2+(p.y-s.y)**2<100)||s.left<=0){bfgDetonate(s.x,s.y);s.done=true;break;}}}
   bfgBalls=bfgBalls.filter(s=>!s.done);
   for(const s of bfgStrikes){s.t-=dt;if(s.t<=0){bfgStrike(s);s.done=true;}}
   bfgStrikes=bfgStrikes.filter(s=>!s.done);

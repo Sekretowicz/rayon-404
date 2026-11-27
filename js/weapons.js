@@ -6,7 +6,7 @@ let tracers=[],items=[];                            // items: {x,y,kind:'gun'|'a
 const mouse={x:0,y:0,t:-1e9};                       // курсор (экран) и время последнего движения
 const mouseAim=()=>!isCoarse()&&performance.now()-mouse.t<4000;   // мышь недавно двигалась — целимся ею, иначе автонаведение
 const mouseWorld=()=>[cam.x+(mouse.x-VW/2)/cam.z,cam.y+(mouse.y-VH/2)/cam.z];
-const longGun=id=>id==='rifle'||id==='shotgun'||id==='bfg';      // держат обеими руками, дуло дальше
+const longGun=id=>id==='rifle'||id==='plasma'||id==='shotgun'||id==='sshotgun'||id==='bfg';      // держат обеими руками, дуло дальше
 const bulletWall=(x,y)=>maskAt(x,y)!==2&&solidPt(x,y);   // над водой пули летят
 function rayClear(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/6);for(let i=1;i<n;i++){const tv=i/n;if(bulletWall(x0+(x1-x0)*tv,y0+(y1-y0)*tv))return false;}return true;}
 // ближайшая цель в конусе ±0.5 рад перед игроком, которую видно (не за стеной): угол на неё или null
@@ -18,15 +18,25 @@ function autoAim(a,range){
   let pri=1;
   for(const p of peds)if(!p.dead&&levelMate(p)){pri=p.bandit||p.angry?.3:p.cop?.4:1;test(p.x,p.y);}   // бандиты и копы — в первую очередь
   if(!(player.z>.5))for(const c of cars)if(!c.dead&&c.driver==='ai'){pri=c.bandit?.5:1;test(c.x,c.y);}
+  if(HELLK){pri=.4;for(const m of HELLK.mobs)if(!m.dead)test(m.x,m.y);}   // враги ада (hell.js)
   return best;
 }
 // возвращает true, если такой ствол уже был (тогда это просто патроны)
+// запас патронов общий у оружия с одним ammo_type (weapons.json: дробовик и двустволка — shells): `ammo` ствола — это ячейка общего запаса player.pool, магазины (clip) свои
+function newGun(id){const at=WEAPONS[id].ammoType,g={clip:0};
+  if(!at){g.ammo=0;return g;}
+  const pool=player.pool||(player.pool={});
+  if(!Object.keys(player.weapons).some(o=>o!==id&&WEAPONS[o].ammoType===at))pool[at]=0;   // других таких стволов нет — запас с нуля
+  Object.defineProperty(g,'ammo',{get:()=>player.pool[at],set:v=>{player.pool[at]=v;},enumerable:true});return g;}
+// какой из имеющихся стволов принимает патроны «как к id» (сам id или родня по ammo_type); null — нет такого
+const ammoGunOf=id=>player.weapons[id]?id:(WEAPONS[id].ammoType&&Object.keys(player.weapons).find(o=>WEAPONS[o].ammoType===WEAPONS[id].ammoType))||null;
 function giveWeapon(id,n){
-  const had=!!player.weapons[id],g=player.weapons[id]||(player.weapons[id]={clip:0,ammo:0});g.ammo+=n;
+  if(WEAPONS[id].melee){const h=!!player.weapons[id];player.weapons[id]={clip:0,ammo:0};if(!h){player.gun=id;player.rl=0;}return h;}   // ближнее (свиная нога): без патронов, второй такой же — ничего
+  const had=!!player.weapons[id],g=player.weapons[id]||(player.weapons[id]=newGun(id));g.ammo+=n;
   if(!had){const k=Math.min(WEAPONS[id].clip,g.ammo);g.clip=k;g.ammo-=k;player.gun=id;player.rl=0;}
   return had;
 }
-const GUN_ORDER=Object.keys(WEAPONS);               // порядок, как в weapons.json: кулак, пистолет, автомат…
+const GUN_ORDER=Object.keys(WEAPONS).sort((a,b)=>WEAPONS[a].slot-WEAPONS[b].slot);   // по слотам (weapons.json › slot): рукопашное, пистолеты, дробовики, автоматы; внутри слота — как в файле
 const ownedGuns=()=>GUN_ORDER.filter(id=>id==='fist'||player.weapons[id]);
 // to — конкретное оружие; иначе следующее (dir=1) или предыдущее (dir=-1) из имеющихся
 function switchWeapon(to,dir=1){
@@ -35,6 +45,13 @@ function switchWeapon(to,dir=1){
   const next=to&&ids.includes(to)?to:ids[((ids.indexOf(player.gun)+dir)%ids.length+ids.length)%ids.length];
   if(next!==player.gun){player.gun=next;player.rl=0;player.cd=Math.max(player.cd,.15);}
 }
+// цифра = слот (1 рукопашное, 2 пистолеты, 3 дробовики, 4 автоматы): та же цифра ещё раз — следующее оружие слота; в слот возвращается то, что брали в нём последним
+const SLOT_LAST={};
+function switchSlot(n){
+  if(state!=='play')return;
+  const ids=ownedGuns().filter(id=>WEAPONS[id].slot===n);if(!ids.length)return;
+  const cur=ids.indexOf(player.gun),to=cur>=0?ids[(cur+1)%ids.length]:ids.includes(SLOT_LAST[n])?SLOT_LAST[n]:ids[0];
+  SLOT_LAST[n]=to;switchWeapon(to);}
 function startReload(){
   const g=player.weapons[player.gun],wp=WEAPONS[player.gun];
   if(!g||player.rl>0||g.clip>=wp.clip||g.ammo<=0)return;
@@ -193,13 +210,15 @@ function bulletRay(x0,y0,dx,dy,range,byCop,z=0){
   const hi=z>.5,on=p=>hi?Math.abs((p.z||0)-z)<1:!p.up&&!((p.z||0)>.5);
   const R2=(range+60)**2,np=peds.filter(p=>!p.dead&&on(p)&&!(byCop&&(byCop==='bandit'?p.bandit:byCop==='gang'?p.gang:byCop.fac?p.gang&&(p.fac||'skull')===byCop.fac:p.cop))&&(p.x-x0)**2+(p.y-y0)**2<R2),nc=hi?[]:cars.filter(c=>c!==bulletSkip&&(c.x-x0)**2+(c.y-y0)**2<R2);
   const pl=byCop&&!player.car&&on(player)&&!metroHidden()&&state==='play',mn=hi?metroNpcNear(x0,y0,range+60,z):[];   // mn — пассажиры метро на этой высоте
+  const hm=HELLK&&!hi?HELLK.mobs.filter(m=>!m.dead&&(m.x-x0)**2+(m.y-y0)**2<(range+m.r+60)**2):null;   // враги ада (hell.js): попадание — по кругу тела
   const ob=!hi&&OBJ_HOOK.ray&&OBJ_HOOK.ray(x0,y0,dx,dy,range);   // объект-ассет на пути (фонарь): пуля в него — как в стену, плюс урон (obj)
-  const cy=!byCop&&!hi&&cyber&&!cyber.dying&&cyber.portalT<=0;   // кибердемон (cyberdemon.js): только от выстрелов игрока
+  const cy=(!byCop||byCop===true)&&!hi&&cyber&&!cyber.dying&&cyber.portalT<=0;   // кибердемон (cyberdemon.js): от выстрелов игрока и силовиков (by===true), не бандитов
   let x=x0,y=y0;
   for(let s=0;s<range;s+=4){x=x0+dx*s;y=y0+dy*s;
     if(ob&&s>=ob.s)return{x:x0+dx*ob.s,y:y0+dy*ob.s,hit:'wall',obj:ob.o};
     if(!hi&&bulletWall(x,y))return{x,y,hit:'wall'};
     if(pl&&(player.x-x)**2+(player.y-y)**2<64)return{x,y,hit:'player'};
+    if(hm)for(const m of hm)if((m.x-x)**2+(m.y-y)**2<m.r*m.r)return{x,y,hit:m};
     if(cy&&(cyber.x-x)**2+(cyber.y-y)**2<cyber.r*cyber.r*.72)return{x,y,hit:cyber};
     for(const p of np)if((p.x-x)**2+(p.y-y)**2<64)return{x,y,hit:p};
     for(const o of mn)if((o.x-x)**2+(o.y-y)**2<64){const p=metroNpcPed(o);if(p)return{x,y,hit:p};}   // попали в пассажира — теперь он обычный человек
@@ -216,7 +235,8 @@ function shotFx(o,x0,y0,x,y,ca,sa){
   // свои выстрелы игрок слышит всегда; чужие — по одной очереди за раз (отдельные каналы для автоматов/пистолетов и дробовиков)
   const wp=WEAPONS[o.gun],own=o===player;
   if(!own&&!sfxChannel(sg?'npcShotgun':'npcShot',o,vol,sg?.7:((wp&&wp.rate)||.3)+.12))return;
-  if(sg){sfxShotgun(vol);sfxPump(vol*.9,.32);}else sfxShot(vol);
+  if(o.gun==='sshotgun'){sfxShotgun(vol);setTimeout(()=>sfxShotgun(vol*.8),45);}   // двустволка: оба ствола сразу, без помпы
+  else if(sg){sfxShotgun(vol);sfxPump(vol*.9,.32);}else sfxShot(vol);
 }
 // веер дробин (z — высота стрелка): n лучей через step рад вокруг a; для каждого — {x,y,hit,a,k}, k — доля урона (с falloff падает до нуля к range)
 function pelletRays(wp,x0,y0,a,range,by,z){
@@ -230,6 +250,19 @@ function volleyFx(o,x0,y0,rays,ca,sa){
   shotFx(o,x0,y0,rays[0].x,rays[0].y,ca,sa);
   for(let i=1;i<rays.length;i++)tracers.push({x1:x0,y1:y0,x2:rays[i].x,y2:rays[i].y,life:.09,hi:(o.z||0)>.5});
 }
+// значок свиной ноги (окорок), костью вправо-вниз: мясо, жирок по краю, торчащая кость с шишкой; ~28×12 при s=1
+function drawPigIcon(g,s,col){g.save();g.scale(s,s);
+  g.fillStyle=col||'#e8dcc0';g.fillRect(-1,-1.2,14,2.4);g.beginPath();g.arc(13,-2,2.2,0,7);g.arc(13,2,2.2,0,7);g.fill();   // кость и шишка
+  g.fillStyle=col||'#c9776a';g.beginPath();g.ellipse(-7,0,9,6,0,0,7);g.fill();
+  if(!col){g.strokeStyle='#f0c9b8';g.lineWidth=1.6;g.beginPath();g.ellipse(-7,0,9,6,0,.4,PI*1.6);g.stroke();g.fillStyle='rgba(120,40,30,.5)';g.beginPath();g.ellipse(-9,-1,3.5,2,.3,0,7);g.fill();}
+  g.restore();}
+// значок двустволки стволом вправо: приклад, коробка, два длинных ствола рядом, цевьё; ~31×11 при s=1
+function drawSshotgunIcon(g,s,col){g.save();g.scale(s,s);
+  g.fillStyle=col||'#6b4a2a';g.beginPath();g.moveTo(-15,-2.8);g.lineTo(-6,-2.2);g.lineTo(-6,2);g.lineTo(-9,2.4);g.lineTo(-15,4.4);g.closePath();g.fill();   // приклад
+  g.fillStyle=col||'#26262b';g.fillRect(-6,-3,8,5);g.fillRect(2,-3,14,2.2);g.fillRect(2,-.5,14,2.2);   // коробка, два ствола
+  g.beginPath();g.moveTo(-4,2);g.lineTo(-1.5,2);g.lineTo(-2.4,5.6);g.lineTo(-4.8,5.6);g.closePath();g.fill();   // рукоять
+  g.fillStyle=col?'rgba(0,0,0,.3)':'#5a3e24';g.fillRect(5,-.7,6,3.4);                                          // цевьё
+  g.fillStyle='rgba(255,255,255,.25)';g.fillRect(-5,-3,20,.9);g.restore();}
 // значок дробовика стволом вправо: приклад, коробка, длинный ствол, трубчатый магазин и цевьё; ~31×10 при s=1
 function drawShotgunIcon(g,s,col){g.save();g.scale(s,s);
   g.fillStyle=col||'#6b4a2a';g.beginPath();g.moveTo(-15,-2.5);g.lineTo(-6,-2);g.lineTo(-6,1.5);g.lineTo(-9,2);g.lineTo(-15,4.2);g.closePath();g.fill();   // приклад

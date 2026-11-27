@@ -1,0 +1,150 @@
+{
+  "$schema": "schemas/dialogs.schema.json",
+  "ui": {
+    "range_m": 3.4,
+    "type_cps": 70,
+    "max_w": 780
+  },
+  "npcs": {
+    "hell_pork": {
+      "name": "pork.name",
+      "title": "pork.title",
+      "look": { "shirt": "#c0392b", "skin": "#e0b48a", "accent": "#e0b252", "hat": "morion", "cloak": "#8a1f1f" },
+      "start": "greet",
+      "nodes": {
+        "greet": {
+          "texts": [ { "if": { "has": "hamon" }, "text": "pork.greet_armed" }, { "if": { "talked": 1 }, "text": "pork.greet_again" }, { "text": "pork.greet_first" } ],
+          "choices": [
+            { "text": "pork.c_who", "to": "who" },
+            { "text": "pork.c_shop", "to": "shop" },
+            { "text": "pork.c_boss", "to": "boss" },
+            { "text": "pork.c_rec", "to": "rec" },
+            { "text": "pork.c_bye", "to": "end" }
+          ]
+        },
+        "who": { "text": "pork.who", "choices": [ { "text": "pork.c_why", "to": "why" }, { "text": "pork.c_back", "to": "greet" } ] },
+        "why": { "text": "pork.why", "choices": [ { "text": "pork.c_why_a", "to": "why_a" }, { "text": "pork.c_back", "to": "greet" } ] },
+        "why_a": { "text": "pork.why_a", "choices": [ { "text": "pork.c_shop", "to": "shop" }, { "text": "pork.c_back", "to": "greet" } ] },
+        "rec": { "text": "pork.rec", "choices": [ { "text": "pork.c_rec_a", "to": "rec_a" }, { "text": "pork.c_back", "to": "greet" } ] },
+        "rec_a": { "text": "pork.rec_a", "choices": [ { "text": "pork.c_back", "to": "greet" } ] },
+        "boss": { "text": "pork.boss", "choices": [ { "text": "pork.c_buy", "to": "shop" }, { "text": "pork.c_back", "to": "greet" } ] },
+        "shop": { "text": "pork.shop", "shop": "hell_pork", "choices": [ { "text": "pork.c_back", "to": "greet" } ] }
+      }
+    },
+    "hell_peasant": {
+      "name": "muzhik.name",
+      "title": "muzhik.title",
+      "look": { "shirt": "#cfc3a0", "skin": "#e2b790", "accent": "#c9a86a", "hat": "bast", "goose": true },
+      "start": "greet",
+      "nodes": {
+        "greet": {
+          "texts": [ { "if": { "talked": 1 }, "text": "muzhik.greet_again" }, { "text": "muzhik.greet_first" } ],
+          "choices": [
+            { "text": "muzhik.c_why", "to": "why" },
+            { "text": "muzhik.c_goose", "to": "goose" },
+            { "text": "muzhik.c_help", "to": "help" },
+            { "text": "muzhik.c_gun", "to": "gun" },
+            { "text": "muzhik.c_bye", "to": "end" }
+          ]
+        },
+        "why": { "text": "muzhik.why", "choices": [ { "text": "muzhik.c_goose", "to": "goose" }, { "text": "muzhik.c_back", "to": "greet" } ] },
+        "goose": { "text": "muzhik.goose", "choices": [ { "text": "muzhik.c_back", "to": "greet" } ] },
+        "help": { "text": "muzhik.help", "choices": [ { "text": "muzhik.c_gun", "to": "gun" }, { "text": "muzhik.c_back", "to": "greet" } ] },
+        "gun": { "text": "muzhik.gun", "choices": [ { "text": "muzhik.c_back", "to": "greet" } ] }
+      }
+    },
+    "hell_doomguy": {
+      "name": "doom.name",
+      "title": "doom.title",
+      "look": { "shirt": "#3f7a3a", "skin": "#d2a47c", "accent": "#7fd36a", "hat": "doom" },
+      "start": "greet",
+      "nodes": {
+        "greet": {
+          "texts": [
+            { "if": { "all": [ { "has": "pistol" }, { "has": "shotgun" }, { "has": "rifle" } ] }, "text": "doom.greet_all" },
+            { "if": { "talked": 1 }, "text": "doom.greet_again" },
+            { "text": "doom.greet_first" }
+          ],
+          "choices": [
+            { "if": { "not": { "has": "pistol" } }, "text": "doom.c_pistol", "do": [ { "give": "pistol" } ], "to": "gave" },
+            { "if": { "not": { "has": "shotgun" } }, "text": "doom.c_shotgun", "do": [ { "give": "shotgun" } ], "to": "gave" },
+            { "if": { "not": { "has": "rifle" } }, "text": "doom.c_rifle", "do": [ { "give": "rifle" } ], "to": "gave" },
+            { "if": { "not": { "has": "plasma" } }, "text": "doom.c_plasma", "do": [ { "give": "plasma" } ], "to": "gave" },
+            { "text": "doom.c_who", "to": "who" },
+            { "text": "doom.c_bye", "to": "end" }
+          ]
+        },
+        "gave": { "text": "doom.gave", "choices": [ { "text": "doom.c_ok", "to": "greet" } ] },
+        "who": { "text": "doom.who", "choices": [ { "text": "doom.c_ok", "to": "greet" } ] }
+      }
+    },
+    "hell_skull": {
+      "name": "skull.name",
+      "title": "skull.title",
+      "look": { "shirt": "#14110f", "skin": "#f2efe6", "accent": "#e8dcc0" },
+      "start": "greet",
+      "nodes": {
+        "greet": {
+          "texts": [ { "if": { "talked": 1 }, "text": "skull.again" }, { "text": "skull.welcome" } ],
+          "choices": [ { "text": "skull.c_who", "to": "who" }, { "text": "skull.c_thanks", "to": "end" } ]
+        },
+        "who": { "text": "skull.who", "choices": [ { "text": "skull.c_ok", "to": "greet" } ] }
+      }
+    },
+    "hell_doomguy_shop": {
+      "name": "doom.name",
+      "title": "dshop.title",
+      "look": { "shirt": "#3f7a3a", "skin": "#d2a47c", "accent": "#7fd36a", "hat": "doom" },
+      "start": "greet",
+      "nodes": {
+        "greet": {
+          "texts": [
+            {
+              "if": { "not": { "any": [ { "has": "pistol" }, { "has": "rifle" }, { "has": "shotgun" }, { "has": "sshotgun" }, { "has": "plasma" }, { "has": "bfg" } ] } },
+              "text": "dshop.no_guns"
+            },
+            { "if": { "has": "bfg" }, "text": "dshop.greet_bfg" },
+            { "text": "dshop.greet" }
+          ],
+          "shop": "hell_ammo",
+          "choices": [ { "text": "doom.c_bye", "to": "end" } ]
+        }
+      }
+    }
+  },
+  "shops": {
+    "hell_ammo": {
+      "poor": "dshop.poor",
+      "items": [
+        { "id": "pistol", "name": "dshop.i_pistol", "price": 40, "if": { "has": "pistol" }, "do": [ { "ammo": { "gun": "pistol", "n": 36 } } ], "say": "dshop.s_ok" },
+        { "id": "rifle", "name": "dshop.i_rifle", "price": 90, "if": { "has": "rifle" }, "do": [ { "ammo": { "gun": "rifle", "n": 60 } } ], "say": "dshop.s_ok" },
+        {
+          "id": "shotgun",
+          "name": "dshop.i_shells",
+          "price": 70,
+          "if": { "any": [ { "has": "shotgun" }, { "has": "sshotgun" } ] },
+          "do": [ { "ammo": { "gun": "shotgun", "n": 12 } } ],
+          "say": "dshop.s_ok"
+        },
+        { "id": "plasma", "name": "dshop.i_cells", "price": 110, "if": { "has": "plasma" }, "do": [ { "ammo": { "gun": "plasma", "n": 120 } } ], "say": "dshop.s_ok" },
+        {
+          "id": "bfg",
+          "name": "dshop.i_bfg",
+          "desc": "dshop.d_bfg",
+          "price": 300,
+          "if": { "has": "bfg" },
+          "do": [ { "ammo": { "gun": "bfg", "n": 6 } } ],
+          "say": "dshop.s_bfg"
+        }
+      ]
+    },
+    "hell_pork": {
+      "poor": "pork.poor",
+      "items": [
+        { "id": "hamon", "name": "pork.i_hamon", "desc": "pork.d_hamon", "price": 120, "give": "hamon", "say": "pork.s_hamon", "say_owned": "pork.o_hamon" },
+        { "id": "chorizo", "name": "pork.i_chorizo", "desc": "pork.d_chorizo", "price": 25, "heal": 60, "say": "pork.s_chorizo" },
+        { "id": "tocino", "name": "pork.i_tocino", "desc": "pork.d_tocino", "price": 60, "armor": 50, "say": "pork.s_tocino" }
+      ]
+    }
+  }
+}

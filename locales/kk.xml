@@ -87,6 +87,7 @@
     <s id="taxi_lux">Люкс такси</s>
     <s id="suv">Кроссовер</s>
     <s id="muscle">Масл-кар</s>
+    <s id="hell_limo">Hell Limo</s>
   </cars>
 
   <car_roles>
@@ -116,6 +117,7 @@
     <s id="taxi_lux">Такси · люкс · Tab арқылы ауысым</s>
     <s id="suv">Азаматтық · жол талғамайтын</s>
     <s id="muscle">Азаматтық · компрессорлы V8</s>
+    <s id="hell_limo">Reward · plasma turret</s>
   </car_roles>
 
   <car_blurbs>
@@ -145,6 +147,7 @@
     <s id="taxi_lux">Сол такси, бірақ жүргізуші үндемейді. Бағасы екі есе.</s>
     <s id="suv">ФБР-дікіндей, тек ФБР-сыз. Тонировка бар, ордер жоқ.</s>
     <s id="muscle">Нагнетатель капотты жаптырмайды, бірақ көршілер өздігінен оянады.</s>
+    <s id="hell_limo">Awarded to whoever gutted a Cyberdemon.</s>
   </car_blurbs>
 
   <weapons>
@@ -153,6 +156,8 @@
     <s id="rifle">автомат</s>
     <s id="shotgun">бытыралы мылтық</s>
     <s id="bfg">BFG 9000</s>
+    <s id="sshotgun">қосаттылы</s>
+    <s id="plasma">плазма мылтығы</s>
   </weapons>
 
   <gangs>
@@ -433,8 +438,6 @@
     <s id="random">Кездейсоқ</s>
     <s id="hint_touch">Сүйре — жылжыту · екі саусақпен — масштаб · түрту — белгі</s>
     <s id="hint_keys">M / Esc — жабу · дөңгелек — масштаб · сүйре немесе WASD — жылжыту · басу — белгі</s>
-    <s id="cars_touch">КӨЛІКТЕР</s>
-    <s id="cars_keys">КӨЛІКТЕР (G)</s>
   </map>
 
   <garage>
@@ -631,6 +634,7 @@
     <s id="m">м</s>
     <s id="arrives">Бас сүйек сөнді — жақында КИБЕРДЕМОН шықты!</s>
     <s id="killed">Кибердемон жеңілді! +${n} және BFG 9000</s>
+    <s id="reward_car">Reward: the Hell Limo with a plasma cannon!</s>
   </cyber>
 
   <burglar>

@@ -3,7 +3,7 @@
   "$id": "https://gorodok.local/data/schemas/cyberdemon.schema.json",
   "title": "Кибердемон: появляется на краю карты, идёт к игроку и стреляет ракетами (data/cyberdemon.json, код — js/cyberdemon.js)",
   "type": "object",
-  "required": ["hp", "radius_m", "speed_mps", "turn_rad_s", "reward", "stomp", "spawn", "fire", "rocket"],
+  "required": ["hp", "radius_m", "speed_mps", "turn_rad_s", "reward", "cop_damage_mul", "melee", "stomp", "spawn", "fire", "rocket"],
   "properties": {
     "$schema": { "type": "string" },
     "hp": { "type": "number", "exclusiveMinimum": 0, "description": "Здоровье (пистолет снимает 40 за выстрел)" },
@@ -11,6 +11,20 @@
     "speed_mps": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость шага, м/с" },
     "turn_rad_s": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость поворота, рад/с (по нему же наводится ракетная рука)" },
     "reward": { "type": "number", "minimum": 0, "description": "Награда за убийство, $" },
+    "reward_car": { "type": "string", "description": "id машины из vehicles.json, которая достаётся за победу: появляется рядом с трупом (адский лимузин с плазменной башней); без поля — не даётся" },
+    "cop_damage_mul": { "type": "number", "minimum": 0, "description": "Во сколько раз пули силовиков (копов, солдат) бьют его сильнее обычного урона: иначе пистолетами его не взять" },
+    "melee": {
+      "type": "object", "required": ["range_m", "chase_m", "arc_deg", "swing_s", "cooldown_s", "damage", "car_damage", "push"],
+      "properties": {
+        "range_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальность удара когтями от центра туловища, м" },
+        "chase_m": { "type": "number", "minimum": 0, "description": "Ближе этого он не стоит и стреляет, а идёт вплотную бить, м (ракеты в упор не пускает)" },
+        "arc_deg": { "type": "number", "exclusiveMinimum": 0, "maximum": 180, "description": "Полуугол сектора удара перед ним, градусов" },
+        "swing_s": { "type": "number", "exclusiveMinimum": 0, "description": "Длительность замаха (удар приходится на середину), с" },
+        "cooldown_s": { "type": "number", "minimum": 0, "description": "Пауза между ударами, с" },
+        "damage": { "type": "number", "minimum": 0, "description": "Урон игроку пешком за удар" },
+        "car_damage": { "type": "number", "minimum": 0, "description": "Урон машине за удар" },
+        "push": { "type": "number", "minimum": 0, "description": "Отброс машин ударом, px/кадр (делится на массу)" }
+      }, "additionalProperties": false },
     "stomp": {
       "type": "object", "required": ["car_damage_s", "push"],
       "properties": {

@@ -4,7 +4,7 @@
 // ---------- ВВОД ----------
 const keys={};let actPress=false,btnAct=false,joy=null;
 addEventListener('keydown',e=>{keys[e.code]=true;
-  if(e.code==='KeyG'&&!e.repeat){GR.open?closeGarage():openGarage();return;}
+  if(e.code==='KeyG'&&!e.repeat){if(GR.open)closeGarage();else if(rideKeyG())e.preventDefault();return;}   // G: сесть пассажиром / вызвать такси к метке (справочник машин — в главном меню)
   if(GR.open){if(e.code==='Escape')closeGarage();if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();return;}
   if(e.code==='KeyM'&&!e.repeat){BM.open?closeBigMap():openBigMap();return;}
   if(BM.open){if(e.code==='Escape')closeBigMap();
@@ -21,7 +21,7 @@ addEventListener('keydown',e=>{keys[e.code]=true;
   if(e.code==='KeyF'){if(!e.repeat)toggleCar();e.preventDefault();}   // сесть / выйти (машина, метро) — только F
   if(e.code==='Tab'){if(!e.repeat)toggleMission();e.preventDefault();}
   if(e.code==='Space'){if(!e.repeat)actPress=true;e.preventDefault();}
-  if(!e.repeat){if(e.code==='KeyQ'){if(!inHeli)switchWeapon();}else if(/^Digit[1-9]$/.test(e.code)){const id=GUN_ORDER[+e.code[5]-1];if(id)switchWeapon(id);}else if(e.code==='KeyR')startReload();}   // цифры — оружие по порядку weapons.json
+  if(!e.repeat){if(e.code==='KeyQ'){if(!inHeli)switchWeapon();}else if(/^Digit[1-9]$/.test(e.code)){switchSlot(+e.code[5]);}else if(e.code==='KeyR')startReload();}   // цифры — оружие по порядку weapons.json
   if(e.code.startsWith('Arrow'))e.preventDefault();});
 addEventListener('keyup',e=>{keys[e.code]=false;});
 // Tab — задание машины, в которой сидишь: такси — смена, полиция — патруль, скорая — парамедик, пожарная — пожарный. Идущее задание Tab заканчивает
@@ -31,6 +31,7 @@ function toggleMission(){
   if(vig)return toggleVig();
   if(jobActive())return toggleJob();
   const c=player.car;
+  if(c&&c.pass){toast(t('ride.passenger'),'#ccc',1.4);return;}   // пассажир — не за рулём
   if(isTaxiCar(c))return toggleTaxi();
   if(isPatrolCar(c))return toggleVig();
   if(isAmbulance(c)||isFireTruck(c)||isBurgVan(c))return toggleJob();
@@ -107,6 +108,7 @@ for(const ev of['pointerup','pointercancel','pointerleave'])bGun.addEventListene
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 const upAct=e=>{btnAct=false;bAct.classList.remove('on');};
 bAct.addEventListener('pointerup',upAct);bAct.addEventListener('pointercancel',upAct);bAct.addEventListener('pointerleave',upAct);
+document.getElementById('carsBtn').addEventListener('click',()=>openGarage());   // справочник машин из главного меню (ui/garage.js)
 document.getElementById('play').addEventListener('click',()=>{document.getElementById('menu').style.display='none';state='play';toast(t('toast.intro'),'#fff',4);
   if(isCoarse()){const el=document.documentElement,fs=el.requestFullscreen||el.webkitRequestFullscreen;   // телефон: во весь экран (на iPhone не бывает — тогда «На экран Домой»)
     if(fs&&!document.fullscreenElement)try{const p=fs.call(el,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{});}catch(_){}}
@@ -122,6 +124,7 @@ if(!matchMedia('(pointer:coarse)').matches)document.getElementById('btns').style
 // walkA — «вперёд» прошлого кадра (−π/2 — вверх по экрану), walkLatch — {a, кнопки, зажатые в момент смены}
 let walkA=-PI/2,walkAim=false,walkLatch=null;
 function controlPlayer(k){
+  if(player.car&&player.car.pass){player.x=player.car.x;player.y=player.car.y;return null;}   // пассажир: машину ведёт водитель (missions/ride.js)
   if(METRO_P||storyLocked())return null;            // в поезде метро (metro.js) и в кат-сцене (story.js): ни ходьбы, ни стрельбы
   const up=keys.KeyW||keys.ArrowUp,dn=keys.KeyS||keys.ArrowDown,lf=keys.KeyA||keys.ArrowLeft,rt=keys.KeyD||keys.ArrowRight;
   const hold=!!(keys.Space||btnAct),[jx,jy,jm]=joyVec(),kb=up||dn||lf||rt;
@@ -148,7 +151,7 @@ function controlPlayer(k){
   const sp=2.4*FOOT*(player.swim?FIRE.swim:1)*(player.crate?BURG.carry:1);   // с ящиком в руках — медленнее (jobs.json › burglar › carry_speed)                // в воде — медленнее (data/fire.json › swimming)
   if(mx||my){player.mvT=time;if(!aim)player.a=Math.atan2(my,mx);player.step+=dt*(player.swim?6:12)*FOOT;moveCircle(player,mx*sp*k,my*sp*k,5,true);}
   if(player.crate){}                                // с ящиком в руках не бьют и не стреляют
-  else if(actPress){if(player.gun==='fist')punch();else fire();}
+  else if(actPress){if(player.gun==='fist'||WEAPONS[player.gun].melee)punch();else fire();}
   else if((hold||mouse.down)&&WEAPONS[player.gun].auto)fire(true);   // автомат: стреляет, пока держишь кнопку
   return null;
 }
