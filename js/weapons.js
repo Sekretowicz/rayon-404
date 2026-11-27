@@ -89,8 +89,15 @@ function crunchOut(vol){
   g.connect(w);w.connect(m);m.connect(AC.destination);return g;
 }
 // дробовик: резкий хлопок, раскат, который глохнет (фильтр закрывается), удар в грудь и хвост-эхо
-function sfxShotgun(vol=1){
-  try{audio();const t0=AC.currentTime+.005,out=crunchOut(vol);
+function sfxShotgun(vol=1,heavy=false){
+  try{audio();const t0=AC.currentTime+.005,out=crunchOut(vol*(heavy?1.25:1));
+    if(heavy){   // двустволка: ниже и мощнее — «бумц»
+      noiseHit(t0,.04,'highpass',1500,1500,.8,1,out);
+      noiseHit(t0,.6,'lowpass',2800,140,1,1.6,out);
+      toneHit(t0,.4,'sine',90,24,1.8,out);
+      toneHit(t0,.16,'triangle',200,50,.5,out);
+      noiseHit(t0+.04,1.5,'lowpass',700,90,.5,.3,out);
+      return;}
     noiseHit(t0,.05,'highpass',2200,2200,.7,.9,out);              // хлопок
     noiseHit(t0,.45,'lowpass',5000,260,.9,1.4,out);               // раскат
     toneHit(t0,.28,'sine',140,38,1.3,out);                        // низ: удар
@@ -235,8 +242,7 @@ function shotFx(o,x0,y0,x,y,ca,sa){
   // свои выстрелы игрок слышит всегда; чужие — по одной очереди за раз (отдельные каналы для автоматов/пистолетов и дробовиков)
   const wp=WEAPONS[o.gun],own=o===player;
   if(!own&&!sfxChannel(sg?'npcShotgun':'npcShot',o,vol,sg?.7:((wp&&wp.rate)||.3)+.12))return;
-  if(o.gun==='sshotgun'){sfxShotgun(vol);setTimeout(()=>sfxShotgun(vol*.8),45);}   // двустволка: оба ствола сразу, без помпы
-  else if(sg){sfxShotgun(vol);sfxPump(vol*.9,.32);}else sfxShot(vol);
+  if(sg){sfxShotgun(vol,o.gun==='sshotgun');sfxPump(vol*.9,.32);}   // двустволка — тот же затвор, но бас ниже и мощнееelse sfxShot(vol);
 }
 // веер дробин (z — высота стрелка): n лучей через step рад вокруг a; для каждого — {x,y,hit,a,k}, k — доля урона (с falloff падает до нуля к range)
 function pelletRays(wp,x0,y0,a,range,by,z){
