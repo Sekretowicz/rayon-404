@@ -57,7 +57,6 @@ function parkAt(type,spot,ds=0){
 
 // ---------- ВЫБОР СТАРТА В МЕНЮ ----------
 // Запоминается (localStorage r404start). По умолчанию — станция метро, если она есть на карте, иначе больница.
-// Не у больницы — рядом ставим спорткар, чтобы было на чём уехать.
 let startPlace=PLACES[0].id;
 try{const v=localStorage.getItem('r404start');if(PLACES.some(p=>p.id===v))startPlace=v;}catch(_){}
 {const box=document.getElementById('starts');
@@ -69,5 +68,4 @@ document.getElementById('play').addEventListener('click',()=>{   // после �
   if(startPlace==='hospital')return;
   const P=PLACES.find(p=>p.id===startPlace),s=P&&P.get();if(!s)return;
   teleportTo(s.x,s.y);
-  if(SPECS.sport&&s.e!=null){try{parkAt('sport',s,40);}catch(_){}}
 });
