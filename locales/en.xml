@@ -853,5 +853,10 @@
     <s id="d_bfg">Green, warm, delivered straight to the enemy's face</s>
     <s id="i_shells">Shotgun and super shotgun shells ×12</s>
     <s id="i_cells">Plasma cells ×120</s>
+    <s id="w_pistol">Pistol</s>
+    <s id="w_shotgun">Shotgun</s>
+    <s id="w_rifle">Assault rifle</s>
+    <s id="w_plasma">Plasma gun</s>
+    <s id="d_plasma">Blue, mean, eats cells</s>
   </dshop>
 </locale>

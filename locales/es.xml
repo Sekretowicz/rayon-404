@@ -1,0 +1,839 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Textos de «Район 404» en español. Formato: locales/README.md. -->
+<locale id="es" title="Spanish" selfTitle="Español" flag="🇪🇸">
+  <menu>
+    <s id="title">DISTRITO 404</s>
+    <s id="subtitle">Edición «robar coches con presupuesto cero». Presupuesto: 0 $.</s>
+    <s id="help">
+      <b>Móvil:</b> arrastra el dedo por la pantalla para caminar o conducir: el coche va hacia donde arrastres. Botones a la derecha: <b>ENTRAR/SALIR</b> y <b>GOLPE/FRENO DE MANO</b>.<br />
+      <b>Teclado:</b> WASD o flechas, <b>F</b>: entrar/salir, <b>Espacio</b>: golpe/freno de mano (también golpe con el <b>clic izq.</b>, hacia el cursor). Mantén el <b>clic der.</b> para apuntar: te giras hacia el cursor, <b>W</b>: hacia él, <b>S</b>: alejarse, <b>A</b>/<b>D</b>: moverse de lado. Suéltalo y vuelven las direcciones de pantalla. <b>V</b>: cámara cercana / media / lejana (se acerca cuando estás parado y se aleja al caminar o conducir) / manual (zoom con la rueda).<br />
+      <b>Zoom:</b>
+      <b>+</b>/<b>−</b>, <b>Ctrl</b>+rueda; en la cámara manual, solo la rueda; en el móvil, pellizca con dos dedos.<br />
+      <b>Caja de cambios</b> (experimental): <b>B</b> en el coche: automática / manual. En manual, <b>E</b>: subir marcha, <b>Q</b>: bajar (R ← N ← 1 → 2…), <b>W</b>: acelerar, <b>S</b>: solo freno.<br />
+      <b>G</b>: guía de coches (en el móvil, el botón «COCHES» del mapa grande).<br />
+      <b>Mapa:</b>
+      <b>M</b> o toca el minimapa. Haz clic en el mapa para poner un punto de ruta.<br />
+      <b>Modo desarrollador</b> (actívalo abajo): <b>`</b> o el botón <b>DEV</b> de arriba: inmortalidad, nivel de búsqueda, armas, coches, teletransporte.<br />
+      <br /> 🟩 Lleva coches al marcador verde para ganar dinero.<br /> 🚕 Súbete a un <b>taxi</b> amarillo y pulsa <b>Tab</b> (en el móvil, el botón <b>TAXI</b>) para empezar el turno: recoge a la gente que te hace señas y llévala a su dirección. Rápido y sin choques, mejores propinas.<br /> 🚓 Roba un coche de <b>policía</b> y pulsa <b>Tab</b> (botón <b>PATRULLA</b>): los bandidos huyen en coche; embístelo hasta que salten y remátalos. Cada nivel añade un bandido más y la recompensa crece: 50 $, 150 $, 300 $, 500 $…<br /> 🔫 Cerca del hospital hay una <b>pistola</b>. Disparar: <b>clic izq.</b>: hacia el cursor, <b>Espacio</b> o el botón <b>DISPARAR</b>: con apuntado automático. <b>1</b>–<b>4</b>, <b>Q</b>: cambiar de arma (en el móvil, el botón gris sobre <b>DISPARAR</b> o toca el arma bajo el minimapa), <b>R</b>: recargar. El <b>fusil de asalto</b> (lo llevan los SWAT, el FBI, el ejército y la mafia) sigue disparando mientras mantienes el botón. Los disparos asustan a la gente y llaman a la policía. La <b>escopeta</b> lanza un abanico de seis perdigones: mortal de cerca, casi inofensiva de lejos. Todo coche de policía lleva una y la furgoneta SWAT tiene chaleco antibalas; ambos están aparcados en la comisaría.<br /> ⭐ Arma lío y vendrá la policía. Si vas a pie y están cerca, bajan y corren a detenerte; desde ⭐⭐ <b>disparan a matar</b>, salvo que guardes el arma y estén cerca: entonces vuelven a detenerte. Despístalos o entra en el 🟦 <b>taller de pintura</b> (100 $).<br /> 🪖 A ⭐⭐⭐⭐⭐⭐ a veces aparece un <b>tanque</b>: solo el fuego puede dañarlo, embiste y aplasta, pero nunca dispara. Róbalo: la torreta sigue al cursor, el <b>clic izq.</b> dispara el cañón (<b>Espacio</b> o <b>DISPARAR</b>: con apuntado automático).<br />
+      <b>Detenido</b> si, a ⭐–⭐⭐, un policía te alcanza sin arma en la mano, o si tu coche se para y un policía a pie llega hasta él. Con un arma en la mano, o a pie con ⭐⭐⭐+, no te detienen: te disparan.</s>
+    <s id="play">¡VAMOS!</s>
+    <s id="map">Mapa</s>
+    <s id="credit">Mapa: © colaboradores de OpenStreetMap, ODbL</s>
+    <s id="language">Idioma</s>
+    <s id="start">Empezar en</s>
+    <s id="dev">Modo desarrollador</s>
+    <s id="cars">COCHES</s>
+  </menu>
+  <maps>
+    <s id="random">Ciudad aleatoria</s>
+    <s id="butovo">Butovo Sur</s>
+    <s id="butovo_note">OpenStreetMap · prototipo</s>
+    <s id="garage_test">Prueba: garajes</s>
+    <s id="garage_test_note">mapa vacío para construir plazas</s>
+    <s id="parking_test">Prueba: aparcamiento</s>
+    <s id="parking_test_note">mapa vacío para coches aparcados</s>
+    <s id="ai_test">Prueba: IA de coches</s>
+    <s id="ai_test_note">tráfico, adelantamientos, persecuciones — escenarios de AITEST</s>
+  </maps>
+  <buttons>
+    <s id="enter">ENTRAR</s>
+    <s id="exit">SALIR</s>
+    <s id="punch">GOLPE</s>
+    <s id="fire">DISPARAR</s>
+    <s id="handbrake">FRENO</s>
+    <s id="gun">ARMA</s>
+    <s id="fist">PUÑO</s>
+    <s id="taxi">TAXI</s>
+    <s id="patrol">PATRULLA</s>
+    <s id="stop">PARAR</s>
+    <s id="shift">TURNO</s>
+    <s id="rockets">COHETES</s>
+    <s id="paramedic">PARAMÉDICO</s>
+    <s id="firefighter">BOMBERO</s>
+    <s id="burglar">LADRÓN</s>
+  </buttons>
+  <cars>
+    <s id="sedan">Sedán</s>
+    <s id="sport">Deportivo</s>
+    <s id="gang">Deportivo de la banda</s>
+    <s id="van">Furgoneta</s>
+    <s id="police">Coche de policía</s>
+    <s id="lux">Limusina</s>
+    <s id="mafia">Limusina de la mafia</s>
+    <s id="taxi">Taxi</s>
+    <s id="swat">Camión SWAT</s>
+    <s id="fbi">Todoterreno del FBI</s>
+    <s id="army">Camión militar</s>
+    <s id="jeep_army">Jeep militar</s>
+    <s id="jeep">Jeep</s>
+    <s id="fire">Camión de bomberos</s>
+    <s id="tank">Tanque</s>
+    <s id="utility">Camión de servicios</s>
+    <s id="post">Furgoneta de correos</s>
+    <s id="cash">Furgón blindado</s>
+    <s id="coupe">Cupé</s>
+    <s id="wagon">Ranchera</s>
+    <s id="heli">Helicóptero de ataque</s>
+    <s id="ambulance">Ambulancia</s>
+    <s id="restomod">Restomod</s>
+    <s id="taxi_lux">Taxi de lujo</s>
+    <s id="suv">SUV</s>
+    <s id="muscle">Muscle car</s>
+    <s id="hell_limo">Limusina infernal</s>
+  </cars>
+  <car_roles>
+    <s id="sedan">Tráfico civil</s>
+    <s id="sport">Civil · rápido</s>
+    <s id="gang">La banda de las Calaveras</s>
+    <s id="van">Civil · pesado</s>
+    <s id="police">Policía · 1–3★ · patrulla con Tab</s>
+    <s id="lux">Civil · caro</s>
+    <s id="mafia">Mafia</s>
+    <s id="taxi">Taxi · turno con Tab</s>
+    <s id="swat">SWAT · desde 4★</s>
+    <s id="fbi">FBI · desde 5★</s>
+    <s id="army">Ejército · 6★</s>
+    <s id="jeep_army">Ejército · sale de la base militar</s>
+    <s id="jeep">Civil · todoterreno</s>
+    <s id="fire">Bomberos · clic izq.: manguera hacia el cursor · Tab: misiones</s>
+    <s id="tank">Ejército · a veces con 6★ · clic izq.: cañón</s>
+    <s id="utility">Servicios · lento</s>
+    <s id="post">Servicios · espacioso</s>
+    <s id="cash">Servicios · blindado</s>
+    <s id="coupe">Civil · techo duro o descapotable</s>
+    <s id="wagon">Civil · espacioso</s>
+    <s id="heli">Ejército · base militar · F: aterrizar · clic izq.: ametralladora</s>
+    <s id="ambulance">Médicos · misiones de paramédico (Tab)</s>
+    <s id="restomod">Civil · clásico con pegatina</s>
+    <s id="taxi_lux">Taxi · de lujo · turno con Tab</s>
+    <s id="suv">Civil · negro y tintado</s>
+    <s id="muscle">Civil · V8 sobrealimentado</s>
+    <s id="hell_limo">Recompensa · torreta de plasma</s>
+  </car_roles>
+  <car_blurbs>
+    <s id="sedan">Para quien no tiene nada que demostrar. Ni nada que gastar.</s>
+    <s id="sport">De 0 a 100 en cuatro segundos, crédito pagado en veinte años.</s>
+    <s id="gang">La chulería cuesta más que el dinero. Sobre todo el ajeno.</s>
+    <s id="van">Sin ventanas traseras. Los vecinos ya han avisado.</s>
+    <s id="police">Servir y proteger. Sobre todo la churrería de la esquina.</s>
+    <s id="lux">Más largo que el historial del dueño. Casi.</s>
+    <s id="mafia">Lunas tan oscuras que ni se ve hacia fuera.</s>
+    <s id="taxi">Ambientador de pino, radio de tertulia y «un atajo que me sé».</s>
+    <s id="swat">Llamar es opcional. La puerta se abre sola.</s>
+    <s id="fbi">Negro, brillante, matrícula oficial. Totalmente discreto.</s>
+    <s id="army">Va donde no hay carreteras y las deja sin ellas.</s>
+    <s id="jeep_army">Capota de lona, pala y patriotismo de serie.</s>
+    <s id="jeep">Nunca ha salido del asfalto, pero el parachoques ya está listo.</s>
+    <s id="fire">Toneladas de agua y cero compasión por el tráfico.</s>
+    <s id="tank">Aparca donde quieras. Literalmente donde quieras.</s>
+    <s id="utility">Hoy cavamos aquí. Mañana también. Adivina dónde la semana que viene.</s>
+    <s id="post">Tu paquete está en camino. En algún sitio. Probablemente.</s>
+    <s id="cash">Una cartera blindada con ruedas. Todos quieren abrirla.</s>
+    <s id="coupe">Dos puertas, cero sillitas y un maletero lleno de ego.</s>
+    <s id="wagon">Claramente de un tipo al que la vida ha machacado: dos divorcios y plantones en el maletero.</s>
+    <s id="heli">¿Atascos? ¿Qué atascos? Ah, esos, allá abajo.</s>
+    <s id="ambulance">Llega en ocho minutos. O en cuarenta. Según tu suerte.</s>
+    <s id="restomod">Un auténtico coche de hípster: el abuelo no lo reconocería, el barista lo aprueba.</s>
+    <s id="taxi_lux">El mismo taxi, pero el conductor calla. Tarifa doble.</s>
+    <s id="suv">Como el del FBI, pero sin el FBI. Lunas tintadas, sin orden judicial.</s>
+    <s id="muscle">El capó no cierra por el compresor, pero los vecinos se despiertan solos.</s>
+    <s id="hell_limo">Recompensa por destripar a un Ciberdemonio o vencer al infierno: espera junto a la estación Buninskaya Alleya. En la cabina hace calor, gracias a las llamas.</s>
+  </car_blurbs>
+  <weapons>
+    <s id="fist">puño</s>
+    <s id="pistol">pistola</s>
+    <s id="rifle">fusil de asalto</s>
+    <s id="shotgun">escopeta</s>
+    <s id="bfg">BFG 9000</s>
+    <s id="sshotgun">escopeta de dos cañones</s>
+    <s id="hamon">jamón sagrado</s>
+    <s id="plasma">pistola de plasma</s>
+  </weapons>
+  <gangs>
+    <s id="skull">Las Calaveras</s>
+    <s id="mafia">La mafia</s>
+  </gangs>
+  <gang_bail>
+    <s id="skull">¡Las Calaveras han saltado: a disparar!</s>
+    <s id="mafia">¡La mafia se ha bajado: armas fuera!</s>
+  </gang_bail>
+  <wanted>
+    <list id="by_stars">
+      <s />
+      <s>¡La policía va hacia ti!</s>
+      <s>¡La policía va hacia ti!</s>
+      <s>¡La policía va hacia ti!</s>
+      <s>¡Viene el SWAT!</s>
+      <s>¡Ha entrado el FBI!</s>
+      <s>¡Han llamado al ejército!</s>
+    </list>
+    <s id="lost">¡Los has despistado!</s>
+    <s id="losing">La policía pierde tu rastro…</s>
+    <s id="star_pickup">¡Una estrella menos!</s>
+  </wanted>
+  <toast>
+    <s id="intro">Acércate a un coche y pulsa F</s>
+    <s id="tires_popped">¡Neumáticos reventados!</s>
+    <s id="tank_controls">¡Tanque! Clic izq.: disparar al cursor, Espacio: con apuntado automático</s>
+    <s id="tank_coming">¡Te han enviado un tanque!</s>
+    <s id="car_burning">¡El coche arde: SAL!</s>
+    <s id="fire_out">El fuego se ha apagado</s>
+    <s id="on_fire">¡Estás en llamas! ¡Salta al agua!</s>
+    <s id="fire_out_water">El fuego se ha apagado</s>
+    <s id="out_of_ammo">Sin munición</s>
+    <s id="ammo_float">+{n} balas</s>
+    <s id="armor_float">+{n} de armadura</s>
+    <s id="board_weapon">Has encontrado un arma en el coche: {weapon} (+{n} balas)</s>
+    <s id="board_armor">Has encontrado un chaleco antibalas en la furgoneta</s>
+    <s id="picked_up_touch">Recogido: {weapon} · botón gris o toca el arma bajo el mapa: cambiar</s>
+    <s id="picked_up_keys">Recogido: {weapon} · clic izq.: disparar, números o Q: cambiar, R: recargar</s>
+    <s id="cant_exit">Aquí no se puede salir</s>
+    <s id="no_car">No hay ningún coche cerca</s>
+    <s id="car_on_fire">¡Está en llamas!</s>
+    <s id="hospital">Hospital: −100 $</s>
+    <s id="released">Te han soltado. Multa del 30 %</s>
+    <s id="released_armed">Te han soltado. Multa del 30 % y arma confiscada</s>
+    <s id="delivered">Coche entregado: +${n}</s>
+    <s id="repaint_cost">Pintura y reparación: ${n}</s>
+    <s id="repainted">Pintura nueva, motor arreglado: la policía no te reconocerá</s>
+    <s id="waypoint_reached">Punto de ruta alcanzado</s>
+    <s id="car_sinking">¡El coche se hunde: nada!</s>
+    <s id="heli_controls">¡Helicóptero! El rotor arranca… W/S: adelante/atrás, A/D: girar, Q/E: ladear, clic izq. / Espacio: ametralladora, clic der. / X: cohetes, Tab: patrulla, F: aterrizar</s>
+    <s id="heli_landing">Aterrizando…</s>
+    <s id="heli_moving">Aquí no se puede aterrizar: buscando un hueco libre</s>
+    <s id="heli_no_place">No hay dónde aterrizar: vuela a un descampado</s>
+    <s id="no_mission">Misiones: taxi, coche de policía, ambulancia o camión de bomberos (Tab)</s>
+    <s id="cam_near">Cámara: cercana (V: siguiente)</s>
+    <s id="cam_mid">Cámara: media (V: siguiente)</s>
+    <s id="cam_far">Cámara: lejana (V: siguiente)</s>
+    <s id="heli_rockets_empty">Sin cohetes: recargando los lanzadores</s>
+    <s id="repaint_working">Pintando… quédate en el coche</s>
+    <s id="repaint_cancelled">Pintura cancelada: dinero devuelto</s>
+    <s id="repaint_drive_in">Taller de pintura: entra y para</s>
+    <s id="repaint_refused">Taller de pintura: aquí no se atiende a vehículos de servicio</s>
+    <s id="tires_held">¡Los neumáticos han aguantado!</s>
+    <s id="repaint_free">El coche está como nuevo: el repintado corre por la casa</s>
+    <s id="metro_fare">Billete: −${n}</s>
+    <s id="metro_dodge">¡Has saltado el torniquete!</s>
+    <s id="metro_board">Tren a {st}</s>
+    <s id="metro_doors">Puertas cerradas: baja en una estación</s>
+    <s id="metro_last">Última parada. Este tren termina aquí, por favor, abandone el tren</s>
+    <s id="cam_manual">Cámara: manual, zoom con la rueda (V: siguiente)</s>
+    <s id="metro_depot">Te lo dije: ¡última parada! En fin, si insistes: a las cocheras…</s>
+    <s id="metro_doom">Cuidado con las puertas. Próxima parada: «Lo Desconocido»</s>
+    <s id="box_manual">Manual: E: subir marcha, Q: bajar, S: freno (B: automática)</s>
+    <s id="box_auto">Automática (B: manual)</s>
+    <s id="owner_back">¡El dueño quiere su coche de vuelta!</s>
+    <s id="repair_pickup">Kit de reparación: coche como nuevo</s>
+    <s id="cop_threw_out">El policía te ha sacado del coche: estás detenido</s>
+    <s id="gang_threw_out">¡El gánster te ha sacado del coche!</s>
+  </toast>
+  <taxi>
+    <list id="talk">
+      <s>¡A la estación, y rápido!</s>
+      <s>¡Conductor, llego tarde a una entrevista de trabajo!</s>
+      <s>Con cuidado, por favor, llevo una tarta</s>
+      <s>Llévame rápido y te doy propina extra</s>
+      <s>A casa de mi suegra. Sin prisa… bueno, con prisa</s>
+      <s>¡Acelera, mi ex me persigue!</s>
+      <s>Sin radio, por favor</s>
+      <s>Yo te indico el camino… ay, no, mejor no</s>
+    </list>
+    <list id="complain">
+      <s>“¡Eh, más despacio!”</s>
+      <s>“¡Quiero vivir!”</s>
+    </list>
+    <s id="quote">“{text}”</s>
+    <s id="passenger_angry">Pasajero: “¡¿Qué haces?!”</s>
+    <s id="client_changed_mind">El cliente ha cambiado de idea</s>
+    <s id="fare">Tarifa ${n}</s>
+    <s id="tip">+ propina ${n}</s>
+    <s id="streak_bonus">+ racha ${n}</s>
+    <s id="deliver_first">Primero deja al pasajero</s>
+    <s id="shift_over">Turno terminado</s>
+    <s id="rides_in_row">carreras seguidas: {n}</s>
+    <s id="only_in_taxi">Solo puedes empezar el turno en un taxi</s>
+    <s id="car_broken">Este coche ya no está para trabajar</s>
+    <s id="shift_started">¡Turno iniciado!</s>
+    <s id="hint_touch">Pulsa TAXI para empezar el turno</s>
+    <s id="hint_keys">Pulsa Tab para empezar el turno</s>
+    <s id="left_unpaid">El pasajero se fue sin pagar</s>
+    <s id="client_gone">El cliente ha desaparecido…</s>
+    <s id="wont_board">El cliente no sube mientras te persiga la policía</s>
+    <s id="fled_cops">El pasajero huyó: no viaja con policías cerca</s>
+    <s id="late">Demasiado tarde: el pasajero se bajó y no pagó</s>
+    <s id="hud">🚕 TAXI</s>
+    <s id="searching">buscando cliente…</s>
+    <s id="boarding">el cliente está subiendo…</s>
+    <s id="client_at">cliente a {n} m</s>
+    <s id="streak">racha ×{n}</s>
+    <s id="address">Dirección: {street}</s>
+    <s id="drop_marker">DESTINO</s>
+    <s id="drop_pin">Destino</s>
+    <s id="client_marker">CLIENTE</s>
+    <s id="client_pin">Cliente</s>
+    <s id="progress">carreras {n}/{m}</s>
+    <s id="unlocked">¡{n} carreras! El {car} ya circula por la ciudad</s>
+  </taxi>
+  <patrol>
+    <s id="bandits">
+      <one>{n} bandido</one>
+      <other>{n} bandidos</other>
+    </s>
+    <s id="cars">
+      <one>{n} coche</one>
+      <other>{n} coches</other>
+    </s>
+    <s id="level_start">Nivel {level}: {bandits}: ¡atrápalos!</s>
+    <s id="level_start_cars">Nivel {level}: {bandits} en {cars}: ¡atrápalos!</s>
+    <s id="bandits_bail">¡Los bandidos han saltado: responden al fuego!</s>
+    <s id="levels_done">niveles superados: {n}</s>
+    <s id="over">Patrulla terminada</s>
+    <s id="abandoned">Patrulla terminada: has abandonado el coche</s>
+    <s id="only_police">La patrulla solo funciona en un coche de policía o un helicóptero</s>
+    <s id="started">¡Patrulla iniciada! Esperando un aviso…</s>
+    <s id="hint_touch">Botón PATRULLA: atrapa bandidos</s>
+    <s id="hint_keys">Pulsa Tab para atrapar bandidos</s>
+    <s id="bandit_down">¡Bandido abatido! Quedan: {n}</s>
+    <s id="level_done">Nivel {level} superado: +${n}</s>
+    <s id="timeout">Se acabó el tiempo: los bandidos escaparon</s>
+    <s id="hud">🚓 PATRULLA · niv. {n}</s>
+    <s id="waiting">esperando un aviso…</s>
+    <s id="return">vuelve al coche: {n} s</s>
+    <s id="perk">Justiciero profesional: ¡armadura máx. {n}!</s>
+  </patrol>
+  <hints>
+    <s id="patrol_wait">Pronto llegará un nuevo aviso…</s>
+    <s id="patrol_return">Vuelve al coche de policía o al helicóptero</s>
+    <s id="patrol_ram">Embiste a los bandidos: saltarán, remátalos</s>
+    <s id="patrol_touch">Botón PATRULLA: atrapa bandidos</s>
+    <s id="patrol_keys">Tab: patrulla, atrapa bandidos</s>
+    <s id="taxi_touch">Botón TAXI: empieza el turno</s>
+    <s id="taxi_keys">Tab: empezar turno de taxi</s>
+    <s id="taxi_ride">Lleva al pasajero a la flecha amarilla</s>
+    <s id="taxi_pickup">Acércate al cliente y para</s>
+    <s id="find_car">Busca un coche y róbalo (los amarillos son taxis)</s>
+    <s id="deliver">Lleva el coche a la flecha verde</s>
+    <s id="patrol_heli">Acribilla los coches de los bandidos: saltarán, remátalos</s>
+    <s id="para_return">Vuelve a la ambulancia</s>
+    <s id="para_wait">Llegará un nuevo aviso…</s>
+    <s id="para_hospital">Conduce a un hospital: sigue la flecha azul</s>
+    <s id="para_more">Recoge más pacientes o conduce a un hospital (flecha azul)</s>
+    <s id="para_pickup">Acércate a un paciente y para</s>
+    <s id="para_touch">Botón PARAMÉDICO: lleva pacientes</s>
+    <s id="para_keys">Tab: turno de paramédico</s>
+    <s id="ff_return">Vuelve al camión de bomberos</s>
+    <s id="ff_wait">Llegará un nuevo aviso…</s>
+    <s id="ff_victims">Apaga a las personas en llamas</s>
+    <s id="ff_spray">Apágalo: el clic izq. rocía hacia el cursor</s>
+    <s id="ff_touch">Botón BOMBERO: apaga incendios</s>
+    <s id="ff_keys">Tab: turno de bombero</s>
+    <s id="metro_enter_keys">Cruza las puertas o pulsa F: entrar en el metro</s>
+    <s id="metro_enter_touch">Cruza las puertas o botón ENTRAR: entrar en el metro</s>
+    <s id="metro_wait_keys">Espera al tren · WASD: caminar · F: volver a la calle</s>
+    <s id="metro_wait_touch">Espera al tren · botón ENTRAR: volver a la calle</s>
+    <s id="metro_board_keys">F: subir al tren</s>
+    <s id="metro_board_touch">Botón ENTRAR: subir al tren</s>
+    <s id="metro_ride_keys">En la estación, F: bajar</s>
+    <s id="metro_ride_touch">En la estación, botón ENTRAR: bajar</s>
+    <s id="metro_platform_keys">Espera al tren · WASD: caminar · a la calle: escalera mecánica de bajada</s>
+    <s id="metro_platform_touch">Espera al tren · a la calle: escalera mecánica de bajada</s>
+    <s id="metro_depot_keys">F: subir al tren (por cierto, va a las cocheras)</s>
+    <s id="metro_depot_touch">Botón ENTRAR: subir al tren (por cierto, va a las cocheras)</s>
+    <s id="burg_keys">Pulsa Tab de noche para empezar el robo</s>
+    <s id="burg_touch">Toca LADRÓN de noche para empezar</s>
+    <s id="burg_go">Las tiendas están resaltadas: elige una, aparca la furgoneta lejos de la puerta y acércate a pie</s>
+    <s id="burg_wanted">Despista a la policía y vuelve a la puerta de la tienda</s>
+    <s id="burg_mg_keys">Pulsa ESPACIO en la zona verde</s>
+    <s id="burg_mg_touch">Toca en la zona verde</s>
+    <s id="burg_carry">F: coger una caja (registra la tienda) y llévala a la parte trasera de la furgoneta</s>
+    <s id="burg_load">Lleva la caja a la parte trasera de la furgoneta (F: soltar)</s>
+    <s id="burg_sell">Entra en el muelle del almacén y para para vender la mercancía</s>
+    <s id="burg_take">F: coger la caja</s>
+    <s id="burg_drop">La furgoneta está llena: suelta la caja (F) y ve al almacén</s>
+    <s id="burg_full">La furgoneta está llena: ve al almacén y aparca en el muelle</s>
+  </hints>
+  <hud>
+    <s id="busting">DETENIENDO…</s>
+    <s id="wasted">ELIMINADO</s>
+    <s id="busted">DETENIDO</s>
+    <s id="marker_deliver">ENTREGA EL COCHE</s>
+    <s id="marker_waypoint">PUNTO DE RUTA</s>
+    <s id="marker_repaint">TALLER</s>
+    <s id="meters">{n} m</s>
+    <s id="km">{n} km</s>
+    <s id="shop_sign">PINTURA · REPARACIÓN</s>
+    <s id="car_speed">{g} · {n} km/h</s>
+    <s id="gear_reverse">R</s>
+    <s id="gear_neutral">N</s>
+    <s id="gear_manual">M{g}</s>
+    <s id="store_sign">ULTRAMARINOS</s>
+  </hud>
+  <!-- developer mode (js/dev.js) -->
+  <dev>
+    <s id="button">DEV</s>
+    <s id="title">Modo desarrollador</s>
+    <s id="hint_keys">` — abrir / cerrar el panel</s>
+    <s id="hint_touch">Botón DEV de arriba: abrir / cerrar</s>
+    <s id="on">Sí</s>
+    <s id="off">No</s>
+    <s id="god">Modo dios</s>
+    <s id="noWanted">Sin nivel de búsqueda</s>
+    <s id="hold">Las estrellas no se desvanecen</s>
+    <s id="drive">Conducir al instante</s>
+    <s id="tpClick">Clic en el mapa: teletransporte</s>
+    <s id="stars">Nivel de búsqueda</s>
+    <s id="clear_cops">Quitar policías</s>
+    <s id="cops_cleared">La policía se esfumó</s>
+    <s id="player">Jugador</s>
+    <s id="heal">Salud + armadura</s>
+    <s id="healed">Como nuevo</s>
+    <s id="weapons">Todas las armas</s>
+    <s id="armed">Todo el arsenal en tu bolsillo</s>
+    <s id="repair">Reparar coche</s>
+    <s id="repaired">Recién salido de fábrica</s>
+    <s id="spawn">Crear un coche</s>
+    <s id="spawn_btn">Crear</s>
+    <s id="no_place">No hay sitio para ponerlo</s>
+    <s id="teleport">Teletransporte</s>
+    <s id="no_waypoint">Sin punto de ruta: ponlo en el mapa grande (M)</s>
+    <s id="not_now">Ahora no</s>
+    <s id="showcase">Exposición de coches</s>
+    <s id="sc_reverse">Marcha atrás</s>
+    <s id="sc_driver">Conductor</s>
+    <s id="sc_dead">Destrozado</s>
+    <s id="sc_view">Vista</s>
+    <s id="sc_reload">↻ Código de coches</s>
+    <s id="sc_reloaded">Código de coches recargado</s>
+    <s id="sc_reload_err">Error en el código de coches</s>
+    <s id="sc_hint">Clic en un coche para acercar, otro clic para ver todos. Esc cierra.</s>
+    <s id="heli">Helicóptero</s>
+    <s id="time">Hora del día</s>
+    <s id="story">Historia</s>
+    <s id="story_stop">Abortar</s>
+    <s id="story_skip">Saltar</s>
+    <s id="hell_won">Infierno superado</s>
+    <s id="hell_go">Al infierno</s>
+  </dev>
+  <map>
+    <s id="city">Distrito 404</s>
+    <s id="hospital">Hospital</s>
+    <s id="police">Comisaría</s>
+    <s id="repaint">Taller de pintura</s>
+    <s id="deliver">Entrega el coche</s>
+    <s id="bandits">Bandidos</s>
+    <s id="waypoint">Punto de ruta</s>
+    <s id="base">Base militar</s>
+    <s id="random">Aleatorio</s>
+    <s id="hint_touch">Arrastrar: mover · pellizcar: zoom · tocar: punto de ruta</s>
+    <s id="hint_keys">M / Esc: cerrar · rueda: zoom · arrastrar o WASD: mover · clic: punto de ruta</s>
+    <s id="taxi_keys">LLAMAR TAXI (G)</s>
+    <s id="taxi_touch">LLAMAR TAXI</s>
+    <s id="taxi_cancel">CANCELAR TAXI</s>
+    <s id="taxi_cab">Taxi</s>
+  </map>
+  <garage>
+    <s id="title">Coches de la ciudad</s>
+    <s id="hint_touch">toca: otro color · arrastra: desplazar</s>
+    <s id="hint_keys">G / Esc: cerrar · clic: otro color · rueda: desplazar</s>
+    <s id="speed">Velocidad</s>
+    <s id="speed_value">~{n} km/h</s>
+    <s id="accel">Aceleración</s>
+    <s id="turn">Manejo</s>
+    <s id="heavy_steering">dirección dura</s>
+    <s id="health">Resistencia</s>
+    <s id="mass">Masa</s>
+    <s id="seats">Plazas</s>
+    <s id="accel_value">0–100 en {n} s</s>
+    <s id="engine">Motor</s>
+    <s id="engine_value">{hp} CV · {g} vel.</s>
+  </garage>
+  <streets>
+    <s id="ring_road">Autovía de Circunvalación</s>
+    <list id="rings">
+      <s>Plaza de la Fuente</s>
+      <s>Ronda del Bulevar</s>
+      <s>Calle del Jardín</s>
+    </list>
+    <list id="avenues">
+      <s>Avenida de la Estación</s>
+      <s>Avenida de la Fábrica</s>
+      <s>Avenida de la Paz</s>
+      <s>Avenida del Río</s>
+      <s>Avenida del Bosque</s>
+      <s>Avenida de los Constructores</s>
+      <s>Avenida de Correos</s>
+    </list>
+    <list id="lanes">
+      <s>Callejón Torcido</s>
+      <s>Callejón de los Baños</s>
+      <s>Callejón de la Farmacia</s>
+      <s>Callejón sin Salida</s>
+      <s>Callejón del Heno</s>
+      <s>Callejón Tranquilo</s>
+      <s>Callejón del Pan</s>
+    </list>
+    <s id="embankment_west">Ribera Oeste</s>
+    <s id="embankment_east">Ribera Este</s>
+    <list id="bridges">
+      <s>Puente Norte</s>
+      <s>Puente Viejo</s>
+      <s>Puente Sur</s>
+    </list>
+    <list id="west">
+      <s>Calle de los Tilos</s>
+      <s>Calle de la Escuela</s>
+      <s>Calle Gagarin</s>
+      <s>Paseo del Jardín</s>
+      <s>Calle del Campo</s>
+      <s>Calle del Arce</s>
+      <s>Calle Chéjov</s>
+      <s>Calle Nueva</s>
+      <s>Calle de los Obreros</s>
+      <s>Paseo de los Huertos</s>
+      <s>Calle del Prado</s>
+      <s>Calle Pushkin</s>
+      <s>Calle de la Orilla</s>
+      <s>Calle de la Juventud</s>
+      <s>Calle del Lago</s>
+      <s>Calle de las Lilas</s>
+    </list>
+    <list id="east">
+      <s>Calle Industrial</s>
+      <s>Calle del Taller</s>
+      <s>Paseo de los Almacenes</s>
+      <s>Calle de la Fundición</s>
+      <s>Calle de los Entusiastas</s>
+      <s>Calle de las Cocheras</s>
+      <s>Calle del Ladrillo</s>
+      <s>Calle del Montaje</s>
+      <s>Paseo de las Tuberías</s>
+      <s>Calle de las Calderas</s>
+      <s>Calle de los Mecánicos</s>
+      <s>Paseo de los Garajes</s>
+      <s>Calle de los Soldadores</s>
+      <s>Calle de las Locomotoras</s>
+    </list>
+  </streets>
+  <paramedic>
+    <s id="patients">
+      <one>{n} paciente</one>
+      <other>{n} pacientes</other>
+    </s>
+    <s id="level_start">Nivel {level}: {patients}: ¡llévalos al hospital!</s>
+    <s id="levels_done">niveles superados: {n}</s>
+    <s id="over">Turno de paramédico terminado</s>
+    <s id="abandoned">Turno terminado: has abandonado la ambulancia</s>
+    <s id="car_lost">Turno terminado: la ambulancia está destrozada</s>
+    <s id="timeout">Se acabó el tiempo: los pacientes no sobrevivieron</s>
+    <s id="patient_died">Un paciente ha muerto</s>
+    <s id="only_ambulance">Las misiones de paramédico requieren una ambulancia</s>
+    <s id="started">¡Turno de paramédico! Esperando un aviso…</s>
+    <s id="hint_touch">Botón PARAMÉDICO: lleva pacientes al hospital</s>
+    <s id="hint_keys">Pulsa Tab: turno de paramédico</s>
+    <s id="crash">¡Pacientes zarandeados! −{n} s</s>
+    <s id="full">Ambulancia llena: conduce a un hospital</s>
+    <s id="wont_board">Nadie sube con la policía pisándote los talones</s>
+    <s id="boarded">A bordo: {n}/{cap} · +{s} s</s>
+    <s id="delivered">Entregados: +${n} · quedan {left}</s>
+    <s id="level_done">Nivel {level} completado: +${n}</s>
+    <s id="perk">Paramédico profesional: ¡salud máx. {n}!</s>
+    <s id="patient_marker">PACIENTE</s>
+    <s id="patient_pin">Paciente</s>
+    <s id="hospital_marker">HOSPITAL</s>
+    <s id="hud">🚑 PARAMÉDICO · niv. {n}</s>
+    <s id="status">a bordo {aboard}/{cap} · quedan {left}</s>
+    <s id="waiting">esperando un aviso…</s>
+    <s id="return">vuelve a la ambulancia: {n} s</s>
+  </paramedic>
+  <firefighter>
+    <s id="cars">
+      <one>{n} coche</one>
+      <other>{n} coches</other>
+    </s>
+    <s id="level_start">Nivel {level}: ¡{cars} en llamas!</s>
+    <s id="with_victims">
+      <one>¡Una persona está ardiendo!</one>
+      <other>¡{n} personas están ardiendo!</other>
+    </s>
+    <s id="levels_done">niveles superados: {n}</s>
+    <s id="over">Turno de bombero terminado</s>
+    <s id="abandoned">Turno terminado: has abandonado el camión de bomberos</s>
+    <s id="car_lost">Turno terminado: el camión de bomberos está destrozado</s>
+    <s id="car_exploded">Un coche ha explotado: demasiado tarde</s>
+    <s id="victim_died">Una víctima ha muerto</s>
+    <s id="timeout">Se acabó el tiempo: el fuego se ha descontrolado</s>
+    <s id="only_truck">Las misiones de bombero requieren un camión de bomberos</s>
+    <s id="started">¡Turno de bombero! Esperando un aviso…</s>
+    <s id="hint_touch">Botón BOMBERO: apaga incendios</s>
+    <s id="hint_keys">Pulsa Tab: turno de bombero</s>
+    <s id="put_out">¡Apagado! Quedan {n}</s>
+    <s id="level_done">Nivel {level} completado: +${n}</s>
+    <s id="perk">Bombero profesional: ¡eres ignífugo!</s>
+    <s id="fire_marker">FUEGO</s>
+    <s id="fire_pin">Fuego</s>
+    <s id="victim_pin">Persona en llamas</s>
+    <s id="hud">🚒 BOMBERO · niv. {n}</s>
+    <s id="status">en llamas: {n}</s>
+    <s id="waiting">esperando un aviso…</s>
+    <s id="return">vuelve al camión: {n} s</s>
+  </firefighter>
+  <metro>
+    <s id="line_butovo">Línea Butovskaya</s>
+    <s id="skobelevskaya">Ulitsa Skobelevskaya</s>
+    <s id="admirala_ushakova">Bulvar Admirala Ushakova</s>
+    <s id="gorchakova">Ulitsa Gorchakova</s>
+    <s id="buninskaya">Buninskaya Alleya</s>
+    <s id="at">Estación: {st}</s>
+    <s id="next">Próxima: {st}</s>
+    <s id="train_to">Tren a {st}: puertas abiertas</s>
+    <s id="depot">Cocheras</s>
+  </metro>
+  <peds>
+    <!-- реплики людей на улице (js/peds.js): банда огрызается и нападает, прохожие косятся на игрока -->
+    <list id="hassle">
+      <s>“¿Qué quieres?”</s>
+      <s>“Sigue andando, colega”</s>
+      <s>“¿De qué barrio eres?”</s>
+      <s>“¿Tienes algún problema?”</s>
+      <s>“Circula”</s>
+    </list>
+    <list id="attack">
+      <s>“¡Te lo has buscado!”</s>
+      <s>“¡A por él!”</s>
+      <s>“Calle equivocada, colega”</s>
+    </list>
+    <list id="stare">
+      <s>“¿Podemos ayudarte?”</s>
+      <s>“Estamos hablando”</s>
+      <s>“Vámonos…”</s>
+      <s>“Qué tipo más raro”</s>
+    </list>
+  </peds>
+  <edge>
+    <s id="title">404: DISTRITO NO ENCONTRADO</s>
+    <s id="hint">Ahí fuera no hay nada. Da la vuelta.</s>
+  </edge>
+  <scenes>
+    <s id="cordon">📻 Noticias: cordón policial, disparos: {street}</s>
+    <s id="gangwar">📻 Noticias: {a} y {b} se disputan el territorio: {street}</s>
+    <s id="chase">📻 Noticias: persecución, un {a} huye de la policía: {street}</s>
+    <s id="arson">📻 Noticias: incendio provocado, coches en llamas: {street}</s>
+    <s id="somewhere">junto a la línea del metro</s>
+    <s id="convoy">📻 Noticias: un convoy militar atraviesa la ciudad: {street}</s>
+  </scenes>
+  <cyber>
+    <s id="name">CIBERDEMONIO</s>
+    <s id="m">m</s>
+    <s id="arrives">La calavera se desvanece: ¡un CIBERDEMONIO aparece cerca!</s>
+    <s id="killed">¡Ciberdemonio abatido! +${n} y una BFG 9000</s>
+    <s id="reward_car">Recompensa: ¡la Limusina Infernal con cañón de plasma!</s>
+  </cyber>
+  <story>
+    <s id="who_dispatcher">Operador</s>
+    <s id="example_title">Misión de ejemplo</s>
+    <s id="example_1">¡Hola! Esto es una misión de prueba: llega a la comisaría.</s>
+    <s id="example_goto">Ve a la comisaría</s>
+    <s id="example_2">Bien, has llegado. Ahora, a lo nuestro.</s>
+    <s id="example_win">Ejemplo completado: +${n}</s>
+    <s id="done">Misión completada</s>
+    <s id="failed">Misión fallida</s>
+    <s id="aborted">Misión abortada</s>
+    <s id="broken">Error en el guion de la misión (mira la consola)</s>
+    <s id="skip_keys">Esc / Enter: saltar</s>
+    <s id="skip_touch">Toca para saltar</s>
+  </story>
+  <burglar>
+    <s id="depot_sign">ALMACÉN</s>
+    <s id="depot_pin">Almacén del ladrón</s>
+    <s id="depot_marker">ALMACÉN</s>
+    <s id="store_pin">Tienda</s>
+    <s id="van_pin">Furgoneta</s>
+    <s id="hud">LADRÓN</s>
+    <s id="status">cajas: {c}/{m} · tiendas: {s}</s>
+    <s id="sell_in">al almacén: {n}</s>
+    <s id="clear_wanted">despista a la policía</s>
+    <s id="return">vuelve a la furgoneta: {n}</s>
+    <s id="need_van">Necesitas una furgoneta: súbete a una furgoneta normal</s>
+    <s id="only_night">El robo es solo trabajo nocturno: de {a}:00 a {b}:00</s>
+    <s id="no_shops">No hay ultramarinos en este mapa</s>
+    <s id="started">Turno de ladrón iniciado. Ve a la tienda marcada</s>
+    <s id="over">Turno cancelado: la mercancía está perdida</s>
+    <s id="van_lost">La furgoneta ha desaparecido, y la mercancía con ella</s>
+    <s id="abandoned">Has abandonado la furgoneta: turno terminado</s>
+    <s id="alarm_title">HACKEANDO LA ALARMA</s>
+    <s id="mg_keys">ESPACIO o clic: cuando el marcador esté en el verde</s>
+    <s id="mg_touch">Toca: cuando el marcador esté en el verde</s>
+    <s id="alarm_ok">¡Alarma desactivada! Cajas en la tienda: {n}</s>
+    <s id="alarm_fail">¡Ha saltado la alarma! Viene la policía</s>
+    <s id="alarm_retry">Nivel de búsqueda eliminado. Vuelve a la puerta e inténtalo de nuevo</s>
+    <s id="crate_taken">Tienes una caja (F: soltar). Llévala a la furgoneta, sin correr ni disparar</s>
+    <s id="no_car">No puedes subir a un coche con una caja en las manos</s>
+    <s id="loaded">En la furgoneta: {n} · aún en la puerta: {left}</s>
+    <s id="seen">¡El policía esperó, pero conservaste la caja!</s>
+    <s id="store_done">Tienda desvalijada. En la furgoneta: {c}. Elige otra: están resaltadas</s>
+    <s id="store_done_morning">Tienda desvalijada. Es de día: ¡lleva la mercancía al almacén!</s>
+    <s id="no_more">No quedan tiendas. Lleva la mercancía al almacén</s>
+    <s id="morning">¡Amanece! Llega a cualquier almacén en {n} s o confiscarán la mercancía</s>
+    <s id="morning_empty">Amanece. Turno terminado, sin nada que mostrar</s>
+    <s id="timeout">¡Demasiado tarde! Han confiscado la mercancía</s>
+    <s id="sold">El almacén recibió {c} cajas: +${n}. El turno sigue</s>
+    <s id="sold_end">El almacén recibió {c} cajas: +${n}. Turno terminado</s>
+    <s id="hint_keys">De noche, pulsa Tab en cualquier furgoneta para empezar el robo. Los almacenes (marcas moradas) compran la mercancía</s>
+    <s id="hint_touch">De noche, toca LADRÓN en una furgoneta para empezar. Los almacenes (marcas moradas) compran la mercancía</s>
+    <s id="van_full">La furgoneta está llena: lleva la mercancía al almacén</s>
+    <s id="van_close">Una furgoneta junto a la puerta llama la atención: aparca más lejos</s>
+    <s id="store_done_full">Tienda desvalijada. La furgoneta está llena: ¡al almacén!</s>
+    <s id="crate_dropped">Caja soltada</s>
+    <s id="cop_notice">Un policía vio la caja: «¿Qué haces aquí?». Suéltala (F) antes de que sea tarde</s>
+    <s id="cop_again">¡El policía te está mirando fijamente!</s>
+    <s id="cop_ok">El policía se queda cerca: no te muevas</s>
+    <s id="in_hands">caja en las manos</s>
+  </burglar>
+  <ride>
+    <s id="busy">El taxi ya está pedido</s>
+    <s id="on_foot">Pides un taxi a pie</s>
+    <s id="no_mark">Primero pon una marca en el mapa grande (M)</s>
+    <s id="refuse">El conductor no te lleva mientras te persiga la policía</s>
+    <s id="no_cab">No hay taxis disponibles, inténtalo más tarde</s>
+    <s id="called">Un taxi va hacia ti. Espera aquí</s>
+    <s id="cancelled">Pedido cancelado</s>
+    <s id="seated_dest">Vamos a tu marca. F para bajar</s>
+    <s id="seated">Vas en el asiento del pasajero. F para bajar</s>
+    <s id="arrived">Tu taxi ha llegado: acércate y pulsa F o G</s>
+    <s id="left">El taxi no esperó y se fue</s>
+    <s id="no_car_near">No hay ningún coche con conductor cerca</s>
+    <s id="no_exit">No se puede bajar en marcha</s>
+    <s id="passenger">Eres pasajero: conduce el conductor</s>
+    <s id="paid">Hemos llegado. Tarifa ${n}</s>
+    <s id="paid_short">Hemos llegado. Dinero insuficiente: el conductor se quedó con lo que tenías</s>
+    <s id="seated_stranger">Vas en el asiento del pasajero. El conductor no te invitó…</s>
+    <s id="kick1">¡¿Quién demonios eres?! ¡Fuera!</s>
+    <s id="kick2">¡Eh, ¿de dónde sales?! ¡Fuera de mi coche!</s>
+    <s id="kick3">¡No te he invitado! ¡Largo!</s>
+  </ride>
+  <hell>
+    <s id="place">Infierno</s>
+    <s id="arrive">Última parada. A partir de aquí, solo fuego. Busca la escopeta de dos cañones y la puerta al Barón.</s>
+    <s id="gate_open">¡La puerta al Barón del Infierno está abierta!</s>
+    <s id="back">Has salido del infierno. El metro vuelve a ser solo el metro.</s>
+    <s id="boss">Samael, Barón del Infierno</s>
+    <s id="boss_dead">¡El Barón ha caído! Coge la esfera de alma y sal por el portal.</s>
+    <s id="reward_first">Esfera de alma: +${n}, salud y armadura al máximo, ¡salud máx. +{hp}!</s>
+    <s id="reward">Esfera de alma: +${n}, salud y armadura restauradas.</s>
+    <s id="goal_gun">Busca la escopeta de dos cañones en la armería: abre la puerta</s>
+    <s id="goal_boss">La puerta está abierta: mata al Barón del Infierno</s>
+    <s id="goal_exit">Entra en el portal para volver</s>
+    <s id="left">Demonios restantes: {n}</s>
+    <s id="joke">¿Qué pasa si te pasas de la última parada? ¡Nada! ¡Solo que te detienen!</s>
+    <s id="kabbalah">No son simples demonios: son las Qliphoth, las «cáscaras» cabalísticas, el lado oscuro del Árbol de la Vida.</s>
+    <s id="again">Has muerto, pero el infierno no te suelta. Empieza de nuevo, solo con una pistola.</s>
+    <s id="goal_lobby">Infierno pacífico: munición de Doomguy; el portal a casa, al este</s>
+    <s id="lobby_toast">Bienvenido.</s>
+    <s id="welcome">Bienvenido</s>
+  </hell>
+  <dlg>
+    <s id="talk">F: hablar</s>
+    <s id="hint">1–9 o ↑↓ + Enter: responder · Esc: salir</s>
+    <s id="poor">¿Sin dinero? Ay, ay, ay. Solo las indulgencias son gratis, y aquí abajo se han agotado.</s>
+    <s id="owned">Ya tienes una, amigo. No puedes llevar una segunda.</s>
+    <s id="have">en posesión</s>
+  </dlg>
+  <pork>
+    <s id="name">Don Gonzalo de Montalbán</s>
+    <s id="title">tratante de cerdo · Toledo, rama eterna</s>
+    <s id="greet_first">¡Ave María Purísima! ¡Un alma viva por estos pagos! Acércate, no temas: soy Don Gonzalo de Montalbán, el mejor porcino de Toledo y el último comerciante honrado de todo el Infierno. Jamón, chorizo, tocino: todo de primera, sin impurezas, como debe ser.</s>
+    <s id="greet_again">¡Ah, amigo! ¿Todavía vivo? Los milagros no cesan. El jefe debe de estar esperando, y mi jamón, como todos saben, es la mejor cura contra cualquier inmundicia.</s>
+    <s id="greet_armed">¡Veo que llevas el jamón! Pues ve y reconquista esa sala como reconquistamos España: paso a paso, golpe a golpe, ¡como en las Navas de Tolosa!</s>
+    <s id="c_who">¿Quién eres y qué haces en el Infierno?</s>
+    <s id="c_shop">¿Qué tienes a la venta?</s>
+    <s id="c_boss">¿Quién es el jefe de ahí delante?</s>
+    <s id="c_rec">Cuéntame de la Reconquista.</s>
+    <s id="c_bye">Me voy.</s>
+    <s id="c_back">Hablemos de otra cosa.</s>
+    <s id="c_why">¿Y por qué te mandaron aquí?</s>
+    <s id="c_why_a">¿Quizá precisamente por eso?</s>
+    <s id="c_rec_a">Te aprovechaste de la desgracia ajena.</s>
+    <s id="c_buy">Enséñame tu jamón.</s>
+    <s id="who">¿Yo? ¡Comerciaba con cerdo en Toledo bajo los Reyes Católicos, señor! Durante ochocientos años reconquistamos esta tierra, de Covadonga a Granada, y todo ese tiempo alguien tuvo que alimentar al ejército. Cada soldado de la Reconquista marchó con mi jamón en la barriga. Y quien le hacía ascos al cerdo… bueno, toda la calle lo miraba de reojo.</s>
+    <s id="why">¡No lo entiendo! Era un cristiano modelo: misa los domingos, diezmo pagado, y conocía a todos en mi calle: a quién se le quedaba la chimenea fría los sábados, en cuyas ollas nunca entraba ni una pizca de manteca. Denunciaba, claro, ¡por conciencia! La Santa Inquisición dijo «gracias». El Cielo, al parecer, no.</s>
+    <s id="why_a">¡Ay, razonas igual que mis diablos! La condena: una eternidad vendiendo jamones a quienes los devoran por toneladas, ¡y ni una sola denuncia, ni una sola inspección de «limpieza de sangre» en leguas a la redonda! ¡El linaje del Barón debe de remontarse mil años, y ni un solo cristiano en la familia! Ahí está mi verdadero Infierno: una eternidad sin derecho a denunciar a mi vecino.</s>
+    <s id="rec">¿La Reconquista? ¡Ja! En 1492 cayó Granada, el rey Fernando y la reina Isabel firmaron el edicto, y toda España suspiró aliviada: el país quedaba «purificado». Esa semana vendí tantos jamones que pude permitirme una casa nueva. La casa, eso sí, era de un vecino que hacía las maletas con prisa y pidió muy poco. Muy poquito.</s>
+    <s id="rec_a">¡«Aprovechaste»! Así lo escribió exactamente Satanás en mi sentencia. Yo lo llamo ahorro. Está bien, está bien, amigo, no me mires así: hasta al Infierno se le pone la piel de gallina. Mejor cómprate un chorizo.</s>
+    <s id="boss">¿El jefe? Samael, Barón del Infierno: cuernos, bolas de fuego verdes, un séquito de calaveras voladoras. Contra tal inmundicia solo hay un arma de la fe verdadera: el jamón sagrado, bendecido ante las reliquias de Santiago en Compostela. Dos buenos golpes y tu Barón se vuelve estofado.</s>
+    <s id="shop">Elige, amigo. Género de Extremadura, de pura sangre, sin impurezas, como debe ser.</s>
+    <s id="i_hamon">Jamón sagrado</s>
+    <s id="d_hamon">Una pata de cerdo bendecida en Compostela. Derriba al jefe del Infierno en dos golpes.</s>
+    <s id="s_hamon">¡Olé! Agárralo fuerte. Golpea entre los cuernos… ¡y acuérdate de las Navas de Tolosa!</s>
+    <s id="o_hamon">¡Ya tienes uno! No puedes llevar un segundo: no eres un centauro.</s>
+    <s id="i_chorizo">Chorizo</s>
+    <s id="d_chorizo">+60 de salud</s>
+    <s id="s_chorizo">Come, come. ¡Cristiano cabal al instante: mira, te han vuelto los colores!</s>
+    <s id="i_tocino">Coraza de tocino</s>
+    <s id="d_tocino">+50 de armadura</s>
+    <s id="s_tocino">Tres dedos de tocino: la mejor armadura que existe. Mi abuelo llevó una ante Granada.</s>
+    <s id="poor">¿Sin dinero? Ay, ay, ay. Un secreto: en la sala oeste hay un muro agrietado y detrás, mi alijo. Eso sí, no está bendecido.</s>
+  </pork>
+  <muzhik>
+    <s id="name">Yeroféi</s>
+    <s id="title">Campesino. Dentro por un ganso</s>
+    <s id="greet_first">Ay, mi señor… no se enfade, no estoy aquí por gusto. Robé un ganso. ¡Uno solo! Y ahora estoy hasta el cuello en el caldero.</s>
+    <s id="greet_again">Otra vez usted, mi señor. Paseando como si esto fuera una feria.</s>
+    <s id="c_why">¡¿Por un ganso? ¿En el infierno?!</s>
+    <s id="why">Así es, mi señor. El anciano dijo ladrón. El cura dijo pecado. El diablo dijo firma aquí. Y el ganso era tan listo, que no paraba de mirarme… y me lo llevé.</s>
+    <s id="c_goose">¿Dónde está el ganso?</s>
+    <s id="goose">Ahí mismo, paseándose. También pecador, ojo: les sisea a los diablos. Le temen más que al agua bendita.</s>
+    <s id="c_help">¿Cómo salgo de aquí?</s>
+    <s id="help">La gente que sabe dice que en la armería, en el altar, hay una escopeta de dos cañones. Cójala y se abre la puerta al Barón. Mate al Barón y lo dejan volver a casa. A mí no me sueltan: tengo el ganso.</s>
+    <s id="c_gun">¿Dónde consigo un arma?</s>
+    <s id="gun">Aquel de la armadura verde, el callado. Reparte hierro gratis: no dice palabra, pero lo da. Debe de no ser de los nuestros, no ortodoxo.</s>
+    <s id="c_bye">Hasta luego, Yeroféi</s>
+    <s id="c_back">Volver</s>
+  </muzhik>
+  <doom>
+    <s id="name">Doomguy</s>
+    <s id="title">Doom Slayer</s>
+    <s id="greet_first">(Asiente en silencio. Te mira, mira a los demonios y vuelve a mirarte.) ¿Necesitas un arma?</s>
+    <s id="greet_again">(Asiente.) ¿Y bien?</s>
+    <s id="greet_all">(Repasa tu arsenal y gruñe con aprobación.) Estás servido. Ve a desgarrar y destripar.</s>
+    <s id="c_pistol">Dame una pistola</s>
+    <s id="c_shotgun">Dame una escopeta</s>
+    <s id="c_rifle">Dame un fusil</s>
+    <s id="gave">(Te entrega en silencio el arma y la munición.) Gratis. Desgarra y destripa.</s>
+    <s id="c_who">¿Quién eres?</s>
+    <s id="who">(Señala los montones de cadáveres de demonios.) Llevo aquí un rato. Vienen solos. Yo les doy plomo.</s>
+    <s id="c_ok">Entendido</s>
+    <s id="c_bye">Hasta luego</s>
+    <s id="c_plasma">Dame una pistola de plasma</s>
+  </doom>
+  <skull>
+    <s id="name">Maître infernal</s>
+    <s id="title">con esmoquin y pajarita</s>
+    <s id="welcome">¡Bienvenido! Encantado de verte de este lado del fuego. Has superado todas las pruebas sin una sola corbata torcida; bueno, sin corbata siquiera, pero quién lleva la cuenta. Ponte cómodo. A la derecha, Doomguy tiene el mejor surtido de munición del infierno, y para los invitados, a precio justo. El portal a casa está abajo cuando quieras.</s>
+    <s id="again">A tu servicio. La munición está con Doomguy, a la derecha; el camino a casa, el portal de abajo.</s>
+    <s id="c_who">¿Y tú quién eres?</s>
+    <s id="c_thanks">Gracias, echaré un vistazo.</s>
+    <s id="c_ok">Entiendo.</s>
+    <s id="who">El maître. Recibo a los que llegan hasta el final: son pocos, y suelen estar de mal humor y sin munición. El traje es mío. La pajarita también.</s>
+  </skull>
+  <dshop>
+    <s id="title">vendedor de munición</s>
+    <s id="greet">(Señala un estante de munición y muestra los precios con los dedos.) Tú compras, yo vendo barato.</s>
+    <s id="greet_bfg">(Ve la BFG en tu espalda, gruñe con aprobación y saca baterías verdes del estante de abajo.) Precio especial para tu arma favorita.</s>
+    <s id="no_guns">(Abre las manos.) Primero el arma, luego la munición. Vuelve cuando tengas algo con qué disparar.</s>
+    <s id="poor">(Niega con la cabeza y esconde la munición bajo el mostrador.) Dinero insuficiente.</s>
+    <s id="s_ok">(Entrega la caja en silencio.)</s>
+    <s id="s_bfg">(Entrega las baterías como a un recién nacido.) Pero no al techo.</s>
+    <s id="i_pistol">Munición de pistola ×36</s>
+    <s id="i_rifle">Munición de fusil ×60</s>
+    <s id="i_bfg">Baterías de BFG ×6</s>
+    <s id="d_bfg">Verdes, cálidas, entregadas directamente en la cara del enemigo</s>
+    <s id="i_shells">Cartuchos de escopeta y escopeta de dos cañones ×12</s>
+    <s id="i_cells">Baterías de plasma ×120</s>
+    <s id="w_pistol">Pistola</s>
+    <s id="w_shotgun">Escopeta</s>
+    <s id="w_rifle">Fusil de asalto</s>
+    <s id="w_plasma">Pistola de plasma</s>
+    <s id="d_plasma">Azul, mala y se come las baterías</s>
+  </dshop>
+</locale>
