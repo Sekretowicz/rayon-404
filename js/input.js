@@ -4,6 +4,9 @@
 // ---------- ВВОД ----------
 const keys={};let actPress=false,btnAct=false,joy=null;
 addEventListener('keydown',e=>{keys[e.code]=true;
+  if(SAVES.open){if(e.code==='Escape'&&!e.repeat)savesClose();e.preventDefault();return;}   // окно сохранений (ui/saves.js) — над меню паузы и главным меню
+  if(PAUSE.open&&!GR.open){if(e.code==='Escape'&&!e.repeat)pauseClose();e.preventDefault();return;}   // меню паузы (pause.js): игра стоит, Esc закрывает
+  if(e.code==='Escape'&&!e.repeat&&!GR.open&&!BM.open&&pauseCan()){pauseOpen();e.preventDefault();return;}
   if(e.code==='KeyG'&&!e.repeat){if(GR.open)closeGarage();else if(rideKeyG())e.preventDefault();return;}   // G: сесть пассажиром / вызвать такси к метке (справочник машин — в главном меню)
   if(GR.open){if(e.code==='Escape')closeGarage();if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();return;}
   if(e.code==='KeyM'&&!e.repeat){BM.open?closeBigMap():openBigMap();return;}
@@ -62,7 +65,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();if(GR.open){GR.scroll+=e.delt
   if(e.ctrlKey||e.metaKey||camManual())setZoom(zoomMul*Math.pow(1.0015,-dy));},{passive:false});
 const ptrs=new Map();let pinch=null;
 const pinchDist=()=>{const[a,b]=[...ptrs.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1;};
-function cvDown(e){if(state==='menu')return;
+function cvDown(e){if(state==='menu'&&!GR.open)return;   // в меню клики по холсту молчат, кроме справочника машин (там крестик и перекраска)
   if(burgBusy()){burgClick();e.preventDefault();return;}   // взлом сигнализации: тап и клик — нажатие (missions/burglar.js)
   if(GR.open){try{cv.setPointerCapture(e.pointerId);}catch(_){}GR.drag={id:e.pointerId,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false};e.preventDefault();return;}
   if(BM.open){try{cv.setPointerCapture(e.pointerId);}catch(_){}bmPointerDown(e);e.preventDefault();return;}

@@ -31,11 +31,40 @@ canvas{display:block;width:100vw;height:100vh}
 #menu .pick{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;color:#aaa;font-size:14px;max-width:460px}
 #menu .pick>span{width:100%;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#888}
 #menu .pick button{font:700 14px system-ui;padding:7px 14px;border-radius:20px;border:1px solid #555;background:rgba(255,255,255,.06);color:#ddd;cursor:pointer;display:flex;align-items:center;gap:7px}
-#carsBtn{margin-top:14px;font:700 15px system-ui;padding:9px 26px;border-radius:30px;border:1px solid #666;background:rgba(255,255,255,.07);color:#ddd;cursor:pointer}
+#carsBtn,#loadBtn{margin-top:14px;font:700 15px system-ui;padding:9px 26px;border-radius:30px;border:1px solid #666;background:rgba(255,255,255,.07);color:#ddd;cursor:pointer}
 #menu .pick button small{font-weight:500;font-size:11px;opacity:.75}
 #menu .pick button.on{background:#ffd23a;border-color:#ffd23a;color:#1a1a1a}
 #menu .pick .ico{font-size:18px;line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}   /* флаги: на Windows — шрифт Noto (см. js/boot.js) */
 #menu #play{margin-bottom:6px}
+#pause{display:none;position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.72);align-items:center;justify-content:center;overflow-y:auto;padding:16px;box-sizing:border-box;touch-action:pan-y}
+#pause .panel{display:flex;flex-direction:column;gap:10px;width:min(360px,100%);margin:auto;padding:22px 22px 18px;border-radius:18px;background:rgba(24,24,32,.96);border:1px solid #444;box-shadow:0 10px 40px #000;color:#eee;text-align:center}
+#pause h2{margin:0 0 6px;font-size:30px;font-weight:900;font-style:italic;letter-spacing:1px;color:#ffd23a;text-shadow:3px 3px 0 #b3261e}
+#pause button{font:700 16px system-ui;padding:11px 18px;border-radius:26px;border:1px solid #666;background:rgba(255,255,255,.07);color:#ddd;cursor:pointer}
+#pause button:hover{background:rgba(255,255,255,.15)}
+#pause button.main{font-size:20px;font-weight:900;border:none;background:#ffd23a;color:#1a1a1a;box-shadow:0 4px 0 #a8831b}
+#pause button.main:hover{background:#ffe066}
+#pause button.danger{border-color:#7a3030;color:#ff9b9b}
+#pause button.warn{background:#b3261e;border-color:#b3261e;color:#fff}
+#pause .help{display:none;max-height:40vh;overflow-y:auto;font-size:13px;line-height:1.5;color:#ccc;background:rgba(255,255,255,.06);border-radius:12px;padding:10px 14px;text-align:left;touch-action:pan-y}
+#pause .help b{color:#ffd23a}
+#pause .pick{margin:2px 0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;color:#aaa;font-size:13px}
+#pause .pick>span{width:100%;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#888}
+#pause .pick button{font:700 13px system-ui;padding:6px 12px;border-radius:18px;display:flex;align-items:center;gap:6px}
+#pause .pick button.on{background:#ffd23a;border-color:#ffd23a;color:#1a1a1a}
+#pause .pick .ico{font-size:16px;line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+#saves{display:none;position:fixed;inset:0;z-index:11;background:rgba(0,0,0,.72);align-items:center;justify-content:center;overflow-y:auto;padding:16px;box-sizing:border-box;touch-action:pan-y}
+#saves .panel{display:flex;flex-direction:column;gap:10px;width:min(460px,100%);margin:auto;padding:22px 22px 18px;border-radius:18px;background:rgba(24,24,32,.96);border:1px solid #444;box-shadow:0 10px 40px #000;color:#eee;text-align:center}
+#saves h2{margin:0 0 6px;font-size:28px;font-weight:900;font-style:italic;letter-spacing:1px;color:#ffd23a;text-shadow:3px 3px 0 #b3261e}
+#saves #savesList{display:flex;flex-direction:column;gap:8px}
+#saves .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.06);text-align:left}
+#saves .name{font-weight:800;font-size:15px;color:#ffd23a}
+#saves .info{font-size:12px;color:#aaa;margin-top:2px}
+#saves .btns{display:flex;gap:6px;flex-shrink:0}
+#saves button{font:700 14px system-ui;padding:8px 14px;border-radius:20px;border:1px solid #666;background:rgba(255,255,255,.07);color:#ddd;cursor:pointer}
+#saves button:hover{background:rgba(255,255,255,.15)}
+#saves button.warn{background:#b3261e;border-color:#b3261e;color:#fff}
+#saves #savesBack{margin-top:4px;font-size:16px;padding:10px 18px;border-radius:26px}
+#pauseBtn{display:none;position:fixed;top:8px;left:calc(50% + 50px);width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(20,20,20,.55);color:#fff;font-size:16px;z-index:4;touch-action:none}
 #devBtn{display:none;position:fixed;top:8px;left:50%;transform:translateX(-50%);font:800 12px system-ui;padding:5px 12px;border-radius:14px;border:1px solid #9a6cff;background:rgba(40,20,70,.75);color:#e2d4ff;cursor:pointer;z-index:5}
 #devBtn.on{background:#9a6cff;color:#140a26}
 #dev{display:none;position:fixed;top:44px;left:8px;width:min(330px,calc(100vw - 16px));max-height:calc(100vh - 60px);overflow-y:auto;box-sizing:border-box;padding:10px 12px;border-radius:12px;background:rgba(18,12,30,.92);border:1px solid #6b4bb3;color:#e6e0f5;font:13px system-ui;z-index:5;touch-action:pan-y}
@@ -74,8 +103,31 @@ window.MAP_ID=(function(){const m=new URLSearchParams(location.search).get('map'
   <div class="pick" id="langs"></div>
   <div class="pick" id="devrow"></div>
   <button id="play" data-i18n="menu.play"></button>
+  <button id="loadBtn" style="display:none"></button>
   <button id="carsBtn" data-i18n="menu.cars"></button>
 </div>
+<div id="pause">
+  <div class="panel">
+    <h2 id="pTitle"></h2>
+    <button id="pResume" class="main"></button>
+    <button id="pSave"></button>
+    <button id="pLoad"></button>
+    <button id="pCars"></button>
+    <button id="pHelp"></button>
+    <div id="pHelpBox" class="help"></div>
+    <div class="pick" id="pLangs"></div>
+    <button id="pNew" class="danger"></button>
+    <button id="pMenu"></button>
+  </div>
+</div>
+<div id="saves">
+  <div class="panel">
+    <h2 id="savesTitle"></h2>
+    <div id="savesList"></div>
+    <button id="savesBack" data-i18n="saves.back"></button>
+  </div>
+</div>
+<button id="pauseBtn">⏸</button>
 <div id="credit" data-i18n="menu.credit"></div>
 <button id="devBtn"></button>
 <div id="dev"></div>

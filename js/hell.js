@@ -86,7 +86,7 @@ function hellLeave(ok){
   wanted=H.save.wanted;calm=H.save.calm;starCD=H.save.starCD;
   HELLK=null;hellDrone(false);
   hellFx={t:1,ml:1,col:'255,255,255'};
-  if(ok)toast(t('hell.back'),'#9fe39f',4);
+  if(ok){toast(t('hell.back'),'#9fe39f',4);saveAuto('hell');}
 }
 function hellMob(type,x,y){const T=HELLC.mobs[type];
   return{hmob:true,type,x,y,a:R()*2*PI,hp:T.hp,mhp:T.hp,r:T.r,fly:T.fly,awake:false,cd:.6+R()*1.2,mcd:0,wind:0,flash:0,stun:0,step:R()*9,ph:R()*6,los:false,losT:0,

@@ -454,6 +454,7 @@
     <s id="taxi_touch">ВЫЗВАТЬ ТАКСИ</s>
     <s id="taxi_cancel">ОТМЕНИТЬ ТАКСИ</s>
     <s id="taxi_cab">Такси</s>
+    <s id="last">Продолжить</s>
   </map>
 
   <garage>
@@ -868,4 +869,34 @@
     <s id="w_plasma">Плазмаган</s>
     <s id="d_plasma">Синий, злой, жрёт батареи</s>
   </dshop>
+
+  <pause>
+    <s id="title">ПАУЗА</s>
+    <s id="resume">Продолжить</s>
+    <s id="save">Сохранить игру</s>
+    <s id="cars">Справочник машин</s>
+    <s id="controls">Управление</s>
+    <s id="new_game">Новая игра</s>
+    <s id="new_confirm">Точно? Текущий прогресс сотрётся (слоты останутся)</s>
+    <s id="to_menu">В главное меню</s>
+    <s id="load">Загрузить игру</s>
+  </pause>
+
+  <saves>
+    <s id="title">Сохранения</s>
+    <s id="auto">Автосохранение</s>
+    <s id="slot">Слот {n}</s>
+    <s id="empty">пусто</s>
+    <s id="do_save">Сохранить</s>
+    <s id="do_load">Загрузить</s>
+    <s id="overwrite">Перезаписать?</s>
+    <s id="sure">Точно? Несохранённое пропадёт</s>
+    <s id="cant">Здесь нельзя</s>
+    <s id="back">Назад</s>
+    <s id="why_story">миссия</s>
+    <s id="why_taxi">такси</s>
+    <s id="why_shop">покупка</s>
+    <s id="why_hell">ад</s>
+    <s id="why_job">смена</s>
+  </saves>
 </locale>

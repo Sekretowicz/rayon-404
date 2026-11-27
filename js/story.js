@@ -76,7 +76,7 @@ function storyEnd(ok,textKey,reward){
   if(!STORY.main)return;
   const id=STORY.id;STORY.main=null;STORY.obj=null;STORY.limit=null;STORY.tags.clear();
   if(reward){money+=reward;addFloat(player.x,player.y-20,'+$'+reward,'#6dff8a');}
-  if(ok){STORY.done.add(id);storySave();}
+  if(ok){STORY.done.add(id);storySave();saveAuto('story');}
   toast(t(textKey||(ok?'story.done':'story.failed'),{n:reward||0}),ok?'#6dff8a':'#ff6b6b',3.2);
   storyLog(ok?'win':'fail',id,textKey||'');
 }

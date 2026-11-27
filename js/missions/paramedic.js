@@ -37,7 +37,7 @@ function paraEnd(msg,col){
   for(const p of para.wait||[])if(!p.dead){p.patient=false;p.walk=false;p.e=-1;}     // кто ждал — встаёт и уходит сам
   (para.aboard||[]).forEach((o,i)=>paraUnload(para.car,o,i,true));
   para.car.siren=para.car.sirenUser=false;para=null;
-  if(msg)toast(msg,col||'#ccc',2.6);
+  if(msg){toast(msg,col||'#ccc',2.6);saveAuto('job');}   // смена окончена — автосохранение (save.js)
 }
 function paraFail(msg){paraEnd(msg+paraDone(),'#ff6b6b');}
 function togglePara(){                               // Tab / кнопка ПАРАМЕДИК

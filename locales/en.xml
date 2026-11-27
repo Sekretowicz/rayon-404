@@ -446,6 +446,7 @@
     <s id="taxi_touch">CALL TAXI</s>
     <s id="taxi_cancel">CANCEL TAXI</s>
     <s id="taxi_cab">Taxi</s>
+    <s id="last">Continue</s>
   </map>
 
   <garage>
@@ -859,4 +860,34 @@
     <s id="w_plasma">Plasma gun</s>
     <s id="d_plasma">Blue, mean, eats cells</s>
   </dshop>
+
+  <pause>
+    <s id="title">PAUSED</s>
+    <s id="resume">Resume</s>
+    <s id="save">Save game</s>
+    <s id="cars">Vehicle guide</s>
+    <s id="controls">Controls</s>
+    <s id="new_game">New game</s>
+    <s id="new_confirm">Sure? Current progress will be erased (slots are kept)</s>
+    <s id="to_menu">Main menu</s>
+    <s id="load">Load game</s>
+  </pause>
+
+  <saves>
+    <s id="title">Saves</s>
+    <s id="auto">Autosave</s>
+    <s id="slot">Slot {n}</s>
+    <s id="empty">empty</s>
+    <s id="do_save">Save</s>
+    <s id="do_load">Load</s>
+    <s id="overwrite">Overwrite?</s>
+    <s id="sure">Sure? Unsaved progress is lost</s>
+    <s id="cant">Can't save here</s>
+    <s id="back">Back</s>
+    <s id="why_story">mission</s>
+    <s id="why_taxi">taxi</s>
+    <s id="why_shop">purchase</s>
+    <s id="why_hell">hell</s>
+    <s id="why_job">shift</s>
+  </saves>
 </locale>

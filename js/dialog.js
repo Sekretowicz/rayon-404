@@ -80,7 +80,7 @@ function shopBuy(shopId,itemId){const sh=DATA.dialogs.shops[shopId],it=sh&&sh.it
   if(it.give)dialogRun([{give:it.give}],cx);
   if(it.heal)dialogRun([{heal:it.heal}],cx);
   if(it.armor)dialogRun([{armor:it.armor}],cx);
-  dialogRun(it.do,cx);
+  dialogRun(it.do,cx);saveAuto('shop');
   return{ok:true,say:it.say};}
 function dialogChoose(i){if(!DLG.on)return;
   if(DLG.typed<DLG.full.length){DLG.typed=DLG.full.length;return;}   // первая отмашка — допечатать реплику

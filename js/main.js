@@ -15,11 +15,12 @@ const MENU_FRAME_MS=30;                               // за меню мир ж
 function frame(now){
   if(state==='menu'&&now-last<MENU_FRAME_MS){requestAnimationFrame(frame);return;}
   const real=Math.min(MAX_STEPS*STEP,(now-last)/1000);last=now;
-  const run=!BM.open&&!GR.open&&!SC.open&&(!dbg.paused||dbg.stepN>0);   // dbg.pause() / dbg.step(n) — debug.js
+  const run=!BM.open&&!GR.open&&!SC.open&&!PAUSE.open&&(!dbg.paused||dbg.stepN>0);   // dbg.pause() / dbg.step(n) — debug.js
   if(run){let n=Math.max(1,Math.ceil(real/STEP-1e-6));if(dbg.paused){n=dbg.stepN;dbg.stepN=0;dt=STEP;}else dt=real/n;for(let i=0;i<n;i++){const t0=performance.now();update();if(performance.now()-t0>25)break;}}   // шаг был тяжёлым (разовая загрузка) — остальные не догоняем: иначе рывок растянется на кадр
   dt=real;
   resTick(real,state!=='menu'&&run);                 // чёткость холста по скорости кадров (core.js)
-  updButtons();                                     // подписи кнопок на экране (render/hud.js)
+  updPauseBtn();updButtons();                                  // подписи кнопок на экране (render/hud.js)
   updEngines(run);updBeepers(run);updHorn(run);updMetroSound(run);updEdge(run);
   draw();if(BM.open)drawBigMap();if(GR.open)drawGarage();requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
+if(saveGoPending())document.getElementById('play').click();   // страница перезагружена ради загрузки слота (save.js) — сразу в игру

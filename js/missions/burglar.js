@@ -39,7 +39,7 @@ function burgStart(c){
 function burgEnd(msg,col){
   if(!burg)return;
   burg.car.burgVan=false;player.crate=false;burgCrates.length=0;burg=null;
-  if(msg)toast(msg,col||'#ccc',3);
+  if(msg){toast(msg,col||'#ccc',3);saveAuto('job');}
 }
 const burgFail=msg=>burgEnd(msg,'#ff6b6b');
 function toggleBurg(){                               // Tab / кнопка ГРАБИТЕЛЬ

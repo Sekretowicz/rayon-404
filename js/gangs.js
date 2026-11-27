@@ -77,7 +77,7 @@ function vigEnd(msg,col){
   if(!vig)return;
   for(const c of vig.cars)if(c.crew>0){c.crew=0;c.bandit=false;}       // недобитые уезжают как обычный трафик
   for(const p of peds)if(p.bandit&&!p.dead){p.bandit=false;p.aim=false;p.e=-1;p.flee=6;p.fx=player.x;p.fy=player.y;}
-  vig=null;if(msg)toast(msg,col||'#ccc',2.6);
+  vig=null;if(msg){toast(msg,col||'#ccc',2.6);saveAuto('job');}
 }
 const vigDone=()=>vig&&vig.L>1?' · '+t('patrol.levels_done',{n:vig.L-1}):'';
 function toggleVig(){                                // Tab / кнопка ПАТРУЛЬ

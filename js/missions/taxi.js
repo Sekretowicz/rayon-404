@@ -18,7 +18,7 @@ function trafficWeights(){
   return civWeights;
 }
 function taxiCountRide(){
-  taxiRides++;try{localStorage.setItem('r404taxiRides',taxiRides);}catch(_){}
+  taxiRides++;try{localStorage.setItem('r404taxiRides',taxiRides);}catch(_){}saveAuto('taxi');
   for(const id of TAXI_UNLOCKS)if(SPECS[id].unlock.rides===taxiRides){civWeights=null;
     toast(t('taxi.unlocked',{n:taxiRides,car:SPECS[id].name}),'#ffd23a',5);shake=Math.max(shake,4);}
 }

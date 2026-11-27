@@ -39,7 +39,7 @@ function ffEnd(msg,col){
   if(!ffj)return;
   for(const c of ffj.cars)c.ffBurn=false;
   for(const p of ffj.peds)if(p.ffVictim){p.ffVictim=false;}   // недотушенные догорают сами
-  ffj=null;if(msg)toast(msg,col||'#ccc',2.6);
+  ffj=null;if(msg){toast(msg,col||'#ccc',2.6);saveAuto('job');}
 }
 function ffFail(msg){ffEnd(msg+ffDone(),'#ff6b6b');}
 function toggleFF(){                                 // Tab / кнопка ПОЖАРНЫЙ

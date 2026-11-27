@@ -40,7 +40,9 @@ function openGarage(){
   GR.cars=Object.keys(SPECS).map(tv=>makeCar(tv,0,0,0,null));GR.open=true;GR.scroll=0;GR.drag=null;
   joy=null;ptrs.clear();pinch=null;btnAct=false;document.getElementById('btns').style.visibility='hidden';
 }
-function closeGarage(){if(!GR.open)return;GR.open=false;GR.cars=null;if(state==='menu')document.getElementById('menu').style.display='';document.getElementById('btns').style.visibility='';last=performance.now();}
+function closeGarage(){if(!GR.open)return;GR.open=false;GR.cars=null;if(state==='menu')document.getElementById('menu').style.display='';
+  if(PAUSE.open)pauseShow(true);else document.getElementById('btns').style.visibility='';   // открыли из меню паузы — вернуться в него
+  last=performance.now();}
 function grTap(sx,sy){
   const r=bmCloseRect();if(sx>=r.x&&sx<=r.x+r.w&&sy>=r.y&&sy<=r.y+r.h){closeGarage();return;}
   const L=grLayout(),y=sy+GR.scroll-L.top-L.pad;if(y<0)return;

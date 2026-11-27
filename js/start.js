@@ -24,6 +24,7 @@ function metroSpot(){
   return{...sidewalkNear(d.dx,d.dy),x:d.dx,y:d.dy};          // x, y — у двери; e, s, side — ближайший тротуар (для parkAt)
 }
 const PLACES=[
+  {id:'last',name:()=>t('map.last'),get:()=>{const p=savedSpot();return p&&sidewalkNear(p.x,p.y);}},   // где закончили в прошлый раз (save.js)
   {id:'metro',name:()=>t('metro.'+START_STATION),get:metroSpot},
   {id:'hospital',name:()=>t('map.hospital'),get:()=>HOSP},
   {id:'police',name:()=>t('map.police'),get:()=>COPS},
@@ -31,7 +32,7 @@ const PLACES=[
   {id:'base',name:()=>t('map.base'),get:baseSpot},
   {id:'random',name:()=>t('map.random'),get:randomSpot},
   {id:'hell',name:()=>t('hell.place'),get:()=>metroSpot()||HOSP},   // отладка: начать игру сразу в аду (только в режиме разработчика)
-].filter(p=>(p.id!=='base'||BASES.length)&&(p.id!=='metro'||START_STATION)&&(p.id!=='hell'||DEV.on));   // военная часть — только на реальной карте с landuse=military, метро — где задана start_station
+].filter(p=>(p.id!=='last'||savedSpot())&&(p.id!=='base'||BASES.length)&&(p.id!=='metro'||START_STATION)&&(p.id!=='hell'||DEV.on));   // военная часть — только на реальной карте с landuse=military, метро — где задана start_station
 
 // ---------- ТЕЛЕПОРТ ----------
 // Пешком — на тротуар рядом с точкой, в машине — вместе с машиной на ближайшую дорогу.
@@ -58,7 +59,7 @@ function parkAt(type,spot,ds=0){
 // ---------- ВЫБОР СТАРТА В МЕНЮ ----------
 // Запоминается (localStorage r404start). По умолчанию — станция метро, если она есть на карте, иначе больница.
 let startPlace=PLACES[0].id;
-try{const v=localStorage.getItem('r404start');if(PLACES.some(p=>p.id===v))startPlace=v;}catch(_){}
+try{const v=localStorage.getItem('r404start');if(PLACES.some(p=>p.id===v))startPlace=v;else if(PLACES[0].id==='last')startPlace='last';}catch(_){}   // выбора нет, а сохранение есть — «Продолжить»
 {const box=document.getElementById('starts');
   pickRow('starts',t('menu.start'),PLACES.map(p=>({name:p.name(),on:p.id===startPlace,go:e=>{
     startPlace=p.id;try{localStorage.setItem('r404start',p.id);}catch(_){}
