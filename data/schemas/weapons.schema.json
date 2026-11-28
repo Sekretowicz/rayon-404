@@ -45,6 +45,7 @@
               "drop_ammo_criminal": { "type": "integer", "minimum": 0, "description": "Патронов в стволе, выпавшем у бандита или члена банды (по умолчанию — половина drop_ammo)" },
               "auto": { "type": "boolean", "description": "Автоматический: стреляет, пока зажата кнопка" },
               "pellets": { "type": "integer", "minimum": 1, "description": "Дробин за выстрел (по умолчанию 1); damage и car_damage — за каждую" },
+              "shells_per_shot": { "type": "integer", "minimum": 1, "description": "Патронов (гильз) за выстрел игрока (по умолчанию 1); если в магазине меньше — стреляет тем, что есть, с пропорционально меньшим веером" },
               "pellet_step_deg": { "type": "number", "minimum": 0, "description": "Угол между соседними дробинами веера, градусы" },
               "falloff": { "type": "boolean", "description": "Урон линейно падает с расстояния: полный у дула, ноль на range" },
               "bfg": {

@@ -12,17 +12,201 @@
         { "give": { "money": 100 } },
         { "win": { "reward": 200, "text": "story.example_win" } }
       ]
+    },
+    "mafia_billiards": {
+      "title": "story.mafia_bil_title",
+      "map": "butovo",
+      "start": { "at": { "point": "mafia.gate" }, "r_m": 5 },
+      "steps": [
+        { "say": { "who": "story.who_hero", "text": "story.mafia_b1" } },
+        { "goto": { "at": { "point": "mafia.hall" }, "label": "story.mafia_b_goto", "r_m": 3.5, "in": "foot" } },
+        { "cutscene": "mafia_meet" },
+        { "goto": { "at": { "point": "mafia.billiards" }, "label": "story.mafia_b_goto2", "r_m": 4.5, "in": "foot" } },
+        { "objective": "story.mafia_b_obj" },
+        { "call": "mafiaBilliardsBegin" },
+        { "wait_flag": "bil_won" },
+        { "call": "mafiaEnd" },
+        { "cutscene": "mafia_bil_won" },
+        { "win": { "reward": 300, "text": "story.mafia_b_win" } }
+      ]
+    },
+    "mafia_poker": {
+      "title": "story.mafia_poker_title",
+      "map": "butovo",
+      "after": "mafia_billiards",
+      "start": { "at": { "point": "mafia.gate" }, "r_m": 5 },
+      "steps": [
+        { "say": { "who": "story.who_hero", "text": "story.mafia_p1" } },
+        { "goto": { "at": { "point": "mafia.don" }, "label": "story.mafia_p_goto", "r_m": 5, "in": "foot" } },
+        { "cutscene": "mafia_poker_intro" },
+        { "goto": { "at": { "point": "mafia.poker" }, "label": "story.mafia_p_goto2", "r_m": 4.5, "in": "foot" } },
+        { "objective": "story.mafia_p_obj" },
+        { "call": "mafiaPokerBegin" },
+        { "wait_flag": "poker_won" },
+        { "call": "mafiaEnd" },
+        { "cutscene": "mafia_poker_won" },
+        { "win": { "reward": 1000, "text": "story.mafia_p_win" } }
+      ]
+    },
+    "mafia_trash": {
+      "title": "story.mafia_trash_title",
+      "map": "butovo",
+      "after": "mafia_poker",
+      "start": { "at": { "point": "mafia.gate" }, "r_m": 5 },
+      "steps": [
+        { "say": { "who": "story.who_hero", "text": "story.mafia_t1" } },
+        { "goto": { "at": { "point": "mafia.don" }, "label": "story.mafia_t_goto", "r_m": 5, "in": "foot" } },
+        { "cutscene": "mafia_trash_intro" },
+        { "goto": { "at": { "point": "skull.a" }, "label": "story.mafia_t_goto_a", "r_m": 60 } },
+        { "spawn_ped": { "at": { "point": "skull.a" }, "n": 3, "gang": "skull", "angry": true, "tag": "skull_a" } },
+        { "objective": "story.mafia_t_obj_a" },
+        { "wait_dead": { "tag": "skull_a" } },
+        { "goto": { "at": { "point": "skull.b" }, "label": "story.mafia_t_goto_b", "r_m": 60 } },
+        { "spawn_ped": { "at": { "point": "skull.b" }, "n": 3, "gang": "skull", "angry": true, "tag": "skull_b" } },
+        { "objective": "story.mafia_t_obj_b" },
+        { "wait_dead": { "tag": "skull_b" } },
+        { "say": { "who": "story.who_hero", "text": "story.mafia_t7" } },
+        { "goto": { "at": { "point": "mafia.gate" }, "label": "story.mafia_t_goto_end", "r_m": 6 } },
+        { "win": { "reward": 500, "text": "story.mafia_t_win" } }
+      ]
     }
   },
   "cutscenes": {
+    "mafia_trash_intro": {
+      "steps": [
+        { "fade": { "to": 1, "s": 0.4 } },
+        { "actor": { "at": { "point": "mafia.don_seat" }, "tag": "don", "gang": "mafia", "look": { "shirt": "#17171d", "hair": "#c9c9c9" }, "face": "player" } },
+        { "actor": { "at": { "point": "mafia.don", "dx_m": 3 }, "tag": "sedoy", "gang": "mafia", "look": { "shirt": "#5b5f66", "hair": "#d8d8d8" }, "face": "player" } },
+        { "cam": { "at": { "tag": "don" }, "zoom": 3, "s": 0 } },
+        { "fade": { "to": 0, "s": 0.7 } },
+        { "say": { "who": "story.who_don", "text": "story.mafia_t2", "by": "don" } },
+        { "cam": { "at": "player", "zoom": 3, "s": 1.2 } },
+        { "say": { "who": "story.who_hero", "text": "story.mafia_t3" } },
+        { "cam": { "at": { "tag": "sedoy" }, "zoom": 3, "s": 1.2 } },
+        { "say": { "who": "story.who_sedoy", "text": "story.mafia_t4", "by": "sedoy" } },
+        { "give": { "weapon": "pistol", "ammo": 36 } },
+        { "cam": { "at": "player", "zoom": 3, "s": 1 } },
+        { "say": { "who": "story.who_hero", "text": "story.mafia_t5" } },
+        { "cam": { "at": { "tag": "sedoy" }, "zoom": 3, "s": 1 } },
+        { "say": { "who": "story.who_sedoy", "text": "story.mafia_t6", "by": "sedoy" } },
+        { "wait": 0.3 },
+        { "fade": { "to": 1, "s": 0.5 } },
+        { "despawn": { "tag": "don" } },
+        { "despawn": { "tag": "sedoy" } },
+        { "cam": { "at": "player", "zoom": 1, "s": 0 } },
+        { "fade": { "to": 0, "s": 0.5 } }
+      ]
+    },
     "example_pan": {
       "steps": [
         { "fade": { "to": 1, "s": 0.6 } },
-        { "cam": { "at": { "place": "police" }, "zoom": 1.5, "s": 0 } },
+        { "cam": { "at": { "place": "police" }, "zoom": 2, "s": 0 } },
         { "fade": { "to": 0, "s": 0.6 } },
         { "say": { "who": "story.who_dispatcher", "text": "story.example_2", "s": 3 } },
         { "cam": { "at": "player", "zoom": 1, "s": 2 } },
         { "wait": 0.4 }
+      ]
+    },
+    "mafia_meet": {
+      "steps": [
+        { "fade": { "to": 1, "s": 0.4 } },
+        { "actor": { "at": { "point": "mafia.guard_l" }, "tag": "guard_l", "gang": "mafia", "face": "player" } },
+        { "actor": { "at": { "point": "mafia.guard_r" }, "tag": "guard_r", "gang": "mafia", "face": "player" } },
+        { "actor": { "at": { "point": "mafia.don_bil" }, "tag": "don", "gang": "mafia", "look": { "shirt": "#17171d", "hair": "#c9c9c9" }, "face": { "point": "mafia.billiards" } } },
+        { "actor": { "at": { "point": "mafia.pool_man" }, "tag": "pool", "gang": "mafia", "face": { "point": "mafia.billiards" } } },
+        { "cam": { "at": { "point": "mafia.guard_l" }, "zoom": 3, "s": 0 } },
+        { "fade": { "to": 0, "s": 0.7 } },
+        { "say": { "who": "story.who_guard", "text": "story.mafia_b2", "by": "guard_l" } },
+        { "cam": { "at": "player", "zoom": 3, "s": 1.2 } },
+        { "say": { "who": "story.who_hero", "text": "story.mafia_b3" } },
+        { "cam": { "at": { "tag": "guard_r" }, "zoom": 3, "s": 1.0 } },
+        { "act": { "tag": "guard_r", "walk": "player", "face": "player" } },
+        { "say": { "who": "story.who_guard", "text": "story.mafia_b4b", "by": "guard_r" } },
+        { "cam": { "at": { "tag": "guard_l" }, "zoom": 3, "s": 0.8 } },
+        { "say": { "who": "story.who_guard", "text": "story.mafia_b4", "by": "guard_l" } },
+        { "cam": { "at": { "tag": "don" }, "zoom": 3, "s": 2.8 } },
+        { "act": { "tag": "don", "face": "player" } },
+        { "say": { "who": "story.who_don", "text": "story.mafia_b5", "by": "don" } },
+        { "say": { "who": "story.who_don", "text": "story.mafia_b6", "by": "don" } },
+        { "act": { "tag": "pool", "face": "player" } },
+        { "cam": { "at": { "tag": "pool" }, "zoom": 3, "s": 1.4 } },
+        { "say": { "who": "story.who_pool", "text": "story.mafia_b6b", "by": "pool" } },
+        { "cam": { "at": "player", "zoom": 3, "s": 1.6 } },
+        { "say": { "who": "story.who_hero", "text": "story.mafia_b7" } },
+        { "wait": 0.3 },
+        { "act": { "tag": "guard_r", "walk": { "point": "mafia.guard_r" }, "face": "player", "wait": false } },
+        { "cam": { "at": "player", "zoom": 1, "s": 1.4 } }
+      ]
+    },
+    "mafia_bil_won": {
+      "steps": [
+        { "fade": { "to": 1, "s": 0.4 } },
+        { "act": { "tag": "don", "face": "player", "wait": false } },
+        { "act": { "tag": "pool", "face": "player", "wait": false } },
+        { "cam": { "at": { "tag": "don" }, "zoom": 3, "s": 0 } },
+        { "fade": { "to": 0, "s": 0.6 } },
+        { "say": { "who": "story.who_pool", "text": "story.mafia_b8b", "by": "pool" } },
+        { "say": { "who": "story.who_don", "text": "story.mafia_b8", "by": "don" } },
+        { "say": { "who": "story.who_don", "text": "story.mafia_b9", "by": "don" } },
+        { "wait": 0.3 },
+        { "fade": { "to": 1, "s": 0.5 } },
+        { "despawn": { "tag": "don" } },
+        { "despawn": { "tag": "pool" } },
+        { "despawn": { "tag": "guard_l" } },
+        { "despawn": { "tag": "guard_r" } },
+        { "cam": { "at": "player", "zoom": 1, "s": 0 } },
+        { "fade": { "to": 0, "s": 0.5 } }
+      ]
+    },
+    "mafia_poker_intro": {
+      "steps": [
+        { "fade": { "to": 1, "s": 0.4 } },
+        { "actor": { "at": { "point": "mafia.don_seat" }, "tag": "don", "gang": "mafia", "look": { "shirt": "#17171d", "hair": "#c9c9c9" }, "face": "player" } },
+        { "actor": { "at": { "point": "mafia.sedoy" }, "tag": "sedoy", "gang": "mafia", "look": { "shirt": "#5b5f66", "hair": "#d8d8d8" }, "face": { "point": "mafia.poker" } } },
+        { "actor": { "at": { "point": "mafia.gosha" }, "tag": "gosha", "gang": "mafia", "look": { "shirt": "#7a3b2e" }, "face": { "point": "mafia.poker" } } },
+        { "actor": { "at": { "point": "mafia.byk" }, "tag": "byk", "gang": "mafia", "look": { "shirt": "#2d3b2d" }, "face": { "point": "mafia.poker" } } },
+        { "cam": { "at": { "tag": "don" }, "zoom": 3, "s": 0 } },
+        { "fade": { "to": 0, "s": 0.7 } },
+        { "say": { "who": "story.who_don", "text": "story.mafia_p2", "by": "don" } },
+        { "cam": { "at": { "point": "mafia.poker" }, "zoom": 2.6, "s": 2.6 } },
+        { "say": { "who": "story.who_sedoy", "text": "story.mafia_p2b", "by": "sedoy" } },
+        { "cam": { "at": { "tag": "don" }, "zoom": 3, "s": 2.2 } },
+        { "say": { "who": "story.who_don", "text": "story.mafia_p3", "by": "don" } },
+        { "cam": { "at": "player", "zoom": 3, "s": 1.2 } },
+        { "say": { "who": "story.who_hero", "text": "story.mafia_p4" } },
+        { "cam": { "at": { "tag": "don" }, "zoom": 3, "s": 1.2 } },
+        { "say": { "who": "story.who_don", "text": "story.mafia_p5", "by": "don" } },
+        { "wait": 0.3 },
+        { "cam": { "at": "player", "zoom": 1, "s": 1.4 } }
+      ]
+    },
+    "mafia_poker_won": {
+      "steps": [
+        { "fade": { "to": 1, "s": 0.4 } },
+        { "despawn": { "tag": "don" } },
+        { "actor": { "at": { "point": "mafia.casino_door" }, "tag": "don", "gang": "mafia", "look": { "shirt": "#17171d", "hair": "#c9c9c9" }, "face": "player" } },
+        { "act": { "tag": "sedoy", "face": "player", "wait": false } },
+        { "act": { "tag": "gosha", "face": "player", "wait": false } },
+        { "act": { "tag": "byk", "face": "player", "wait": false } },
+        { "cam": { "at": { "tag": "sedoy" }, "zoom": 3, "s": 0 } },
+        { "fade": { "to": 0, "s": 0.6 } },
+        { "say": { "who": "story.who_sedoy", "text": "story.mafia_p6", "by": "sedoy" } },
+        { "say": { "who": "story.who_gosha", "text": "story.mafia_p6b", "by": "gosha" } },
+        { "say": { "who": "story.who_byk", "text": "story.mafia_p6c", "by": "byk" } },
+        { "act": { "tag": "don", "walk": { "point": "mafia.don_casino" }, "face": "player", "wait": false } },
+        { "cam": { "at": { "tag": "don" }, "zoom": 3, "s": 2.4 } },
+        { "wait": 1.2 },
+        { "say": { "who": "story.who_don", "text": "story.mafia_p7", "by": "don" } },
+        { "cam": { "at": "player", "zoom": 3, "s": 1.2 } },
+        { "say": { "who": "story.who_hero", "text": "story.mafia_p8" } },
+        { "wait": 0.3 },
+        { "fade": { "to": 1, "s": 0.5 } },
+        { "despawn": { "tag": "don" } },
+        { "despawn": { "tag": "sedoy" } },
+        { "despawn": { "tag": "gosha" } },
+        { "despawn": { "tag": "byk" } },
+        { "cam": { "at": "player", "zoom": 1, "s": 0 } },
+        { "fade": { "to": 0, "s": 0.5 } }
       ]
     }
   }

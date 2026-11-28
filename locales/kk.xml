@@ -44,6 +44,8 @@
     <s id="parking_test_note">тұрып қалған көліктерге арналған бос карта</s>
     <s id="ai_test">Сынақ: көлік ЖИ-і</s>
     <s id="ai_test_note">қозғалыс, басып озу, қуғын — AITEST сценарийлері</s>
+    <s id="mansion">Мафия сарайы</s>
+    <s id="mansion_note">Поляны, 57 · интерьерді қарау</s>
   </maps>
 
   <buttons>

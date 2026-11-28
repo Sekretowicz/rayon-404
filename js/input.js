@@ -30,6 +30,7 @@ addEventListener('keyup',e=>{keys[e.code]=false;});
 // Tab — задание машины, в которой сидишь: такси — смена, полиция — патруль, скорая — парамедик, пожарная — пожарный. Идущее задание Tab заканчивает
 function toggleMission(){
   if(state!=='play'||storyLocked())return;
+  if(RACE)return raceCancel();                    // идёт гонка: Tab отменяет её, другие миссии недоступны (missions/race.js)
   if(taxi)return toggleTaxi();
   if(vig)return toggleVig();
   if(jobActive())return toggleJob();
@@ -98,11 +99,11 @@ function joyVec(){if(!joy)return[0,0,0];let dx=joy.x-joy.ox,dy=joy.y-joy.oy;cons
 const bCar=document.getElementById('bCar'),bAct=document.getElementById('bAct');
 bCar.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleCar();});
 const bTaxi=document.getElementById('bTaxi');
-bTaxi.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleTaxi();});
+bTaxi.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!missionLock())toggleTaxi();});
 const bJob=document.getElementById('bJob');
-bJob.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleJob();});
+bJob.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!missionLock())toggleJob();});
 const bVig=document.getElementById('bVig');
-bVig.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleVig();});
+bVig.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!missionLock())toggleVig();});
 bAct.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();btnAct=true;actPress=true;bAct.classList.add('on');});
 const bGun=document.getElementById('bGun');
 let btnAlt=false;                                  // кнопка ОРУЖИЕ в вертолёте — РАКЕТЫ (держишь — пускает)

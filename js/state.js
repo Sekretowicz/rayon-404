@@ -56,8 +56,8 @@ function mkPed(x,y){return{x,y,a:0,e:-1,s:0,side:1,dir:1,stk:0,hp:PEDS.health,de
 function toast(m,c='#fff',tv=2.4){toastMsg=m;toastCol=c;toastT=tv;}
 function addFloat(x,y,txt,col,sz=16,life=1.3){floats.push({x,y,txt,col,life,sz});}   // sz — размер шрифта в px мира (реплики людей — мельче)
 function puff(x,y,col,n,spd,life,r){for(let i=0;i<n;i++)parts.push({x,y,vx:(R()-.5)*spd,vy:(R()-.5)*spd,life:life*(.6+R()*.6),ml:life,col,r:r*(.6+R()*.8)});}
-// звёзды по одной: чем выше розыск, тем больше надо натворить, и после новой звезды — пауза,
-// за которую следующая не загорится (прогресс копится, но упирается в потолок текущей звезды)
+// звёзды по одной: чем выше розыск, тем больше надо натворить, и после новой звезды — пауза (6×звёзд с),
+// пока прогресс не начисляется вовсе
 let starCD=0,roadKills=0;                          // roadKills — недавно сбитые без свидетелей-копов (law.json › roadkill), гаснут со временем
 const STAR_GAP=LAW.star_cooldown;
 // розыск не ниже n звёзд (стрельба по копам — сразу две)
@@ -65,9 +65,10 @@ function wantedAtLeast(n){if(DEV.noWanted||stars()>=n||cyberBrawl())return;wante
 // serious — тяжкое: убийство силовика или уничтоженная спецтехника. Остальное (сбитые прохожие, угоны, стрельба)
 // поднимает розыск только до LAW.minor_max_stars звёзд, дальше лишь не даёт полиции успокоиться
 function addWanted(v,serious=false){if(DEV.noWanted||cyberBrawl())return;const before=stars();calm=0;
-  if(!serious&&before>=MINOR_MAX)return;
+  if(starCD>0)return;                            // пауза после новой звезды / подобранной звезды снятия: прогресс не идёт
+  if(!serious&&before>=MINOR_MAX)return;         // с MINOR_MAX звёзд — только убийство силовика и уничтоженная спецтехника
   v/=LAW.gain_div_by_stars[before];
-  let cap=starCD>0?before+.95:before+1.5;        // за одно событие — максимум одна звезда
+  let cap=before+1.5;                            // за одно событие — максимум одна звезда
   if(!serious)cap=Math.min(cap,MINOR_MAX+.95);
   wanted=Math.min(MAXSTARS+.99,cap,wanted+v);if(wanted<before)wanted=before;
   if(stars()>before)starCD=STAR_GAP[stars()];

@@ -75,7 +75,7 @@ def point_keys(steps):
     out = []
     for st in steps:
         (name, arg), = st.items()
-        for l in ([arg] if name == "teleport" else [arg.get("at")] if isinstance(arg, dict) else []):
+        for l in ([arg] if name == "teleport" else [arg.get(k) for k in ("at", "walk", "face")] if isinstance(arg, dict) else []):
             if isinstance(l, dict) and "point" in l:
                 out.append(l["point"])
     return out

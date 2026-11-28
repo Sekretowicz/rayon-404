@@ -288,13 +288,14 @@ function blocked(c){
   return false;
 }
 function updAI(c){
+  if(c.race&&c.race.hold)return[0,0,true];            // гонка: на решётке ждут отсчёта (missions/race.js)
   const chase=c.goal?'goal':c.sceneCar?'scene':c.bandit&&state==='play'?'flee':c.hostile&&state==='play'?true:c.police&&stars()>0&&state==='play';
   const dpl=Math.hypot(player.x-c.x,player.y-c.y),T=chase==='scene'?c.hunt:player,dT=T?Math.hypot(T.x-c.x,T.y-c.y):1e9;   // T — кого догоняют (сцена метро — свою цель)
   const A=aiSt(c),cop=chase===true&&c.police;                                      // cop — полиция в погоне за игроком (тактика — carai.js)
   let tx,ty,tsp,ut=null;
   if(cop){copRoles();c.aimPt=chaseAim(c);}
   const aim=cop?c.aimPt:player,dA=cop?Math.hypot(aim.x-c.x,aim.y-c.y):dpl;
-  if(chase==='goal'){                                  // пожарная машина едет на пожар: по улицам, вблизи — напрямую; достаёт струёй — встаёт и тушит
+  if(chase==='goal'&&!c.goal.race){                    // пожарная машина едет на пожар: по улицам, вблизи — напрямую; достаёт струёй — встаёт и тушит
     const g=c.goal,dg=Math.hypot(g.x-c.x,g.y-c.y);
     if(g.ride){                                        // такси с пассажиром / на вызове (missions/ride.js): у цели встаёт, последние метры — напрямую
       const stop=g.pick?RIDEC.stop:RIDEC.arrive*.6;
@@ -339,7 +340,7 @@ function updAI(c){
     if(!c.routeOk||c.chaseMode!==chase||cop&&c.roleX!==c.role){c.chaseMode=chase;c.roleX=c.role;initRoute(c,chase);}
     followRoute(c,chase);tx=c.wx;ty=c.wy;
     const e=EDGES[c.e],v0=Math.max(0,fwdOf(c)),fr=aiFrame(c),scan=aiScan(c,DODGE.look+v0*DODGE.lookS+80,AIP.rejoin+150,e.lw*2.4,fr.h);   // что впереди и рядом, в осях полосы (carai.js)
-    const base=chase==='flee'?Math.min(c.spec.max*.92,4.7)*(dpl<1100?1:.75):chase==='scene'?sceneSpeed(c):chase?c.spec.max*.9:Math.min((c.police?2.4:2.1)*A.cm,c.spec.max*.9);   // у водителя свой темп (traffic.json › ai › cruise_spread)
+    const base=chase==='flee'?Math.min(c.spec.max*.92,4.7)*(dpl<1100?1:.75):chase==='scene'?sceneSpeed(c):c.race?c.spec.max*c.race.k:chase?c.spec.max*.9:Math.min((c.police?2.4:2.1)*A.cm,c.spec.max*.9);   // у водителя свой темп (traffic.json › ai › cruise_spread)
     const dodging=chase!=='scene'&&dodgeStep(c,scan,base,chase,fr);
     if(c.dodge){const pp=c.pi>0?c.path[c.pi-1]:null,q=c.path[c.pi],h=pp&&Math.hypot(q.x-pp.x,q.y-pp.y)>1?Math.atan2(q.y-pp.y,q.x-pp.x):c.a;tx-=Math.sin(h)*c.dodge;ty+=Math.cos(h)*c.dodge;}   // объезд: цель смещена вбок от полосы
     tsp=base;
@@ -369,16 +370,16 @@ function explode(c){
   if(sfxChannel('boom',c,sfxVol(c.x,c.y,1800),.12))sfxExplosion(sfxVol(c.x,c.y,1800));   // цепочка взрывов — не все разом
   puff(c.x,c.y,'#ffb02e',26,9,.7,14);puff(c.x,c.y,'#ff4a1c',18,7,.6,11);puff(c.x,c.y,'#555',16,4,1.6,16);
   decals.push({k:2,x:c.x,y:c.y,r:38});
-  const byPl=!!c.byPlayer&&c!==player.car;        // подбил игрок (выстрелом, тараном или взрывом рядом)
+  const byPl=!!c.byPlayer&&c!==player.car;        // прямо подбил игрок (выстрелом или тараном); последствия взрыва (цепочка, жертвы, огонь) на него не вешаются
   if(byPl&&c.police)addWanted(1.2,true);         // уничтоженная спецтехника — тяжкое
   if(c.police){const gun=(UNITS[c.type]||UNITS.police).gun;items.push({x:c.x+(R()-.5)*30,y:c.y+(R()-.5)*30,kind:'ammo',gun,n:WEAPONS[gun].drop});}   // из полицейской машины выпадают патроны
   if(c.crew>0){for(let i=0;i<c.crew;i++){const x=c.x+(R()-.5)*40,y=c.y+(R()-.5)*40,p=c.gang?mkGang(x,y,false,c.fac):mkPed(x,y);Object.assign(p,{dead:true,skin:'#3a2a20',a:R()*7});peds.push(p);}   // пассажиры сгорели вместе с тачкой
     if(c.gang)gangAlert(c.x,c.y,c.fac);c.crew=0;c.bandit=false;c.gang=false;c.hostile=false;c.gm=null;}
   if(c.troops+c.cab>0){for(let i=0;i<c.troops+c.cab;i++){const p=mkPed(c.x+(R()-.5)*50,c.y+(R()-.5)*40);Object.assign(p,{unit:'army',dead:true,shirt:UNITS.army.shirt,a:R()*7});peds.push(p);}c.troops=c.cab=0;}   // кабина и солдаты в кузове
-  for(const o of cars)if(o!==c&&!o.dead&&!heliAir(o)){const d=Math.hypot(o.x-c.x,o.y-c.y)||1;if(d<95){damageCar(o,70,byPl,'explosion');o.vx+=(o.x-c.x)/d*5;o.vy+=(o.y-c.y)/d*5;}}
-  for(const p of peds)if(!p.dead&&!(p.z>1)&&Math.hypot(p.x-c.x,p.y-c.y)<95)killPed(p,byPl,(p.x-c.x)*.1,(p.y-c.y)*.1);
-  objectsBlast(c.x,c.y,95,byPl);                  // фонари и прочее разрушаемое рядом (objects.js)
-  fireFromExplosion(c,byPl);                      // остаются очаги огня — на пожар приедут пожарные
+  for(const o of cars)if(o!==c&&!o.dead&&!heliAir(o)){const d=Math.hypot(o.x-c.x,o.y-c.y)||1;if(d<95){damageCar(o,70,false,'explosion');o.vx+=(o.x-c.x)/d*5;o.vy+=(o.y-c.y)/d*5;}}
+  for(const p of peds)if(!p.dead&&!(p.z>1)&&Math.hypot(p.x-c.x,p.y-c.y)<95)killPed(p,false,(p.x-c.x)*.1,(p.y-c.y)*.1);
+  objectsBlast(c.x,c.y,95,false);                  // фонари и прочее разрушаемое рядом (objects.js)
+  fireFromExplosion(c,false);                      // остаются очаги огня — на пожар приедут пожарные
   if(player.car===c)hurtPlayer(999);
   else if(!player.car&&!(player.z>1)){const d=Math.hypot(player.x-c.x,player.y-c.y);if(d<95)hurtPlayer(80*(1-d/95)+20);}
 }

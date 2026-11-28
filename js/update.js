@@ -37,6 +37,8 @@ function update(){
   actPress=false;player.punch=Math.max(0,player.punch-dt);player.guard=Math.max(0,(player.guard||0)-dt);
   updWeapons();updWater();updTanks();updBfg();updPlasma();updHelis();updCyber();updFire();updSinking();updateMetro(dt);metroScenes(dt);   // metroScenes — сцены за окном метро (metroscenes.js)
   dialogTick();                                     // диалоги: печать реплик, собеседники (dialog.js)
+  billiardsTick();                                  // бильярд: шары на столе (billiards.js)
+  pokerTick();                                      // покер: ходы соперников, паузы (poker.js)
   hellTick();                                       // ад: враги, шары, ворота, награда (hell.js)
 
   for(const c of cars){
@@ -97,9 +99,10 @@ function update(){
   for(const m of cash){m.t+=dt;if(state==='play'&&Math.hypot(m.x-player.x,m.y-player.y)<(player.car?30:22)){money+=m.v;addFloat(m.x,m.y,'+$'+m.v,'#6dff8a');m.v=0;}}
   cash=cash.filter(m=>m.v>0);
   if(!AITEST.on&&!HELLK)updPolice();                                     // розыск: наряды, пешие копы, потеря звёзд, задержание (cops.js)
-  if(state==='play'){updRide();updTaxi();updVig();updPara();updFF();updBurg();}
+  if(state==='play'){updRide();updTaxi();updVig();updPara();updFF();updBurg();updRace();}
   updGangCars();
   updShop();                                        // автомастерская: перекраска, ремонт, прозрачная крыша (repaint.js)
+  updMansions();                                    // особняк: крыша тает, двери открываются (mansion.js)
   updStores();                                      // магазины с интерьером: крыша тает, двери раздвигаются (stores.js)
   // частицы
   for(const p of parts){p.x+=p.vx*k;p.y+=p.vy*k;p.vx*=Math.pow(.93,k);p.vy*=Math.pow(.93,k);p.life-=dt;}

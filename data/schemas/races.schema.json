@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gorodok.local/data/schemas/races.schema.json",
+  "title": "Гонки (data/races.json, код — js/missions/race.js): правила и трассы. Гонка — миссия: пока она идёт, другие миссии и подработки недоступны",
+  "type": "object",
+  "required": ["rules", "races"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "rules": {
+      "type": "object",
+      "description": "Общие правила всех гонок",
+      "required": ["countdown_s", "entry_radius_m", "entry_speed_max", "start_radius_m", "finish_radius_m", "grid_row_gap_m", "checkpoint_every_m", "off_route_m", "off_route_s", "on_foot_s", "after_winner_s", "rubber", "no_traffic"],
+      "properties": {
+        "countdown_s": { "type": "integer", "minimum": 1, "description": "Секунд обратного отсчёта на старте (3-2-1)" },
+        "entry_radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Радиус круга у склада, где берётся гонка (метры)" },
+        "entry_speed_max": { "type": "number", "minimum": 0, "description": "Быстрее этой скорости (px за шаг) в круге гонку не взять: нужно остановиться, чтобы случайный проезд мимо склада не начинал заезд" },
+        "start_radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Радиус круга у стартовой линии: заехал — игрока ставят на решётку и начинается отсчёт" },
+        "finish_radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Финиш засчитан, когда игрок прошёл конец трассы и он не дальше этого от финишной точки (м)" },
+        "grid_row_gap_m": { "type": "number", "exclusiveMinimum": 0, "description": "Расстояние между рядами стартовой решётки (машины стоят по две в ряд)" },
+        "checkpoint_every_m": { "type": "number", "exclusiveMinimum": 0, "description": "Шаг промежуточных целей соперников вдоль трассы (м): они едут к ближайшей впереди по улицам" },
+        "off_route_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальше этого от трассы (м) игрок считается съехавшим с неё" },
+        "off_route_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд можно быть вне трассы, прежде чем гонка провалена" },
+        "on_foot_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд можно быть пешком посреди гонки, прежде чем она провалена" },
+        "after_winner_s": { "type": "number", "exclusiveMinimum": 0, "description": "Через сколько секунд после финиша первого соперника гонка проиграна, если игрок не финишировал" },
+        "rubber": {
+          "type": "object",
+          "description": "«Резинка»: соперники подстраиваются под игрока, чтобы гонка оставалась борьбой",
+          "required": ["lead_m", "lead_k", "behind_m", "behind_k"],
+          "properties": {
+            "lead_m": { "type": "number", "minimum": 0, "description": "Соперник впереди игрока больше чем на столько (м) — сбавляет темп" },
+            "lead_k": { "type": "number", "exclusiveMinimum": 0, "description": "Множитель темпа для ушедшего вперёд" },
+            "behind_m": { "type": "number", "minimum": 0, "description": "Соперник позади игрока больше чем на столько (м) — прибавляет" },
+            "behind_k": { "type": "number", "exclusiveMinimum": 0, "description": "Множитель темпа для отставшего" }
+          },
+          "additionalProperties": false
+        },
+        "no_traffic": { "type": "boolean", "description": "Убирать гражданский трафик на время гонки (с первой секунды решётки до конца)" }
+      },
+      "additionalProperties": false
+    },
+    "races": {
+      "type": "object",
+      "description": "Гонки по id",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["map", "title", "entry", "start_at_m", "racers", "player_slot", "skill", "payout", "route_m"],
+        "properties": {
+          "map": { "type": "string", "description": "Карта, на которой есть эта гонка (id из maps/maps.json)" },
+          "title": { "type": "string", "description": "Ключ перевода названия (race.*)" },
+          "entry": {
+            "type": "object",
+            "required": ["near_m"],
+            "properties": { "near_m": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "Где брать гонку: площадка ближайшего к этой точке (метры карты) склада грабителей (props.service=burglar); нет склада — сама точка" } },
+            "additionalProperties": false
+          },
+          "start_at_m": { "type": "number", "minimum": 0, "description": "Где стартовая линия: метров от начала трассы (решётка — позади линии)" },
+          "racers": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 7, "description": "Машины соперников (id из vehicles.json), по одной на каждого" },
+          "player_slot": { "type": "integer", "minimum": 0, "description": "Место игрока на решётке (0 — первый ряд слева; ряды по две машины); остальные места занимают соперники" },
+          "skill": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "minItems": 2, "maxItems": 2, "description": "Темп соперников — доля от предельной скорости машины: у каждого случайно от и до" },
+          "payout": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "minItems": 1, "description": "Награда за 1-е, 2-е … место; дальше — 0" },
+          "route_m": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+            "description": "Трасса: ломаная по осевой дороги, метры карты, от старта к финишу"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -126,6 +126,7 @@ function drawBigMap(){
   for(const S of DEPOTS)bmPin(S.apron[0],S.apron[1],'#b36bff',t('burglar.depot_pin'),'📦');
   for(const g of paraTargets())if(!g.hosp)bmPin(g.x,g.y,g.col,g.pin);
   for(const g of burgTargets())if(!g.depot)bmPin(g.x,g.y,g.col,g.pin);
+  for(const g of raceMarks())bmPin(g.x,g.y,g.col,g.label,'🏁');   // гонки (missions/race.js)
   if(burg&&!burg.morning&&!burg.noMore&&!burgFull())for(const b of burgShopsLeft())bmPin(b.cx,b.cy,'#ffb43a',t('burglar.store_pin'),'🏪');   // подсвечены все магазины, цели нет
   {const f=ffTargets().find(g=>g.car);if(f)bmPin(f.x,f.y,f.col,f.pin);}
   if(waypoint)bmPin(waypoint.x,waypoint.y,'#c45cff',t('map.waypoint'));

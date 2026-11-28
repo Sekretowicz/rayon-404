@@ -4,6 +4,7 @@
     { "id": "butovo", "icon": "🏘️" },
     { "id": "garage_test", "icon": "🧪" },
     { "id": "parking_test", "icon": "🅿️" },
-    { "id": "ai_test", "icon": "🚦" }
+    { "id": "ai_test", "icon": "🚦" },
+    { "id": "mansion", "icon": "🏛️" }
   ]
 }

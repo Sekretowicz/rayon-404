@@ -30,7 +30,7 @@
     },
     "sshotgun": {
       "slot": 3, "ammo_type": "shells",
-      "damage": 22, "car_damage": 12, "fire_interval": 1.0, "clip": 1, "reload": 0,
+      "damage": 22, "car_damage": 12, "fire_interval": 1.0, "clip": 2, "shells_per_shot": 2, "reload": 0,
       "range": 240, "spread": 0.03, "noise": 600, "pickup_ammo": 8, "drop_ammo": 0, "drop_ammo_criminal": 0,
       "pellets": 14, "pellet_step_deg": 3.6, "falloff": true,
       "npc": { "damage_mult": 2 }

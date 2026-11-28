@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gorodok.local/data/schemas/billiards.schema.json",
+  "title": "Бильярд: размеры стола, физика шаров, ввод и цвета (data/billiards.json, код — js/billiards.js)",
+  "type": "object",
+  "required": ["table", "ball", "physics", "input", "ai", "cue", "colors"],
+  "$defs": {
+    "pos": { "type": "number", "exclusiveMinimum": 0 },
+    "color": { "type": "string", "minLength": 4 }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "table": {
+      "description": "Игровое поле (от борта до борта) и лузы, метры",
+      "type": "object",
+      "required": ["play_w_m", "play_h_m", "rail_m", "corner_pocket_m", "side_pocket_m"],
+      "additionalProperties": false,
+      "properties": {
+        "play_w_m": { "$ref": "#/$defs/pos", "description": "Длина поля (по ней ставятся лузы и пирамида)" },
+        "play_h_m": { "$ref": "#/$defs/pos", "description": "Ширина поля" },
+        "rail_m": { "$ref": "#/$defs/pos", "description": "Толщина деревянного борта (только вид)" },
+        "corner_pocket_m": { "$ref": "#/$defs/pos", "description": "Радиус захвата угловой лузы: шар пропадает, когда центр ближе" },
+        "side_pocket_m": { "$ref": "#/$defs/pos", "description": "То же для средних луз" }
+      }
+    },
+    "ball": {
+      "type": "object",
+      "required": ["r_m", "sink_s"],
+      "additionalProperties": false,
+      "properties": {
+        "r_m": { "$ref": "#/$defs/pos", "description": "Радиус шара" },
+        "sink_s": { "$ref": "#/$defs/pos", "description": "Сколько секунд шар «тонет» в лузе (только вид)" }
+      }
+    },
+    "physics": {
+      "type": "object",
+      "required": ["roll_decel_mps2", "stop_speed_mps", "ball_bounce", "cushion_bounce", "max_shot_mps", "step_s", "max_frame_s"],
+      "additionalProperties": false,
+      "properties": {
+        "roll_decel_mps2": { "type": "number", "minimum": 0, "description": "Замедление качения, м/с²" },
+        "stop_speed_mps": { "$ref": "#/$defs/pos", "description": "Ниже этой скорости шар считается остановившимся" },
+        "ball_bounce": { "type": "number", "minimum": 0, "maximum": 1, "description": "Упругость столкновения шар–шар" },
+        "cushion_bounce": { "type": "number", "minimum": 0, "maximum": 1, "description": "Доля скорости, остающаяся после удара о борт" },
+        "max_shot_mps": { "$ref": "#/$defs/pos", "description": "Скорость битка при полной силе удара" },
+        "step_s": { "$ref": "#/$defs/pos", "description": "Шаг физики, с (мал, чтобы быстрый шар не пролетал сквозь другой)" },
+        "max_frame_s": { "$ref": "#/$defs/pos", "description": "Больше этого за кадр физику не считаем" }
+      }
+    },
+    "input": {
+      "type": "object",
+      "required": ["charge_s", "min_power", "aim_turn_rad_s", "place_speed_mps", "range_m"],
+      "additionalProperties": false,
+      "properties": {
+        "charge_s": { "$ref": "#/$defs/pos", "description": "За сколько секунд удержания пробела сила доходит до полной" },
+        "min_power": { "type": "number", "minimum": 0, "maximum": 1, "description": "Слабее этой силы удар не засчитывается (случайный клик)" },
+        "aim_turn_rad_s": { "$ref": "#/$defs/pos", "description": "Скорость поворота прицела стрелками, рад/с" },
+        "place_speed_mps": { "$ref": "#/$defs/pos", "description": "Скорость, с которой стрелки двигают биток, когда его ставят руками после фола, м/с" },
+        "range_m": { "$ref": "#/$defs/pos", "description": "На каком расстоянии от стола (от его края) F открывает игру" }
+      }
+    },
+    "ai": {
+      "description": "Соперник (место 2): планирует удар перебором кандидатов с пробным прогоном физики, потом целится с небольшой ошибкой",
+      "type": "object",
+      "required": ["think_s", "place_delay_s", "eval_budget_ms", "max_cands", "sim_step_s", "sim_max_steps", "max_cut_deg", "powers", "aim_rate_rad_s", "charge_hold_s", "aim_noise_deg", "power_noise", "score"],
+      "additionalProperties": false,
+      "properties": {
+        "think_s": { "$ref": "#/$defs/pos", "description": "Сколько «думает» перед ударом, с (не меньше)" },
+        "place_delay_s": { "$ref": "#/$defs/pos", "description": "Пауза перед тем, как поставить биток в руках" },
+        "eval_budget_ms": { "$ref": "#/$defs/pos", "description": "Сколько миллисекунд за кадр тратит на пробные удары" },
+        "max_cands": { "type": "integer", "minimum": 1, "description": "Сколько лучших по геометрии ударов проверять пробным прогоном" },
+        "sim_step_s": { "$ref": "#/$defs/pos", "description": "Шаг физики в пробном прогоне (грубее боевого — быстрее)" },
+        "sim_max_steps": { "type": "integer", "minimum": 1, "description": "Предел шагов пробного прогона" },
+        "max_cut_deg": { "type": "number", "exclusiveMinimum": 0, "maximum": 89, "description": "Самый тонкий срез, который он пробует, градусы" },
+        "powers": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/pos" }, "description": "Множители к расчётной скорости битка: пробует каждый" },
+        "aim_rate_rad_s": { "$ref": "#/$defs/pos", "description": "Скорость, с которой кий поворачивается к цели" },
+        "charge_hold_s": { "type": "number", "minimum": 0, "description": "Пауза на полной силе замаха перед ударом" },
+        "aim_noise_deg": { "type": "number", "minimum": 0, "description": "Погрешность прицела (сигма), градусы; растёт с силой" },
+        "power_noise": { "type": "number", "minimum": 0, "description": "Погрешность силы (сигма), доля" },
+        "score": {
+          "description": "Оценка итога удара (чем больше, тем лучше): победа, поражение, фол, штраф за биток в лузе, право бить дальше, свой шар, подарок (шар соперника)",
+          "type": "object",
+          "required": ["win", "lose", "foul", "scratch", "keep", "pocket", "gift"],
+          "additionalProperties": false,
+          "properties": {
+            "win": { "type": "number" }, "lose": { "type": "number" }, "foul": { "type": "number" }, "scratch": { "type": "number" },
+            "keep": { "type": "number" }, "pocket": { "type": "number" }, "gift": { "type": "number" }
+          }
+        }
+      }
+    },
+    "mission": {
+      "description": "Сюжетная партия с человеком дона (js/missions/mafia.js)",
+      "type": "object",
+      "required": ["close_s"],
+      "additionalProperties": false,
+      "properties": { "close_s": { "type": "number", "minimum": 0, "description": "Через сколько секунд после победы стол закроется" } }
+    },
+    "cue": {
+      "description": "Кий: размеры (метры) и цвета",
+      "type": "object",
+      "required": ["len_m", "gap_m", "pull_m", "tip", "wood", "butt"],
+      "additionalProperties": false,
+      "properties": {
+        "len_m": { "$ref": "#/$defs/pos" },
+        "gap_m": { "type": "number", "minimum": 0, "description": "Зазор между наклейкой и битком" },
+        "pull_m": { "type": "number", "minimum": 0, "description": "Насколько кий отводится назад при полной силе" },
+        "tip": { "$ref": "#/$defs/color" },
+        "wood": { "$ref": "#/$defs/color" },
+        "butt": { "$ref": "#/$defs/color" }
+      }
+    },
+    "colors": {
+      "type": "object",
+      "required": ["rail", "rail_edge", "felt", "felt_edge", "pocket", "spot", "cue_ball", "balls"],
+      "additionalProperties": false,
+      "properties": {
+        "rail": { "$ref": "#/$defs/color" },
+        "rail_edge": { "$ref": "#/$defs/color" },
+        "felt": { "$ref": "#/$defs/color" },
+        "felt_edge": { "$ref": "#/$defs/color" },
+        "pocket": { "$ref": "#/$defs/color" },
+        "spot": { "$ref": "#/$defs/color" },
+        "cue_ball": { "$ref": "#/$defs/color" },
+        "balls": { "type": "array", "minItems": 9, "maxItems": 9, "items": { "$ref": "#/$defs/color" }, "description": "Цвета шаров: [0] — не используется, 1–7 — цвета, 8 — чёрный; 9–15 берут цвета 1–7 (полосатые)" }
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gorodok.local/data/schemas/poker.schema.json",
+  "title": "Покер (Техасский холдем): ставки, соперники, тайминги и цвета (data/poker.json, код — js/poker.js)",
+  "type": "object",
+  "required": ["table", "stakes", "timing", "opponents", "ai", "colors"],
+  "additionalProperties": false,
+  "$defs": {
+    "pos": { "type": "number", "exclusiveMinimum": 0 },
+    "unit": { "type": "number", "minimum": 0, "maximum": 1 },
+    "color": { "type": "string", "minLength": 4 }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "table": {
+      "type": "object",
+      "required": ["range_m"],
+      "additionalProperties": false,
+      "properties": {
+        "range_m": { "$ref": "#/$defs/pos", "description": "На каком расстоянии от края стола работает «F — сыграть»" }
+      }
+    },
+    "stakes": {
+      "description": "Столы по ставкам. Название — строка poker.stake_<id>",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "small", "big", "buyin"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "small": { "type": "integer", "minimum": 1, "description": "Малый блайнд" },
+          "big": { "type": "integer", "minimum": 2, "description": "Большой блайнд" },
+          "buyin": { "type": "integer", "minimum": 10, "description": "Сколько фишек у каждого за столом при посадке (списывается с денег игрока)" }
+        }
+      }
+    },
+    "timing": {
+      "type": "object",
+      "required": ["think_s", "street_s", "deal_s", "result_s"],
+      "additionalProperties": false,
+      "properties": {
+        "think_s": { "type": "array", "items": { "$ref": "#/$defs/pos" }, "minItems": 2, "maxItems": 2, "description": "Сколько соперник «думает»: от и до, секунды" },
+        "street_s": { "$ref": "#/$defs/pos", "description": "Пауза перед флопом, тёрном, ривером" },
+        "deal_s": { "$ref": "#/$defs/pos", "description": "Пауза после раздачи карт" },
+        "result_s": { "$ref": "#/$defs/pos", "description": "Сколько показывать итог раздачи, пока игрок не нажал «Дальше»" }
+      }
+    },
+    "opponents": {
+      "description": "Соперники за столом (до 5). Имя — строка poker.ai_<id>",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["id", "tight", "aggr", "bluff"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "tight": { "$ref": "#/$defs/unit", "description": "Осторожность: чем больше, тем реже входит в раздачу и тем сильнее нужна рука" },
+          "aggr": { "$ref": "#/$defs/unit", "description": "Напор: как часто повышает вместо уравнивания" },
+          "bluff": { "$ref": "#/$defs/unit", "description": "Шанс блефа на слабой руке" }
+        }
+      }
+    },
+    "mission": {
+      "description": "Сюжетная партия с мафией особняка (js/missions/mafia.js): выиграть — довести свои фишки до buyin × goal_mult",
+      "type": "object",
+      "required": ["goal_mult", "close_s", "loan_stake"],
+      "additionalProperties": false,
+      "properties": {
+        "goal_mult": { "type": "number", "exclusiveMinimum": 1, "description": "Во сколько раз надо увеличить вход (стол встаёт сам, фишки возвращаются деньгами)" },
+        "close_s": { "type": "number", "minimum": 0, "description": "Через сколько секунд после победы стол закроется" },
+        "loan_stake": { "type": "string", "description": "id стола из stakes: на его вход дон одалживает деньги, если у игрока меньше" }
+      }
+    },
+    "ai": {
+      "type": "object",
+      "required": ["noise"],
+      "additionalProperties": false,
+      "properties": {
+        "noise": { "type": "number", "minimum": 0, "maximum": 0.5, "description": "Разброс в оценке руки, чтобы соперник не был предсказуем" }
+      }
+    },
+    "colors": {
+      "type": "object",
+      "required": ["bg", "rail", "rail_edge", "felt", "felt_line", "chips", "text", "gold"],
+      "additionalProperties": false,
+      "properties": {
+        "bg": { "$ref": "#/$defs/color" }, "rail": { "$ref": "#/$defs/color" }, "rail_edge": { "$ref": "#/$defs/color" },
+        "felt": { "$ref": "#/$defs/color" }, "felt_line": { "$ref": "#/$defs/color" },
+        "chips": { "type": "array", "items": { "$ref": "#/$defs/color" }, "minItems": 3 },
+        "text": { "$ref": "#/$defs/color" }, "gold": { "$ref": "#/$defs/color" }
+      }
+    }
+  }
+}

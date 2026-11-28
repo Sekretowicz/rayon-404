@@ -63,18 +63,19 @@ function taskTick(task){
 }
 
 // ---------- МИССИИ ----------
+const storyReady=id=>{const a=STORY_DATA.missions[id].after;return !a||STORY.done.has(a);};   // after — миссия открывается, когда пройдена другая
 const storyAvailable=id=>{const m=STORY_DATA.missions[id];return !!m&&(!m.map||[].concat(m.map).includes(window.MAP_ID||'random'));};
-const storyCanStart=()=>state==='play'&&!STORY.main&&!STORY.cut&&!taxi&&!vig&&!para&&!ffj&&!METRO_P&&!JACK&&!player.lie;
+const storyCanStart=()=>state==='play'&&!STORY.main&&!STORY.cut&&!taxi&&!vig&&!para&&!ffj&&!burg&&!RACE&&!METRO_P&&!JACK&&!player.lie;
 function storyStart(id,force){
   const m=STORY_DATA.missions[id];if(!m){console.warn('сюжет: нет миссии «'+id+'»');return false;}
   if(force){if(STORY.cut)cutEnd();if(STORY.main)storyEnd(false,'story.aborted');}
-  else if(!storyAvailable(id)||!storyCanStart())return false;
+  else if(!storyAvailable(id)||!storyReady(id)||!storyCanStart())return false;
   Object.assign(STORY,{main:taskNew(m.steps),id,obj:null,limit:null,sub:null,card:{text:m.title,t:3}});
   STORY.tags.clear();STORY.flags.clear();storyLog('start',id);return true;
 }
 function storyEnd(ok,textKey,reward){
   if(!STORY.main)return;
-  const id=STORY.id;STORY.main=null;STORY.obj=null;STORY.limit=null;STORY.tags.clear();
+  const id=STORY.id;STORY.main=null;STORY.obj=null;STORY.limit=null;storyClearActors();STORY.tags.clear();
   if(reward){money+=reward;addFloat(player.x,player.y-20,'+$'+reward,'#6dff8a');}
   if(ok){STORY.done.add(id);storySave();saveAuto('story');}
   toast(t(textKey||(ok?'story.done':'story.failed'),{n:reward||0}),ok?'#6dff8a':'#ff6b6b',3.2);
@@ -83,7 +84,7 @@ function storyEnd(ok,textKey,reward){
 // игрок умер или арестован: миссия и кат-сцена прерываются (вызывает respawn в population.js)
 function storyAbort(){if(STORY.cut)cutEnd();if(STORY.main)storyEnd(false,'story.aborted');}
 const storyFlag=name=>{STORY.flags.add(name);storyLog('flag',name);};
-const storyLocked=()=>CUT.on||DLG.on;                         // ввод игрока заблокирован (кат-сцена)
+const storyLocked=()=>CUT.on||DLG.on||BIL.on||POK.on;                         // ввод игрока заблокирован (кат-сцена)
 
 // ---------- КАТ-СЦЕНЫ ----------
 function cutscenePlay(id){
@@ -93,7 +94,7 @@ function cutscenePlay(id){
   STORY.cut=taskNew(def.steps);STORY.cutId=id;storyLog('cutscene',id);return true;
 }
 function cutEnd(){
-  CUT.on=false;CUT.cam=null;STORY.cut=null;STORY.cutId=null;STORY.sub=null;
+  CUT.on=false;CUT.cam=null;STORY.cut=null;STORY.cutId=null;STORY.sub=null;if(!STORY.main)storyClearActors();   // кат-сцена без миссии (отладка): актёры уходят вместе с ней
   const f=STORY.fade;Object.assign(f,{from:f.v,to:0,t:0,d:.4});          // не оставляем игрока с чёрным экраном
 }
 const cutSkip=()=>{if(CUT.on&&CUT.skippable&&STORY.cut)STORY.cut.skip=true;};
@@ -114,6 +115,7 @@ storyStep('say',(a,task)=>{
   if(task.skip)return;
   const mine={who:a.who,text:a.text,t:a.s||Math.max(2,t(a.text).length/15)};
   STORY.sub=mine;storyLog('say',a.text);
+  if(a.by)for(const e of STORY.tags.get(a.by)||[])if(e.actor)e.actor.talkT=mine.t;      // говорящий актёр жестикулирует, пока идёт реплика
   if(a.wait!==false)return()=>STORY.sub!==mine;
 });
 storyStep('objective',key=>{STORY.obj={text:key,loc:null};});
@@ -148,6 +150,36 @@ storyStep('spawn_ped',a=>{
     let x=p.x+(i?(R()-.5)*30:0),y=p.y+(i?(R()-.5)*30:0);if(solidCircle(x,y,5)){x=p.x;y=p.y;}
     const q=a.gang?mkGang(x,y,!!a.angry,a.gang):mkPed(x,y);q.story=true;peds.push(q);storyTag(a.tag,q);}
 });
+// актёры кат-сцен: настоящие люди (обычные прохожие или банда) без собственной жизни — стоят, где поставили, смотрят, куда сказано,
+// жестикулируют, пока говорят (say.by), ходят по шагу act. Живут до despawn или конца миссии (storyClearActors)
+storyStep('actor',a=>{
+  if(a.gang&&!FAC[a.gang])return storyBad('actor: нет банды «'+a.gang+'»');
+  const p0=storyLoc(a.at);if(!p0)return storyBad('actor: места нет на карте '+JSON.stringify(a.at));
+  const q=a.gang?mkGang(p0.x,p0.y,false,a.gang):mkPed(p0.x,p0.y);
+  Object.assign(q,a.look||{});q.story=true;q.actor={to:null,face:a.face||null,talkT:0};q.talkCd=1e9;
+  const f=a.face&&storyLoc(a.face);if(f)q.a=Math.atan2(f.y-q.y,f.x-q.x);
+  peds.push(q);storyTag(a.tag,q);
+});
+storyStep('act',(a,task)=>{
+  const list=(STORY.tags.get(a.tag)||[]).filter(e=>e.actor&&!e.dead);
+  for(const e of list){if(a.face)e.actor.face=a.face;if(a.walk){const w=storyLoc(a.walk);if(w){if(task.skip){e.x=w.x;e.y=w.y;}else{e.actor.to=w;e.actor.walkT=8;}}}}   // дольше 8 с не идём: не дошёл — встал где есть
+  if(a.walk&&a.wait!==false&&!task.skip)return()=>list.every(e=>e.dead||!e.actor||!e.actor.to);
+});
+storyStep('despawn',a=>{storyDespawn(a.tag);});
+function storyDespawn(tag){
+  for(const e of STORY.tags.get(tag)||[]){const i=peds.indexOf(e);if(i>=0)peds.splice(i,1);}
+  STORY.tags.delete(tag);
+}
+const storyClearActors=()=>{for(const tag of[...STORY.tags.keys()])if((STORY.tags.get(tag)||[]).some(e=>e.actor))storyDespawn(tag);};
+function storyActor(p,k){
+  const A=p.actor;
+  if(A.to){const dx=A.to.x-p.x,dy=A.to.y-p.y,d=Math.hypot(dx,dy);
+    if(d>6&&(A.walkT-=dt)>0){const sp=Math.min(.7*FOOT*k,d),ox=p.x,oy=p.y;moveCircle(p,dx/d*sp,dy/d*sp,4.5);p.a=angTo(p.a,Math.atan2(dy,dx),Math.min(1,dt*10));
+      p.step+=dt*7*FOOT;p.gest=0;p.speak=false;if(Math.abs(p.x-ox)+Math.abs(p.y-oy)<.05*k)A.stuck=(A.stuck||0)+dt;else A.stuck=0;if(A.stuck<1.5)return;}
+    A.to=null;A.stuck=0;}                                                        // дошёл (или упёрся — не висим на шаге вечно)
+  const f=A.face&&storyLoc(A.face);if(f)p.a=angTo(p.a,Math.atan2(f.y-p.y,f.x-p.x),Math.min(1,dt*6));
+  if(A.talkT>0){A.talkT-=dt;p.gest=Math.min(1,p.gest+dt*4);p.speak=true;}else{p.gest=Math.max(0,p.gest-dt*4);p.speak=false;}
+}
 storyStep('wait_dead',a=>()=>(STORY.tags.get(a.tag)||[]).every(e=>!storyAlive(e)));
 storyStep('give',a=>{
   if(a.money){money+=a.money;addFloat(player.x,player.y-20,(a.money>0?'+$':'-$')+Math.abs(a.money),a.money>0?'#6dff8a':'#ff6b6b');}
@@ -183,7 +215,7 @@ function storyTick(){
   }else if(!STORY.cut&&(STORY.scan-=dt)<=0){                       // не чаще 4 раз в секунду: не вошёл ли игрок в круг запуска
     STORY.scan=.25;
     for(const[id,m]of Object.entries(STORY_DATA.missions)){
-      if(!m.start||!storyAvailable(id)||(STORY.done.has(id)&&!m.repeat))continue;
+      if(!m.start||!storyAvailable(id)||!storyReady(id)||(STORY.done.has(id)&&!m.repeat))continue;
       const p=storyStartPos(id);
       if(p&&Math.hypot(p.x-player.x,p.y-player.y)<(m.start.r_m||6)*PXM&&storyStart(id))break;}
   }
@@ -195,8 +227,9 @@ function storyMarksUpdate(){
   if(STORY.obj&&STORY.obj.loc){const p=storyLoc(STORY.obj.loc);if(p)out.push({x:p.x,y:p.y,col:'#4cc9f0',label:'◆'});}
   else if(!STORY.main&&state==='play'&&!CUT.on)
     for(const[id,m]of Object.entries(STORY_DATA.missions)){
-      if(!m.start||!storyAvailable(id)||(STORY.done.has(id)&&!m.repeat))continue;
+      if(!m.start||!storyAvailable(id)||!storyReady(id)||(STORY.done.has(id)&&!m.repeat))continue;
       const p=storyStartPos(id);if(p)out.push({x:p.x,y:p.y,col:'#ff9f1c',label:'!'});}
+  out.push(...raceMarks());                          // гонки: метка у склада, старт, финиш (missions/race.js)
 }
 
 // ---------- ИНТЕРФЕЙС ----------

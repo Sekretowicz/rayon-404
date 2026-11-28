@@ -236,7 +236,7 @@
     "tank": {
       "length_m": 7.2, "width_m": 3.6, "mass_kg": 9600, "health": 600, "max_speed_kmh": 60, "seats": 4, "horn": "truck",
       "colors": [["#5a6634", "#4c5730"]], "steal_bonus": 400, "damage_taken": { "*": 0, "fire": 1 }, "reverse_beep": true,
-      "engine": { "idle_rpm": 500, "max_rpm": 2200, "power_hp": 680, "torque_nm": 3000, "gears": 4, "drive": "tracks", "shift_s": 0.6, "cylinders": 12, "tone": 0.45, "rough": 0.6, "volume": 1.5, "growl": 0.3, "diesel": 1 },
+      "engine": { "idle_rpm": 500, "max_rpm": 2200, "power_hp": 1200, "torque_nm": 3900, "gears": 4, "drive": "tracks", "shift_s": 0.6, "cylinders": 12, "tone": 0.45, "rough": 0.6, "volume": 1.5, "growl": 0.3, "diesel": 1 },
       "handling": { "brake": 0.2, "turn": 0.032, "grip": 0.6, "steer": 0.4, "tracks": true },
       "cannon": { "range_m": 75, "min_range_m": 7, "reload_s": 1.6, "shell_speed_mps": 120, "blast_radius_m": 7,
         "car_damage": 240, "player_damage": 90, "push": 6, "turret_speed": 2.2 }

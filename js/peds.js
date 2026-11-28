@@ -32,6 +32,7 @@ function pedNext(p){
 }
 function updPed(p,k){
   if(p.dead){p.x+=p.vx*k;p.y+=p.vy*k;p.vx*=Math.pow(.88,k);p.vy*=Math.pow(.88,k);p.dt+=dt;return;}
+  if(p.actor){storyActor(p,k);return;}            // актёр кат-сцены: стоит, смотрит, жестикулирует, ходит по шагу act (story.js)
   if(p.aitest){p.x+=p.vx*k;p.y+=p.vy*k;return;}     // пешеход полигона ИИ идёт по прямой, куда ведёт сценарий (aitest.js)
   if(p.lie){tumbleTick(p,k,4.5);return;}           // выкинули из машины (player.js, ejectDriver): кувырок по асфальту, лежит, потом встаёт
   if(p.scene&&sceneActor(p,k))return;               // участник сцены за окном метро: воюет с другой стороной (metroscenes.js)

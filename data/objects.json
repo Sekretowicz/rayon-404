@@ -1266,6 +1266,780 @@
         { "rect": [-0.3, 0, 0.5, 0.08], "fill": "$tape", "h_m": 1.22 },
         { "rect": [0.3, 0, 0.5, 0.08], "fill": "$tape", "h_m": 0.92 }
       ]
+    },
+    "furn_sofa": {
+      "name": "Диван (2,4 м)",
+      "category": "Интерьер",
+      "icon": "🛋️",
+      "colors": {"fabric": "#7a2e2e", "back": "#5e2020", "cush": "#8c3a3a"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [2.4, 1.0]},
+      "draw": [
+        {"rect": [0.0, 0.0, 2.4, 1.0], "fill": "$fabric", "r": 0.1},
+        {"rect": [0.0, 0.38, 2.4, 0.26], "fill": "$back", "h_m": 0.55, "r": 0.08},
+        {"rect": [-1.1, 0.0, 0.22, 1.0], "fill": "$back", "h_m": 0.35, "r": 0.08},
+        {"rect": [1.1, 0.0, 0.22, 1.0], "fill": "$back", "h_m": 0.35, "r": 0.08},
+        {"rect": [-0.5, -0.1, 0.95, 0.58], "fill": "$cush", "h_m": 0.3, "r": 0.06},
+        {"rect": [0.5, -0.1, 0.95, 0.58], "fill": "$cush", "h_m": 0.3, "r": 0.06}
+      ]
+    },
+    "furn_armchair": {
+      "name": "Кресло",
+      "category": "Интерьер",
+      "icon": "💺",
+      "colors": {"fabric": "#4a3a2a", "back": "#382b1f", "cush": "#5e4a36"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [0.95, 0.95]},
+      "draw": [
+        {"rect": [0.0, 0.0, 0.95, 0.95], "fill": "$fabric", "r": 0.12},
+        {"rect": [0.0, 0.34, 0.95, 0.24], "fill": "$back", "h_m": 0.55, "r": 0.08},
+        {"rect": [-0.4, 0.0, 0.16, 0.95], "fill": "$back", "h_m": 0.35, "r": 0.06},
+        {"rect": [0.4, 0.0, 0.16, 0.95], "fill": "$back", "h_m": 0.35, "r": 0.06},
+        {"rect": [0.0, -0.1, 0.6, 0.55], "fill": "$cush", "h_m": 0.3, "r": 0.06}
+      ]
+    },
+    "furn_coffee_table": {
+      "name": "Журнальный столик",
+      "category": "Интерьер",
+      "icon": "☕",
+      "colors": {"top": "#c9d6dc", "edge": "#b59a52", "base": "#2e2a26"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [1.3, 0.7]},
+      "draw": [
+        {"rect": [0.0, 0.0, 1.3, 0.7], "fill": "$base", "r": 0.05},
+        {"rect": [0.0, 0.0, 1.25, 0.65], "fill": "$top", "h_m": 0.42, "r": 0.05},
+        {"rect": [0.0, 0.0, 1.25, 0.65], "stroke": "$edge", "lw": 0.04, "h_m": 0.43, "r": 0.05},
+        {"rect": [0.2, 0.05, 0.3, 0.2], "fill": "#8e2b2b", "h_m": 0.45}
+      ]
+    },
+    "furn_table_long": {
+      "name": "Обеденный стол (7 м, 12 мест)",
+      "category": "Интерьер",
+      "icon": "🍽️",
+      "colors": {"wood": "#5a3820", "wood2": "#6d4529", "cloth": "#eae4d6", "chair": "#3a2515", "plate": "#f3f0e8"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [7.0, 1.6]},
+      "draw": [
+        {"rect": [-2.6, -1.15, 0.5, 0.5], "fill": "$chair", "h_m": 0.3, "r": 0.08},
+        {"rect": [-1.6, -1.15, 0.5, 0.5], "fill": "$chair", "h_m": 0.3, "r": 0.08},
+        {"rect": [-0.6, -1.15, 0.5, 0.5], "fill": "$chair", "h_m": 0.3, "r": 0.08},
+        {"rect": [0.4, -1.15, 0.5, 0.5], "fill": "$chair", "h_m": 0.3, "r": 0.08},
+        {"rect": [1.4, -1.15, 0.5, 0.5], "fill": "$chair", "h_m": 0.3, "r": 0.08},
+        {"rect": [2.4, -1.15, 0.5, 0.5], "fill": "$chair", "h_m": 0.3, "r": 0.08},
+        {"rect": [-2.6, 1.15, 0.5, 0.5], "fill": "$chair", "h_m": 0.3, "r": 0.08},
+        {"rect": [-1.6, 1.15, 0.5, 0.5], "fill": "$chair", "h_m": 0.3, "r": 0.08},
+        {"rect": [-0.6, 1.15, 0.5, 0.5], "fill": "$chair", "h_m": 0.3, "r": 0.08},
+        {"rect": [0.4, 1.15, 0.5, 0.5], "fill": "$chair", "h_m": 0.3, "r": 0.08},
+        {"rect": [1.4, 1.15, 0.5, 0.5], "fill": "$chair", "h_m": 0.3, "r": 0.08},
+        {"rect": [2.4, 1.15, 0.5, 0.5], "fill": "$chair", "h_m": 0.3, "r": 0.08},
+        {"circle": [-3.9, 0.0, 0.3], "fill": "$chair", "h_m": 0.3},
+        {"circle": [3.9, 0.0, 0.3], "fill": "$chair", "h_m": 0.3},
+        {"rect": [0.0, 0.0, 7.0, 1.6], "fill": "$wood", "r": 0.1},
+        {"rect": [0.0, 0.0, 6.9, 1.5], "fill": "$wood2", "h_m": 0.8, "r": 0.08},
+        {"rect": [0.0, 0.0, 6.2, 0.45], "fill": "$cloth", "h_m": 0.82},
+        {"circle": [-2.8, -0.55, 0.2], "fill": "$plate", "h_m": 0.84},
+        {"circle": [-2.8, 0.55, 0.2], "fill": "$plate", "h_m": 0.84},
+        {"circle": [-1.68, -0.55, 0.2], "fill": "$plate", "h_m": 0.84},
+        {"circle": [-1.68, 0.55, 0.2], "fill": "$plate", "h_m": 0.84},
+        {"circle": [-0.56, -0.55, 0.2], "fill": "$plate", "h_m": 0.84},
+        {"circle": [-0.56, 0.55, 0.2], "fill": "$plate", "h_m": 0.84},
+        {"circle": [0.56, -0.55, 0.2], "fill": "$plate", "h_m": 0.84},
+        {"circle": [0.56, 0.55, 0.2], "fill": "$plate", "h_m": 0.84},
+        {"circle": [1.68, -0.55, 0.2], "fill": "$plate", "h_m": 0.84},
+        {"circle": [1.68, 0.55, 0.2], "fill": "$plate", "h_m": 0.84},
+        {"circle": [2.8, -0.55, 0.2], "fill": "$plate", "h_m": 0.84},
+        {"circle": [2.8, 0.55, 0.2], "fill": "$plate", "h_m": 0.84}
+      ]
+    },
+    "furn_table_conf": {
+      "name": "Стол совета (9 м)",
+      "category": "Интерьер",
+      "icon": "🏛️",
+      "colors": {"wood": "#2f1d12", "inlay": "#4a2d1a", "chair": "#16110d", "gold": "#b59a52", "paper": "#f1ecde"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [9.0, 2.4]},
+      "draw": [
+        {"rect": [-3.6, -1.55, 0.7, 0.6], "fill": "$chair", "h_m": 0.45, "r": 0.08},
+        {"rect": [-2.4, -1.55, 0.7, 0.6], "fill": "$chair", "h_m": 0.45, "r": 0.08},
+        {"rect": [-1.2, -1.55, 0.7, 0.6], "fill": "$chair", "h_m": 0.45, "r": 0.08},
+        {"rect": [0.0, -1.55, 0.7, 0.6], "fill": "$chair", "h_m": 0.45, "r": 0.08},
+        {"rect": [1.2, -1.55, 0.7, 0.6], "fill": "$chair", "h_m": 0.45, "r": 0.08},
+        {"rect": [2.4, -1.55, 0.7, 0.6], "fill": "$chair", "h_m": 0.45, "r": 0.08},
+        {"rect": [3.6, -1.55, 0.7, 0.6], "fill": "$chair", "h_m": 0.45, "r": 0.08},
+        {"rect": [-3.6, 1.55, 0.7, 0.6], "fill": "$chair", "h_m": 0.45, "r": 0.08},
+        {"rect": [-2.4, 1.55, 0.7, 0.6], "fill": "$chair", "h_m": 0.45, "r": 0.08},
+        {"rect": [-1.2, 1.55, 0.7, 0.6], "fill": "$chair", "h_m": 0.45, "r": 0.08},
+        {"rect": [0.0, 1.55, 0.7, 0.6], "fill": "$chair", "h_m": 0.45, "r": 0.08},
+        {"rect": [1.2, 1.55, 0.7, 0.6], "fill": "$chair", "h_m": 0.45, "r": 0.08},
+        {"rect": [2.4, 1.55, 0.7, 0.6], "fill": "$chair", "h_m": 0.45, "r": 0.08},
+        {"rect": [3.6, 1.55, 0.7, 0.6], "fill": "$chair", "h_m": 0.45, "r": 0.08},
+        {"rect": [-4.9, 0.0, 0.7, 0.7], "fill": "$chair", "h_m": 0.5, "r": 0.1},
+        {"rect": [4.9, 0.0, 0.7, 0.7], "fill": "$chair", "h_m": 0.5, "r": 0.1},
+        {"rect": [0.0, 0.0, 9.0, 2.4], "fill": "$wood", "r": 0.25},
+        {"rect": [0.0, 0.0, 8.8, 2.2], "fill": "$inlay", "h_m": 0.8, "r": 0.2},
+        {"rect": [0.0, 0.0, 8.8, 2.2], "stroke": "$gold", "lw": 0.05, "h_m": 0.82, "r": 0.2},
+        {"rect": [-3.6, -0.7, 0.5, 0.35], "fill": "$paper", "h_m": 0.84},
+        {"rect": [-3.6, 0.7, 0.5, 0.35], "fill": "$paper", "h_m": 0.84},
+        {"rect": [-2.4, -0.7, 0.5, 0.35], "fill": "$paper", "h_m": 0.84},
+        {"rect": [-2.4, 0.7, 0.5, 0.35], "fill": "$paper", "h_m": 0.84},
+        {"rect": [-1.2, -0.7, 0.5, 0.35], "fill": "$paper", "h_m": 0.84},
+        {"rect": [-1.2, 0.7, 0.5, 0.35], "fill": "$paper", "h_m": 0.84},
+        {"rect": [0.0, -0.7, 0.5, 0.35], "fill": "$paper", "h_m": 0.84},
+        {"rect": [0.0, 0.7, 0.5, 0.35], "fill": "$paper", "h_m": 0.84},
+        {"rect": [1.2, -0.7, 0.5, 0.35], "fill": "$paper", "h_m": 0.84},
+        {"rect": [1.2, 0.7, 0.5, 0.35], "fill": "$paper", "h_m": 0.84},
+        {"rect": [2.4, -0.7, 0.5, 0.35], "fill": "$paper", "h_m": 0.84},
+        {"rect": [2.4, 0.7, 0.5, 0.35], "fill": "$paper", "h_m": 0.84},
+        {"rect": [3.6, -0.7, 0.5, 0.35], "fill": "$paper", "h_m": 0.84},
+        {"rect": [3.6, 0.7, 0.5, 0.35], "fill": "$paper", "h_m": 0.84}
+      ]
+    },
+    "furn_bed": {
+      "name": "Кровать двуспальная",
+      "category": "Интерьер",
+      "icon": "🛏️",
+      "colors": {"frame": "#4a2d1a", "sheet": "#d9d2c2", "cover": "#6a1f2b", "pillow": "#f2eee4"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [2.3, 2.4]},
+      "draw": [
+        {"rect": [0.0, 0.0, 2.3, 2.4], "fill": "$frame", "r": 0.08},
+        {"rect": [0.0, -1.1, 2.3, 0.22], "fill": "$frame", "h_m": 1.1, "r": 0.05},
+        {"rect": [0.0, 0.05, 2.1, 2.2], "fill": "$sheet", "h_m": 0.5, "r": 0.08},
+        {"rect": [0.0, 0.65, 2.1, 1.5], "fill": "$cover", "h_m": 0.6, "r": 0.06},
+        {"rect": [-0.5, -0.8, 0.8, 0.45], "fill": "$pillow", "h_m": 0.65, "r": 0.1},
+        {"rect": [0.5, -0.8, 0.8, 0.45], "fill": "$pillow", "h_m": 0.65, "r": 0.1},
+        {"line": [-1.0, 0.65, 1.0, 0.65], "stroke": "#c9a227", "lw": 0.05, "h_m": 0.62}
+      ]
+    },
+    "furn_nightstand": {
+      "name": "Тумбочка",
+      "category": "Интерьер",
+      "icon": "🕯️",
+      "colors": {"wood": "#d2bf9b", "lamp": "#f3d98a", "shade": "#fff2c8"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [0.55, 0.5]},
+      "draw": [
+        {"rect": [0.0, 0.0, 0.55, 0.5], "fill": "$wood", "r": 0.04},
+        {"circle": [0.0, 0.0, 0.16], "fill": "$shade", "h_m": 0.7},
+        {"circle": [0.0, 0.0, 0.08], "fill": "$lamp", "h_m": 0.72}
+      ]
+    },
+    "furn_wardrobe": {
+      "name": "Шкаф-купе",
+      "category": "Интерьер",
+      "icon": "🚪",
+      "colors": {"wood": "#b9a583", "door": "#d7c6a4", "knob": "#4a3a1a"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [2.2, 0.7]},
+      "draw": [
+        {"rect": [0.0, 0.0, 2.2, 0.7], "fill": "$wood", "r": 0.04},
+        {"rect": [0.0, 0.0, 2.15, 0.62], "fill": "$door", "h_m": 1.5, "r": 0.03},
+        {"line": [0.0, -0.3, 0.0, 0.3], "stroke": "$wood", "lw": 0.05, "h_m": 1.52},
+        {"circle": [-0.15, -0.28, 0.05], "fill": "$knob", "h_m": 1.55},
+        {"circle": [0.15, -0.28, 0.05], "fill": "$knob", "h_m": 1.55}
+      ]
+    },
+    "furn_desk_boss": {
+      "name": "Стол босса",
+      "category": "Интерьер",
+      "icon": "💼",
+      "colors": {"wood": "#2f1d12", "leather": "#1f3a2a", "gold": "#b59a52", "chair": "#16110d", "paper": "#efe9d9", "lamp": "#f6e3a0"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [2.8, 1.3]},
+      "draw": [
+        {"rect": [0.0, 1.3, 0.9, 0.9], "fill": "$chair", "h_m": 0.5, "r": 0.2},
+        {"rect": [0.0, 1.65, 0.95, 0.3], "fill": "$chair", "h_m": 1.0, "r": 0.1},
+        {"rect": [0.0, 0.0, 2.8, 1.3], "fill": "$wood", "r": 0.08},
+        {"rect": [0.0, 0.0, 2.7, 1.2], "fill": "$wood", "h_m": 0.8, "r": 0.06},
+        {"rect": [0.0, 0.05, 1.7, 0.8], "fill": "$leather", "h_m": 0.82, "r": 0.04},
+        {"rect": [0.0, 0.05, 1.7, 0.8], "stroke": "$gold", "lw": 0.04, "h_m": 0.83, "r": 0.04},
+        {"rect": [-0.4, 0.1, 0.5, 0.35], "fill": "$paper", "h_m": 0.85},
+        {"circle": [1.05, 0.15, 0.17], "fill": "$lamp", "h_m": 1.1},
+        {"circle": [1.05, 0.15, 0.08], "fill": "#fff3c4", "h_m": 1.12},
+        {"rect": [0.5, 0.12, 0.28, 0.2], "fill": "#141414", "h_m": 0.86}
+      ]
+    },
+    "furn_desk_small": {
+      "name": "Стол (охрана / приёмная)",
+      "category": "Интерьер",
+      "icon": "🖥️",
+      "colors": {"top": "#8a6a45", "leg": "#3a2a1a", "chair": "#262626", "screen": "#1c2a33", "glow": "#7fd0ff"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [1.8, 0.85]},
+      "draw": [
+        {"rect": [0.0, 1.0, 0.6, 0.6], "fill": "$chair", "h_m": 0.45, "r": 0.15},
+        {"rect": [0.0, 0.0, 1.8, 0.85], "fill": "$leg", "r": 0.04},
+        {"rect": [0.0, 0.0, 1.76, 0.8], "fill": "$top", "h_m": 0.8, "r": 0.03},
+        {"rect": [-0.45, -0.1, 0.55, 0.35], "fill": "$screen", "h_m": 1.05, "r": 0.03},
+        {"rect": [-0.45, -0.1, 0.45, 0.25], "fill": "$glow", "h_m": 1.07, "r": 0.02},
+        {"rect": [0.45, -0.1, 0.55, 0.35], "fill": "$screen", "h_m": 1.05, "r": 0.03},
+        {"rect": [0.45, -0.1, 0.45, 0.25], "fill": "$glow", "h_m": 1.07, "r": 0.02}
+      ]
+    },
+    "furn_bookcase": {
+      "name": "Книжный шкаф (3 м)",
+      "category": "Интерьер",
+      "icon": "📚",
+      "colors": {"wood": "#3a2515", "b1": "#8e2b2b", "b2": "#2b4a7a", "b3": "#c9a227", "b4": "#2f5a3e", "b5": "#6a4a8a"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [3.0, 0.55]},
+      "draw": [
+        {"rect": [0.0, 0.0, 3.0, 0.55], "fill": "$wood", "r": 0.03},
+        {"rect": [0.0, 0.0, 2.9, 0.4], "fill": "#241609", "h_m": 1.9},
+        {"rect": [-1.35, -0.09, 0.24, 0.26], "fill": "$b1", "h_m": 1.95},
+        {"rect": [-1.05, 0.05, 0.24, 0.26], "fill": "$b2", "h_m": 1.95},
+        {"rect": [-0.75, -0.09, 0.24, 0.26], "fill": "$b3", "h_m": 1.95},
+        {"rect": [-0.45, 0.05, 0.24, 0.26], "fill": "$b4", "h_m": 1.95},
+        {"rect": [-0.15, -0.09, 0.24, 0.26], "fill": "$b5", "h_m": 1.95},
+        {"rect": [0.15, 0.05, 0.24, 0.26], "fill": "$b1", "h_m": 1.95},
+        {"rect": [0.45, -0.09, 0.24, 0.26], "fill": "$b2", "h_m": 1.95},
+        {"rect": [0.75, 0.05, 0.24, 0.26], "fill": "$b3", "h_m": 1.95},
+        {"rect": [1.05, -0.09, 0.24, 0.26], "fill": "$b4", "h_m": 1.95},
+        {"rect": [1.35, 0.05, 0.24, 0.26], "fill": "$b5", "h_m": 1.95},
+        {"rect": [0.0, 0.0, 3.0, 0.55], "stroke": "$wood", "lw": 0.06, "h_m": 1.97}
+      ]
+    },
+    "furn_pool_table": {
+      "name": "Бильярдный стол",
+      "category": "Интерьер",
+      "icon": "🎱",
+      "colors": {"rail": "#3a2515", "felt": "#1f6b3a", "felt2": "#1a5c32", "pocket": "#0d0d0d", "b1": "#f3f0e8", "b2": "#d94a3a", "b3": "#f0c040", "b4": "#222222"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [3.1, 1.75]},
+      "draw": [
+        {"rect": [0.0, 0.0, 3.1, 1.75], "fill": "$rail", "r": 0.12},
+        {"rect": [0.0, 0.0, 2.7, 1.35], "fill": "$felt", "h_m": 0.85, "r": 0.03},
+        {"rect": [0.2, 0.0, 1.9, 1.2], "fill": "$felt2", "h_m": 0.86},
+        {"circle": [-1.3, -0.65, 0.1], "fill": "$pocket", "h_m": 0.87},
+        {"circle": [-1.3, 0.65, 0.1], "fill": "$pocket", "h_m": 0.87},
+        {"circle": [0.0, -0.65, 0.1], "fill": "$pocket", "h_m": 0.87},
+        {"circle": [0.0, 0.65, 0.1], "fill": "$pocket", "h_m": 0.87},
+        {"circle": [1.3, -0.65, 0.1], "fill": "$pocket", "h_m": 0.87},
+        {"circle": [1.3, 0.65, 0.1], "fill": "$pocket", "h_m": 0.87},
+        {"circle": [-0.8, 0.1, 0.055], "fill": "$b1", "h_m": 0.9},
+        {"circle": [0.6, -0.1, 0.055], "fill": "$b2", "h_m": 0.9},
+        {"circle": [0.7, 0.05, 0.055], "fill": "$b3", "h_m": 0.9},
+        {"circle": [0.8, -0.05, 0.055], "fill": "$b4", "h_m": 0.9},
+        {"circle": [0.75, 0.2, 0.055], "fill": "$b2", "h_m": 0.9},
+        {"line": [-1.7, -0.9, -1.0, -0.2], "stroke": "#c9a227", "lw": 0.05, "h_m": 0.95}
+      ]
+    },
+    "furn_bar": {
+      "name": "Барная стойка с табуретами",
+      "category": "Интерьер",
+      "icon": "🍸",
+      "colors": {"wood": "#2f1d12", "top": "#5a3820", "gold": "#b59a52", "stool": "#7a2e2e", "b1": "#6fa96f", "b2": "#d9a441", "b3": "#9ac0d6", "shelf": "#241609"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [5.2, 2.0]},
+      "draw": [
+        {"circle": [-2.0, -1.0, 0.25], "fill": "$stool", "h_m": 0.55},
+        {"circle": [-1.0, -1.0, 0.25], "fill": "$stool", "h_m": 0.55},
+        {"circle": [0.0, -1.0, 0.25], "fill": "$stool", "h_m": 0.55},
+        {"circle": [1.0, -1.0, 0.25], "fill": "$stool", "h_m": 0.55},
+        {"circle": [2.0, -1.0, 0.25], "fill": "$stool", "h_m": 0.55},
+        {"rect": [0.0, 0.0, 5.2, 0.9], "fill": "$wood", "r": 0.06},
+        {"rect": [0.0, 0.0, 5.2, 0.9], "fill": "$top", "h_m": 1.0, "r": 0.06},
+        {"rect": [0.0, 0.4, 5.2, 0.15], "fill": "$gold", "h_m": 1.02},
+        {"rect": [0.0, 1.2, 5.2, 0.5], "fill": "$shelf", "h_m": 1.5, "r": 0.03},
+        {"circle": [-2.3, 1.2, 0.09], "fill": "$b1", "h_m": 1.58},
+        {"circle": [-1.8, 1.2, 0.09], "fill": "$b2", "h_m": 1.58},
+        {"circle": [-1.3, 1.2, 0.09], "fill": "$b3", "h_m": 1.58},
+        {"circle": [-0.8, 1.2, 0.09], "fill": "$b1", "h_m": 1.58},
+        {"circle": [-0.3, 1.2, 0.09], "fill": "$b2", "h_m": 1.58},
+        {"circle": [0.2, 1.2, 0.09], "fill": "$b3", "h_m": 1.58},
+        {"circle": [0.7, 1.2, 0.09], "fill": "$b1", "h_m": 1.58},
+        {"circle": [1.2, 1.2, 0.09], "fill": "$b2", "h_m": 1.58},
+        {"circle": [1.7, 1.2, 0.09], "fill": "$b3", "h_m": 1.58},
+        {"circle": [2.2, 1.2, 0.09], "fill": "$b1", "h_m": 1.58}
+      ]
+    },
+    "furn_poker_table": {
+      "name": "Покерный стол (6 мест)",
+      "category": "Интерьер",
+      "icon": "♠️",
+      "colors": {"rail": "#2f1d12", "felt": "#1d5a3a", "chip1": "#d94a3a", "chip2": "#f0c040", "chip3": "#2b4a7a", "chair": "#3a2a2a", "card": "#f3f0e8"},
+      "shadow": true,
+      "collider": {"shape": "circle", "r_m": 1.6},
+      "draw": [
+        {"circle": [1.95, 0.0, 0.3], "fill": "$chair", "h_m": 0.45},
+        {"circle": [0.975, 1.689, 0.3], "fill": "$chair", "h_m": 0.45},
+        {"circle": [-0.975, 1.689, 0.3], "fill": "$chair", "h_m": 0.45},
+        {"circle": [-1.95, 0.0, 0.3], "fill": "$chair", "h_m": 0.45},
+        {"circle": [-0.975, -1.689, 0.3], "fill": "$chair", "h_m": 0.45},
+        {"circle": [0.975, -1.689, 0.3], "fill": "$chair", "h_m": 0.45},
+        {"circle": [0.0, 0.0, 1.55], "fill": "$rail", "h_m": 0.8},
+        {"circle": [0.0, 0.0, 1.38], "fill": "$felt", "h_m": 0.82},
+        {"circle": [0.0, 0.0, 0.55], "stroke": "#17432a", "lw": 0.04, "h_m": 0.83},
+        {"circle": [0.834, 0.455, 0.1], "fill": "$chip1", "h_m": 0.86},
+        {"circle": [0.022, 0.95, 0.1], "fill": "$chip2", "h_m": 0.86},
+        {"circle": [-0.811, 0.494, 0.1], "fill": "$chip3", "h_m": 0.86},
+        {"circle": [-0.834, -0.455, 0.1], "fill": "$chip1", "h_m": 0.86},
+        {"circle": [-0.022, -0.95, 0.1], "fill": "$chip2", "h_m": 0.86},
+        {"circle": [0.811, -0.494, 0.1], "fill": "$chip3", "h_m": 0.86},
+        {"rect": [0.0, 0.0, 0.22, 0.32], "fill": "$card", "h_m": 0.86},
+        {"rect": [0.25, 0.0, 0.22, 0.32], "fill": "$card", "h_m": 0.86}
+      ]
+    },
+    "furn_roulette": {
+      "name": "Рулетка",
+      "category": "Интерьер",
+      "icon": "🎰",
+      "colors": {"rail": "#2f1d12", "felt": "#1d5a3a", "red": "#b52b2b", "blk": "#16161a", "gold": "#c9a227", "chair": "#3a2a2a"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [3.6, 1.5]},
+      "draw": [
+        {"rect": [0.0, 0.0, 3.6, 1.5], "fill": "$rail", "r": 0.1},
+        {"rect": [0.0, 0.0, 3.4, 1.3], "fill": "$felt", "h_m": 0.8},
+        {"rect": [0.35, -0.25, 0.26, 0.26], "fill": "$blk", "h_m": 0.82},
+        {"rect": [0.35, 0.05, 0.26, 0.26], "fill": "$red", "h_m": 0.82},
+        {"rect": [0.35, 0.35, 0.26, 0.26], "fill": "$blk", "h_m": 0.82},
+        {"rect": [0.65, -0.25, 0.26, 0.26], "fill": "$red", "h_m": 0.82},
+        {"rect": [0.65, 0.05, 0.26, 0.26], "fill": "$blk", "h_m": 0.82},
+        {"rect": [0.65, 0.35, 0.26, 0.26], "fill": "$red", "h_m": 0.82},
+        {"rect": [0.95, -0.25, 0.26, 0.26], "fill": "$blk", "h_m": 0.82},
+        {"rect": [0.95, 0.05, 0.26, 0.26], "fill": "$red", "h_m": 0.82},
+        {"rect": [0.95, 0.35, 0.26, 0.26], "fill": "$blk", "h_m": 0.82},
+        {"rect": [1.25, -0.25, 0.26, 0.26], "fill": "$red", "h_m": 0.82},
+        {"rect": [1.25, 0.05, 0.26, 0.26], "fill": "$blk", "h_m": 0.82},
+        {"rect": [1.25, 0.35, 0.26, 0.26], "fill": "$red", "h_m": 0.82},
+        {"rect": [1.55, -0.25, 0.26, 0.26], "fill": "$blk", "h_m": 0.82},
+        {"rect": [1.55, 0.05, 0.26, 0.26], "fill": "$red", "h_m": 0.82},
+        {"rect": [1.55, 0.35, 0.26, 0.26], "fill": "$blk", "h_m": 0.82},
+        {"rect": [1.85, -0.25, 0.26, 0.26], "fill": "$red", "h_m": 0.82},
+        {"rect": [1.85, 0.05, 0.26, 0.26], "fill": "$blk", "h_m": 0.82},
+        {"rect": [1.85, 0.35, 0.26, 0.26], "fill": "$red", "h_m": 0.82},
+        {"circle": [-1.2, 0.0, 0.58], "fill": "$gold", "h_m": 0.86},
+        {"circle": [-1.2, 0.0, 0.48], "fill": "$blk", "h_m": 0.87},
+        {"circle": [-1.2, 0.0, 0.3], "fill": "$red", "h_m": 0.88},
+        {"circle": [-1.2, 0.0, 0.07], "fill": "$gold", "h_m": 0.92}
+      ]
+    },
+    "furn_slot": {
+      "name": "Игровой автомат",
+      "category": "Интерьер",
+      "icon": "🎰",
+      "colors": {"body": "#8e1f2b", "gold": "#d4af37", "screen": "#1a1f2e", "glow": "#ffd23a"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [0.9, 0.8]},
+      "light": {"at_m": [0, -0.9], "radius_m": 3.2, "color": "#ffcf6a", "intensity": 0.35, "on_from": 0, "on_to": 24},
+      "draw": [
+        {"rect": [0.0, 0.0, 0.9, 0.8], "fill": "$body", "r": 0.06},
+        {"rect": [0.0, 0.1, 0.8, 0.5], "fill": "$screen", "h_m": 1.5, "r": 0.03},
+        {"rect": [0.0, 0.1, 0.7, 0.35], "fill": "$glow", "h_m": 1.52, "r": 0.02},
+        {"rect": [0.0, -0.3, 0.8, 0.14], "fill": "$gold", "h_m": 1.45, "r": 0.02}
+      ]
+    },
+    "furn_counter": {
+      "name": "Кухонная тумба (3 м)",
+      "category": "Интерьер",
+      "icon": "🍳",
+      "colors": {"body": "#cfc8b8", "top": "#4a4f55", "edge": "#9aa0a8"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [3.0, 0.65]},
+      "draw": [
+        {"rect": [0.0, 0.0, 3.0, 0.65], "fill": "$body", "r": 0.03},
+        {"rect": [0.0, 0.0, 3.0, 0.65], "fill": "$top", "h_m": 0.9, "r": 0.02},
+        {"line": [-1.45, -0.3, 1.45, -0.3], "stroke": "$edge", "lw": 0.04, "h_m": 0.92}
+      ]
+    },
+    "furn_stove": {
+      "name": "Плита",
+      "category": "Интерьер",
+      "icon": "🔥",
+      "colors": {"body": "#b9bec4", "top": "#2b2f33", "ring": "#4a4f55", "knob": "#d94a3a"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [1.0, 0.7]},
+      "draw": [
+        {"rect": [0.0, 0.0, 1.0, 0.7], "fill": "$body", "r": 0.03},
+        {"rect": [0.0, 0.0, 0.96, 0.66], "fill": "$top", "h_m": 0.92},
+        {"circle": [-0.24, -0.15, 0.16], "stroke": "$ring", "lw": 0.05, "h_m": 0.94},
+        {"circle": [-0.24, 0.15, 0.16], "stroke": "$ring", "lw": 0.05, "h_m": 0.94},
+        {"circle": [0.24, -0.15, 0.16], "stroke": "$ring", "lw": 0.05, "h_m": 0.94},
+        {"circle": [0.24, 0.15, 0.16], "stroke": "$ring", "lw": 0.05, "h_m": 0.94},
+        {"circle": [-0.35, -0.34, 0.04], "fill": "$knob", "h_m": 0.95},
+        {"circle": [-0.12, -0.34, 0.04], "fill": "$knob", "h_m": 0.95},
+        {"circle": [0.11, -0.34, 0.04], "fill": "$knob", "h_m": 0.95},
+        {"circle": [0.34, -0.34, 0.04], "fill": "$knob", "h_m": 0.95}
+      ]
+    },
+    "furn_fridge": {
+      "name": "Холодильник",
+      "category": "Интерьер",
+      "icon": "🧊",
+      "colors": {"body": "#e6eaec", "edge": "#9aa0a8", "handle": "#7d8a94"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [1.0, 0.8]},
+      "draw": [
+        {"rect": [0.0, 0.0, 1.0, 0.8], "fill": "$body", "r": 0.05},
+        {"rect": [0.0, 0.0, 0.95, 0.75], "fill": "$body", "h_m": 1.9, "r": 0.04},
+        {"line": [-0.48, 0.0, 0.48, 0.0], "stroke": "$edge", "lw": 0.04, "h_m": 1.92},
+        {"line": [-0.4, -0.2, -0.4, 0.1], "stroke": "$handle", "lw": 0.05, "h_m": 1.95}
+      ]
+    },
+    "furn_island": {
+      "name": "Кухонный остров",
+      "category": "Интерьер",
+      "icon": "🍴",
+      "colors": {"body": "#cfc8b8", "top": "#d8d2c4", "sink": "#9aa0a8", "pot": "#4a4f55", "veg": "#d94a3a"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [3.2, 1.3]},
+      "draw": [
+        {"rect": [0.0, 0.0, 3.2, 1.3], "fill": "$body", "r": 0.05},
+        {"rect": [0.0, 0.0, 3.2, 1.3], "fill": "$top", "h_m": 0.92, "r": 0.05},
+        {"rect": [-0.8, 0.0, 0.8, 0.55], "fill": "$sink", "h_m": 0.93, "r": 0.06},
+        {"circle": [0.6, 0.0, 0.24], "fill": "$pot", "h_m": 1.05},
+        {"circle": [1.1, 0.2, 0.1], "fill": "$veg", "h_m": 0.96}
+      ]
+    },
+    "furn_safe": {
+      "name": "Сейф",
+      "category": "Интерьер",
+      "icon": "🔐",
+      "colors": {"body": "#3c434a", "door": "#4a525a", "dial": "#c9a227", "edge": "#2a2f34"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [1.3, 1.0]},
+      "draw": [
+        {"rect": [0.0, 0.0, 1.3, 1.0], "fill": "$edge", "r": 0.04},
+        {"rect": [0.0, 0.0, 1.25, 0.95], "fill": "$body", "h_m": 1.8, "r": 0.04},
+        {"rect": [0.0, 0.0, 1.0, 0.7], "fill": "$door", "h_m": 1.82, "r": 0.03},
+        {"circle": [0.0, -0.1, 0.22], "fill": "$dial", "h_m": 1.85},
+        {"circle": [0.0, -0.1, 0.12], "fill": "$edge", "h_m": 1.86}
+      ]
+    },
+    "furn_money_pile": {
+      "name": "Деньги пачками",
+      "category": "Интерьер",
+      "icon": "💵",
+      "colors": {"pallet": "#7a5a35", "m1": "#5a8f4a", "m2": "#6aa356", "band": "#e6d9a8"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [1.5, 1.1]},
+      "draw": [
+        {"rect": [0.0, 0.0, 1.5, 1.1], "fill": "$pallet", "r": 0.03},
+        {"rect": [-0.45, -0.25, 0.4, 0.4], "fill": "$m2", "h_m": 0.4},
+        {"rect": [-0.45, 0.2, 0.4, 0.4], "fill": "$m1", "h_m": 0.45},
+        {"rect": [0.0, -0.25, 0.4, 0.4], "fill": "$m1", "h_m": 0.45},
+        {"rect": [0.0, 0.2, 0.4, 0.4], "fill": "$m2", "h_m": 0.5},
+        {"rect": [0.45, -0.25, 0.4, 0.4], "fill": "$m2", "h_m": 0.5},
+        {"rect": [0.45, 0.2, 0.4, 0.4], "fill": "$m1", "h_m": 0.4},
+        {"rect": [-0.45, -0.25, 0.4, 0.07], "fill": "$band", "h_m": 0.5},
+        {"rect": [-0.45, 0.2, 0.4, 0.07], "fill": "$band", "h_m": 0.55},
+        {"rect": [0.0, -0.25, 0.4, 0.07], "fill": "$band", "h_m": 0.55},
+        {"rect": [0.0, 0.2, 0.4, 0.07], "fill": "$band", "h_m": 0.6},
+        {"rect": [0.45, -0.25, 0.4, 0.07], "fill": "$band", "h_m": 0.6},
+        {"rect": [0.45, 0.2, 0.4, 0.07], "fill": "$band", "h_m": 0.5}
+      ]
+    },
+    "furn_crate": {
+      "name": "Ящик (оружие / товар)",
+      "category": "Интерьер",
+      "icon": "📦",
+      "colors": {"wood": "#7a5a35", "slat": "#5e4428", "stamp": "#b52b2b"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [1.1, 0.85]},
+      "draw": [
+        {"rect": [0.0, 0.0, 1.1, 0.85], "fill": "$slat", "r": 0.03},
+        {"rect": [0.0, 0.0, 1.0, 0.75], "fill": "$wood", "h_m": 0.7},
+        {"line": [-0.5, 0.0, 0.5, 0.0], "stroke": "$slat", "lw": 0.05, "h_m": 0.72},
+        {"rect": [0.1, 0.05, 0.3, 0.2], "fill": "$stamp", "h_m": 0.73}
+      ]
+    },
+    "furn_gun_rack": {
+      "name": "Оружейная стойка",
+      "category": "Интерьер",
+      "icon": "🔫",
+      "colors": {"wood": "#3a2515", "steel": "#2a2f34", "stock": "#6d4529"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [2.2, 0.5]},
+      "draw": [
+        {"rect": [0.0, 0.0, 2.2, 0.5], "fill": "$wood", "r": 0.03},
+        {"line": [-0.9, -0.15, -0.9, 0.15], "stroke": "$steel", "lw": 0.07, "h_m": 1.5},
+        {"line": [-0.54, -0.15, -0.54, 0.15], "stroke": "$steel", "lw": 0.07, "h_m": 1.5},
+        {"line": [-0.18, -0.15, -0.18, 0.15], "stroke": "$steel", "lw": 0.07, "h_m": 1.5},
+        {"line": [0.18, -0.15, 0.18, 0.15], "stroke": "$steel", "lw": 0.07, "h_m": 1.5},
+        {"line": [0.54, -0.15, 0.54, 0.15], "stroke": "$steel", "lw": 0.07, "h_m": 1.5},
+        {"line": [0.9, -0.15, 0.9, 0.15], "stroke": "$steel", "lw": 0.07, "h_m": 1.5},
+        {"line": [-0.9, 0.15, -0.9, 0.22], "stroke": "$stock", "lw": 0.09, "h_m": 1.5},
+        {"line": [-0.54, 0.15, -0.54, 0.22], "stroke": "$stock", "lw": 0.09, "h_m": 1.5},
+        {"line": [-0.18, 0.15, -0.18, 0.22], "stroke": "$stock", "lw": 0.09, "h_m": 1.5},
+        {"line": [0.18, 0.15, 0.18, 0.22], "stroke": "$stock", "lw": 0.09, "h_m": 1.5},
+        {"line": [0.54, 0.15, 0.54, 0.22], "stroke": "$stock", "lw": 0.09, "h_m": 1.5},
+        {"line": [0.9, 0.15, 0.9, 0.22], "stroke": "$stock", "lw": 0.09, "h_m": 1.5}
+      ]
+    },
+    "furn_piano": {
+      "name": "Рояль",
+      "category": "Интерьер",
+      "icon": "🎹",
+      "colors": {"body": "#111114", "key": "#f3f0e8", "keyb": "#111114", "lid": "#1c1c22", "stool": "#3a2a2a"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [1.6, 2.3]},
+      "draw": [
+        {"circle": [0.0, 1.4, 0.3], "fill": "$stool", "h_m": 0.45},
+        {"poly": [-0.75, -0.9, 0.75, -0.9, 0.75, 0.6, 0.5, 1.0, 0.15, 1.15, -0.35, 1.1, -0.75, 0.6], "fill": "$body", "h_m": 0.9},
+        {"poly": [-0.65, -0.8, 0.65, -0.8, 0.65, 0.55, 0.42, 0.9, 0.1, 1.0, -0.3, 0.95, -0.65, 0.55], "fill": "$lid", "h_m": 1.1},
+        {"rect": [0.0, -0.78, 1.3, 0.2], "fill": "$key", "h_m": 0.92},
+        {"rect": [-0.5, -0.82, 0.07, 0.11], "fill": "$keyb", "h_m": 0.94},
+        {"rect": [-0.24, -0.82, 0.07, 0.11], "fill": "$keyb", "h_m": 0.94},
+        {"rect": [0.02, -0.82, 0.07, 0.11], "fill": "$keyb", "h_m": 0.94},
+        {"rect": [0.28, -0.82, 0.07, 0.11], "fill": "$keyb", "h_m": 0.94},
+        {"rect": [0.54, -0.82, 0.07, 0.11], "fill": "$keyb", "h_m": 0.94},
+        {"rect": [0.8, -0.82, 0.07, 0.11], "fill": "$keyb", "h_m": 0.94}
+      ]
+    },
+    "furn_stairs_grand": {
+      "name": "Парадная лестница",
+      "category": "Интерьер",
+      "icon": "🪜",
+      "colors": {"tread": "#d8cdb8", "edge": "#9c8f78", "rail": "#3a2515", "carpet": "#8e1f2b"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [6.0, 3.4]},
+      "draw": [
+        {"rect": [0.0, 0.0, 6.0, 3.4], "fill": "$edge", "r": 0.05},
+        {"rect": [0.0, 1.45, 6.0, 0.34], "fill": "$tread", "h_m": 0.1},
+        {"rect": [0.0, 1.08, 6.0, 0.34], "fill": "$tread", "h_m": 0.22},
+        {"rect": [0.0, 0.71, 6.0, 0.34], "fill": "$tread", "h_m": 0.33999999999999997},
+        {"rect": [0.0, 0.34, 6.0, 0.34], "fill": "$tread", "h_m": 0.45999999999999996},
+        {"rect": [0.0, -0.03, 6.0, 0.34], "fill": "$tread", "h_m": 0.58},
+        {"rect": [0.0, -0.4, 6.0, 0.34], "fill": "$tread", "h_m": 0.7},
+        {"rect": [0.0, -0.77, 6.0, 0.34], "fill": "$tread", "h_m": 0.82},
+        {"rect": [0.0, -1.14, 6.0, 0.34], "fill": "$tread", "h_m": 0.94},
+        {"rect": [0.0, -1.51, 6.0, 0.34], "fill": "$tread", "h_m": 1.06},
+        {"rect": [0.0, 1.45, 1.8, 0.34], "fill": "$carpet", "h_m": 0.12},
+        {"rect": [0.0, 1.08, 1.8, 0.34], "fill": "$carpet", "h_m": 0.24},
+        {"rect": [0.0, 0.71, 1.8, 0.34], "fill": "$carpet", "h_m": 0.36},
+        {"rect": [0.0, 0.34, 1.8, 0.34], "fill": "$carpet", "h_m": 0.48},
+        {"rect": [0.0, -0.03, 1.8, 0.34], "fill": "$carpet", "h_m": 0.6},
+        {"rect": [0.0, -0.4, 1.8, 0.34], "fill": "$carpet", "h_m": 0.72},
+        {"rect": [0.0, -0.77, 1.8, 0.34], "fill": "$carpet", "h_m": 0.84},
+        {"rect": [0.0, -1.14, 1.8, 0.34], "fill": "$carpet", "h_m": 0.96},
+        {"rect": [0.0, -1.51, 1.8, 0.34], "fill": "$carpet", "h_m": 1.08},
+        {"rect": [-2.85, 0.0, 0.18, 3.4], "fill": "$rail", "h_m": 1.1},
+        {"rect": [2.85, 0.0, 0.18, 3.4], "fill": "$rail", "h_m": 1.1}
+      ]
+    },
+    "furn_plant": {
+      "name": "Растение в кадке",
+      "category": "Интерьер",
+      "icon": "🪴",
+      "colors": {"pot": "#8a5a33", "leaf": "#2f6b34", "leaf2": "#3f8a45"},
+      "shadow": true,
+      "collider": {"shape": "circle", "r_m": 0.3},
+      "draw": [
+        {"circle": [0.0, 0.0, 0.32], "fill": "$pot"},
+        {"circle": [0.0, 0.0, 0.58], "fill": "$leaf", "h_m": 0.9},
+        {"circle": [-0.15, -0.12, 0.34], "fill": "$leaf2", "h_m": 1.0}
+      ]
+    },
+    "furn_plant_big": {
+      "name": "Большая пальма в кадке",
+      "category": "Интерьер",
+      "icon": "🌴",
+      "colors": {"pot": "#d8cdb8", "leaf": "#2a6330", "leaf2": "#3f8a45"},
+      "shadow": true,
+      "collider": {"shape": "circle", "r_m": 0.45},
+      "draw": [
+        {"circle": [0.0, 0.0, 0.5], "fill": "$pot"},
+        {"circle": [0.0, 0.0, 1.1], "fill": "$leaf", "h_m": 1.6},
+        {"circle": [-0.3, -0.2, 0.7], "fill": "$leaf2", "h_m": 1.8},
+        {"line": [0.0, 0.0, 1.0, 0.0], "stroke": "#1f4d26", "lw": 0.1, "h_m": 1.7},
+        {"line": [0.0, 0.0, 0.5, 0.866], "stroke": "#1f4d26", "lw": 0.1, "h_m": 1.7},
+        {"line": [0.0, 0.0, -0.5, 0.866], "stroke": "#1f4d26", "lw": 0.1, "h_m": 1.7},
+        {"line": [0.0, 0.0, -1.0, 0.0], "stroke": "#1f4d26", "lw": 0.1, "h_m": 1.7},
+        {"line": [0.0, 0.0, -0.5, -0.866], "stroke": "#1f4d26", "lw": 0.1, "h_m": 1.7},
+        {"line": [0.0, 0.0, 0.5, -0.866], "stroke": "#1f4d26", "lw": 0.1, "h_m": 1.7}
+      ]
+    },
+    "furn_column": {
+      "name": "Мраморная колонна",
+      "category": "Интерьер",
+      "icon": "🏛️",
+      "colors": {"marble": "#efe9dc", "edge": "#b8b0a0"},
+      "shadow": true,
+      "collider": {"shape": "circle", "r_m": 0.45},
+      "draw": [
+        {"circle": [0.0, 0.0, 0.5], "fill": "$edge"},
+        {"circle": [0.0, 0.0, 0.42], "fill": "$marble", "h_m": 2.5},
+        {"circle": [0.0, 0.0, 0.3], "stroke": "$edge", "lw": 0.04, "h_m": 2.52}
+      ]
+    },
+    "furn_statue": {
+      "name": "Статуя на постаменте",
+      "category": "Интерьер",
+      "icon": "🗿",
+      "colors": {"base": "#a9a49a", "stone": "#efe9dc", "edge": "#7d786e"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [1.0, 1.0]},
+      "draw": [
+        {"rect": [0.0, 0.0, 1.0, 1.0], "fill": "$base", "r": 0.04},
+        {"rect": [0.0, 0.0, 0.9, 0.9], "fill": "$edge", "h_m": 0.9},
+        {"circle": [0.0, 0.0, 0.3], "fill": "$stone", "h_m": 1.9},
+        {"circle": [0.0, -0.25, 0.14], "fill": "$stone", "h_m": 2.2}
+      ]
+    },
+    "furn_fireplace": {
+      "name": "Камин",
+      "category": "Интерьер",
+      "icon": "🔥",
+      "colors": {"stone": "#8a8478", "inner": "#1a1210", "fire": "#ff8a30", "fire2": "#ffd070"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [2.6, 0.9]},
+      "light": {"at_m": [0, -1.2], "radius_m": 4.5, "color": "#ff9a50", "intensity": 0.55, "on_from": 0, "on_to": 24, "flicker": 0.3},
+      "draw": [
+        {"rect": [0.0, 0.0, 2.6, 0.9], "fill": "$stone", "r": 0.04},
+        {"rect": [0.0, -0.05, 1.5, 0.55], "fill": "$inner", "h_m": 0.6},
+        {"circle": [-0.2, -0.05, 0.22], "fill": "$fire", "h_m": 0.62, "glow": true},
+        {"circle": [0.2, -0.05, 0.2], "fill": "$fire2", "h_m": 0.63, "glow": true}
+      ]
+    },
+    "furn_chandelier": {
+      "name": "Люстра",
+      "category": "Интерьер",
+      "icon": "🪔",
+      "colors": {"gold": "#c9a227", "bulb": "#fff2c8"},
+      "light": {"at_m": [0, 0], "radius_m": 9.0, "color": "#ffe2b0", "intensity": 0.5, "on_from": 17, "on_to": 7},
+      "draw": [
+        {"circle": [0.0, 0.0, 0.9], "stroke": "$gold", "lw": 0.07, "h_m": 3.0},
+        {"circle": [0.0, 0.0, 0.45], "stroke": "$gold", "lw": 0.06, "h_m": 3.0},
+        {"circle": [0.9, 0.0, 0.11], "fill": "$bulb", "h_m": 3.0, "glow": true},
+        {"circle": [0.45, 0.779, 0.11], "fill": "$bulb", "h_m": 3.0, "glow": true},
+        {"circle": [-0.45, 0.779, 0.11], "fill": "$bulb", "h_m": 3.0, "glow": true},
+        {"circle": [-0.9, 0.0, 0.11], "fill": "$bulb", "h_m": 3.0, "glow": true},
+        {"circle": [-0.45, -0.779, 0.11], "fill": "$bulb", "h_m": 3.0, "glow": true},
+        {"circle": [0.45, -0.779, 0.11], "fill": "$bulb", "h_m": 3.0, "glow": true},
+        {"circle": [0.0, 0.0, 0.14], "fill": "$bulb", "h_m": 3.0, "glow": true}
+      ]
+    },
+    "furn_floor_lamp": {
+      "name": "Торшер",
+      "category": "Интерьер",
+      "icon": "💡",
+      "colors": {"pole": "#3a2a1a", "shade": "#f3e2b4"},
+      "shadow": true,
+      "collider": {"shape": "circle", "r_m": 0.2},
+      "light": {"at_m": [0, 0], "radius_m": 5.0, "color": "#ffd9a0", "intensity": 0.5, "on_from": 17, "on_to": 7},
+      "draw": [
+        {"circle": [0.0, 0.0, 0.22], "fill": "$pole"},
+        {"circle": [0.0, 0.0, 0.36], "fill": "$shade", "h_m": 1.7}
+      ]
+    },
+    "furn_globe_stand": {
+      "name": "Глобус на подставке",
+      "category": "Интерьер",
+      "icon": "🌍",
+      "colors": {"wood": "#4a2d1a", "sea": "#2b4a7a", "land": "#6aa356", "ring": "#c9a227"},
+      "shadow": true,
+      "collider": {"shape": "circle", "r_m": 0.4},
+      "draw": [
+        {"circle": [0.0, 0.0, 0.5], "fill": "$wood", "h_m": 0.1},
+        {"circle": [0.0, 0.0, 0.42], "fill": "$sea", "h_m": 1.1},
+        {"circle": [-0.1, -0.1, 0.2], "fill": "$land", "h_m": 1.12},
+        {"circle": [0.0, 0.0, 0.46], "stroke": "$ring", "lw": 0.04, "h_m": 1.12}
+      ]
+    },
+    "furn_wine_rack": {
+      "name": "Винный стеллаж",
+      "category": "Интерьер",
+      "icon": "🍷",
+      "colors": {"wood": "#3a2515", "bottle": "#2f5a3e", "bottle2": "#6a1f2b"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [2.8, 0.55]},
+      "draw": [
+        {"rect": [0.0, 0.0, 2.8, 0.55], "fill": "$wood", "r": 0.03},
+        {"circle": [-1.2, 0.0, 0.1], "fill": "$bottle2", "h_m": 1.5},
+        {"circle": [-0.9, 0.0, 0.1], "fill": "$bottle", "h_m": 1.5},
+        {"circle": [-0.6, 0.0, 0.1], "fill": "$bottle2", "h_m": 1.5},
+        {"circle": [-0.3, 0.0, 0.1], "fill": "$bottle", "h_m": 1.5},
+        {"circle": [0.0, 0.0, 0.1], "fill": "$bottle2", "h_m": 1.5},
+        {"circle": [0.3, 0.0, 0.1], "fill": "$bottle", "h_m": 1.5},
+        {"circle": [0.6, 0.0, 0.1], "fill": "$bottle2", "h_m": 1.5},
+        {"circle": [0.9, 0.0, 0.1], "fill": "$bottle", "h_m": 1.5},
+        {"circle": [1.2, 0.0, 0.1], "fill": "$bottle2", "h_m": 1.5}
+      ]
+    },
+    "furn_sideboard": {
+      "name": "Буфет с посудой",
+      "category": "Интерьер",
+      "icon": "🏺",
+      "colors": {"wood": "#4a2d1a", "top": "#6d4529", "plate": "#f3f0e8", "gold": "#c9a227"},
+      "shadow": true,
+      "collider": {"shape": "box", "size_m": [3.4, 0.6]},
+      "draw": [
+        {"rect": [0.0, 0.0, 3.4, 0.6], "fill": "$wood", "r": 0.04},
+        {"rect": [0.0, 0.0, 3.4, 0.6], "fill": "$top", "h_m": 0.95, "r": 0.04},
+        {"circle": [-1.2, 0.0, 0.17], "fill": "$gold", "h_m": 1.0},
+        {"circle": [-0.6, 0.0, 0.17], "fill": "$plate", "h_m": 1.0},
+        {"circle": [0.0, 0.0, 0.17], "fill": "$gold", "h_m": 1.0},
+        {"circle": [0.6, 0.0, 0.17], "fill": "$plate", "h_m": 1.0},
+        {"circle": [1.2, 0.0, 0.17], "fill": "$gold", "h_m": 1.0}
+      ]
+    },
+    "furn_runner": {
+      "name": "Ковровая дорожка (2×12 м)",
+      "category": "Интерьер",
+      "icon": "🟥",
+      "colors": {"red": "#8e1f2b", "gold": "#c9a227", "dark": "#6a1520"},
+      "shadow": true,
+      "draw": [
+        {"rect": [0.0, 0.0, 2.2, 12.2], "fill": "$gold"},
+        {"rect": [0.0, 0.0, 1.9, 11.9], "fill": "$red"},
+        {"rect": [0.0, 0.0, 1.2, 11.9], "fill": "$dark"},
+        {"rect": [0.0, -5.6, 1.5, 0.2], "fill": "$gold"},
+        {"rect": [0.0, -4.0, 1.5, 0.2], "fill": "$gold"},
+        {"rect": [0.0, -2.4, 1.5, 0.2], "fill": "$gold"},
+        {"rect": [0.0, -0.8, 1.5, 0.2], "fill": "$gold"},
+        {"rect": [0.0, 0.8, 1.5, 0.2], "fill": "$gold"},
+        {"rect": [0.0, 2.4, 1.5, 0.2], "fill": "$gold"},
+        {"rect": [0.0, 4.0, 1.5, 0.2], "fill": "$gold"},
+        {"rect": [0.0, 5.6, 1.5, 0.2], "fill": "$gold"}
+      ]
+    },
+    "furn_rug_s": {
+      "name": "Ковёр малый",
+      "category": "Интерьер",
+      "icon": "🟫",
+      "colors": {"main": "#7a2e2e", "border": "#c9a227", "inner": "#e6d9a8"},
+      "draw": [
+        {"rect": [0.0, 0.0, 3.0, 2.0], "fill": "$border", "r": 0.1},
+        {"rect": [0.0, 0.0, 2.8, 1.8], "fill": "$main", "r": 0.08},
+        {"rect": [0.0, 0.0, 2.3, 1.3], "stroke": "$inner", "lw": 0.05, "r": 0.06},
+        {"circle": [0.0, 0.0, 0.44], "stroke": "$inner", "lw": 0.05}
+      ]
+    },
+    "furn_rug_m": {
+      "name": "Ковёр средний",
+      "category": "Интерьер",
+      "icon": "🟫",
+      "colors": {"main": "#2b4a7a", "border": "#c9a227", "inner": "#e6d9a8"},
+      "draw": [
+        {"rect": [0.0, 0.0, 5.0, 3.5], "fill": "$border", "r": 0.1},
+        {"rect": [0.0, 0.0, 4.8, 3.3], "fill": "$main", "r": 0.08},
+        {"rect": [0.0, 0.0, 4.3, 2.8], "stroke": "$inner", "lw": 0.05, "r": 0.06},
+        {"circle": [0.0, 0.0, 0.77], "stroke": "$inner", "lw": 0.05}
+      ]
+    },
+    "furn_rug_l": {
+      "name": "Ковёр большой",
+      "category": "Интерьер",
+      "icon": "🟫",
+      "colors": {"main": "#6a1f2b", "border": "#c9a227", "inner": "#e6d9a8"},
+      "draw": [
+        {"rect": [0.0, 0.0, 9.0, 5.6], "fill": "$border", "r": 0.1},
+        {"rect": [0.0, 0.0, 8.8, 5.4], "fill": "$main", "r": 0.08},
+        {"rect": [0.0, 0.0, 8.3, 4.9], "stroke": "$inner", "lw": 0.05, "r": 0.06},
+        {"circle": [0.0, 0.0, 1.232], "stroke": "$inner", "lw": 0.05}
+      ]
+    },
+    "furn_rug_round": {
+      "name": "Ковёр круглый",
+      "category": "Интерьер",
+      "icon": "🟣",
+      "colors": {"main": "#3c1f4f", "border": "#d4af37", "inner": "#e6d9a8"},
+      "draw": [
+        {"circle": [0.0, 0.0, 3.0], "fill": "$border"},
+        {"circle": [0.0, 0.0, 2.85], "fill": "$main"},
+        {"circle": [0.0, 0.0, 2.2], "stroke": "$inner", "lw": 0.05},
+        {"circle": [0.0, 0.0, 1.4], "stroke": "$inner", "lw": 0.05}
+      ]
     }
   },
   "stores": {

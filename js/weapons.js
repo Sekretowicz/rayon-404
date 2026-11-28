@@ -242,7 +242,9 @@ function shotFx(o,x0,y0,x,y,ca,sa){
   // свои выстрелы игрок слышит всегда; чужие — по одной очереди за раз (отдельные каналы для автоматов/пистолетов и дробовиков)
   const wp=WEAPONS[o.gun],own=o===player;
   if(!own&&!sfxChannel(sg?'npcShotgun':'npcShot',o,vol,sg?.7:((wp&&wp.rate)||.3)+.12))return;
-  if(sg){sfxShotgun(vol,o.gun==='sshotgun');sfxPump(vol*.9,.32);}   // двустволка — тот же затвор, но бас ниже и мощнееelse sfxShot(vol);
+  // двустволка — тот же затвор, но бас ниже и мощнее
+  if(sg){sfxShotgun(vol,o.gun==='sshotgun');sfxPump(vol*.9,.32);}
+  else sfxShot(vol);
 }
 // веер дробин (z — высота стрелка): n лучей через step рад вокруг a; для каждого — {x,y,hit,a,k}, k — доля урона (с falloff падает до нуля к range)
 function pelletRays(wp,x0,y0,a,range,by,z){

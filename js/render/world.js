@@ -194,6 +194,7 @@ function draw(){
   drawSpikes(L,Rr,Tp,B);
   drawShopFloor(L,Rr,Tp,B);                         // пол и подъезд автомастерской (repaint.js)
   drawStoreFloors(L,Rr,Tp,B);                       // пол магазинов с интерьером (stores.js)
+  drawMansionFloors(L,Rr,Tp,B);                     // пол комнат особняка (mansion.js)
   drawMetroShadow(L,Rr,Tp,B);                       // тень эстакады метро — на земле, под машинами
   // маркеры
   if(waypoint)drawMarker(waypoint.x,waypoint.y,'#c45cff',t('hud.marker_waypoint'));
@@ -246,6 +247,7 @@ function draw(){
     if(b.cx+b.rad<L-200||b.cx-b.rad>Rr+200||b.cy+b.rad<Tp-200||b.cy-b.rad>B+200)return;
     if(b.bays&&b.bays.length){drawBayBuilding(b);return;}   // цельный дом с нишами-гаражами: окна в крыше над нишами (repaint.js)
     if(b.shop){drawShopShell(b);return;}            // автомастерская: полая, крыша тает (repaint.js)
+    if(b.mint){drawMansionBuilding(b);return;}      // особняк с интерьером: внутренние стены, двери, крыша тает (mansion.js)
     if(b.sint){drawStoreBuilding(b);return;}        // магазин с интерьером: дверь, крыша тает (stores.js)
     const kk=.075*b.hgt,ox=(b.cx-cam.x)*kk,oy=(b.cy-cam.y)*kk,P=b.pts;
     ctx.fillStyle=b.side;
@@ -266,8 +268,8 @@ function draw(){
   drawTracers(false);                               // трассеры выстрелов с земли — под эстакадой и домами
   drawMetro(L,Rr,Tp,B);                             // эстакада метро с поездами (metro.js) — над людьми и деревьями
   drawLevelPeds(0,1e9);                             // люди на высоте, которых ещё не нарисовал хозяин их настила (world/levels.js)
-  for(const b of buildings)if(b.sint&&!b.underMetro&&!b.gone)drawBld(b);   // магазины с интерьером — низкие, раньше домов: стена соседнего высокого дома ложится поверх их крыши
-  for(const b of buildings)if(!b.sint&&!b.underMetro&&!b.gone)drawBld(b);   // gone — убранные постройки (навес перед входом в метро)
+  for(const b of buildings)if((b.sint||b.mint)&&!b.underMetro&&!b.gone)drawBld(b);   // магазины с интерьером — низкие, раньше домов: стена соседнего высокого дома ложится поверх их крыши
+  for(const b of buildings)if(!b.sint&&!b.mint&&!b.underMetro&&!b.gone)drawBld(b);   // gone — убранные постройки (навес перед входом в метро)
   if(taxi&&taxi.stage==='ride'&&taxi.bld){const b=taxi.bld,kk=.075*b.hgt,ox=(b.cx-cam.x)*kk,oy=(b.cy-cam.y)*kk;   // дом назначения — жёлтый контур крыши
     ctx.strokeStyle=`rgba(255,210,58,${.6+Math.sin(time*5)*.3})`;ctx.lineWidth=5;ctx.lineJoin='round';ctx.beginPath();
     b.pts.forEach((q,i)=>i?ctx.lineTo(q[0]+ox,q[1]+oy):ctx.moveTo(q[0]+ox,q[1]+oy));ctx.closePath();ctx.stroke();}
@@ -276,7 +278,7 @@ function draw(){
   drawFires();drawWater();drawShells();drawBfg();drawPlasma();drawCyberRockets();drawHelisAloft(L,Rr,Tp,B);
   drawLighting();                                   // время суток: всё выше (и вертолёт в воздухе) затемняется одним слоем, ниже (указатели, трассеры, цифры, HUD) — нет
   drawObjectsGlow(L,Rr,Tp,B);                       // горящие плафоны фонарей — поверх затемнения
-  drawParaPointers();drawFFPointers();drawBurgPointers();
+  drawParaPointers();drawFFPointers();drawBurgPointers();drawBilliardsHint();drawPokerHint();   // подсказка «F — сыграть» у стола (billiards.js)
   for(const tv of vigTargets()){const y=tv.y-(tv.car?30:22)+Math.sin(time*6)*3;   // красный указатель над бандитами
     ctx.fillStyle='#ff3a3a';ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tv.x,y+9);ctx.lineTo(tv.x-7,y-3);ctx.lineTo(tv.x+7,y-3);ctx.closePath();ctx.fill();ctx.stroke();}
   drawTracers(true);                                // трассеры выстрелов на высоте (платформа метро) — поверх всего
@@ -287,6 +289,8 @@ function draw(){
   drawEdge();                                        // край мира: череп и «404» за пределами карты (edge.js)
   drawHUD();
   drawDialog();                                      // окно диалога и магазина (dialog.js)
+  drawBilliards();                                   // окно бильярда (billiards.js)
+  drawPoker();                                       // окно покера (poker.js)
   drawMetroScream();                                 // пасхалка метро: скример поверх всего (metro.js)
   if(hellFx)hellDrawFx();                            // белая вспышка при выходе из ада (hell.js)
 }

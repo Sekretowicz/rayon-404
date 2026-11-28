@@ -23,7 +23,7 @@ except ImportError:
     sys.exit("Нужен пакет jsonschema: python -m pip install jsonschema")
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-FILES = ["vehicles", "weapons", "law", "factions", "peds", "traffic", "pickups", "fire", "daytime", "camera", "jobs", "metro", "objects", "levels", "edge", "cyberdemon", "hell", "story", "dialogs"]
+FILES = ["vehicles", "weapons", "law", "factions", "peds", "traffic", "pickups", "fire", "daytime", "camera", "jobs", "metro", "objects", "levels", "edge", "cyberdemon", "hell", "story", "dialogs", "mansion", "races", "billiards", "poker"]
 
 
 def load_registry(schemas_dir):
@@ -73,6 +73,12 @@ def cross_refs(d):
     for vid in bg.get("vehicles", []):
         if vid not in veh:
             err.append(f"jobs.json › burglar › vehicles: нет машины «{vid}»")
+    for rid, rc in (d.get("races") or {}).get("races", {}).items():
+        for vid in rc.get("racers", []):
+            if vid not in veh:
+                err.append(f"races.json › {rid} › racers: нет машины «{vid}»")
+        if rc.get("player_slot", 0) > len(rc.get("racers", [])):
+            err.append(f"races.json › {rid} › player_slot: мест на решётке {len(rc.get('racers', [])) + 1}, а слот {rc['player_slot']}")
     for vid in ff.get("burning_cars", []):
         if vid not in veh:
             err.append(f"jobs.json › firefighter › burning_cars: нет машины «{vid}»")
@@ -302,8 +308,11 @@ def story_refs(d):
     gangs, weapons = d["factions"].get("gangs", {}), d["weapons"].get("weapons", {})
     for sid, item in {**{("missions", k): v for k, v in doc["missions"].items()}, **{("cutscenes", k): v for k, v in cuts.items()}}.items() if False else []:
         pass
+    all_spawned = {st[n].get("tag") for k in ("missions", "cutscenes") for it in doc.get(k, {}).values() for st in it["steps"] for n in st if n in ("actor", "spawn_ped", "spawn_car")}   # актёры живут между кат-сценами одной миссии
     for kind in ("missions", "cutscenes"):
         for sid, item in doc.get(kind, {}).items():
+            if kind == "missions" and item.get("after") and item["after"] not in doc["missions"]:
+                err.append(f"story.json › missions › {sid}: after — нет миссии «{item['after']}»")
             spawned, used, flags_set, flags_wait, ends = set(), [], set(), set(), False
             for i, st in enumerate(item["steps"], 1):
                 where = f"story.json › {kind} › {sid} › шаг {i}"
@@ -318,6 +327,16 @@ def story_refs(d):
                     if arg["type"] not in veh:
                         err.append(f"{where}: нет машины «{arg['type']}» в vehicles.json")
                     spawned.add(arg.get("tag"))
+                elif name == "actor":
+                    if arg.get("gang") and arg["gang"] not in gangs:
+                        err.append(f"{where}: нет банды «{arg['gang']}» в factions.json")
+                    spawned.add(arg["tag"])
+                    used += [(where, l["tag"]) for l in (arg.get("face"),) if isinstance(l, dict) and "tag" in l]
+                elif name in ("act", "despawn"):
+                    used.append((where, arg["tag"]))
+                    used += [(where, arg[k]["tag"]) for k in ("walk", "face") if isinstance(arg.get(k), dict) and "tag" in arg[k]]
+                elif name == "say" and arg.get("by"):
+                    used.append((where, arg["by"]))
                 elif name == "spawn_ped":
                     if arg.get("gang") and arg["gang"] not in gangs:
                         err.append(f"{where}: нет банды «{arg['gang']}» в factions.json")
@@ -333,7 +352,7 @@ def story_refs(d):
                 elif name in ("win", "fail"):
                     ends = True
             for where, tag in used:
-                if tag not in spawned:
+                if tag not in spawned and tag not in all_spawned:
                     err.append(f"{where}: тег «{tag}» нигде не создаётся (spawn_car / spawn_ped с tag)")
             # флаг может подниматься из кода (storyFlag) — это не ошибка, но подскажем
             if kind == "missions" and not ends:

@@ -3,7 +3,7 @@
 // Дом полый для людей (стены по контуру, проём двери — как вестибюль метро, collision.js › hollowSolid) и сплошной для машин.
 // Внутри — обычные объекты карты (props.store_of: стеллажи, кассы, холодильники — ассеты категории «Магазин»), их рисует objects.js.
 // Здесь: стены с раздвижной стеклянной дверью, пол плиткой, крыша, которая тает, когда игрок внутри, козырёк с вывеской, свет ночью.
-// Тьма и фонарик: пока грабитель обворовывает магазин (burg.store, этап carry), интерьер затемняется (S.dk), у игрока внутри горит фонарик (drawStoreDark, зовётся из drawLighting).
+// Тьма и фонарик: пока грабитель обворовывает магазин (burg.open), интерьер затемняется (S.dk), у игрока внутри горит фонарик (drawStoreDark, зовётся из drawLighting).
 // Числа — data/objects.json › stores; расстановку интерьера пишет python tools/stores.py fill.
 'use strict';
 const STCFG=DATA.objects.stores||null;
@@ -42,7 +42,7 @@ const STPAT=(()=>{if(!STCFG)return null;const F=STCFG.floor,T=Math.round(F.tile_
 // ---------- логика (из update) ----------
 // тьма: в магазине, который сейчас грабят (грабитель взломал сигнализацию — свет выключен), игрок видит только в луче фонарика
 let storeFlash=null;                                  // магазин, где у игрока горит фонарик (иначе null)
-const storeDarkWant=b=>!!(typeof burg!=='undefined'&&burg&&burg.store===b&&burg.stage==='carry');
+const storeDarkWant=b=>!!(typeof burg!=='undefined'&&burg&&burg.open.some(o=>o.b===b));
 function updStores(){
   storeFlash=null;
   if(!STORES.length)return;

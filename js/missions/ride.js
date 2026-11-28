@@ -14,6 +14,7 @@ const rideFree=c=>c&&!c.dead&&!c.sink&&!(c.burnT>0)&&c.driver==='ai'&&!c.pass&&!
 // вызвать такси к себе и везти к метке
 function rideOrder(){
   if(state!=='play'||storyLocked())return;
+  if(missionLock())return;                        // идёт гонка (missions/race.js)
   if(RIDE){if(RIDE.st==='come'||RIDE.st==='wait'){rideCancel(true);}else toast(t('ride.busy'),'#ccc',1.4);return;}
   if(player.car||METRO_P||JACK||player.lie){toast(t('ride.on_foot'),'#ccc',1.6);return;}
   if(!waypoint){toast(t('ride.no_mark'),'#ffb27a',2.2);return;}
@@ -61,7 +62,7 @@ function rideBoard(){
 // G пешком: остановить ближайшую машину с водителем и сесть пассажиром; true — клавиша занята (иначе G открывает справочник машин)
 function rideHail(){
   if(state!=='play'||storyLocked()||player.car||METRO_P||JACK||player.lie||player.z>0)return false;
-  if(burgBusy&&burgBusy())return false;
+  if(burgBusy&&burgBusy()||RACE)return false;
   if(RIDE&&RIDE.st==='wait')return rideBoard();
   let best=null,bd=RIDEC.sit+30;
   for(const c of cars){if(!rideFree(c))continue;const d=Math.hypot(c.x-player.x,c.y-player.y)-c.spec.w/2;if(d<bd){bd=d;best=c;}}

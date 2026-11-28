@@ -20,7 +20,7 @@ function saveClear(all){ls(SAVE_KEY,null);if(all)ls(SLOTS_KEY,null);}   // all �
 function saveSnap(){
   if(saveOff||state!=='play'||HELLK||player.hp<=0)return null;
   const w={};for(const id in player.weapons){const g=player.weapons[id];w[id]=[g.clip|0,WEAPONS[id].ammoType?0:g.ammo|0];}   // [магазин, свой запас]; общий запас (ammoType) — в pool
-  const s={v:1,ts:Date.now(),money:Math.round(money),hp:player.hp,maxHp:player.maxHp,armor:player.armor,maxArmor:player.maxArmor,fireproof:!!player.fireproof,
+  const s={v:1,ts:Date.now(),money:Math.round(money+pokerStack()),hp:player.hp,maxHp:player.maxHp,armor:player.armor,maxArmor:player.maxArmor,fireproof:!!player.fireproof,
     weapons:w,pool:{...(player.pool||{})},gun:player.gun,clock:CLOCK.h,map:window.MAP_ID,prog:{}};
   for(const k of SAVE_PROGRESS){const v=ls(k);if(v!=null)s.prog[k]=v;}
   if(window.MAP_ID!=='random')s.pos={x:Math.round(player.x),y:Math.round(player.y)};   // на случайной карте место не сохраняется: город каждый раз другой
@@ -47,7 +47,14 @@ function saveLoadSlot(id){
   return true;
 }
 // после загрузки слота страница стартует игру сама (зовёт main.js, когда все обработчики кнопки «Играть» уже навешаны)
-function saveGoPending(){try{const v=sessionStorage.getItem('r404go');sessionStorage.removeItem('r404go');return v==='1'&&!!saveRead();}catch(_){return false;}}
+function saveGoPending(){try{const v=sessionStorage.getItem('r404go');sessionStorage.removeItem('r404go');return v==='new'||(v==='1'&&!!saveRead());}catch(_){return false;}}
+// «Новая игра» в главном меню: живое нажатие при существующем сохранении стирает текущий прогресс (слоты остаются) и перезагружает страницу — она сама начнёт игру с нуля
+document.getElementById('play').addEventListener('click',e=>{
+  if(!e.isTrusted||!saveRead())return;
+  e.stopImmediatePropagation();saveOff=true;saveClear();
+  try{for(const k of SAVE_PROGRESS.concat(['r404start']))localStorage.removeItem(k);sessionStorage.setItem('r404go','new');}catch(_){}
+  location.reload();
+},true);
 // место последней игры на этой карте — для пункта «Продолжить» в выборе старта (start.js)
 function savedSpot(){const s=saveRead();return s&&s.pos&&s.map===window.MAP_ID?s.pos:null;}
 // возврат состояния игрока (один раз при загрузке страницы, ещё в меню)

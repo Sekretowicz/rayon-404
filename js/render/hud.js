@@ -48,6 +48,7 @@ function drawHUD(){
     if(vig.retry>0&&!isPatrolCar(player.car)&&(time*4|0)%2)col='#ff6b6b';
     outlined(s,14,taxi?172:150,col,3);}
   if(jobActive()){ctx.font='900 15px system-ui';const[s,col]=para?paraHud():burg?burgHud():ffHud();outlined(s,14,150,col,3);}
+  drawRaceHud();                                    // гонка: место, таблица, отсчёт (missions/race.js)
   drawClock();                                      // часы (render/light.js)
   // миникарта
   // радар: перерисовать, если игрок отъехал от центра готовой картинки
@@ -70,7 +71,8 @@ function drawHUD(){
   if(WEAPONS[player.gun].melee&&Object.keys(player.weapons).length&&!player.car){ctx.textAlign='right';ctx.font='900 16px system-ui';outlined(WEAPONS[player.gun].label.toLocaleUpperCase(),VW-12,my+MM+22,'#e6e6e6',3);}
   if(!WEAPONS[player.gun].melee&&player.weapons[player.gun]){const g=player.weapons[player.gun],wp=WEAPONS[player.gun],y=my+MM+24;
     ctx.save();ctx.translate(mx+(longGun(player.gun)?24:14),y-6);drawGunIcon(ctx,player.gun,1.5,'#e6e6e6');ctx.restore();
-    ctx.textAlign='right';ctx.font='900 20px system-ui';outlined(wp.clip>1?g.clip+' / '+g.ammo:String(g.clip+g.ammo),VW-12,y,g.clip+(wp.clip>1?0:g.ammo)===0?'#ff6b6b':'#fff',3);
+    const mag=wp.clip>wp.shells;   // есть настоящий магазин («в магазине / запас»); у дробовика и двустволки — просто общий счёт
+    ctx.textAlign='right';ctx.font='900 20px system-ui';outlined(mag?g.clip+' / '+g.ammo:String(g.clip+g.ammo),VW-12,y,g.clip+(mag?0:g.ammo)===0?'#ff6b6b':'#fff',3);
     if(player.rl>0){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(mx,y+8,MM,6);ctx.fillStyle='#ffd23a';ctx.fillRect(mx+1,y+9,(MM-2)*(1-player.rl/wp.reload),4);}}
   ctx.textAlign='center';ctx.font='bold 14px system-ui';
   const mh=metroHint(),jh=mh||paraHint()||ffHint()||burgHint(),hk=jh?jh:vig?(vig.retry>0?(isPatrolCar(player.car)?'patrol_wait':'patrol_return'):heliCar()?'patrol_heli':'patrol_ram'):isPatrolCar(player.car)&&!taxi?(isCoarse()?'patrol_touch':'patrol_keys'):!taxi&&isTaxiCar(player.car)?(isCoarse()?'taxi_touch':'taxi_keys'):taxi&&!(taxi.retry>0)?(taxi.stage==='ride'?'taxi_ride':'taxi_pickup'):!player.car?'find_car':'',hint=hk?t('hints.'+hk):'';

@@ -142,11 +142,13 @@ function fire(held){                                // held — кнопка з�
   if(g.clip<=0){if(g.ammo>0)startReload();else if(!held){toast(t('toast.out_of_ammo'),'#ccc',1);player.cd=.4;}return;}
   if(mouseAim()){const[wx,wy]=mouseWorld();player.a=Math.atan2(wy-player.y,wx-player.x);}
   else{const tv=autoAim(player.a,wp.range);if(tv!==null)player.a=tv;}
-  g.clip--;player.cd=wp.rate;player.flash=.07;shake=Math.max(shake,wp.bfg?9:wp.auto?1.6:wp.pellets>1?4.5:2.5);
+  const cost=Math.min(wp.shells,g.clip);g.clip-=cost;   // двустволка: сразу две гильзы (если одна — веер вдвое меньше)
+  const sw=cost<wp.shells?{...wp,pellets:Math.max(1,Math.round(wp.pellets*cost/wp.shells))}:wp;
+  player.cd=wp.rate;player.flash=.07;shake=Math.max(shake,wp.bfg?9:wp.auto?1.6:wp.pellets>1?4.5:2.5);
   const a=player.a+(R()-.5)*2*wp.spread;
   const ca=Math.cos(player.a),sa=Math.sin(player.a),mz=(longGun(player.gun)?24:18)*PED_S,x0=player.x+ca*mz-sa*1.6*PED_S,y0=player.y+sa*mz+ca*1.6*PED_S;   // дуло: в правой руке
   if(wp.bfg){bfgLaunch(x0,y0,a,ca,sa);if(stars()===0)addWanted(.5);panic(player.x,player.y,wp.noise);if(g.clip===0&&g.ammo>0)startReload();return;}   // BFG: шар вместо пули (bfg.js)
-  const rays=wp.plasma?[]:pelletRays(wp,x0,y0,a,wp.range,false,player.z||0),once=new Set();   // once — за одну цель звёзды и тревога один раз, сколько бы дробин ни попало
+  const rays=wp.plasma?[]:pelletRays(sw,x0,y0,a,wp.range,false,player.z||0),once=new Set();   // once — за одну цель звёзды и тревога один раз, сколько бы дробин ни попало
   if(wp.plasma)plasmaLaunch(x0,y0,a);else volleyFx(player,x0,y0,rays,ca,sa);   // плазмомёт: сгусток вместо пули (plasma.js), тревога и розыск — ниже, как у любого выстрела
   let bandit=false;
   for(const{x,y,hit,a:ra,k,obj}of rays){const dx=Math.cos(ra),dy=Math.sin(ra),first=hit&&hit!=='wall'&&!once.has(hit);if(first)once.add(hit);
@@ -170,9 +172,9 @@ function updWeapons(){
     if(g){const n=Math.min(wp.clip-g.clip,g.ammo);g.clip+=n;g.ammo-=n;}}}
   for(const tv of tracers)tv.life-=dt;compact(tracers,tv=>tv.life>0);
   if(state!=='play')return;
-  const pc=player.car,air=!!(pc&&(pc.alt||0)>0);   // из взлетевшего вертолёта ничего не подобрать, кроме чинилки (она берётся с воздуха)
+  const pc=player.car,air=!!(pc&&(pc.alt||0)>0);   // из взлетевшего вертолёта ничего не подобрать, кроме чинилки и звезды (берутся с воздуха)
   for(const it of items){if(Math.hypot(it.x-player.x,it.y-player.y)>(pc?Math.max(22,pc.spec.w*.5):22))continue;
-    if(air&&it.kind!=='repair')continue;
+    if(air&&it.kind!=='repair'&&it.kind!=='star')continue;
     if(pc&&it.kind!=='star'&&it.kind!=='repair')continue;   // на машине подбираются только звёзды и чинилки
     if(!pc&&it.kind==='repair')continue;                // чинилку берёт только машина
     if(it.kind==='gun'){const had=giveWeapon(it.gun,it.n);
@@ -182,7 +184,7 @@ function updWeapons(){
     else if(it.kind==='med'){if(player.hp>=player.maxHp)continue;const v=Math.min(player.maxHp-player.hp,MEDHP);player.hp+=v;addFloat(it.x,it.y,'+'+Math.round(v)+' ❤','#ff5a6a');puff(it.x,it.y,'#ff8a96',10,3,.5,4);it.n=0;}
     else if(it.kind==='armor'){if(player.armor>=player.maxArmor)continue;const v=Math.min(player.maxArmor-player.armor,ARMORPT);player.armor+=v;addFloat(it.x,it.y,t('toast.armor_float',{n:Math.round(v)}),'#8fc4ff');puff(it.x,it.y,'#bcd8ff',10,3,.5,4);it.n=0;}
     else if(it.kind==='repair'){if(pc.hp>=pc.spec.hp&&!pc.flat&&pc.burnT<0)continue;pc.hp=pc.spec.hp;pc.burnT=-1;pc.flat=false;toast(t('toast.repair_pickup'),'#7fb4ff',2);puff(it.x,it.y,'#bcd8ff',14,4,.6,5);it.n=0;}   // чинилка: машина как новая
-    else if(it.kind==='star'){if(wanted<=0)continue;wanted=Math.max(0,Math.floor(wanted)-1);calm=0;starCD=0;bustT=0;toast(wanted<1?t('wanted.lost'):'★'.repeat(stars())+'  '+t('wanted.star_pickup'),'#9fe39f',2.5);puff(it.x,it.y,'#fff3a0',16,4,.6,4);it.n=0;}   // звезда снимает одну звезду розыска
+    else if(it.kind==='star'){if(wanted<=0)continue;wanted=Math.max(0,Math.floor(wanted)-1);calm=0;starCD=LAW.star_pickup_cooldown;bustT=0;toast(wanted<1?t('wanted.lost'):'★'.repeat(stars())+'  '+t('wanted.star_pickup'),'#9fe39f',2.5);puff(it.x,it.y,'#fff3a0',16,4,.6,4);it.n=0;}   // звезда снимает одну звезду розыска
     else{if(HELLK&&!ammoGunOf(it.gun))hellAmmoFix(it);   // в аду коробка под чужой ствол даёт патроны к тому, что в руках
       const ag=ammoGunOf(it.gun);if(ag){player.weapons[ag].ammo+=it.n;addFloat(it.x,it.y,t('toast.ammo_float',{n:it.n}),'#ffd23a');it.n=0;}}}
   items=items.filter(it=>it.n>0);

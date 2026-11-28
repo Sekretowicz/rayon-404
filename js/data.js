@@ -130,6 +130,15 @@ const BURG=(()=>{const B=DATA.jobs.burglar,w='jobs.json › burglar',m=DATA_PXM;
   for(const id of o.vehicles)dcheck(SPECS[id],w+' › vehicles: нет машины «'+id+'»');return o;})();
 // сейчас ночь для начала смены (night_hours: [с, до), через полночь, если с > до)
 const burgNight=()=>{const[a,b]=BURG.night,h=CLOCK.h;return a<=b?h>=a&&h<b:h>=a||h<b;};
+// гонки (missions/race.js): правила и трассы; метры карты → px (PXM), трасса — ломаная по осевой дороги
+const RACEC=(()=>{const D=DATA.races,w='races.json',r=D.rules,m=PXM;
+  const o={cd:r.countdown_s,entryR:r.entry_radius_m*m,entryV:r.entry_speed_max,startR:r.start_radius_m*m,finR:r.finish_radius_m*m,gap:r.grid_row_gap_m*m,cpEvery:r.checkpoint_every_m*m,
+    offR:r.off_route_m*m,offT:r.off_route_s,footT:r.on_foot_s,afterT:r.after_winner_s,rub:{lead:r.rubber.lead_m*m,leadK:r.rubber.lead_k,behind:r.rubber.behind_m*m,behindK:r.rubber.behind_k},noTraffic:!!r.no_traffic,races:{}};
+  nums(o,['cd','entryR','entryV','startR','finR','gap','cpEvery','offR','offT','footT','afterT'],w);
+  for(const[id,q]of Object.entries(D.races)){
+    for(const v of q.racers)dcheck(SPECS[v],w+' › '+id+' › racers: нет машины «'+v+'»');
+    o.races[id]={id,map:q.map,title:q.title,near:q.entry.near_m.map(x=>x*m),startAt:q.start_at_m*m,racers:q.racers,slot:q.player_slot,skill:q.skill,pay:q.payout,route:q.route_m.map(p=>[p[0]*m,p[1]*m])};}
+  return o;})();
 // день и ночь (data/daytime.json): метры → px, градусы → радианы, цвета → [r,g,b]; ambient — по возрастанию часа
 const DAYTIME=(()=>{const D=DATA.daytime,w='daytime.json',L=D.lights||{},rgb=(h,k)=>{dcheck(typeof h==='string'&&HEX.test(h),w+' › '+k+': нужен цвет #rrggbb');
     const n=parseInt(String(h).slice(1),16)||0;return[n>>16&255,n>>8&255,n&255];};
@@ -202,6 +211,7 @@ const LANE_AS=(()=>{const l=DATA.vehicles.lane_assist||{},o={max:l.max_angle_deg
   nums(o,Object.keys(o),'vehicles.json › lane_assist');return o;})();
 // силовые структуры: кто едет в машине, сколько выходит, как одет, чем стреляет (gun; меткость и урон — общие, COP)
 const LAW=DATA.law,MAXSTARS=LAW.max_stars,MINOR_MAX=LAW.minor_max_stars;
+dcheck(LAW.star_pickup_cooldown>=0,'law.json › star_pickup_cooldown: число секунд ≥ 0');
 dcheck(Number.isInteger(MINOR_MAX)&&MINOR_MAX>=0&&MINOR_MAX<=MAXSTARS,'law.json › minor_max_stars: целое от 0 до max_stars');
 for(const k of['star_cooldown','lose_star_after_s','cars_by_stars','foot_cap_by_stars'])dcheck(Array.isArray(LAW[k])&&LAW[k].length>MAXSTARS,'law.json › '+k+': нужно '+(MAXSTARS+1)+' чисел (от 0 до '+MAXSTARS+' звёзд)');
 const UNITS={};
@@ -258,7 +268,7 @@ const RBLK=(()=>{const b=LAW.roadblocks;if(!b)return null;const w='law.json › 
 const WEAPONS={};
 for(const[id,g]of Object.entries(DATA.weapons.weapons)){
   WEAPONS[id]=g.melee?{label:t('weapons.'+id),slot:g.slot||1,melee:true,dmg:g.damage??34,carDmg:g.car_damage??0,objDmg:g.object_damage??0,assistR:g.assist_radius??0,assistCone:(g.assist_cone_deg??0)*PI/180,bossMul:g.boss_mult??1}:{label:t('weapons.'+id),slot:g.slot||4,ammoType:g.ammo_type||null,dmg:g.damage,carDmg:g.car_damage,rate:g.fire_interval,clip:g.clip,reload:g.reload,range:U(g.range),spread:g.spread,noise:g.noise,start:g.pickup_ammo,drop:g.drop_ammo??g.clip,dropCrim:g.drop_ammo_criminal??Math.ceil((g.drop_ammo??g.clip)/2),auto:!!g.auto,
-    pellets:g.pellets||1,step:(g.pellet_step_deg||0)*PI/180,falloff:!!g.falloff,   // дробовик: веер из pellets дробин через step рад, урон падает до нуля к range
+    shells:g.shells_per_shot||1,pellets:g.pellets||1,step:(g.pellet_step_deg||0)*PI/180,falloff:!!g.falloff,   // дробовик: веер из pellets дробин через step рад, урон падает до нуля к range
     bfg:g.bfg?(b=>({speed:b.ball_speed_mps*DATA_PXM/60,range:b.ball_range_m*DATA_PXM,rad:b.ball_radius_m*DATA_PXM,blastR:b.blast_radius_m*DATA_PXM,blastCar:b.blast_car_damage,blastPl:b.blast_player_damage,push:b.blast_push,
       delay:b.ray_delay_s,rayR:b.ray_radius_m*DATA_PXM,rayRange:b.ray_range_m*DATA_PXM,rayDmg:b.ray_damage,rayCar:b.ray_car_damage,rayCyber:b.ray_cyber_damage}))(g.bfg):null,   // BFG (bfg.js): шар и лучи, метры → px, скорость — px/кадр
     plasma:g.plasma?(b=>({speed:b.bolt_speed_mps*DATA_PXM/60,rad:b.bolt_radius_m*DATA_PXM,splashR:b.splash_radius_m*DATA_PXM,splashDmg:b.splash_damage_mult,splashCar:b.splash_car_mult}))(g.plasma):null,   // плазмомёт (plasma.js): метры → px, скорость — px/кадр

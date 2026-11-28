@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gorodok.local/data/schemas/mansion.schema.json",
+  "title": "Особняк мафии: планировка и вид интерьера (data/mansion.json, код — js/mansion.js, генератор — tools/mansion.py)",
+  "type": "object",
+  "required": ["style", "maps"],
+  "$defs": {
+    "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "seg": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4, "description": "Отрезок стены [x1, y1, x2, y2], метры карты" }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "style": {
+      "description": "Числа и цвета вида; размеры — метры карты",
+      "type": "object",
+      "required": ["wall_out_m", "wall_in_m", "door_leaf_m", "wall_side", "wall_top", "wall_trim", "out_side", "out_top", "roof", "roof_edge", "roof_alpha", "roof_fade_s", "in_k", "window", "door", "portico", "light", "floors"],
+      "properties": {
+        "wall_out_m": { "type": "number", "exclusiveMinimum": 0, "description": "Толщина наружной стены" },
+        "wall_in_m": { "type": "number", "exclusiveMinimum": 0, "description": "Толщина внутренней стены" },
+        "door_leaf_m": { "type": "number", "exclusiveMinimum": 0, "description": "Толщина створки двери" },
+        "wall_side": { "$ref": "#/$defs/color", "description": "Боковая грань внутренней стены" },
+        "wall_top": { "$ref": "#/$defs/color", "description": "Верх внутренней стены" },
+        "wall_trim": { "$ref": "#/$defs/color", "description": "Кант (плинтус) внутренней стены" },
+        "out_side": { "$ref": "#/$defs/color", "description": "Боковая грань наружной стены" },
+        "out_top": { "$ref": "#/$defs/color", "description": "Верх наружной стены" },
+        "roof": { "$ref": "#/$defs/color" },
+        "roof_edge": { "$ref": "#/$defs/color" },
+        "roof_alpha": { "type": "number", "minimum": 0, "maximum": 1, "description": "Непрозрачность крыши, пока игрок внутри" },
+        "roof_fade_s": { "type": "number", "exclusiveMinimum": 0, "description": "За сколько секунд крыша тает / возвращается" },
+        "in_k": { "type": "number", "minimum": 0, "description": "Доля сдвига от камеры (как у крыши), с которой рисуются внутренние стены: меньше — ниже и не заслоняют комнаты" },
+        "window": {
+          "type": "object", "required": ["step_m", "len_m", "margin_m", "glass", "frame"],
+          "properties": {
+            "step_m": { "type": "number", "exclusiveMinimum": 0, "description": "Шаг окон вдоль наружной стены" },
+            "len_m": { "type": "number", "exclusiveMinimum": 0, "description": "Длина окна" },
+            "margin_m": { "type": "number", "minimum": 0, "description": "Отступ от углов и дверей, меньше которого окон нет" },
+            "glass": { "$ref": "#/$defs/color" }, "frame": { "$ref": "#/$defs/color" }
+          },
+          "additionalProperties": false
+        },
+        "door": {
+          "type": "object", "required": ["leaf", "frame", "glass", "vault", "vault_edge", "open_dist_m"],
+          "properties": {
+            "leaf": { "$ref": "#/$defs/color" }, "frame": { "$ref": "#/$defs/color" }, "glass": { "$ref": "#/$defs/color" },
+            "vault": { "$ref": "#/$defs/color", "description": "Створка двери хранилища" }, "vault_edge": { "$ref": "#/$defs/color" },
+            "open_dist_m": { "type": "number", "exclusiveMinimum": 0, "description": "С какого расстояния (метры карты) наружная дверь открывается для человека" }
+          },
+          "additionalProperties": false
+        },
+        "portico": {
+          "description": "Козырёк-портик над парадным входом",
+          "type": "object", "required": ["width_m", "depth_m", "roof", "roof_edge", "column", "column_r_m"],
+          "properties": {
+            "width_m": { "type": "number", "exclusiveMinimum": 0 }, "depth_m": { "type": "number", "exclusiveMinimum": 0 },
+            "roof": { "$ref": "#/$defs/color" }, "roof_edge": { "$ref": "#/$defs/color" }, "column": { "$ref": "#/$defs/color" },
+            "column_r_m": { "type": "number", "exclusiveMinimum": 0 }
+          },
+          "additionalProperties": false
+        },
+        "light": {
+          "description": "Свет в комнатах ночью: потолочные светильники сеткой",
+          "type": "object", "required": ["radius_m", "color", "intensity", "grid_m", "door_radius_m"],
+          "properties": {
+            "radius_m": { "type": "number", "exclusiveMinimum": 0 }, "color": { "$ref": "#/$defs/color" },
+            "intensity": { "type": "number", "minimum": 0 }, "grid_m": { "type": "number", "exclusiveMinimum": 0 },
+            "door_radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Радиус лампы над парадным входом" }
+          },
+          "additionalProperties": false
+        },
+        "floors": {
+          "description": "Покрытия пола по ключам, на которые ссылаются комнаты",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object", "required": ["kind", "a", "b", "line"],
+            "properties": {
+              "kind": { "enum": ["planks", "checker", "solid", "carpet"], "description": "planks — паркет досками, checker — шахматка плиткой, solid — однотонный, carpet — ковролин с кантом" },
+              "a": { "$ref": "#/$defs/color" }, "b": { "$ref": "#/$defs/color" }, "line": { "$ref": "#/$defs/color" },
+              "plank_m": { "type": "number", "exclusiveMinimum": 0 }, "tile_m": { "type": "number", "exclusiveMinimum": 0 }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "maps": {
+      "description": "Планировка по id карты (метры карты, ось y вниз)",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object", "required": ["building", "origin", "rot", "rooms", "inner", "outer", "doors", "ext_doors"],
+        "properties": {
+          "building": { "type": "string", "description": "id здания карты (props.service = mansion)" },
+          "origin": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "Центр дома, метры карты: вокруг него повёрнуты комнаты (rect)" },
+          "rot": { "type": "number", "description": "Поворот дома, градусы по часовой (как building.rot): комнаты рисуются повёрнутыми, оси дверей — тоже; стены и двери уже в метрах карты" },
+          "rooms": {
+            "type": "array",
+            "items": {
+              "type": "object", "required": ["id", "rect", "floor"],
+              "properties": {
+                "id": { "type": "string" },
+                "rect": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4, "description": "[x0, y0, x1, y1] в осях дома (до поворота rot вокруг origin); рисуется внутри контура дома" },
+                "floor": { "type": "string", "description": "ключ из style › floors" }
+              },
+              "additionalProperties": false
+            }
+          },
+          "inner": { "type": "array", "items": { "$ref": "#/$defs/seg" }, "description": "Внутренние стены (уже с проёмами дверей)" },
+          "outer": { "type": "array", "items": { "$ref": "#/$defs/seg" }, "description": "Наружные стены — рёбра контура без проёмов внешних дверей" },
+          "doors": {
+            "type": "array",
+            "items": {
+              "type": "object", "required": ["x", "y", "o", "w", "kind"],
+              "properties": {
+                "x": { "type": "number" }, "y": { "type": "number" },
+                "o": { "enum": ["h", "v"], "description": "h — стена вдоль x, v — вдоль y" },
+                "w": { "type": "number", "exclusiveMinimum": 0 },
+                "kind": { "enum": ["open", "vault"] }
+              },
+              "additionalProperties": false
+            }
+          },
+          "ext_doors": {
+            "type": "array",
+            "items": {
+              "type": "object", "required": ["x", "y", "w", "kind", "tx", "ty", "nx", "ny"],
+              "properties": {
+                "x": { "type": "number" }, "y": { "type": "number" }, "w": { "type": "number", "exclusiveMinimum": 0 },
+                "kind": { "enum": ["front", "service", "patio"] },
+                "tx": { "type": "number" }, "ty": { "type": "number" }, "nx": { "type": "number" }, "ny": { "type": "number" }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

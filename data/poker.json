@@ -1,0 +1,27 @@
+{
+  "$schema": "schemas/poker.schema.json",
+  "table": { "range_m": 1.5 },
+  "stakes": [
+    { "id": "low", "small": 5, "big": 10, "buyin": 200 },
+    { "id": "mid", "small": 25, "big": 50, "buyin": 1000 },
+    { "id": "high", "small": 100, "big": 200, "buyin": 4000 }
+  ],
+  "timing": { "think_s": [0.8, 1.7], "street_s": 0.8, "deal_s": 0.5, "result_s": 3.0 },
+  "opponents": [
+    { "id": "gosha", "tight": 0.3, "aggr": 0.3, "bluff": 0.08 },
+    { "id": "sedoy", "tight": 0.7, "aggr": 0.45, "bluff": 0.04 },
+    { "id": "byk", "tight": 0.45, "aggr": 0.85, "bluff": 0.2 }
+  ],
+  "ai": { "noise": 0.07 },
+  "mission": { "goal_mult": 2, "close_s": 3.0, "loan_stake": "low" },
+  "colors": {
+    "bg": "rgba(8,10,8,.98)",
+    "rail": "#2f1d12",
+    "rail_edge": "#1a0f08",
+    "felt": "#1d5a3a",
+    "felt_line": "#17432a",
+    "chips": ["#d94a3a", "#f0c040", "#2b4a7a", "#2f7a4a"],
+    "text": "#f3f0e8",
+    "gold": "#ffe27a"
+  }
+}

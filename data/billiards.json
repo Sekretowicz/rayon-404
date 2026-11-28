@@ -1,0 +1,54 @@
+{
+  "$schema": "schemas/billiards.schema.json",
+  "table": {
+    "play_w_m": 2.54,
+    "play_h_m": 1.27,
+    "rail_m": 0.16,
+    "corner_pocket_m": 0.07,
+    "side_pocket_m": 0.075
+  },
+  "ball": { "r_m": 0.0286, "sink_s": 0.3 },
+  "physics": {
+    "roll_decel_mps2": 1.2,
+    "stop_speed_mps": 0.015,
+    "ball_bounce": 0.95,
+    "cushion_bounce": 0.75,
+    "max_shot_mps": 5.5,
+    "step_s": 0.002,
+    "max_frame_s": 0.05
+  },
+  "input": {
+    "charge_s": 1.1,
+    "min_power": 0.04,
+    "aim_turn_rad_s": 0.8,
+    "place_speed_mps": 0.7,
+    "range_m": 0.9
+  },
+  "ai": {
+    "think_s": 0.9,
+    "place_delay_s": 0.8,
+    "eval_budget_ms": 6,
+    "max_cands": 60,
+    "sim_step_s": 0.004,
+    "sim_max_steps": 2500,
+    "max_cut_deg": 75,
+    "powers": [1.25, 1.6, 2.0],
+    "aim_rate_rad_s": 2.4,
+    "charge_hold_s": 0.25,
+    "aim_noise_deg": 0.15,
+    "power_noise": 0.04,
+    "score": { "win": 1000, "lose": -1000, "foul": -300, "scratch": -100, "keep": 100, "pocket": 30, "gift": -20 }
+  },
+  "mission": { "close_s": 2.5 },
+  "cue": { "len_m": 1.45, "gap_m": 0.04, "pull_m": 0.22, "tip": "#6aa7d8", "wood": "#d9b36a", "butt": "#3a2a1a" },
+  "colors": {
+    "rail": "#4a2c17",
+    "rail_edge": "#2a180c",
+    "felt": "#1f6b3a",
+    "felt_edge": "#15512b",
+    "pocket": "#0b0b0b",
+    "spot": "rgba(255,255,255,.25)",
+    "cue_ball": "#f3f0e8",
+    "balls": ["#f3f0e8", "#f0c020", "#1f4fbf", "#d03030", "#6a2c91", "#f07820", "#1f7a3a", "#7a1f1f", "#151515"]
+  }
+}

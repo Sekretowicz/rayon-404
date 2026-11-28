@@ -11,7 +11,7 @@
 // Силовик увидел тебя с ящиком — сперва подходит и интересуется (cop_warn_s секунд бросить ящик), не бросил — розыск; бросил — стоит рядом cop_linger_s секунд и уходит.
 // Наступило утро (morning_hour) — на склад осталось sell_time_s секунд: заехал и встал — товар продан (цена за ящик + надбавка за магазин),
 // не успел — конфискован. Заехать на склад с товаром можно и ночью: продашь и поедешь дальше. Числа — data/jobs.json › burglar.
-let burg=null,burgCrates=[];                          // burgCrates — ящики на земле (у входа магазина и брошенные): {x, y, a}
+let burg=null,burgCrates=[];                          // burgCrates — ящики на земле (в зале и брошенные): {x, y, a, s — магазин}
 const isBurgVan=c=>!!(c&&BURG.vehicles.includes(c.type)&&!c.dead&&c.burnT<0);   // обычный фургон (jobs.json › burglar › vehicles)
 const burgBusy=()=>!!(burg&&burg.mg);                 // идёт взлом: игрок стоит и жмёт
 const burgMorning=()=>(CLOCK.h-BURG.morning+24)%24<12;   // с morning_hour и ещё 12 часов — «утро/день»
@@ -22,17 +22,18 @@ function burgEntrance(b){
   const S=b.sint,o=BURG.off+4;
   return b.ent={x:S.door[0]+S.nx*o,y:S.door[1]+S.ny*o,a:Math.atan2(S.ny,S.nx),px:-S.ny,py:S.nx};
 }
-const burgVanClose=()=>!!(burg&&burg.ent&&Math.hypot(burg.car.x-burg.ent.x,burg.car.y-burg.ent.y)<BURG.vanMin);   // фургон у входа взламываемого магазина: ни грузить, ни брать нельзя
+const burgOpenOf=b=>burg.open.find(o=>o.b===b);        // вскрытый магазин: {b, e (вход), left (ящиков не в фургоне)}
+const burgVanClose=()=>!!(burg&&burg.open.some(o=>Math.hypot(burg.car.x-o.e.x,burg.car.y-o.e.y)<BURG.vanMin));   // фургон у входа вскрытого магазина: ни грузить, ни брать нельзя
 const burgFull=()=>!!burg&&burg.loaded>=BURG.cap;      // фургон полон — на склад
-const burgShopsLeft=()=>burgShops().filter(b=>!burg.done.has(b.id||b));
+const burgShopsLeft=()=>burgShops().filter(b=>!burg.done.has(b.id||b));   // не обчищенные (в том числе уже вскрытые)
 // магазин, у двери которого стоит игрок (вход — в пределах alarm_radius_m), ещё не обчищенный
 function burgShopAt(x,y){
-  for(const b of burgShopsLeft()){if(Math.hypot(b.cx-x,b.cy-y)>b.rad*1.6+BURG.alarmR+60)continue;
+  for(const b of burgShopsLeft()){if(burgOpenOf(b))continue;if(Math.hypot(b.cx-x,b.cy-y)>b.rad*1.6+BURG.alarmR+60)continue;
     const e=burgEntrance(b);if(Math.hypot(x-e.x,y-e.y)<BURG.alarmR)return b;}
   return null;}
 function burgStart(c){
   if(!burgShops().length){toast(t('burglar.no_shops'),'#ccc',2.4);return;}
-  burg={car:c,stage:'go',store:null,ent:null,loaded:0,stores:0,unsold:0,done:new Set(),back:BURG.back,mg:null,morning:false,noMore:false,sellT:0,failed:false,sus:null,vanWarn:0,fullWarn:0};
+  burg={car:c,open:[],carry:null,store:null,loaded:0,stores:0,unsold:0,done:new Set(),back:BURG.back,mg:null,morning:false,noMore:false,sellT:0,failed:false,sus:null,vanWarn:0,fullWarn:0};
   c.burgVan=c.burgSeen=true;                         // фургон смены не пропадает вдали (population.js)
   toast(t('burglar.started'),'#c9a0ff',3);
 }
@@ -80,10 +81,11 @@ function burgStoreCrates(b,n){
   return out;
 }
 function burgAlarmOff(){
-  burg.mg=null;burg.stage='carry';
+  const b=burg.store;burg.mg=null;
   const n=BURG.crates[0]+(R()*(BURG.crates[1]-BURG.crates[0]+1)|0);   // сколько ящиков в этом магазине — случайно
-  burgCrates.length=0;burgCrates.push(...burgStoreCrates(burg.store,n));
-  toast(t('burglar.alarm_ok',{n:burgCrates.length}),'#6dff8a',3);
+  const cr=burgStoreCrates(b,n);for(const q of cr)q.s=b;burgCrates.push(...cr);
+  burg.open.push({b,e:burgEntrance(b),left:cr.length});burg.store=null;
+  toast(t('burglar.alarm_ok'),'#6dff8a',3);
 }
 function burgAlarmFail(){
   burg.mg=null;burg.failed=true;shake=Math.max(shake,8);panic(player.x,player.y,250);
@@ -125,7 +127,7 @@ function updBurg(){
   if(burg.failed&&stars()===0){burg.failed=false;toast(t('burglar.alarm_retry'),'#9fe39f',3);}
   const foot=!c&&!JACK&&!player.lie&&!player.up;
   // взлом: подошёл пешком к двери любого подсвеченного магазина, без розыска, фургон не у входа и не полон
-  if(burg.stage==='go'&&!burg.morning&&!burg.noMore){
+  if(!burg.morning&&!burg.noMore){   // можно ломать следующий магазин, пока не вынесены ящики из прежних
     if(burg.mg){const g=burg.mg;g.t+=dt;g.flash=Math.max(0,g.flash-dt);g.pos+=g.dir*BURG.speed*dt;
       if(g.pos>1){g.pos=1;g.dir=-1;}else if(g.pos<0){g.pos=0;g.dir=1;}
       if(g.t>=BURG.alarmT)burgAlarmFail();}
@@ -133,7 +135,7 @@ function updBurg(){
       if(b){const e=burgEntrance(b);burg.vanWarn-=dt;burg.fullWarn-=dt;
         if(burgFull()){if(burg.fullWarn<=0){burg.fullWarn=4;toast(t('burglar.van_full'),'#ffb27a',2.6);}}
         else if(Math.hypot(A.x-e.x,A.y-e.y)<BURG.vanMin){if(burg.vanWarn<=0){burg.vanWarn=4;toast(t('burglar.van_close'),'#ffb27a',2.8);}}
-        else{burg.store=b;burg.ent=e;burgStartMg();}}}
+        else{burg.store=b;burgStartMg();}}}
   }
   burgCopWatch();
   if(!foot)return;
@@ -145,11 +147,12 @@ function updBurg(){
       if(burgVanClose()){burg.vanWarn-=dt;if(burg.vanWarn<=0){burg.vanWarn=4;toast(t('burglar.van_close'),'#ffb27a',2.8);}}
       else if(burgFull()){burg.fullWarn-=dt;if(burg.fullWarn<=0){burg.fullWarn=4;toast(t('burglar.van_full'),'#ffb27a',2.6);}}
       else{kickRear(A);player.crate=false;burg.loaded++;addFloat(rx,ry-14,'+1','#ffd23a');puff(rx,ry,'#b98a4e',5,2,.4,3);
-        if(burgCrates.length)toast(t('burglar.loaded',{n:burg.loaded,left:burgCrates.length}),'#ffd23a',1.6);}}
+        const o=burgOpenOf(burg.carry);if(o)o.left--;burg.carry=null;
+        toast(t('burglar.loaded',{n:burg.loaded}),'#ffd23a',1.6);}}
   }
-  // магазин вынесен подчистую
-  if(burg.stage==='carry'&&!burgCrates.length&&!player.crate){
-    burg.done.add(burg.store.id||burg.store);burg.stores++;burg.unsold++;burg.store=null;burg.ent=null;burg.stage='go';
+  // магазин вынесен подчистую (все его ящики уже в фургоне)
+  for(const o of burg.open.filter(o=>o.left<=0)){
+    burg.open.splice(burg.open.indexOf(o),1);burg.done.add(o.b.id||o.b);burg.stores++;burg.unsold++;
     if(!burg.morning&&burgShopsLeft().length)toast(t(burgFull()?'burglar.store_done_full':'burglar.store_done',{c:burg.loaded}),'#6dff8a',3);
     else{burg.noMore=!burg.morning;toast(t(burg.morning?'burglar.store_done_morning':'burglar.no_more'),'#6dff8a',3.2);}
   }
@@ -161,11 +164,11 @@ function burgF(){                                    // true — F обрабо�
   if(!burg)return false;
   if(player.crate){                                  // бросить ящик под ноги
     let x=player.x+Math.cos(player.a)*11,y=player.y+Math.sin(player.a)*11;if(solidCircle(x,y,5)){x=player.x;y=player.y;}
-    burgCrates.push({x,y,a:player.a+(R()-.5)*.5});player.crate=false;toast(t('burglar.crate_dropped'),'#ffd23a',1.4);return true;}
+    burgCrates.push({x,y,a:player.a+(R()-.5)*.5,s:burg.carry});player.crate=false;burg.carry=null;toast(t('burglar.crate_dropped'),'#ffd23a',1.4);return true;}
   if(player.car||JACK||player.lie||player.up)return false;
   const i=burgCrateNear();if(i<0)return false;
   if(burgVanClose()){toast(t('burglar.van_close'),'#ffb27a',2.8);return true;}   // фургон придётся отогнать
-  burgCrates.splice(i,1);player.crate=true;toast(t('burglar.crate_taken'),'#ffd23a',1.8);return true;}
+  burg.carry=burgCrates[i].s;burgCrates.splice(i,1);player.crate=true;toast(t('burglar.crate_taken'),'#ffd23a',1.8);return true;}
 // ---------- внимание копа: заметил ящик — сначала подходит и спрашивает, потом звёзды ----------
 // burg.sus = {src (силовик или патрульная машина), k:'warn'|'linger', t, lost}
 function burgCopWatch(){
@@ -193,7 +196,7 @@ function burgCopHold(p,k){
 function burgHud(){
   let s=t('burglar.hud')+' · '+t('burglar.status',{c:burg.loaded,m:BURG.cap,s:burg.stores})+(player.crate?' · '+t('burglar.in_hands'):''),col='#c9a0ff';
   if(burg.morning){s+=' · '+t('burglar.sell_in',{n:fmtTime(burg.sellT)});if(burg.sellT<20&&(time*4|0)%2)col='#ff6b6b';}
-  if(stars()>0&&burg.stage==='go'&&!burg.morning)s+=' · '+t('burglar.clear_wanted');
+  if(stars()>0&&!burg.open.length&&!burg.morning)s+=' · '+t('burglar.clear_wanted');
   if(burg.back<BURG.back){s+=' · '+t('burglar.return',{n:Math.ceil(burg.back)});if((time*4|0)%2)col='#ff6b6b';}
   return[s,col];
 }
@@ -204,7 +207,7 @@ function burgHint(){
     if(player.crate)return burgFull()?'burg_drop':'burg_load';
     if(burgFull())return'burg_full';
     if(burgCrates.length&&burgCrateNear()>=0)return'burg_take';
-    if(burg.stage==='carry')return'burg_carry';
+    if(burg.open.length)return'burg_carry';
     return stars()>0?'burg_wanted':'burg_go';
   }
   return isBurgVan(player.car)&&!taxi&&!vig?(isCoarse()?'burg_touch':'burg_keys'):'';
@@ -247,12 +250,12 @@ function drawBurgShops(){
     ctx.beginPath();b.pts.forEach((q,i)=>i?ctx.lineTo(q[0]+ox,q[1]+oy):ctx.moveTo(q[0]+ox,q[1]+oy));ctx.closePath();
     ctx.fillStyle=`rgba(255,180,58,${pulse*.22})`;ctx.fill();ctx.strokeStyle=`rgba(255,180,58,${pulse})`;ctx.lineWidth=4;ctx.stroke();
     const e=burgEntrance(b);
-    if(burg.stage==='go'){ctx.fillStyle=(time*5|0)%2?'#ff3a3a':'#7a1a1a';ctx.beginPath();ctx.arc(e.x,e.y,2.6,0,7);ctx.fill();
+    if(!burgOpenOf(b)){ctx.fillStyle=(time*5|0)%2?'#ff3a3a':'#7a1a1a';ctx.beginPath();ctx.arc(e.x,e.y,2.6,0,7);ctx.fill();
       if(Math.hypot(player.x-e.x,player.y-e.y)<BURG.vanMin*1.6){   // рядом с дверью: где фургон ставить нельзя
         ctx.setLineDash([8,6]);ctx.lineWidth=2;ctx.strokeStyle=Math.hypot(burg.car.x-e.x,burg.car.y-e.y)<BURG.vanMin?'rgba(255,90,90,.9)':'rgba(120,255,150,.7)';
         ctx.beginPath();ctx.arc(e.x,e.y,BURG.vanMin,0,7);ctx.stroke();ctx.setLineDash([]);}}}
-  if(burg.stage==='carry'&&burg.ent){const e=burg.ent;   // магазин вскрыт: круг не отпускает, пока ящики не вынесены
-    ctx.setLineDash([8,6]);ctx.lineWidth=2;ctx.strokeStyle=burgVanClose()?'rgba(255,90,90,.9)':'rgba(120,255,150,.7)';
+  for(const o of burg.open){const e=o.e;   // магазин вскрыт: круг не отпускает, пока ящики не вынесены
+    ctx.setLineDash([8,6]);ctx.lineWidth=2;ctx.strokeStyle=Math.hypot(burg.car.x-e.x,burg.car.y-e.y)<BURG.vanMin?'rgba(255,90,90,.9)':'rgba(120,255,150,.7)';
     ctx.beginPath();ctx.arc(e.x,e.y,BURG.vanMin,0,7);ctx.stroke();ctx.setLineDash([]);}
   ctx.restore();
 }

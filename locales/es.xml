@@ -34,6 +34,8 @@
     <s id="parking_test_note">mapa vacío para coches aparcados</s>
     <s id="ai_test">Prueba: IA de coches</s>
     <s id="ai_test_note">tráfico, adelantamientos, persecuciones — escenarios de AITEST</s>
+    <s id="mansion">Mansión de la mafia</s>
+    <s id="mansion_note">Poliany 57 · vista del interior</s>
   </maps>
   <buttons>
     <s id="enter">ENTRAR</s>

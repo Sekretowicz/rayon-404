@@ -163525,8 +163525,8 @@
     {
      "side": "front",
      "offset": -40,
-     "width": 5,
-     "depth": 6,
+     "width": 8,
+     "depth": 12,
      "props": {
       "service": "burglar"
      }
@@ -171301,13 +171301,15 @@
    "overrides": {
     "width": 56.49,
     "depth": 55.48,
-    "floors": 6
+    "floors": 2
    },
    "props": {
     "osm": "way/62280998",
     "addr_street": "улица Поляны",
     "addr_housenumber": "57",
-    "footprint_fill": 0.81
+    "footprint_fill": 0.81,
+    "service": "mansion",
+    "mansion": "butovo"
    },
    "footprint": [
     {
@@ -186275,8 +186277,8 @@
     {
      "side": "front",
      "offset": -12.6,
-     "width": 5,
-     "depth": 6,
+     "width": 8,
+     "depth": 12,
      "props": {
       "service": "repaint"
      }
@@ -186284,8 +186286,8 @@
     {
      "side": "front",
      "offset": 12.6,
-     "width": 5,
-     "depth": 6,
+     "width": 8,
+     "depth": 12,
      "props": {
       "service": "burglar"
      }
@@ -303715,6 +303717,1140 @@
    "x": 5924.0,
    "y": 1500.96,
    "rot": 0
+  },
+  {
+   "id": "o_mansion_1",
+   "asset": "furn_bed",
+   "x": 4715.327,
+   "y": 1205.536,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_2",
+   "asset": "furn_nightstand",
+   "x": 4717.883,
+   "y": 1205.342,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_3",
+   "asset": "furn_nightstand",
+   "x": 4713.53,
+   "y": 1207.363,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_4",
+   "asset": "furn_wardrobe",
+   "x": 4717.4,
+   "y": 1195.753,
+   "rot": 245.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_5",
+   "asset": "furn_wardrobe",
+   "x": 4719.295,
+   "y": 1199.835,
+   "rot": 245.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_6",
+   "asset": "furn_rug_m",
+   "x": 4713.011,
+   "y": 1200.548,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_7",
+   "asset": "furn_sofa",
+   "x": 4706.363,
+   "y": 1195.255,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_8",
+   "asset": "furn_coffee_table",
+   "x": 4707.248,
+   "y": 1197.16,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_9",
+   "asset": "furn_armchair",
+   "x": 4714.588,
+   "y": 1193.972,
+   "rot": 255.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_10",
+   "asset": "furn_armchair",
+   "x": 4713.117,
+   "y": 1192.229,
+   "rot": 175.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_11",
+   "asset": "furn_chandelier",
+   "x": 4712.59,
+   "y": 1199.641,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_12",
+   "asset": "furn_floor_lamp",
+   "x": 4704.773,
+   "y": 1196.104,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_13",
+   "asset": "furn_plant",
+   "x": 4715.294,
+   "y": 1191.218,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_14",
+   "asset": "furn_safe",
+   "x": 4706.099,
+   "y": 1210.594,
+   "rot": 335.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_15",
+   "asset": "furn_safe",
+   "x": 4702.018,
+   "y": 1212.489,
+   "rot": 335.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_16",
+   "asset": "furn_safe",
+   "x": 4697.936,
+   "y": 1214.384,
+   "rot": 335.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_17",
+   "asset": "furn_money_pile",
+   "x": 4704.826,
+   "y": 1206.664,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_18",
+   "asset": "furn_money_pile",
+   "x": 4701.651,
+   "y": 1208.139,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_19",
+   "asset": "furn_money_pile",
+   "x": 4698.477,
+   "y": 1209.613,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_20",
+   "asset": "furn_crate",
+   "x": 4707.096,
+   "y": 1207.043,
+   "rot": 245.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_21",
+   "asset": "furn_crate",
+   "x": 4707.686,
+   "y": 1208.313,
+   "rot": 245.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_22",
+   "asset": "furn_crate",
+   "x": 4695.659,
+   "y": 1211.142,
+   "rot": 65.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_23",
+   "asset": "furn_floor_lamp",
+   "x": 4696.255,
+   "y": 1209.101,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_24",
+   "asset": "furn_gun_rack",
+   "x": 4704.301,
+   "y": 1203.16,
+   "rot": 335.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_25",
+   "asset": "furn_gun_rack",
+   "x": 4701.942,
+   "y": 1204.255,
+   "rot": 335.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_26",
+   "asset": "furn_desk_small",
+   "x": 4695.211,
+   "y": 1204.955,
+   "rot": 335.09,
+   "props": {
+    "colors.top": "#3b4048"
+   }
+  },
+  {
+   "id": "o_mansion_27",
+   "asset": "furn_desk_small",
+   "x": 4699.474,
+   "y": 1199.888,
+   "rot": 155.09,
+   "props": {
+    "colors.top": "#3b4048"
+   }
+  },
+  {
+   "id": "o_mansion_28",
+   "asset": "furn_crate",
+   "x": 4690.261,
+   "y": 1202.843,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_29",
+   "asset": "furn_plant",
+   "x": 4702.324,
+   "y": 1197.241,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_30",
+   "asset": "furn_desk_small",
+   "x": 4682.811,
+   "y": 1206.744,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_31",
+   "asset": "furn_sofa",
+   "x": 4687.268,
+   "y": 1204.233,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_32",
+   "asset": "furn_rug_s",
+   "x": 4686.174,
+   "y": 1208.049,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_33",
+   "asset": "furn_plant_big",
+   "x": 4690.34,
+   "y": 1209.422,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_34",
+   "asset": "furn_plant",
+   "x": 4684.263,
+   "y": 1212.244,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_35",
+   "asset": "furn_chandelier",
+   "x": 4686.174,
+   "y": 1208.049,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_36",
+   "asset": "furn_rug_m",
+   "x": 4675.89,
+   "y": 1215.582,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_37",
+   "asset": "furn_desk_boss",
+   "x": 4677.195,
+   "y": 1218.393,
+   "rot": 335.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_38",
+   "asset": "furn_armchair",
+   "x": 4677.26,
+   "y": 1213.071,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_39",
+   "asset": "furn_armchair",
+   "x": 4672.906,
+   "y": 1215.093,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_40",
+   "asset": "furn_coffee_table",
+   "x": 4674.325,
+   "y": 1212.449,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_41",
+   "asset": "furn_bookcase",
+   "x": 4683.46,
+   "y": 1221.438,
+   "rot": 335.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_42",
+   "asset": "furn_bookcase",
+   "x": 4680.195,
+   "y": 1222.954,
+   "rot": 335.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_43",
+   "asset": "furn_bookcase",
+   "x": 4675.661,
+   "y": 1225.06,
+   "rot": 335.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_44",
+   "asset": "furn_fireplace",
+   "x": 4670.202,
+   "y": 1220.428,
+   "rot": 65.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_45",
+   "asset": "furn_plant_big",
+   "x": 4684.672,
+   "y": 1219.773,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_46",
+   "asset": "furn_floor_lamp",
+   "x": 4669.097,
+   "y": 1213.775,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_47",
+   "asset": "furn_statue",
+   "x": 4679.255,
+   "y": 1209.057,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_48",
+   "asset": "furn_chandelier",
+   "x": 4675.89,
+   "y": 1215.582,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_49",
+   "asset": "furn_rug_l",
+   "x": 4703.308,
+   "y": 1187.964,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_50",
+   "asset": "furn_table_conf",
+   "x": 4703.308,
+   "y": 1187.964,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_51",
+   "asset": "furn_bookcase",
+   "x": 4705.466,
+   "y": 1193.798,
+   "rot": 335.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_52",
+   "asset": "furn_plant_big",
+   "x": 4713.745,
+   "y": 1189.071,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_53",
+   "asset": "furn_plant",
+   "x": 4698.32,
+   "y": 1196.455,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_54",
+   "asset": "furn_statue",
+   "x": 4708.49,
+   "y": 1178.942,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_55",
+   "asset": "furn_chandelier",
+   "x": 4703.308,
+   "y": 1187.964,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_56",
+   "asset": "furn_pool_table",
+   "x": 4686.772,
+   "y": 1195.092,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_57",
+   "asset": "furn_pool_table",
+   "x": 4680.877,
+   "y": 1197.83,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_58",
+   "asset": "furn_bar",
+   "x": 4692.67,
+   "y": 1190.699,
+   "rot": 245.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_59",
+   "asset": "furn_sofa",
+   "x": 4691.366,
+   "y": 1200.236,
+   "rot": 335.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_60",
+   "asset": "furn_sofa",
+   "x": 4687.284,
+   "y": 1202.131,
+   "rot": 335.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_61",
+   "asset": "furn_chandelier",
+   "x": 4686.772,
+   "y": 1195.092,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_62",
+   "asset": "furn_chandelier",
+   "x": 4680.877,
+   "y": 1197.83,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_63",
+   "asset": "furn_plant",
+   "x": 4675.794,
+   "y": 1192.582,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_64",
+   "asset": "furn_armchair",
+   "x": 4688.485,
+   "y": 1186.909,
+   "rot": 5.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_65",
+   "asset": "furn_armchair",
+   "x": 4686.677,
+   "y": 1187.528,
+   "rot": 315.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_66",
+   "asset": "furn_bookcase",
+   "x": 4677.894,
+   "y": 1206.602,
+   "rot": 335.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_67",
+   "asset": "furn_bookcase",
+   "x": 4670.862,
+   "y": 1209.978,
+   "rot": 335.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_68",
+   "asset": "furn_rug_s",
+   "x": 4672.746,
+   "y": 1200.503,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_69",
+   "asset": "furn_armchair",
+   "x": 4674.246,
+   "y": 1199.696,
+   "rot": 245.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_70",
+   "asset": "furn_armchair",
+   "x": 4671.162,
+   "y": 1201.128,
+   "rot": 65.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_71",
+   "asset": "furn_coffee_table",
+   "x": 4672.746,
+   "y": 1200.503,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_72",
+   "asset": "furn_floor_lamp",
+   "x": 4676.339,
+   "y": 1201.591,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_73",
+   "asset": "furn_plant",
+   "x": 4667.087,
+   "y": 1196.626,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_74",
+   "asset": "furn_globe_stand",
+   "x": 4671.83,
+   "y": 1205.89,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_75",
+   "asset": "furn_rug_l",
+   "x": 4688.438,
+   "y": 1176.126,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_76",
+   "asset": "furn_table_long",
+   "x": 4688.438,
+   "y": 1176.126,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_77",
+   "asset": "furn_wine_rack",
+   "x": 4691.889,
+   "y": 1182.131,
+   "rot": 335.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_78",
+   "asset": "furn_chandelier",
+   "x": 4691.613,
+   "y": 1174.651,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_79",
+   "asset": "furn_chandelier",
+   "x": 4685.264,
+   "y": 1177.6,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_80",
+   "asset": "furn_sideboard",
+   "x": 4685.743,
+   "y": 1170.321,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_81",
+   "asset": "furn_plant_big",
+   "x": 4695.389,
+   "y": 1167.826,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_82",
+   "asset": "furn_plant_big",
+   "x": 4676.66,
+   "y": 1174.98,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_83",
+   "asset": "furn_floor_lamp",
+   "x": 4700.398,
+   "y": 1177.187,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_84",
+   "asset": "furn_counter",
+   "x": 4699.37,
+   "y": 1161.677,
+   "rot": 335.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_85",
+   "asset": "furn_stove",
+   "x": 4697.193,
+   "y": 1162.688,
+   "rot": 335.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_86",
+   "asset": "furn_fridge",
+   "x": 4691.933,
+   "y": 1165.131,
+   "rot": 335.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_87",
+   "asset": "furn_counter",
+   "x": 4689.393,
+   "y": 1166.31,
+   "rot": 335.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_88",
+   "asset": "furn_island",
+   "x": 4690.102,
+   "y": 1161.902,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_89",
+   "asset": "furn_crate",
+   "x": 4686.636,
+   "y": 1164.173,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_90",
+   "asset": "furn_counter",
+   "x": 4699.865,
+   "y": 1158.47,
+   "rot": 245.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_91",
+   "asset": "furn_chandelier",
+   "x": 4692.875,
+   "y": 1161.937,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_92",
+   "asset": "furn_stairs_grand",
+   "x": 4673.607,
+   "y": 1189.298,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_93",
+   "asset": "furn_runner",
+   "x": 4669.437,
+   "y": 1180.319,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_94",
+   "asset": "furn_rug_s",
+   "x": 4666.404,
+   "y": 1173.789,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_95",
+   "asset": "furn_column",
+   "x": 4674.656,
+   "y": 1180.872,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_96",
+   "asset": "furn_column",
+   "x": 4666.493,
+   "y": 1184.663,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_97",
+   "asset": "furn_column",
+   "x": 4671.707,
+   "y": 1174.524,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_98",
+   "asset": "furn_column",
+   "x": 4663.544,
+   "y": 1178.314,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_99",
+   "asset": "furn_piano",
+   "x": 4667.838,
+   "y": 1189.221,
+   "rot": 65.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_100",
+   "asset": "furn_plant_big",
+   "x": 4678.702,
+   "y": 1187.924,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_101",
+   "asset": "furn_plant_big",
+   "x": 4669.27,
+   "y": 1192.305,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_102",
+   "asset": "furn_statue",
+   "x": 4670.784,
+   "y": 1170.873,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_103",
+   "asset": "furn_statue",
+   "x": 4661.351,
+   "y": 1175.253,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_104",
+   "asset": "furn_chandelier",
+   "x": 4670.995,
+   "y": 1183.675,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_105",
+   "asset": "furn_chandelier",
+   "x": 4667.836,
+   "y": 1176.873,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_106",
+   "asset": "furn_wardrobe",
+   "x": 4675.824,
+   "y": 1169.855,
+   "rot": 245.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_107",
+   "asset": "furn_plant",
+   "x": 4671.904,
+   "y": 1166.163,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_108",
+   "asset": "furn_poker_table",
+   "x": 4663.218,
+   "y": 1191.145,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_109",
+   "asset": "furn_roulette",
+   "x": 4660.818,
+   "y": 1185.976,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_110",
+   "asset": "furn_poker_table",
+   "x": 4658.417,
+   "y": 1180.806,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_111",
+   "asset": "furn_slot",
+   "x": 4661.223,
+   "y": 1195.159,
+   "rot": 65.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_112",
+   "asset": "furn_slot",
+   "x": 4660.718,
+   "y": 1194.071,
+   "rot": 65.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_113",
+   "asset": "furn_slot",
+   "x": 4660.213,
+   "y": 1192.982,
+   "rot": 65.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_114",
+   "asset": "furn_slot",
+   "x": 4657.685,
+   "y": 1187.541,
+   "rot": 65.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_115",
+   "asset": "furn_slot",
+   "x": 4657.18,
+   "y": 1186.452,
+   "rot": 65.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_116",
+   "asset": "furn_slot",
+   "x": 4656.674,
+   "y": 1185.364,
+   "rot": 65.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_117",
+   "asset": "furn_chandelier",
+   "x": 4663.218,
+   "y": 1191.145,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_118",
+   "asset": "furn_chandelier",
+   "x": 4658.417,
+   "y": 1180.806,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mansion_119",
+   "asset": "furn_rug_round",
+   "x": 4660.818,
+   "y": 1185.976,
+   "rot": 155.09,
+   "props": {}
+  },
+  {
+   "id": "o_mpt_1",
+   "asset": "story_point",
+   "x": 4663.47,
+   "y": 1167.421,
+   "rot": 0,
+   "props": {
+    "story": "mafia.gate"
+   }
+  },
+  {
+   "id": "o_mpt_2",
+   "asset": "story_point",
+   "x": 4669.1,
+   "y": 1179.593,
+   "rot": 0,
+   "props": {
+    "story": "mafia.hall"
+   }
+  },
+  {
+   "id": "o_mpt_3",
+   "asset": "story_point",
+   "x": 4685.972,
+   "y": 1193.369,
+   "rot": 0,
+   "props": {
+    "story": "mafia.billiards"
+   }
+  },
+  {
+   "id": "o_mpt_4",
+   "asset": "story_point",
+   "x": 4675.258,
+   "y": 1214.221,
+   "rot": 0,
+   "props": {
+    "story": "mafia.don"
+   }
+  },
+  {
+   "id": "o_mpt_5",
+   "asset": "story_point",
+   "x": 4677.954,
+   "y": 1220.026,
+   "rot": 0,
+   "props": {
+    "story": "mafia.don_seat"
+   }
+  },
+  {
+   "id": "o_mpt_6",
+   "asset": "story_point",
+   "x": 4672.271,
+   "y": 1179.775,
+   "rot": 0,
+   "props": {
+    "story": "mafia.guard_l"
+   }
+  },
+  {
+   "id": "o_mpt_7",
+   "asset": "story_point",
+   "x": 4667.192,
+   "y": 1182.133,
+   "rot": 0,
+   "props": {
+    "story": "mafia.guard_r"
+   }
+  },
+  {
+   "id": "o_mpt_8",
+   "asset": "story_point",
+   "x": 4681.301,
+   "y": 1193.994,
+   "rot": 0,
+   "props": {
+    "story": "mafia.don_bil"
+   }
+  },
+  {
+   "id": "o_mpt_9",
+   "asset": "story_point",
+   "x": 4687.53,
+   "y": 1196.725,
+   "rot": 0,
+   "props": {
+    "story": "mafia.pool_man"
+   }
+  },
+  {
+   "id": "o_mpt_10",
+   "asset": "story_point",
+   "x": 4664.398,
+   "y": 1193.685,
+   "rot": 0,
+   "props": {
+    "story": "mafia.sedoy"
+   }
+  },
+  {
+   "id": "o_mpt_11",
+   "asset": "story_point",
+   "x": 4661.294,
+   "y": 1192.7,
+   "rot": 0,
+   "props": {
+    "story": "mafia.gosha"
+   }
+  },
+  {
+   "id": "o_mpt_12",
+   "asset": "story_point",
+   "x": 4665.473,
+   "y": 1190.539,
+   "rot": 0,
+   "props": {
+    "story": "mafia.byk"
+   }
+  },
+  {
+   "id": "o_mpt_13",
+   "asset": "story_point",
+   "x": 4666.425,
+   "y": 1188.554,
+   "rot": 0,
+   "props": {
+    "story": "mafia.casino_door"
+   }
+  },
+  {
+   "id": "o_mpt_14",
+   "asset": "story_point",
+   "x": 4659.96,
+   "y": 1189.351,
+   "rot": 0,
+   "props": {
+    "story": "mafia.don_casino"
+   }
+  },
+  {
+   "id": "o_mpt_15",
+   "asset": "story_point",
+   "x": 4662.25,
+   "y": 1189.059,
+   "rot": 0,
+   "props": {
+    "story": "mafia.poker"
+   }
+  },
+  {
+   "id": "o_mpt_16",
+   "asset": "story_point",
+   "x": 4660.818,
+   "y": 1185.976,
+   "rot": 0,
+   "props": {
+    "story": "mafia.casino"
+   }
+  },
+  {
+   "id": "o_x1",
+   "asset": "story_point",
+   "x": 4750,
+   "y": 1044,
+   "props": {
+    "story": "skull.a"
+   }
+  },
+  {
+   "id": "o_x2",
+   "asset": "story_point",
+   "x": 4652,
+   "y": 1322,
+   "props": {
+    "story": "skull.b"
+   }
   }
  ]
 }
