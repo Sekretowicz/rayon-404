@@ -445,6 +445,11 @@
     <s id="taxi_cancel">CANCEL TAXI</s>
     <s id="taxi_cab">Taxi</s>
     <s id="last">Continue</s>
+    <s id="legend">Legend</s>
+    <s id="k_patient">Patient</s>
+    <s id="k_fire">Fire</s>
+    <s id="k_mission">Mission</s>
+    <s id="k_race">Race</s>
   </map>
 
   <garage>
@@ -1027,7 +1032,7 @@
     <s id="space">Space</s>
     <s id="next">Next hand</s>
     <s id="thinks">{who} is thinking…</s>
-    <s id="help">Blinds {s}/{b} · F — fold · C / Space — call · R — raise · ↑ ↓ — amount · Esc — leave the table</s>
+    <s id="help">Blinds {s}/{b} · F — fold · C / Space — call · R — raise · ↑ ↓ — amount · L — hands · I — tips · H — rules · Esc — leave</s>
     <s id="wins">{who} takes ${n}</s>
     <s id="wins_hand">{who} takes ${n} — {hand}</s>
     <s id="over">You lost all your chips</s>
@@ -1080,10 +1085,25 @@
     <s id="c2">Two different pairs.</s>
     <s id="c1">Two cards of the same rank.</s>
     <s id="c0">None of the above — the highest card decides.</s>
-    <s id="hint_check">No bets yet. You may Check (pass) or bet yourself.</s>
-    <s id="hint_call">An opponent bet. Call ${n}, raise, or fold your cards.</s>
-    <s id="hint_pre">Your two cards are at the bottom. Decide whether to play by them.</s>
     <s id="close">Close</s>
     <s id="mission_goal">Goal: reach {n} in chips</s>
+    <s id="coach_pre">Your cards: {q}</s>
+    <s id="pre_strong">a strong starting hand — worth playing</s>
+    <s id="pre_ok">an average hand — play it without big bets</s>
+    <s id="pre_weak">a weak hand — usually better to fold</s>
+    <s id="coach_hand">Your hand: {n}</s>
+    <s id="coach_made">Highlighted cards make your hand; the rest are dimmed.</s>
+    <s id="coach_outs">Cards that improve your hand: {l}</s>
+    <s id="coach_eq">Chance to win ≈ {n}%</s>
+    <s id="coach_note">Rough estimate: opponents' cards are treated as random.</s>
+    <s id="adv_free">No bets — you may Check and see the next card for free.</s>
+    <s id="adv_bet">Strong hand — bet (Raise) to grow the pot.</s>
+    <s id="adv_raise">Strong hand: Call is fine, but Raise wins more.</s>
+    <s id="adv_call_good">Call  into a pot of : it pays off at {po}%+ chance. You have ≈{eq}% — Call is worth it.</s>
+    <s id="adv_call_bad">Call  into a pot of : it pays off at {po}%+ chance. You have ≈{eq}% — better to Fold.</s>
+    <s id="btn_combos">Hands</s>
+    <s id="btn_coach">Tips</s>
+    <s id="ladder_title">Hands: strongest on top</s>
+    <s id="ladder_you">you</s>
   </poker>
 </locale>

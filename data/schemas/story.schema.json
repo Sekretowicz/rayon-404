@@ -47,7 +47,7 @@
       "properties": {
         "title": { "$ref": "#/$defs/key", "description": "Название — показывается плашкой при старте" },
         "map": { "description": "Только на этих картах (id из maps/maps.json; random — процедурный город). Нет поля — на любой", "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "array", "items": { "$ref": "#/$defs/id" }, "minItems": 1 }] },
-        "start": { "description": "Точка запуска: игрок вошёл в круг r_m — миссия началась. null — только вручную (панель разработчика, ?mission=, storyStart())", "oneOf": [{ "type": "null" }, { "type": "object", "required": ["at"], "properties": { "at": { "$ref": "#/$defs/loc" }, "r_m": { "type": "number", "exclusiveMinimum": 0 } }, "additionalProperties": false }] },
+        "start": { "description": "Точка запуска: игрок вошёл в круг r_m — миссия началась. null — только вручную (панель разработчика, ?mission=, storyStart())", "oneOf": [{ "type": "null" }, { "type": "object", "required": ["at"], "properties": { "at": { "$ref": "#/$defs/loc" }, "r_m": { "type": "number", "exclusiveMinimum": 0 }, "icon": { "type": "string", "description": "Эмодзи-значок точки запуска на миникарте и большой карте (вместо точки)" } }, "additionalProperties": false }] },
         "after": { "$ref": "#/$defs/id", "description": "Миссия открывается (круг запуска и метка «!»), когда пройдена миссия с этим id" },
         "repeat": { "type": "boolean", "description": "Можно запускать снова после прохождения (по умолчанию — нет)" },
         "steps": { "$ref": "#/$defs/steps" }

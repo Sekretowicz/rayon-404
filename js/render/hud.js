@@ -57,7 +57,10 @@ function drawHUD(){
   ctx.globalAlpha=.9;ctx.drawImage(mm,sx0,sy0,vw,vw,mx,my,MM,MM);ctx.globalAlpha=1;ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.strokeRect(mx,my,MM,MM);
   // pin — прижать к краю миникарты, если цель за её пределами
   const dot=(x,y,c,r,pin)=>{let px=((x-mmOrg.x)*mmSc-sx0)*k,py=((y-mmOrg.y)*mmSc-sy0)*k;if(px<0||py<0||px>MM||py>MM){if(!pin)return;px=clamp(px,3,MM-3);py=clamp(py,3,MM-3);}ctx.fillStyle=c;ctx.beginPath();ctx.arc(mx+px,my+py,r,0,7);ctx.fill();};
-  for(const m of STORY.marks)dot(m.x,m.y,m.col,4,true);
+  for(const m of STORY.marks)if(!m.icon)dot(m.x,m.y,m.col,4,true);
+  for(const m of STORY.marks)if(m.icon){const px=((m.x-mmOrg.x)*mmSc-sx0)*k,py=((m.y-mmOrg.y)*mmSc-sy0)*k;   // значок миссии (start.icon): эмодзи на тёмной подложке, у края — прижат
+    const X=mx+clamp(px,10,MM-10),Y=my+clamp(py,10,MM-10);ctx.fillStyle='rgba(20,20,20,.85)';ctx.strokeStyle=m.col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y,9,0,7);ctx.fill();ctx.stroke();
+    ctx.font='12px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(m.icon,X,Y+1);ctx.textBaseline='alphabetic';}
   if(tt)dot(tt.x,tt.y,'#ffd23a',4,true);
   for(const h of HOSPITALS)dot(h.x,h.y,'#ff5a5a',2.5);   // больницы — красные точки
   for(const g of jt)dot(g.x,g.y,g.col,g.car===false?3:4,true);

@@ -16,7 +16,7 @@
     "mafia_billiards": {
       "title": "story.mafia_bil_title",
       "map": "butovo",
-      "start": { "at": { "point": "mafia.gate" }, "r_m": 5 },
+      "start": { "at": { "point": "mafia.gate" }, "r_m": 5, "icon": "🎲" },
       "steps": [
         { "say": { "who": "story.who_hero", "text": "story.mafia_b1" } },
         { "goto": { "at": { "point": "mafia.hall" }, "label": "story.mafia_b_goto", "r_m": 3.5, "in": "foot" } },
@@ -34,7 +34,7 @@
       "title": "story.mafia_poker_title",
       "map": "butovo",
       "after": "mafia_billiards",
-      "start": { "at": { "point": "mafia.gate" }, "r_m": 5 },
+      "start": { "at": { "point": "mafia.gate" }, "r_m": 5, "icon": "🎲" },
       "steps": [
         { "say": { "who": "story.who_hero", "text": "story.mafia_p1" } },
         { "goto": { "at": { "point": "mafia.don" }, "label": "story.mafia_p_goto", "r_m": 5, "in": "foot" } },
@@ -52,7 +52,7 @@
       "title": "story.mafia_trash_title",
       "map": "butovo",
       "after": "mafia_poker",
-      "start": { "at": { "point": "mafia.gate" }, "r_m": 5 },
+      "start": { "at": { "point": "mafia.gate" }, "r_m": 5, "icon": "🎲" },
       "steps": [
         { "say": { "who": "story.who_hero", "text": "story.mafia_t1" } },
         { "goto": { "at": { "point": "mafia.don" }, "label": "story.mafia_t_goto", "r_m": 5, "in": "foot" } },

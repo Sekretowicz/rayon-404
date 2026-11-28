@@ -176,10 +176,16 @@ function devBuild(){
 }
 // сюжет: кнопка на каждую миссию (подсвечена идущая; ✓ — пройдена) и кат-сцену; запуск сразу, поверх идущей
 function devStoryRows(){
-  const ms=Object.keys(STORY_DATA.missions),cs=Object.keys(STORY_DATA.cutscenes);if(!ms.length&&!cs.length)return;
+  const ms=Object.keys(STORY_DATA.missions).filter(storyAvailable),cs=Object.keys(STORY_DATA.cutscenes);if(!ms.length&&!cs.length)return;
   devPanel.appendChild(devH(t('dev.story')+(STORY.id&&STORY.main?' · '+STORY.id:'')));
-  devPanel.appendChild(devRow([...ms.map(id=>devB((STORY.done.has(id)?'✓ ':'')+id,()=>{storyStart(id,true);devBuild();},STORY.main&&STORY.id===id)),
-    devB(t('dev.story_stop'),()=>{storyAbort();devBuild();})]));
+  // переключение: игрока переносит к точке запуска миссии (если она есть), текущая миссия прерывается; подпись — название, id в подсказке
+  const go=id=>{const p=storyStartPos(id);if(p&&state==='play')teleportTo(p.x,p.y);storyStart(id,true);devBuild();};
+  const cur=ms.indexOf(STORY.main?STORY.id:null),step=d=>go(ms[(cur+d+ms.length*2)%ms.length]);
+  const sel=devEl('select',{onchange:()=>{if(sel.value)go(sel.value);}});
+  sel.appendChild(devEl('option',{value:'',textContent:'—',selected:cur<0}));
+  for(const id of ms){const m=STORY_DATA.missions[id];sel.appendChild(devEl('option',{value:id,textContent:(STORY.done.has(id)?'✓ ':'')+(m.title?t(m.title):id)+' ('+id+')',selected:STORY.main&&STORY.id===id}));}
+  sel.addEventListener('keydown',e=>e.stopPropagation());
+  devPanel.appendChild(devRow([sel,devB('◀',()=>step(-1)),devB('▶',()=>step(1)),devB(t('dev.story_stop'),()=>{storyAbort();devBuild();})]));
   if(cs.length)devPanel.appendChild(devRow([...cs.map(id=>devB('🎬 '+id,()=>{cutscenePlay(id);devBuild();},STORY.cutId===id)),devB(t('dev.story_skip'),cutSkip)]));
 }
 function devOpen(v){if(!DEV.on)return;DEV.open=v==null?!DEV.open:v;devBuild();}

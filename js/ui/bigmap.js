@@ -74,16 +74,33 @@ function bmPointerUp(e){const d=BM.drag;BM.ptrs.delete(e.pointerId);
 function bmKeys(){                                 // WASD/стрелки двигают карту
   const v=600*dt/BM.z,dx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),dy=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
   if(dx||dy){BM.x+=dx*v;BM.y+=dy*v;bmClamp();}}
-function bmPin(wx,wy,col,label,emoji){             // значок на большой карте: капля; в ПК-версии — эмодзи (эксперимент), если он задан
+// Единый вид меток: круглый значок с эмодзи, цвет и значок — по виду метки; подписей на карте нет, расшифровка — в легенде.
+const BM_KINDS={                                   // вид: [цвет, значок, ключ перевода для легенды]
+  hospital:['#ff5a5a','🏥','map.hospital'],police:['#7fb4ff','🚓','map.police'],repaint:['#3d8bff','🛠️','map.repaint'],
+  depot:['#b36bff','📦','burglar.depot_pin'],store:['#ffb43a','🏪','burglar.store_pin'],van:['#6dff8a','🚐','burglar.van_pin'],
+  taxi:['#ffd23a','🚕','map.taxi_cab'],patient:['#ff5a7a','🩹','map.k_patient'],fire:['#ff8a1a','🔥','map.k_fire'],
+  enemy:['#ff3a3a','☠️','map.bandits'],mission:['#ff9f1c','❗','map.k_mission'],race:['#e8e8e8','🏁','map.k_race'],
+  waypoint:['#c45cff','📍','map.waypoint']};
+const BM_EMOJI='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",system-ui';
+const bmUsed=new Set();                            // какие виды меток есть на карте в этом кадре — только они попадают в легенду
+function bmPin(wx,wy,kind){
+  const K=BM_KINDS[kind];if(!K)return;bmUsed.add(kind);
   const x=VW/2+(wx-BM.x)*BM.z,y=VH/2+(wy-BM.y)*BM.z;
-  if(emoji&&!isCoarse()){
-    ctx.fillStyle='rgba(20,20,20,.8)';ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y-14,14,0,7);ctx.fill();ctx.stroke();
-    ctx.font='17px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(emoji,x,y-13);ctx.textBaseline='alphabetic';
-    if(label){ctx.font='bold 12px system-ui';ctx.textAlign='center';outlined(label,x,y-34,col,3);}
-    return;}
-  ctx.fillStyle=col;ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-16,9,PI*.8,PI*.2);ctx.lineTo(x,y);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y-16,3.5,0,7);ctx.fill();
-  if(label){ctx.font='bold 12px system-ui';ctx.textAlign='center';outlined(label,x,y-30,col,3);}
+  if(x<-30||y<-30||x>VW+30||y>VH+60)return;
+  ctx.fillStyle='rgba(20,20,20,.85)';ctx.strokeStyle=K[0];ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y-14,14,0,7);ctx.fill();ctx.stroke();
+  ctx.font='17px '+BM_EMOJI;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(K[1],x,y-13);ctx.textBaseline='alphabetic';
+}
+function bmLegend(){                               // легенда: значок + название, по виду меток, что сейчас на карте
+  const kinds=Object.keys(BM_KINDS).filter(k=>bmUsed.has(k));if(!kinds.length)return;
+  const rh=24,x0=16,y0=50,maxN=Math.max(1,Math.floor((VH-y0-80)/rh)),n=Math.min(kinds.length,maxN);
+  ctx.font='600 13px system-ui';let w=0;for(let i=0;i<n;i++)w=Math.max(w,ctx.measureText(t(BM_KINDS[kinds[i]][2])).width);
+  const pw=w+54,ph=n*rh+30;
+  ctx.fillStyle='rgba(12,14,16,.78)';ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;rr(x0,y0,pw,ph,10);ctx.fill();ctx.stroke();
+  ctx.textAlign='left';ctx.fillStyle='#aaa';ctx.font='700 11px system-ui';ctx.fillText(t('map.legend').toUpperCase(),x0+12,y0+17);
+  for(let i=0;i<n;i++){const K=BM_KINDS[kinds[i]],cy=y0+30+i*rh+rh/2;
+    ctx.fillStyle='rgba(20,20,20,.9)';ctx.strokeStyle=K[0];ctx.lineWidth=2;ctx.beginPath();ctx.arc(x0+22,cy,9,0,7);ctx.fill();ctx.stroke();
+    ctx.font='11px '+BM_EMOJI;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(K[1],x0+22,cy+1);
+    ctx.font='600 13px system-ui';ctx.textAlign='left';ctx.fillStyle='#f0f0e6';ctx.fillText(t(K[2]),x0+38,cy+1);ctx.textBaseline='alphabetic';}
 }
 function drawBigMap(){
   bmKeys();bmClamp();
@@ -117,25 +134,28 @@ function drawBigMap(){
   ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;ctx.strokeRect(ox,oy,BMX*z,BMY*z);
   drawMetroBig(ox,oy,z);                            // линия метро и станции
   // значки
-  for(const h of HOSPITALS)bmPin(h.x,h.y,'#ff5a5a',t('map.hospital'),'🏥');
-  bmPin(COPS.x,COPS.y,'#7fb4ff',t('map.police'),'🚓');
-  if(SHOPS.length)for(const S of SHOPS)bmPin(S.apron[0],S.apron[1],'#3d8bff',t('map.repaint'),'🛠️');else bmPin(GARAGE.x,GARAGE.y,'#3d8bff',t('map.repaint'),'🛠️');
-  {const tv=taxiTarget();if(tv)bmPin(tv.x,tv.y,'#ffd23a',tv.pin);}
-  {const rt=rideTarget();if(rt)bmPin(rt.x,rt.y,'#ffd23a',t('map.taxi_cab'),'🚕');}
-  for(const v of vigTargets())if(v.car)bmPin(v.x,v.y,'#ff3a3a',t('map.bandits'));
-  for(const S of DEPOTS)bmPin(S.apron[0],S.apron[1],'#b36bff',t('burglar.depot_pin'),'📦');
-  for(const g of paraTargets())if(!g.hosp)bmPin(g.x,g.y,g.col,g.pin);
-  for(const g of burgTargets())if(!g.depot)bmPin(g.x,g.y,g.col,g.pin);
-  for(const g of raceMarks())bmPin(g.x,g.y,g.col,g.label,'🏁');   // гонки (missions/race.js)
-  if(burg&&!burg.morning&&!burg.noMore&&!burgFull())for(const b of burgShopsLeft())bmPin(b.cx,b.cy,'#ffb43a',t('burglar.store_pin'),'🏪');   // подсвечены все магазины, цели нет
-  {const f=ffTargets().find(g=>g.car);if(f)bmPin(f.x,f.y,f.col,f.pin);}
-  if(waypoint)bmPin(waypoint.x,waypoint.y,'#c45cff',t('map.waypoint'));
+  bmUsed.clear();
+  for(const h of HOSPITALS)bmPin(h.x,h.y,'hospital');
+  bmPin(COPS.x,COPS.y,'police');
+  if(SHOPS.length)for(const S of SHOPS)bmPin(S.apron[0],S.apron[1],'repaint');else bmPin(GARAGE.x,GARAGE.y,'repaint');
+  {const tv=taxiTarget();if(tv)bmPin(tv.x,tv.y,'taxi');}
+  {const rt=rideTarget();if(rt)bmPin(rt.x,rt.y,'taxi');}
+  for(const v of vigTargets())if(v.car)bmPin(v.x,v.y,'enemy');
+  for(const S of DEPOTS)bmPin(S.apron[0],S.apron[1],'depot');
+  for(const g of paraTargets())if(!g.hosp)bmPin(g.x,g.y,'patient');
+  for(const g of burgTargets())if(!g.depot)bmPin(g.x,g.y,'van');
+  for(const m of STORY.marks)if(m.icon)bmPin(m.x,m.y,'mission');   // точки запуска миссий (значок start.icon на карте не используется — вид единый)
+  for(const g of raceMarks())bmPin(g.x,g.y,'race');   // гонки (missions/race.js)
+  if(burg&&!burg.morning&&!burg.noMore&&!burgFull())for(const b of burgShopsLeft())bmPin(b.cx,b.cy,'store');   // подсвечены все магазины, цели нет
+  {const f=ffTargets().find(g=>g.car);if(f)bmPin(f.x,f.y,'fire');}
+  if(waypoint)bmPin(waypoint.x,waypoint.y,'waypoint');
   for(const rb of roadblocks)if(!rb.done){ctx.fillStyle=(time*4|0)%2?'#ff3a3a':'#ffd23a';ctx.fillRect(ox+rb.x*z-5,oy+rb.y*z-5,10,10);}
   {const px=ox+player.x*z,py=oy+player.y*z,a=player.car?player.car.a:player.a;   // игрок — стрелка по направлению
     ctx.save();ctx.translate(px,py);ctx.rotate(a);ctx.fillStyle='#fff';ctx.strokeStyle='#000';ctx.lineWidth=2;
     ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(-7,-7);ctx.lineTo(-3,0);ctx.lineTo(-7,7);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
-  // шапка, масштабная линейка, подсказка, кнопка закрытия
+  // шапка, легенда, масштабная линейка, подсказка, кнопка закрытия
   ctx.textAlign='left';ctx.font='900 20px system-ui';outlined(CM?CM.meta.name:t('map.city'),16,34,'#ffd23a',4);
+  bmLegend();
   {const want=VW*.18/z/PXM,m=[10,20,50,100,200,500,1000,2000,5000].reduce((a,b)=>b<=want?b:a,10),len=m*PXM*z,x0=16,y0=VH-(CM?30:22);   // над подписью OSM
     ctx.strokeStyle='#000';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x0,y0-6);ctx.lineTo(x0,y0);ctx.lineTo(x0+len,y0);ctx.lineTo(x0+len,y0-6);ctx.stroke();
     ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.font='bold 12px system-ui';outlined(m>=1000?t('hud.km',{n:m/1000}):t('hud.meters',{n:m}),x0+len+8,y0+1,'#fff',3);}

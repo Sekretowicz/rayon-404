@@ -21,8 +21,17 @@ function attackerZoom(tz){
   const dx=Math.abs(h.x-cam.x),dy=Math.abs(h.y-cam.y),fit=Math.min(VW/2*C.hitMargin/(dx||1),VH/2*C.hitMargin/(dy||1));
   return Math.min(tz,Math.max(C.hitMinZ,fit));
 }
+// За столом (бильярд, покер) мир стоит: машины, люди, полиция, время суток не считаются — только сюжет, диалоги, сам стол и таймеры подсказок.
+function tableFreeze(){
+  if(!BIL.on&&!POK.on)return false;
+  time+=dt;dialogTick();billiardsTick();pokerTick();
+  toastT-=dt;carNameT-=dt;
+  for(const f of floats)f.life-=dt;compact(floats,f=>f.life>0);
+  return true;
+}
 function update(){
   chTick++;devTick();storyTick();                   // сюжет: миссии и кат-сцены (story.js)
+  if(tableFreeze())return;
   const k=dt*60;time+=dt;tickClock(dt);if(AITEST.on)AITEST.step();
   if(state==='dead'||state==='busted'){stateT-=dt;if(stateT<=0){if(state==='dead'&&HELLK)hellRetry();   // убили в аду — снова в ад, но с базовым оружием (hell.js)
     else if(state==='dead'){money=Math.max(0,money-100);respawn(nearestHospital(player.x,player.y));toast(t('toast.hospital'),'#ff6b6b');}else{const armed=Object.keys(player.weapons).length>0;player.weapons={};player.gun='fist';player.rl=0;   // при задержании ствол изымают

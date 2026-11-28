@@ -228,7 +228,7 @@ function storyMarksUpdate(){
   else if(!STORY.main&&state==='play'&&!CUT.on)
     for(const[id,m]of Object.entries(STORY_DATA.missions)){
       if(!m.start||!storyAvailable(id)||!storyReady(id)||(STORY.done.has(id)&&!m.repeat))continue;
-      const p=storyStartPos(id);if(p)out.push({x:p.x,y:p.y,col:'#ff9f1c',label:'!'});}
+      const p=storyStartPos(id);if(p)out.push({x:p.x,y:p.y,col:'#ff9f1c',label:'!',icon:m.start.icon});}
   out.push(...raceMarks());                          // гонки: метка у склада, старт, финиш (missions/race.js)
 }
 

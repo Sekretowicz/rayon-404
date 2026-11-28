@@ -13,7 +13,10 @@
 // соперник докупается — стол не пустеет. Игрок без фишек видит «Вы проиграли» и возвращается в лобби.
 // Числа и цвета — data/poker.json, тексты — группа `poker` (locales).
 const POK={on:false,phase:'lobby',stake:null,players:[],board:[],deck:[],btn:-1,stage:0,turn:-1,cur:0,minRaise:0,raiseTo:0,runout:false,
-  t:0,time:0,hand:0,buyin:0,res:[],winners:[],drag:false,help:false,hpage:0,hs:0,hmax:0,hdrag:null,L:{btns:[]}};
+  t:0,time:0,hand:0,buyin:0,res:[],winners:[],drag:false,help:false,hpage:0,hs:0,hmax:0,hdrag:null,L:{btns:[]},
+  coach:true,ladder:false,eqKey:'',eq:0,outKey:'',outs:[],mk:{},mkn:0};                       // подсказки: «тренер», лесенка комбинаций, кэши оценок
+try{const s=localStorage.getItem('r404_poker_ui');if(s){const o=JSON.parse(s);POK.coach=o.coach!==false;POK.ladder=!!o.ladder;}else POK.ladder=innerWidth>=1500;}catch(e){}
+const pokSaveUi=()=>{try{localStorage.setItem('r404_poker_ui',JSON.stringify({coach:POK.coach,ladder:POK.ladder}));}catch(e){}};
 const pokD=()=>DATA.poker;
 const pokV=c=>c.rank==='A'?14:c.rank==='K'?13:c.rank==='Q'?12:c.rank==='J'?11:c.rank;
 const pokPot=()=>POK.players.reduce((s,p)=>s+p.total,0);
@@ -204,6 +207,7 @@ function pokPress(id){
   if(id==='close'){pokerClose();return;}
   if(id==='help'){POK.help=!POK.help;POK.hs=0;return;}
   if(id==='tab0'||id==='tab1'){POK.hpage=+id.slice(3);POK.hs=0;return;}
+  if(id==='coach'||id==='ladder'){POK[id]=!POK[id];pokSaveUi();return;}
   if(id.startsWith('stake:')){pokStart(+id.slice(6));return;}
   if(id==='lobby'){POK.phase='lobby';POK.players=[];return;}
   if(id==='next'){if(POK.phase==='result')pokNewHand();return;}
@@ -227,6 +231,8 @@ addEventListener('keydown',e=>{if(!POK.on)return;const c=e.code,k=POK.phase;
     e.preventDefault();e.stopImmediatePropagation();return;}
   if(c==='Escape')pokerClose();
   else if(c==='KeyH'||c==='Slash')POK.help=true;
+  else if(c==='KeyL'&&!e.repeat)pokPress('ladder');
+  else if(c==='KeyI'&&!e.repeat)pokPress('coach');
   else if(e.repeat&&c!=='ArrowUp'&&c!=='ArrowDown'){}
   else if(c==='KeyF')pokPress('fold');
   else if(c==='KeyC'||c==='Space'){if(k==='result')pokPress('next');else pokPress('call');}
@@ -274,9 +280,15 @@ function pokDrawMain(){
   const D=pokD(),C=D.colors,coarse=isCoarse();
   ctx.setTransform(DPR,0,0,DPR,0,0);POK.L.btns=[];POK.L.slider=null;
   ctx.fillStyle=C.bg;ctx.fillRect(0,0,VW,VH);
-  ctx.textAlign='left';ctx.font='900 18px system-ui';ctx.fillStyle='#e6d9a8';ctx.fillText('♠ '+t('poker.title'),16,30);
+  ctx.textAlign='left';ctx.font='900 18px system-ui';ctx.fillStyle='#e6d9a8';if(VW>=640||POK.phase==='lobby')ctx.fillText('♠ '+t('poker.title'),16,30);
   pokBtn('close','✕',VW-46,8,36,36,{font:'bold 20px system-ui'});pokBtn('help','?',VW-90,8,36,36,{font:'bold 20px system-ui',stroke:'#ffe27a'});
-  ctx.textAlign='right';ctx.font='bold 15px system-ui';ctx.fillStyle='#5fe37a';ctx.fillText('$'+money,VW-100,32);
+  let hx=VW-98;
+  if(POK.phase!=='lobby'){                                                                  // переключатели подсказок: тренер и лесенка комбинаций
+    const nar=VW<640;
+    for(const[id,ic,lb]of[['ladder','📋',t('poker.btn_combos')],['coach','💡',t('poker.btn_coach')]]){
+      const w=nar?40:Math.max(84,(lb.length*8)+30);hx-=w+6;
+      pokBtn(id,nar?ic:ic+' '+lb,hx,8,w,36,{font:(nar?'18px':'bold 13px')+' system-ui',stroke:POK[id]?C.gold:null,fill:POK[id]?'rgba(255,226,122,.2)':null});}}
+  ctx.textAlign='right';ctx.font='bold 15px system-ui';ctx.fillStyle='#5fe37a';ctx.fillText('$'+money,hx-8,32);
   if(POK.phase==='lobby'){pokLobby();return;}
   const P=POK.players,n=P.length,me=P[0],cx=VW/2,cy=VH*.44,rx=Math.min(VW*.36,420),ry=Math.min(VH*.3,210),
     cw=clamp(Math.min(VW*.07,VH*.1),38,72),ch=cw*PK.H/PK.W,cwA=cw*1.2,chA=cwA*PK.H/PK.W,pw=Math.max(118,cw*2),ph=42;
@@ -286,9 +298,10 @@ function pokDrawMain(){
   ctx.fillStyle=C.felt;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,7);ctx.fill();
   ctx.strokeStyle=C.felt_line;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx,cy,rx*.62,ry*.6,0,0,7);ctx.stroke();
   // общие карты и банк
-  const bw=cw*.95,bh=bw*PK.H/PK.W,gap=bw*.12,x0=cx-(5*bw+4*gap)/2;
+  const bw=cw*.95,bh=bw*PK.H/PK.W,gap=bw*.12,x0=cx-(5*bw+4*gap)/2,
+    subj=pokMadeKeys(POK.phase==='result'&&POK.winners.length&&P[POK.winners[0]].show?P[POK.winners[0]]:me);   // чья комбинация подсвечена на общих картах
   for(let i=0;i<5;i++){const x=x0+i*(bw+gap),y=cy-bh/2+4;
-    if(POK.board[i])pkDrawCard(ctx,POK.board[i],x,y,bw);
+    if(POK.board[i]){pkDrawCard(ctx,POK.board[i],x,y,bw);pokMark(x,y,bw,subj,POK.board[i]);}
     else{ctx.strokeStyle='rgba(255,255,255,.14)';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x,y,bw,bh,7);ctx.stroke();}}
   const pot=pokPot();ctx.textAlign='center';ctx.font='bold 15px system-ui';
   if(POK.res.length){const L=POK.res;ctx.font='bold 16px system-ui';                        // итог раздачи — на месте банка
@@ -305,7 +318,7 @@ function pokDrawMain(){
     const faceUp=p.me||p.show;
     for(let k=0;k<2;k++){const x=ox-cwh+k*cwh*.62+(cwh*.2),y=oy-chh/2;
       if(!p.hole[k])continue;
-      if(faceUp)pkDrawCard(ctx,p.hole[k],x,y,cwh);else pkDrawBack(ctx,x,y,cwh);}
+      if(faceUp){pkDrawCard(ctx,p.hole[k],x,y,cwh);pokMark(x,y,cwh,pokMadeKeys(p),p.hole[k]);}else pkDrawBack(ctx,x,y,cwh);}
     // табличка
     const px=q.x-pw/2,py=q.y-ph/2;
     ctx.fillStyle=win?'rgba(95,227,122,.25)':act?'rgba(255,226,122,.2)':'rgba(0,0,0,.55)';ctx.beginPath();ctx.roundRect(px,py,pw,ph,9);ctx.fill();
@@ -322,8 +335,9 @@ function pokDrawMain(){
     // реплика над табличкой
     if(p.sayT>0){ctx.globalAlpha=Math.min(1,p.sayT*2);ctx.font='bold 14px system-ui';const tw=ctx.measureText(p.say).width+20,sx=q.x,sy=side?py-chh-2:py-(q.dy<0?-ph-12:10);
       ctx.fillStyle='rgba(0,0,0,.75)';ctx.beginPath();ctx.roundRect(sx-tw/2,sy-18,tw,24,8);ctx.fill();ctx.fillStyle=C.gold;ctx.textAlign='center';ctx.fillText(p.say,sx,sy-1);ctx.globalAlpha=1;}
-    if(p.me&&POK.board.length&&!p.folded){ctx.font='bold 13px system-ui';ctx.fillStyle='#cfe9d8';ctx.textAlign='right';ctx.fillText(pokCatName(pokBest(p.hole.concat(POK.board))),px-10,q.y+5);}
+    if(p.me&&POK.board.length&&!p.folded&&!POK.coach){ctx.font='bold 13px system-ui';ctx.fillStyle='#cfe9d8';ctx.textAlign='right';ctx.fillText(pokCatName(pokBest(p.hole.concat(POK.board))),px-10,q.y+5);}
   });
+  if(POK.ladder)pokLadder();
   // нижняя панель: кнопки
   const bh2=coarse?54:46,by2=VH-bh2-14,mine=POK.phase==='bet'&&POK.turn===0;
   if(POK.phase==='over'){
@@ -344,7 +358,7 @@ function pokDrawMain(){
   pokBtn('fold',t('poker.fold'),bx0,by2,bw2,bh2,{en:mine,sub:'F',fill:'rgba(217,74,58,.25)',stroke:'#d94a3a'});
   pokBtn('call',toCall>0?t('poker.call',{n:toCall}):t('poker.check'),bx0+bw2+12,by2,bw2,bh2,{en:mine,sub:'C / '+t('poker.space'),fill:'rgba(95,227,122,.2)',stroke:'#5fe37a'});
   pokBtn('raise',can?(POK.raiseTo>=pokMaxTo(me)?t('poker.allin'):t('poker.raise',{n:POK.raiseTo})):t('poker.raise_na'),bx0+(bw2+12)*2,by2,bw2,bh2,{en:can,sub:'R · ↑ ↓',fill:'rgba(255,226,122,.18)',stroke:C.gold});
-  if(mine)pokHint(toCall);
+  if(!me.folded&&(POK.phase==='bet'||POK.phase==='street'))pokCoach(toCall,mine);
   if(!mine&&POK.phase!=='street'&&POK.turn>0){ctx.textAlign='center';ctx.font='13px system-ui';ctx.fillStyle='rgba(243,240,232,.75)';ctx.fillText(t('poker.thinks',{who:pokName(P[POK.turn])}),cx,by2-10);}
   pokHelp(by2);}
 function pokHelp(by){const g=mafiaPokerGoal();if(g){ctx.textAlign='center';ctx.font='bold 13px system-ui';ctx.fillStyle=pokD().colors.gold;ctx.fillText(t('poker.mission_goal',{n:g}),VW/2,VH-20);}
@@ -360,12 +374,91 @@ function pokLobby(){
   const hy=top+56+D.stakes.length*(rowH+10);pokBtn('help','? '+t('poker.help_btn'),cx-90,hy,180,44,{stroke:C.gold});
   ctx.textAlign='left';}
 
-// подсказка игроку на его ходу: что происходит и что можно сделать
-function pokHint(toCall){
-  const lines=[t(toCall>0?'poker.hint_call':'poker.hint_check',{n:toCall})];if(POK.stage===0)lines.push(t('poker.hint_pre'));
-  ctx.font='13px system-ui';const w=Math.min(260,VW*.3),all=[];for(const l of lines)all.push(...pokWrap(l,w-20));
-  const h=all.length*17+14;ctx.fillStyle='rgba(0,0,0,.6)';ctx.beginPath();ctx.roundRect(12,52,w,h,9);ctx.fill();ctx.strokeStyle='rgba(255,226,122,.5)';ctx.lineWidth=1;ctx.stroke();
-  ctx.textAlign='left';ctx.fillStyle='#ffe27a';all.forEach((l,i)=>ctx.fillText(l,22,52+19+i*17));}
+// ---------- подсказки по ходу партии ----------
+// «Тренер» (слева сверху): ваша комбинация, что её усилит, шанс выиграть и совет по ставке (сравнение шанса с ценой уравнивания).
+// «Лесенка» (справа): все комбинации от сильной к слабой, ваша подсвечена. На столе подсвечены карты, из которых собрана комбинация.
+const pokKey=c=>c.rank+c.suit;
+// лучшая комбинация из 5–7 карт и карты, которые её составляют (кикеры не в счёт)
+function pokMade(cs){
+  let best=-1,bp=null;const pick=[];
+  (function rec(i){
+    if(pick.length===5){const s=pokEval5(pick);if(s>best){best=s;bp=pick.slice();}return;}
+    if(cs.length-i<5-pick.length)return;
+    pick.push(cs[i]);rec(i+1);pick.pop();rec(i+1);})(0);
+  const cat=pokCat(best),cnt={};for(const c of bp)cnt[pokV(c)]=(cnt[pokV(c)]||0)+1;
+  const keep=cat===0?[bp.reduce((a,c)=>pokV(c)>pokV(a)?c:a)]:[1,2,3,7].includes(cat)?bp.filter(c=>cnt[pokV(c)]>1):bp;
+  return{cat,keys:new Set(keep.map(pokKey))};}
+// комбинация игрока на столе (после флопа); у сбросившего и до флопа — нет
+function pokMadeKeys(p){
+  if(!p||p.folded||p.hole.length<2||POK.board.length<3)return null;
+  const all=p.hole.concat(POK.board),k=all.map(pokKey).join();
+  if(!POK.mk[k]){if(POK.mkn>300){POK.mk={};POK.mkn=0;}POK.mk[k]=pokMade(all);POK.mkn++;}
+  return POK.mk[k];}
+// карта в комбинации — золотая рамка, не в комбинации — затемнение
+function pokMark(x,y,w,mk,card){
+  if(!mk)return;ctx.beginPath();ctx.roundRect(x,y,w,w*PK.H/PK.W,w*.08);
+  if(mk.keys.has(pokKey(card))){ctx.strokeStyle='#ffe27a';ctx.lineWidth=3;ctx.stroke();}else{ctx.fillStyle='rgba(0,0,0,.42)';ctx.fill();}}
+// шанс выиграть: розыгрыш недостающих карт (соперники — случайные руки), результат запоминается на улицу
+function pokEquity(me){
+  const opp=POK.players.filter(p=>p!==me&&!p.folded).length;if(!opp)return 1;
+  const B=POK.board,key=me.hole.concat(B).map(pokKey).join()+'|'+opp;
+  if(POK.eqKey===key)return POK.eq;
+  const used=new Set(me.hole.concat(B).map(pokKey)),rest=pkDeck(false).filter(c=>!used.has(pokKey(c))),need=2*opp+5-B.length,N=160;let win=0;
+  for(let s=0;s<N;s++){
+    for(let i=0;i<need;i++){const j=i+Math.floor(Math.random()*(rest.length-i)),x=rest[i];rest[i]=rest[j];rest[j]=x;}
+    const bd=B.concat(rest.slice(2*opp,need)),mine=pokBest(me.hole.concat(bd));let top=-1;
+    for(let o=0;o<opp;o++)top=Math.max(top,pokBest([rest[2*o],rest[2*o+1]].concat(bd)));
+    win+=mine>top?1:mine===top?.5:0;}
+  POK.eqKey=key;POK.eq=win/N;return POK.eq;}
+// какие комбинации даст следующая карта: [[категория, сколько карт в колоде], …], сильные первыми (на флопе и тёрне)
+function pokOuts(me){
+  const B=POK.board;if(me.folded||B.length<3||B.length>4)return[];
+  const all=me.hole.concat(B),key=all.map(pokKey).join();
+  if(POK.outKey===key)return POK.outs;
+  const cat=pokCat(pokBest(all)),used=new Set(all.map(pokKey)),by={};
+  for(const c of pkDeck(false)){if(used.has(pokKey(c)))continue;const nc=pokCat(pokBest(all.concat([c])));if(nc>cat)by[nc]=(by[nc]||0)+1;}
+  POK.outKey=key;POK.outs=Object.entries(by).map(([c,n])=>[+c,n]).sort((a,b)=>b[0]-a[0]);return POK.outs;}
+function pokCoach(toCall,mine){
+  const me=POK.players[0];if(!POK.coach||me.hole.length<2)return;
+  const B=POK.board,rows=[],pot=pokPot(),eq=pokEquity(me),pc=Math.round(eq*100);
+  if(B.length<3){const s=pokStrength(me),q=s>=.5?'strong':s>=.3?'ok':'weak';
+    rows.push([t('poker.coach_pre',{q:t('poker.'+'pre_'+q)}),q==='strong'?'#7dff9a':q==='ok'?'#ffe27a':'#ff9a8a']);}
+  else rows.push([t('poker.coach_hand',{n:pokCatName(pokBest(me.hole.concat(B)))}),'#cfe9d8']);
+  const outs=pokOuts(me).slice(0,2);
+  if(outs.length)rows.push([t('poker.coach_outs',{l:outs.map(([c,n])=>t('poker.'+'h'+c)+' ×'+n).join(', ')}),'#cfe9d8']);
+  rows.push([t('poker.coach_eq',{n:pc}),'#fff','bar']);
+  if(mine){
+    const po=toCall/(pot+toCall),k=toCall<=0?(eq>=.62?['bet','#7dff9a']:['free','#ffe27a']):eq>=.72?['raise','#7dff9a']:eq>=po+.03?['call_good','#7dff9a']:['call_bad','#ff9a8a'];
+    rows.push([t('poker.'+'adv_'+k[0],{c:toCall,p:pot,po:Math.round(po*100),eq:pc}),k[1]]);}
+  if(VH>=460){if(B.length>=3)rows.push([t('poker.coach_made'),'rgba(243,240,232,.6)','small']);rows.push([t('poker.coach_note'),'rgba(243,240,232,.45)','small']);}
+  const w=Math.min(290,VW*.36),X=12,Y=52;ctx.textAlign='left';
+  const lay=rows.map(r=>{const sm=r[2]==='small';ctx.font=(sm?'11px':'bold 13px')+' system-ui';return{r,sm,ls:pokWrap(r[0],w-22),lh:sm?14:17};});
+  const h=lay.reduce((s,o)=>s+o.ls.length*o.lh+(o.r[2]==='bar'?10:0)+3,12);
+  ctx.fillStyle='rgba(0,0,0,.66)';ctx.beginPath();ctx.roundRect(X,Y,w,h,9);ctx.fill();ctx.strokeStyle='rgba(255,226,122,.5)';ctx.lineWidth=1;ctx.stroke();
+  let y=Y+6;
+  for(const o of lay){ctx.font=(o.sm?'11px':'bold 13px')+' system-ui';ctx.fillStyle=o.r[1];
+    for(const l of o.ls){ctx.fillText(l,X+11,y+o.lh-4);y+=o.lh;}
+    if(o.r[2]==='bar'){ctx.fillStyle='rgba(255,255,255,.15)';ctx.beginPath();ctx.roundRect(X+11,y,w-22,6,3);ctx.fill();
+      ctx.fillStyle=eq<.3?'#d94a3a':eq<.5?'#ffe27a':'#5fe37a';ctx.beginPath();ctx.roundRect(X+11,y,(w-22)*eq,6,3);ctx.fill();y+=10;}
+    y+=3;}}
+// лесенка комбинаций: сильные сверху; ваша подсвечена, справа — сколько карт в колоде её дадут
+function pokLadder(){
+  const me=POK.players[0],C=pokD().colors,mk=pokMadeKeys(me),SUIT={S:'♠',H:'♥',D:'♦',C:'♣'};
+  const cur=me.folded?-1:mk?mk.cat:me.hole.length===2&&pokV(me.hole[0])===pokV(me.hole[1])?1:0;
+  const ou={};for(const[c,n]of pokOuts(me))ou[c]=n;
+  const w=Math.min(300,VW*.44),x=VW-w-12,y0=52,hh=26,rh=clamp(Math.floor((VH-y0-66-hh)/9),20,36),ex=rh>=30,h=hh+9*rh+8;
+  ctx.fillStyle='rgba(8,16,12,.93)';ctx.beginPath();ctx.roundRect(x,y0,w,h,10);ctx.fill();ctx.strokeStyle='rgba(255,226,122,.5)';ctx.lineWidth=1;ctx.stroke();
+  ctx.textAlign='left';ctx.font='bold 12px system-ui';ctx.fillStyle='#e6d9a8';ctx.fillText(t('poker.ladder_title'),x+10,y0+17,w-20);
+  for(let i=0;i<9;i++){
+    const cat=8-i,ry=y0+hh+i*rh,on=cat===cur;
+    if(on){ctx.fillStyle='rgba(255,226,122,.22)';ctx.beginPath();ctx.roundRect(x+4,ry,w-8,rh-2,6);ctx.fill();ctx.strokeStyle=C.gold;ctx.lineWidth=1.5;ctx.stroke();}
+    ctx.textAlign='left';ctx.font=(on?'900 ':'bold ')+'13px system-ui';ctx.fillStyle=on?'#ffe27a':'#e9efe9';ctx.fillText(t('poker.'+'h'+cat),x+12,ry+(ex?15:rh-7));
+    ctx.textAlign='right';ctx.font='bold 12px system-ui';
+    if(on){ctx.fillStyle='#ffe27a';ctx.fillText('◄ '+t('poker.ladder_you'),x+w-12,ry+(ex?15:rh-7));}
+    else if(ou[cat]){ctx.fillStyle='#7dff9a';ctx.fillText('+'+ou[cat],x+w-12,ry+(ex?15:rh-7));}
+    if(ex){ctx.textAlign='left';ctx.font='11px system-ui';let ox=x+12;
+      for(const[r,s]of POK_EX[i]){const str=r+SUIT[s];ctx.fillStyle=s==='H'||s==='D'?'#ff8a7a':'#cfd6cf';ctx.fillText(str,ox,ry+28);ox+=ctx.measureText(str).width+8;}}}
+  ctx.textAlign='left';}
 // перенос строк по ширине (шрифт уже задан)
 function pokWrap(str,w){
   const out=[];for(const para of String(str).split('\n')){let line='';
