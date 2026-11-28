@@ -16,13 +16,13 @@
       <b>Modo desenvolvedor</b> (ative abaixo): <b>`</b> ou o botão <b>DEV</b> no topo: imortalidade, nível de procurado, armas, carros, teletransporte.<br />
       <br /> 🟩 Leve carros até a marca verde para ganhar dinheiro.<br /> 🚕 Entre em um <b>táxi</b> amarelo e aperte <b>Tab</b> (no celular, o botão <b>TÁXI</b>) para começar o turno: pegue as pessoas que acenam para você e leve-as ao endereço. Rápido e sem batidas, gorjeta maior.<br /> 🚓 Roube um carro de <b>polícia</b> e aperte <b>Tab</b> (botão <b>PATRULHA</b>): os bandidos fogem de carro; bata até eles pularem e acabe com eles. Cada nível traz mais um bandido e a recompensa cresce: US$ 50, 150, 300, 500…<br /> 🔫 Perto do hospital há uma <b>pistola</b>. Atirar: <b>botão esq.</b>: em direção ao cursor, <b>Espaço</b> ou o botão <b>ATIRAR</b>: com mira automática. <b>1</b>–<b>4</b>, <b>Q</b>: trocar de arma (no celular, o botão cinza acima de <b>ATIRAR</b> ou toque na arma sob o minimapa), <b>R</b>: recarregar. O <b>fuzil de assalto</b> (usado pela SWAT, pelo FBI, pelo exército e pela máfia) continua atirando enquanto você segura o botão. Tiros assustam as pessoas e chamam a polícia. A <b>espingarda</b> dispara um leque de seis chumbos: mortal de perto, quase inofensiva de longe. Todo carro de polícia tem uma, e a van da SWAT tem colete à prova de balas; ambos ficam estacionados na delegacia.<br /> ⭐ Apronte e a polícia vem. Se você estiver a pé e eles estiverem perto, descem e correm para te prender; a partir de ⭐⭐ eles <b>atiram para matar</b>, a menos que você guarde a arma e eles estejam perto: aí voltam a te prender. Despiste-os ou entre na 🟦 <b>oficina de pintura</b> (US$ 100).<br /> 🪖 Com ⭐⭐⭐⭐⭐⭐ às vezes aparece um <b>tanque</b>: só o fogo pode feri-lo, ele atropela e esmaga, mas nunca atira. Roube-o: a torre segue o cursor, o <b>botão esq.</b> dispara o canhão (<b>Espaço</b> ou <b>ATIRAR</b>: com mira automática).<br />
       <b>Preso</b> se, com ⭐–⭐⭐, um policial te alcançar sem arma na mão, ou se o seu carro parar e um policial a pé chegar até ele. Com arma na mão, ou a pé com ⭐⭐⭐+, eles não prendem: atiram.</s>
-    <s id="play">VAMOS LÁ!</s>
     <s id="map">Mapa</s>
     <s id="credit">Mapa: © colaboradores do OpenStreetMap, ODbL</s>
     <s id="language">Idioma</s>
     <s id="start">Começar em</s>
     <s id="dev">Modo desenvolvedor</s>
     <s id="cars">CARROS</s>
+    <s id="new_game">NOVO JOGO</s>
   </menu>
   <maps>
     <s id="random">Cidade aleatória</s>
@@ -193,7 +193,6 @@
     <s id="hospital">Hospital: −US$ 100</s>
     <s id="released">Liberado. Multa de 30%</s>
     <s id="released_armed">Liberado. Multa de 30% e arma confiscada</s>
-    <s id="delivered">Carro entregue: +US$ {n}</s>
     <s id="repaint_cost">Pintura e reparo: US$ {n}</s>
     <s id="repainted">Pintura nova, motor consertado: a polícia não vai te reconhecer</s>
     <s id="waypoint_reached">Ponto de rota alcançado</s>
@@ -313,7 +312,6 @@
     <s id="taxi_ride">Leve o passageiro até a seta amarela</s>
     <s id="taxi_pickup">Chegue perto do cliente e pare</s>
     <s id="find_car">Ache um carro e roube (os amarelos são táxis)</s>
-    <s id="deliver">Leve o carro até a seta verde</s>
     <s id="patrol_heli">Metralhe os carros dos bandidos: eles vão pular, acabe com eles</s>
     <s id="para_return">Volte para a ambulância</s>
     <s id="para_wait">Vem aí um novo chamado…</s>
@@ -357,7 +355,6 @@
     <s id="busting">PRENDENDO…</s>
     <s id="wasted">ELIMINADO</s>
     <s id="busted">PRESO</s>
-    <s id="marker_deliver">ENTREGUE O CARRO</s>
     <s id="marker_waypoint">PONTO DE ROTA</s>
     <s id="marker_repaint">OFICINA</s>
     <s id="meters">{n} m</s>
@@ -420,7 +417,6 @@
     <s id="hospital">Hospital</s>
     <s id="police">Delegacia</s>
     <s id="repaint">Oficina de pintura</s>
-    <s id="deliver">Entregue o carro</s>
     <s id="bandits">Bandidos</s>
     <s id="waypoint">Ponto de rota</s>
     <s id="base">Base militar</s>
@@ -665,12 +661,12 @@
     <s id="alarm_title">HACKEANDO O ALARME</s>
     <s id="mg_keys">ESPAÇO ou clique: quando o marcador estiver no verde</s>
     <s id="mg_touch">Toque: quando o marcador estiver no verde</s>
-    <s id="alarm_ok">Alarme desligado! Caixas na loja: {n}</s>
+    <s id="alarm_ok">Alarme desligado! Procure as caixas no escuro</s>
     <s id="alarm_fail">O alarme disparou! A polícia está vindo</s>
     <s id="alarm_retry">Nível de procurado zerado. Volte à porta e tente de novo</s>
     <s id="crate_taken">Você pegou uma caixa (F: soltar). Leve até a van, sem correr nem atirar</s>
     <s id="no_car">Você não pode entrar em um carro com uma caixa nas mãos</s>
-    <s id="loaded">Na van: {n} · ainda na porta: {left}</s>
+    <s id="loaded">Na van: {n}</s>
     <s id="seen">O policial esperou, mas você ficou com a caixa!</s>
     <s id="store_done">Loja esvaziada. Na van: {c}. Escolha outra: elas estão destacadas</s>
     <s id="store_done_morning">Loja esvaziada. É de manhã: leve a mercadoria ao depósito!</s>

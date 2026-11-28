@@ -194,7 +194,6 @@ const ENGSND=(()=>{const e=DATA.vehicles.engine_sound||{},o={voices:e.voices??4,
     police:tune('police',{kind:'wail',lo_hz:650,hi_hz:1500,period_s:2.6}),ambulance:tune('ambulance',{kind:'two_tone',lo_hz:770,hi_hz:960,period_s:1.1}),fire:tune('fire',{kind:'wail',lo_hz:420,hi_hz:900,period_s:3.6})};
   nums(o.siren,['vol','range','voices'],sw);for(const k of['police','ambulance','fire'])nums(o.siren[k],['lo','hi','per'],sw+' › '+k);
   return o;})();
-const DELIVERY=DATA.vehicles.delivery_reward||{base:120,per_condition:150};
 // машина в воде (js/sink.js): км/ч → px за кадр, метры → px; доли и секунды — как есть
 const CARWATER=(()=>{const w=DATA.vehicles.water||{},o={max:w.max_speed_kmh/3.6*DATA_PXM/60,drag:w.drag,frac:w.sink_fraction,time:w.sink_time_s,shore:w.sink_shore_m*DATA_PXM};
   nums(o,Object.keys(o),'vehicles.json › water');return o;})();

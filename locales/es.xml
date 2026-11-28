@@ -16,13 +16,13 @@
       <b>Modo desarrollador</b> (actívalo abajo): <b>`</b> o el botón <b>DEV</b> de arriba: inmortalidad, nivel de búsqueda, armas, coches, teletransporte.<br />
       <br /> 🟩 Lleva coches al marcador verde para ganar dinero.<br /> 🚕 Súbete a un <b>taxi</b> amarillo y pulsa <b>Tab</b> (en el móvil, el botón <b>TAXI</b>) para empezar el turno: recoge a la gente que te hace señas y llévala a su dirección. Rápido y sin choques, mejores propinas.<br /> 🚓 Roba un coche de <b>policía</b> y pulsa <b>Tab</b> (botón <b>PATRULLA</b>): los bandidos huyen en coche; embístelo hasta que salten y remátalos. Cada nivel añade un bandido más y la recompensa crece: 50 $, 150 $, 300 $, 500 $…<br /> 🔫 Cerca del hospital hay una <b>pistola</b>. Disparar: <b>clic izq.</b>: hacia el cursor, <b>Espacio</b> o el botón <b>DISPARAR</b>: con apuntado automático. <b>1</b>–<b>4</b>, <b>Q</b>: cambiar de arma (en el móvil, el botón gris sobre <b>DISPARAR</b> o toca el arma bajo el minimapa), <b>R</b>: recargar. El <b>fusil de asalto</b> (lo llevan los SWAT, el FBI, el ejército y la mafia) sigue disparando mientras mantienes el botón. Los disparos asustan a la gente y llaman a la policía. La <b>escopeta</b> lanza un abanico de seis perdigones: mortal de cerca, casi inofensiva de lejos. Todo coche de policía lleva una y la furgoneta SWAT tiene chaleco antibalas; ambos están aparcados en la comisaría.<br /> ⭐ Arma lío y vendrá la policía. Si vas a pie y están cerca, bajan y corren a detenerte; desde ⭐⭐ <b>disparan a matar</b>, salvo que guardes el arma y estén cerca: entonces vuelven a detenerte. Despístalos o entra en el 🟦 <b>taller de pintura</b> (100 $).<br /> 🪖 A ⭐⭐⭐⭐⭐⭐ a veces aparece un <b>tanque</b>: solo el fuego puede dañarlo, embiste y aplasta, pero nunca dispara. Róbalo: la torreta sigue al cursor, el <b>clic izq.</b> dispara el cañón (<b>Espacio</b> o <b>DISPARAR</b>: con apuntado automático).<br />
       <b>Detenido</b> si, a ⭐–⭐⭐, un policía te alcanza sin arma en la mano, o si tu coche se para y un policía a pie llega hasta él. Con un arma en la mano, o a pie con ⭐⭐⭐+, no te detienen: te disparan.</s>
-    <s id="play">¡VAMOS!</s>
     <s id="map">Mapa</s>
     <s id="credit">Mapa: © colaboradores de OpenStreetMap, ODbL</s>
     <s id="language">Idioma</s>
     <s id="start">Empezar en</s>
     <s id="dev">Modo desarrollador</s>
     <s id="cars">COCHES</s>
+    <s id="new_game">NUEVA PARTIDA</s>
   </menu>
   <maps>
     <s id="random">Ciudad aleatoria</s>
@@ -193,7 +193,6 @@
     <s id="hospital">Hospital: −100 $</s>
     <s id="released">Te han soltado. Multa del 30 %</s>
     <s id="released_armed">Te han soltado. Multa del 30 % y arma confiscada</s>
-    <s id="delivered">Coche entregado: +${n}</s>
     <s id="repaint_cost">Pintura y reparación: ${n}</s>
     <s id="repainted">Pintura nueva, motor arreglado: la policía no te reconocerá</s>
     <s id="waypoint_reached">Punto de ruta alcanzado</s>
@@ -313,7 +312,6 @@
     <s id="taxi_ride">Lleva al pasajero a la flecha amarilla</s>
     <s id="taxi_pickup">Acércate al cliente y para</s>
     <s id="find_car">Busca un coche y róbalo (los amarillos son taxis)</s>
-    <s id="deliver">Lleva el coche a la flecha verde</s>
     <s id="patrol_heli">Acribilla los coches de los bandidos: saltarán, remátalos</s>
     <s id="para_return">Vuelve a la ambulancia</s>
     <s id="para_wait">Llegará un nuevo aviso…</s>
@@ -357,7 +355,6 @@
     <s id="busting">DETENIENDO…</s>
     <s id="wasted">ELIMINADO</s>
     <s id="busted">DETENIDO</s>
-    <s id="marker_deliver">ENTREGA EL COCHE</s>
     <s id="marker_waypoint">PUNTO DE RUTA</s>
     <s id="marker_repaint">TALLER</s>
     <s id="meters">{n} m</s>
@@ -420,7 +417,6 @@
     <s id="hospital">Hospital</s>
     <s id="police">Comisaría</s>
     <s id="repaint">Taller de pintura</s>
-    <s id="deliver">Entrega el coche</s>
     <s id="bandits">Bandidos</s>
     <s id="waypoint">Punto de ruta</s>
     <s id="base">Base militar</s>
@@ -665,12 +661,12 @@
     <s id="alarm_title">HACKEANDO LA ALARMA</s>
     <s id="mg_keys">ESPACIO o clic: cuando el marcador esté en el verde</s>
     <s id="mg_touch">Toca: cuando el marcador esté en el verde</s>
-    <s id="alarm_ok">¡Alarma desactivada! Cajas en la tienda: {n}</s>
+    <s id="alarm_ok">¡Alarma desactivada! Busca las cajas en la oscuridad</s>
     <s id="alarm_fail">¡Ha saltado la alarma! Viene la policía</s>
     <s id="alarm_retry">Nivel de búsqueda eliminado. Vuelve a la puerta e inténtalo de nuevo</s>
     <s id="crate_taken">Tienes una caja (F: soltar). Llévala a la furgoneta, sin correr ni disparar</s>
     <s id="no_car">No puedes subir a un coche con una caja en las manos</s>
-    <s id="loaded">En la furgoneta: {n} · aún en la puerta: {left}</s>
+    <s id="loaded">En la furgoneta: {n}</s>
     <s id="seen">¡El policía esperó, pero conservaste la caja!</s>
     <s id="store_done">Tienda desvalijada. En la furgoneta: {c}. Elige otra: están resaltadas</s>
     <s id="store_done_morning">Tienda desvalijada. Es de día: ¡lleva la mercancía al almacén!</s>

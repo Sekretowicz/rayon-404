@@ -52,7 +52,3 @@ function spawnPed(minD,maxD){
   if(R()<TALK.pair){const a=R()*7,qx=x+Math.cos(a)*14,qy=y+Math.sin(a)*14;   // иногда — сразу двое, уже болтают
     if(!solidCircle(qx,qy,6)){const q=mkPed(qx,qy);Object.assign(q,{e:e.id,s,side,dir:-p.dir});peds.push(q);startChat([p,q],TALK.dur0+R()*(TALK.dur1-TALK.dur0));}}
 }
-function newMission(){
-  const p=CM?spawnRoadPos(3000,9000)||spawnRoadPos(1500,15000):spawnRoadPos(1100,2800)||spawnRoadPos(600,4000);   // реальная карта: 300–900 м
-  mission=p?{x:p.x,y:p.y}:null;
-}

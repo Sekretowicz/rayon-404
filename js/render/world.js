@@ -196,7 +196,6 @@ function draw(){
   drawStoreFloors(L,Rr,Tp,B);                       // пол магазинов с интерьером (stores.js)
   drawMetroShadow(L,Rr,Tp,B);                       // тень эстакады метро — на земле, под машинами
   // маркеры
-  if(mission)drawMarker(mission.x,mission.y,'#2ee66b','');   // без подписи
   if(waypoint)drawMarker(waypoint.x,waypoint.y,'#c45cff',t('hud.marker_waypoint'));
   if(!SHOPS.length)drawMarker(GARAGE.x,GARAGE.y,'#3d8bff',t('hud.marker_repaint'));   // у мастерской — свои стрелки и вывеска
   {const tv=taxiTarget();if(tv)drawMarker(tv.x,tv.y,'#ffd23a',tv.label);}

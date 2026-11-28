@@ -21,13 +21,13 @@
       🪖 At ⭐⭐⭐⭐⭐⭐ a <b>tank</b> sometimes shows up: only fire can hurt it, it rams and crushes, but never fires. Steal it — the turret follows the cursor, <b>LMB</b> fires the cannon (<b>Space</b> or <b>FIRE</b> — with auto-aim).<br/>
       <b>Busted</b> if, at ⭐–⭐⭐, a cop reaches you while you hold no weapon, or if your car stops and a cop on foot gets to it. Holding a weapon, or on foot at ⭐⭐⭐+, they don't arrest — they shoot.
     </s>
-    <s id="play">LET'S GO</s>
     <s id="map">Map</s>
     <s id="credit">Map: © OpenStreetMap contributors, ODbL</s>
     <s id="language">Language</s>
     <s id="start">Start at</s>
     <s id="dev">Developer mode</s>
     <s id="cars">CARS</s>
+    <s id="new_game">NEW GAME</s>
   </menu>
 
   <maps>
@@ -208,7 +208,6 @@
     <s id="hospital">Hospital: −$100</s>
     <s id="released">Released. 30% fine</s>
     <s id="released_armed">Released. 30% fine, gun confiscated</s>
-    <s id="delivered">Car delivered: +${n}</s>
     <s id="repaint_cost">Paint &amp; repair costs ${n}</s>
     <s id="repainted">Fresh paint, engine fixed — the cops won't recognize you</s>
     <s id="waypoint_reached">Waypoint reached</s>
@@ -325,7 +324,6 @@
     <s id="taxi_ride">Drive the passenger to the yellow arrow</s>
     <s id="taxi_pickup">Drive up to the client and stop</s>
     <s id="find_car">Find a car and steal it (yellow ones are taxis)</s>
-    <s id="deliver">Drive the car to the green arrow</s>
     <s id="patrol_heli">Shoot up the bandits' cars — they'll bail, finish them</s>
     <s id="para_return">Get back in the ambulance</s>
     <s id="para_wait">New call coming…</s>
@@ -370,7 +368,6 @@
     <s id="busting">ARRESTING…</s>
     <s id="wasted">WASTED</s>
     <s id="busted">BUSTED</s>
-    <s id="marker_deliver">DROP THE CAR</s>
     <s id="marker_waypoint">WAYPOINT</s>
     <s id="marker_repaint">PAINT SHOP</s>
     <s id="meters">{n} m</s>
@@ -435,7 +432,6 @@
     <s id="hospital">Hospital</s>
     <s id="police">Police station</s>
     <s id="repaint">Paint shop</s>
-    <s id="deliver">Drop the car</s>
     <s id="bandits">Bandits</s>
     <s id="waypoint">Waypoint</s>
     <s id="base">Military base</s>
@@ -680,12 +676,12 @@
     <s id="alarm_title">HACKING THE ALARM</s>
     <s id="mg_keys">SPACE or click — when the marker is in the green</s>
     <s id="mg_touch">Tap — when the marker is in the green</s>
-    <s id="alarm_ok">Alarm off! Crates in the store: {n}</s>
+    <s id="alarm_ok">Alarm off! Search the dark store for crates</s>
     <s id="alarm_fail">The alarm went off! The cops are coming</s>
     <s id="alarm_retry">Wanted level cleared. Go back to the door and try again</s>
     <s id="crate_taken">Got a crate (F to drop). Carry it to the van, no running or shooting</s>
     <s id="no_car">You can't get into a car holding a crate</s>
-    <s id="loaded">In the van: {n} · still at the door: {left}</s>
+    <s id="loaded">In the van: {n}</s>
     <s id="seen">The cop waited, but you kept the crate!</s>
     <s id="store_done">Store cleaned out. In the van: {c}. Pick any next one — they're highlighted</s>
     <s id="store_done_morning">Store cleaned out. It's morning — take the goods to the warehouse!</s>

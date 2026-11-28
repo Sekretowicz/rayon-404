@@ -33,7 +33,6 @@ const player={x:HOSP.x,y:HOSP.y,z:0,lv:null,a:0,hp:100,maxHp:100,fireproof:false
 // стартовый пистолет лежит на тротуаре у больницы (появляется снова, если ствола у игрока нет)
 const GUNSPOT=(()=>{const e=EDGES[HOSP.e],s=clamp(HOSP.s+UM(50),e.ta+10,e.len-e.tb-10),p=pointAt(e,s),o=HOSP.side*(e.hw+SW*.5);return{x:p[0]-p[3]*o,y:p[1]+p[2]*o};})();
 const cam={x:player.x,y:player.y,z:1};
-let mission=null;
 // режим разработчика (панель — dev.js): god — бессмертие, noWanted — розыск не растёт, hold — звёзды не гаснут,
 // drive — созданная машина сразу с игроком за рулём, tpClick — клик по большой карте телепортирует
 const DEV={on:false,open:false,god:false,noWanted:false,hold:false,drive:true,tpClick:false};

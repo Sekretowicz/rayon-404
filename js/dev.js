@@ -172,7 +172,6 @@ function devBuild(){
   devPanel.appendChild(devH(t('dev.teleport')));
   const tp=PLACES.map(p=>devB(p.name(),()=>devTeleport(p.get(),p.name())));
   tp.push(devB(t('map.waypoint'),()=>waypoint?devTeleport(waypoint,t('map.waypoint')):toast(t('dev.no_waypoint'),'#ccc',2)));
-  if(mission)tp.push(devB(t('map.deliver'),()=>devTeleport(mission,t('map.deliver'))));
   devPanel.appendChild(devRow(tp));
 }
 // сюжет: кнопка на каждую миссию (подсвечена идущая; ✓ — пройдена) и кат-сцену; запуск сразу, поверх идущей

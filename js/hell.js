@@ -476,8 +476,8 @@ function drawHell(){
 }
 // интерфейс ада: обычный HUD (без стрелок карты) + своя миникарта, счётчик врагов и полоса босса
 function hellDrawHud(H){
-  const sv=[mission,waypoint,STORY.marks];mission=null;waypoint=null;STORY.marks=[];
-  try{drawHUD();}finally{mission=sv[0];waypoint=sv[1];STORY.marks=sv[2];}
+  const sv=[waypoint,STORY.marks];waypoint=null;STORY.marks=[];
+  try{drawHUD();}finally{waypoint=sv[0];STORY.marks=sv[1];}
   ctx.setTransform(DPR,0,0,DPR,0,0);
   // миникарта
   const mx=VW-MM-12,my=12,sc=MM/H.w,hh=H.h*sc;

@@ -101,15 +101,6 @@ function update(){
   updGangCars();
   updShop();                                        // автомастерская: перекраска, ремонт, прозрачная крыша (repaint.js)
   updStores();                                      // магазины с интерьером: крыша тает, двери раздвигаются (stores.js)
-  // доставка угнанной машины
-  if(state==='play'&&player.car&&!player.car.dead){
-    const c=player.car,sp=Math.hypot(c.vx,c.vy);
-    if(mission&&!(taxi&&taxi.stage==='ride')&&!vig&&!para&&!ffj&&!burg&&Math.hypot(c.x-mission.x,c.y-mission.y)<60&&sp<4){
-      const rew=DELIVERY.base+Math.round(Math.max(0,c.hp)/c.spec.hp*DELIVERY.per_condition)+c.spec.bonus;
-      money+=rew;addFloat(c.x,c.y,'+$'+rew,'#6dff8a');toast(t('toast.delivered',{n:rew}),'#6dff8a');
-      player.car=null;cars.splice(cars.indexOf(c),1);newMission();
-    }
-  }
   // частицы
   for(const p of parts){p.x+=p.vx*k;p.y+=p.vy*k;p.vx*=Math.pow(.93,k);p.vy*=Math.pow(.93,k);p.life-=dt;}
   compact(parts,p=>p.life>0);

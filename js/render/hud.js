@@ -11,7 +11,6 @@ function drawHUD(){
   if(waypoint&&Math.hypot(waypoint.x-player.x,waypoint.y-player.y)<UM(60)){waypoint=null;toast(t('toast.waypoint_reached'),'#d9a3ff',1.6);}
   if(waypoint)edgeArrow(waypoint.x,waypoint.y,'#c45cff');
   {const rt=rideTarget();if(rt)edgeArrow(rt.x,rt.y,'#ffd23a');}   // вызванное такси (missions/ride.js)
-  if(mission)edgeArrow(mission.x,mission.y,'#2ee66b');
   const gn=garageNear(player.x,player.y);if(stars()>0)edgeArrow(gn.x,gn.y,'#3d8bff');   // к ближайшей мастерской
   const tt=taxiTarget();if(tt)edgeArrow(tt.x,tt.y,'#ffd23a');
   const jt=paraTargets().concat(ffTargets(),burgTargets());for(const g of jt.slice(0,5))edgeArrow(g.x,g.y,g.col);
@@ -57,14 +56,12 @@ function drawHUD(){
   ctx.globalAlpha=.9;ctx.drawImage(mm,sx0,sy0,vw,vw,mx,my,MM,MM);ctx.globalAlpha=1;ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.strokeRect(mx,my,MM,MM);
   // pin — прижать к краю миникарты, если цель за её пределами
   const dot=(x,y,c,r,pin)=>{let px=((x-mmOrg.x)*mmSc-sx0)*k,py=((y-mmOrg.y)*mmSc-sy0)*k;if(px<0||py<0||px>MM||py>MM){if(!pin)return;px=clamp(px,3,MM-3);py=clamp(py,3,MM-3);}ctx.fillStyle=c;ctx.beginPath();ctx.arc(mx+px,my+py,r,0,7);ctx.fill();};
-  if(mission)dot(mission.x,mission.y,'#2ee66b',4,true);
   for(const m of STORY.marks)dot(m.x,m.y,m.col,4,true);
   if(tt)dot(tt.x,tt.y,'#ffd23a',4,true);
   for(const h of HOSPITALS)dot(h.x,h.y,'#ff5a5a',2.5);   // больницы — красные точки
   for(const g of jt)dot(g.x,g.y,g.col,g.car===false?3:4,true);
   if(waypoint)dot(waypoint.x,waypoint.y,'#c45cff',4,true);
   for(const S of DEPOTS)dot(S.apron[0],S.apron[1],'#b36bff',4,false);   // склады грабителей
-  for(const S of SHOPS)dot(S.apron[0],S.apron[1],'#3d8bff',4,false);dot(gn.x,gn.y,'#3d8bff',4,true);   // все мастерские; ближайшая — и за краем
   for(const it of items)if(it.kind==='star')dot(it.x,it.y,'#fff3a0',3);else if(it.kind==='repair')dot(it.x,it.y,'#7fb4ff',3);   // звёзды, снимающие розыск
   for(const rb of roadblocks)if(!rb.done)dot(rb.x,rb.y,(time*4|0)%2?'#ff3a3a':'#ffd23a',4,true);   // блокпост — мигает красно-жёлтым
   for(const tv of vt)dot(tv.x,tv.y,'#ff2020',tv.car?4:3,true);
@@ -76,7 +73,7 @@ function drawHUD(){
     ctx.textAlign='right';ctx.font='900 20px system-ui';outlined(wp.clip>1?g.clip+' / '+g.ammo:String(g.clip+g.ammo),VW-12,y,g.clip+(wp.clip>1?0:g.ammo)===0?'#ff6b6b':'#fff',3);
     if(player.rl>0){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(mx,y+8,MM,6);ctx.fillStyle='#ffd23a';ctx.fillRect(mx+1,y+9,(MM-2)*(1-player.rl/wp.reload),4);}}
   ctx.textAlign='center';ctx.font='bold 14px system-ui';
-  const mh=metroHint(),jh=mh||paraHint()||ffHint()||burgHint(),hk=jh?jh:vig?(vig.retry>0?(isPatrolCar(player.car)?'patrol_wait':'patrol_return'):heliCar()?'patrol_heli':'patrol_ram'):isPatrolCar(player.car)&&!taxi?(isCoarse()?'patrol_touch':'patrol_keys'):!taxi&&isTaxiCar(player.car)?(isCoarse()?'taxi_touch':'taxi_keys'):taxi&&!(taxi.retry>0)?(taxi.stage==='ride'?'taxi_ride':'taxi_pickup'):!player.car?'find_car':mission?'deliver':'',hint=hk?t('hints.'+hk):'';
+  const mh=metroHint(),jh=mh||paraHint()||ffHint()||burgHint(),hk=jh?jh:vig?(vig.retry>0?(isPatrolCar(player.car)?'patrol_wait':'patrol_return'):heliCar()?'patrol_heli':'patrol_ram'):isPatrolCar(player.car)&&!taxi?(isCoarse()?'patrol_touch':'patrol_keys'):!taxi&&isTaxiCar(player.car)?(isCoarse()?'taxi_touch':'taxi_keys'):taxi&&!(taxi.retry>0)?(taxi.stage==='ride'?'taxi_ride':'taxi_pickup'):!player.car?'find_car':'',hint=hk?t('hints.'+hk):'';
   drawMetroHud();                                   // табло метро: следующая станция / куда поезд (metro.js)
   if(state==='play'&&!HELLK&&(stars()===0||mh))outlined(hint,VW/2,VH-(matchMedia('(pointer:coarse)').matches?200:26),'#e6e6e6',3);
   drawBurgHud();                                    // взлом сигнализации (missions/burglar.js)

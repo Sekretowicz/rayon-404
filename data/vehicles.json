@@ -47,7 +47,6 @@
     "handbrake_brake": 0.975, "handbrake_min_kmh": 12, "power_slide": 0.3,
     "smoke_slip": 0.5
   },
-  "delivery_reward": { "base": 120, "per_condition": 150 },
   "repaint_shop": { "cost": 100, "work_s": 3, "door_m": 7, "wall_m": 1.2, "pocket_wall_m": 0.2, "min_size_m": [8, 11], "roof_alpha": 0.1, "roof_fade_s": 0.35, "refuse_vehicles": ["fire", "ambulance", "heli"] },
   "water": { "max_speed_kmh": 7, "drag": 0.07, "sink_fraction": 0.85, "sink_shore_m": 8, "sink_time_s": 4 },
   "lane_assist": {
