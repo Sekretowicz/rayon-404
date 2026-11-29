@@ -50,18 +50,38 @@ function bilReset(){
 function bilFree(x,y){const r=bilD().ball.r_m;for(const b of BIL.balls)if(!b.in&&b!==BIL.cue&&Math.hypot(b.x-x,b.y-y)<r*2.05)return false;return true;}
 function bilPockets(){const T=bilD().table,W=T.play_w_m,H=T.play_h_m;
   return[[0,0,T.corner_pocket_m],[W,0,T.corner_pocket_m],[0,H,T.corner_pocket_m],[W,H,T.corner_pocket_m],[W/2,0,T.side_pocket_m],[W/2,H,T.side_pocket_m]];}
+// ---------- звуки (синтез из помощников weapons.js: noiseHit / toneHit) ----------
+// k — сила удара 0…1 (скорость сближения / максимальный удар кия)
+function bilSfxOut(vol){audio();const o=AC.createGain();o.gain.value=vol;o.connect(AC.destination);return o;}
+const bilK=v=>Math.min(1,v/bilD().physics.max_shot_mps);
+function sfxBilCue(k){try{const t0=AC.currentTime+.003,o=bilSfxOut(.35+k*.5);   // кий по битку: сухой «тык» и короткий стук
+  noiseHit(t0,.03,'highpass',3000,3000,.8,.7,o);
+  toneHit(t0,.05,'triangle',900+R()*100,380,.5,o);
+  toneHit(t0,.04,'sine',180,90,.35,o);}catch(_){}}
+function sfxBilBall(k){try{audio();const t0=AC.currentTime+.003,o=bilSfxOut(.12+k*.7),f=2400+R()*500;   // шар о шар: звонкий «клак»
+  noiseHit(t0,.012,'highpass',4500,4500,.8,.8,o);
+  toneHit(t0,.07,'sine',f,f*.82,.45,o);
+  toneHit(t0,.035,'triangle',f*1.9,f*1.5,.14,o);}catch(_){}}
+function sfxBilRail(k){try{audio();const t0=AC.currentTime+.003,o=bilSfxOut(.1+k*.6);   // шар о борт: глухой войлочный «туп»
+  toneHit(t0,.09,'sine',150+R()*30,70,.8,o);
+  noiseHit(t0,.06,'lowpass',900,300,.7,.35,o);}catch(_){}}
+function sfxBilPocket(k){try{audio();const t0=AC.currentTime+.003,o=bilSfxOut(.3+k*.4);   // шар в лузу: стук о кожу и дробный перекат по желобу
+  toneHit(t0,.1,'sine',200,90,.7,o);
+  noiseHit(t0,.05,'lowpass',1400,400,.8,.4,o);
+  for(let i=0;i<4;i++)toneHit(t0+.12+i*(.07+i*.02),.04,'triangle',1500-i*120+R()*80,900,.12*(1-i*.2),o);}catch(_){}}
 function bilStep(h){
   const D=bilD(),P=D.physics,r=D.ball.r_m,W=D.table.play_w_m,H=D.table.play_h_m,B=BIL.balls,pk=bilPockets();
   for(const b of B){if(b.in)continue;
     b.x+=b.vx*h;b.y+=b.vy*h;
     const sp=Math.hypot(b.vx,b.vy);
     if(sp>0){const ns=sp-P.roll_decel_mps2*h;if(ns<=P.stop_speed_mps)b.vx=b.vy=0;else{const k=ns/sp;b.vx*=k;b.vy*=k;}}
-    for(const q of pk)if(Math.hypot(b.x-q[0],b.y-q[1])<q[2]){b.in=true;b.vx=b.vy=0;b.x=q[0];b.y=q[1];b.sk=0;BIL.sunk.push(b.n);break;}   // захват лузой раньше отскока от борта
+    for(const q of pk)if(Math.hypot(b.x-q[0],b.y-q[1])<q[2]){b.in=true;b.vx=b.vy=0;b.x=q[0];b.y=q[1];b.sk=0;BIL.sunk.push(b.n);sfxBilPocket(bilK(sp));break;}   // захват лузой раньше отскока от борта
     if(b.in)continue;
     let w=false;
     if(b.x<r){b.x=r;if(b.vx<0){b.vx*=-P.cushion_bounce;w=true;}}else if(b.x>W-r){b.x=W-r;if(b.vx>0){b.vx*=-P.cushion_bounce;w=true;}}
     if(b.y<r){b.y=r;if(b.vy<0){b.vy*=-P.cushion_bounce;w=true;}}else if(b.y>H-r){b.y=H-r;if(b.vy>0){b.vy*=-P.cushion_bounce;w=true;}}
-    if(w&&BIL.first!==null)BIL.rail=true;}                              // после первого касания шар дошёл до борта — удар не «мёртвый»
+    if(w&&sp>.15)sfxBilRail(bilK(sp));
+    if(w&&BIL.first!==null)BIL.rail=true;}                            // после первого касания шар дошёл до борта — удар не «мёртвый»
   for(let i=0;i<B.length;i++){const a=B[i];if(a.in)continue;
     for(let j=i+1;j<B.length;j++){const c=B[j];if(c.in)continue;
       const dx=c.x-a.x,dy=c.y-a.y,d2=dx*dx+dy*dy;if(d2>=4*r*r||d2===0)continue;
@@ -69,6 +89,7 @@ function bilStep(h){
       const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,ov=(2*r-d)/2;
       a.x-=nx*ov;a.y-=ny*ov;c.x+=nx*ov;c.y+=ny*ov;                      // растащить, чтобы не слипались
       const rel=(a.vx-c.vx)*nx+(a.vy-c.vy)*ny;                          // скорость сближения вдоль линии центров
+      if(rel>.05)sfxBilBall(bilK(rel));
       if(rel>0){const j2=(1+P.ball_bounce)/2*rel;a.vx-=j2*nx;a.vy-=j2*ny;c.vx+=j2*nx;c.vy+=j2*ny;}}}}
 const bilMoving=()=>BIL.balls.some(b=>!b.in&&(b.vx||b.vy));
 // ---------- правила ----------
@@ -190,6 +211,7 @@ function bilShoot(){
   if(BIL.power<I.min_power){BIL.power=0;BIL.charging=false;return;}
   const v=BIL.power*D.physics.max_shot_mps;BIL.cue.vx=Math.cos(BIL.aim)*v;BIL.cue.vy=Math.sin(BIL.aim)*v;
   BIL.onEight=bilCleared(BIL.turn);BIL.first=null;BIL.rail=false;BIL.sunk=[];                           // что надо знать к концу удара
+  audio();sfxBilCue(BIL.power);
   BIL.phase='roll';BIL.shots++;BIL.power=0;BIL.charging=false;BIL.drag=false;BIL.acc=0;BIL.msgT=0;}
 // шаг игры (из update.js)
 function billiardsTick(){
