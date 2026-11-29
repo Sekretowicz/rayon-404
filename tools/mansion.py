@@ -177,6 +177,10 @@ STYLE = {
         "carpet_green": {"kind": "carpet", "a": "#4a7d58", "b": "#427350", "line": "#d4af37"},
         "carpet_wine": {"kind": "carpet", "a": "#6a2330", "b": "#5f1f2b", "line": "#b59a52"},
         "carpet_casino": {"kind": "carpet", "a": "#3c1f4f", "b": "#46245c", "line": "#d4af37"},
+        "carpet_burgundy": {"kind": "carpet", "a": "#5a1a2a", "b": "#4f1624", "line": "#c9a227"},
+        "carpet_navy": {"kind": "carpet", "a": "#1f2f4f", "b": "#1a2a47", "line": "#b8a46a"},
+        "black_marble": {"kind": "checker", "a": "#26262d", "b": "#1b1b21", "line": "#4a4a54", "tile_m": 1.2},
+        "walnut": {"kind": "planks", "a": "#6b4426", "b": "#5f3b20", "line": "#47291a", "plank_m": 0.7},
     },
 }
 
@@ -849,6 +853,12 @@ def cmd_build():
     doc = build_map(P_m, w, dp, src_b)
     (ROOT / "citymaps" / f"{MAP_ID}.citymap.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
     D = {"$schema": "schemas/mansion.schema.json", "style": STYLE, "maps": {}}
+    try:                                   # заведения (tools/restaurant.py) пишут свой раздел venues — не стирать
+        old = json.loads((ROOT / "data" / "mansion.json").read_text(encoding="utf-8"))
+        if "venues" in old:
+            D["venues"] = old["venues"]
+    except FileNotFoundError:
+        pass
     D["maps"][MAP_ID] = build_data(P_m, inner, outer, doors, ext, "mansion")
     use("butovo")
     D["maps"]["butovo"] = build_data(P_m, inner, outer, doors, ext, "butovo")

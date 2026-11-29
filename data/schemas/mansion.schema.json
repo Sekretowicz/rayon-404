@@ -134,6 +134,19 @@
         },
         "additionalProperties": false
       }
+    },
+    "venues": {
+      "description": "Заведения с таким же интерьером, как у особняка (ресторан…): планировка (layout — как в maps) для здания карты по его id; генератор — tools/restaurant.py",
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["id", "map", "layout"],
+        "properties": {
+          "id": { "type": "string" },
+          "map": { "type": "string", "description": "id карты, на которой стоит здание" },
+          "layout": { "$ref": "#/properties/maps/additionalProperties", "description": "Планировка; building — id здания карты (нужно props.service = restaurant)" }
+        },
+        "additionalProperties": false
+      }
     }
   },
   "additionalProperties": false

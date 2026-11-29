@@ -9,12 +9,14 @@
 'use strict';
 const MSCFG=DATA.mansion||null;
 const MANSIONS=[];
-if(MSCFG&&CM&&MSCFG.maps[window.MAP_ID]){
-  const ML=MSCFG.maps[window.MAP_ID],ST=MSCFG.style,P=PXM;
+if(MSCFG&&CM){
+  const ST=MSCFG.style,P=PXM;
   nums(ST,['wall_out_m','wall_in_m','door_leaf_m','roof_alpha','roof_fade_s','in_k'],'mansion.json › style');
-  const b=buildings.find(q=>q.service==='mansion');
-  if(!b)console.warn('mansion.json: на карте нет здания с props.service=mansion');
-  else{
+  // дома с интерьером на этой карте: особняк (maps › карта, здание с props.service=mansion) и «заведения» (venues: ресторан и т. п., здание — по id карты)
+  const LAYS=[];
+  if(MSCFG.maps[window.MAP_ID]){const b0=buildings.find(q=>q.service==='mansion');if(b0)LAYS.push({ML:MSCFG.maps[window.MAP_ID],b:b0});else console.warn('mansion.json: на карте нет здания с props.service=mansion');}
+  for(const v of MSCFG.venues||[])if(v.map===window.MAP_ID){const b0=buildings.find(q=>q.cid===v.layout.building);if(b0)LAYS.push({ML:v.layout,b:b0});else console.warn('mansion.json › venues: нет здания '+v.layout.building);}
+  for(const{ML,b}of LAYS){
     // дом может стоять повёрнутым (как здание карты): стены, двери и мебель уже в метрах карты, комнаты (прямоугольники в осях дома) — вокруг origin на угол rot
     const RA=(ML.rot||0)*Math.PI/180,RC=Math.cos(RA),RS=Math.sin(RA),OX=ML.origin[0]*P,OY=ML.origin[1]*P,
       rw=(x,y)=>[OX+(x-OX)*RC-(y-OY)*RS,OY+(x-OX)*RS+(y-OY)*RC];            // точка из осей дома — в мир
@@ -53,7 +55,7 @@ if(MSCFG&&CM&&MSCFG.maps[window.MAP_ID]){
     for(const s of ML.outer){const x1=s[0]*P,y1=s[1]*P,x2=s[2]*P,y2=s[3]*P,L=Math.hypot(x2-x1,y2-y1),tx=(x2-x1)/(L||1),ty=(y2-y1)/(L||1);
       const room=L-2*wm;if(room<wl)continue;const n=Math.max(1,Math.floor(room/ws+.5)),step=room/n;
       for(let i=0;i<n;i++){const c=wm+step*(i+.5);wins.push({x:x1+tx*c,y:y1+ty*c,a:Math.atan2(ty,tx)});}}
-    const M={b,fp,doors,ext,front,lamps,wins,pats,roofPat,roofA:1,wo,wi,RA,OX,OY};
+    const M={b,ML,fp,doors,ext,front,lamps,wins,pats,roofPat,roofA:1,wo,wi,RA,OX,OY};
     b.mint=M;MANSIONS.push(M);
     CHUNKS.clear();chLast=null;                                  // маска столкновений могла быть уже построена — перестроится
   }
@@ -73,7 +75,7 @@ function updMansions(){
       e.open=clamp(e.open+(want?1:-1)*dt*3,0,1);}}
 }
 // комната, в которой стоит точка (для отладки и подсказок): id из data/mansion.json
-function mansionRoomAt(p0,q0){const M=MANSIONS[0];if(!M)return null;const ML=MSCFG.maps[window.MAP_ID];
+function mansionRoomAt(p0,q0){const M=MANSIONS.find(q=>inPoly(q.b.pts,p0,q0));if(!M)return null;const ML=M.ML;
   const c=Math.cos(M.RA),s=Math.sin(M.RA),dx=p0-M.OX,dy=q0-M.OY,x=M.OX+dx*c+dy*s,y=M.OY-dx*s+dy*c;     // в оси дома
   if(!inPoly(M.b.pts,p0,q0))return null;
   for(const r of ML.rooms){const q=r.rect;if(x>=q[0]*PXM&&x<q[2]*PXM&&y>=q[1]*PXM&&y<q[3]*PXM)return r.id;}
@@ -83,7 +85,7 @@ function mansionRoomAt(p0,q0){const M=MANSIONS[0];if(!M)return null;const ML=MSC
 // пол — на земле, до мебели и людей: каждая комната — свой узор, обрезанный по контуру дома
 function drawMansionFloors(L,Rr,Tp,B){
   for(const M of MANSIONS){const b=M.b;if(b.cx+b.rad<L||b.cx-b.rad>Rr||b.cy+b.rad<Tp||b.cy-b.rad>B)continue;
-    const ML=MSCFG.maps[window.MAP_ID];
+    const ML=M.ML;
     ctx.save();ctx.clip(M.fp);
     for(const r of ML.rooms){const[x0,y0,x1,y1]=r.rect.map(v=>v*PXM);const F=MSCFG.style.floors[r.floor];
       ctx.save();ctx.translate(M.OX,M.OY);ctx.rotate(M.RA);ctx.translate(-M.OX,-M.OY);                       // оси дома
@@ -107,7 +109,7 @@ function mansionWallPath(sideP,topP,s,t,k){
   topP.moveTo(T[0][0],T[0][1]);for(let i=1;i<4;i++)topP.lineTo(T[i][0],T[i][1]);topP.closePath();
 }
 function drawMansionBuilding(b){
-  const M=b.mint,ST=MSCFG.style,ML=MSCFG.maps[window.MAP_ID],kk=.075*b.hgt,ki=kk*ST.in_k,P=PXM,leafW=ST.door_leaf_m*P;
+  const M=b.mint,ST=MSCFG.style,ML=M.ML,kk=.075*b.hgt,ki=kk*ST.in_k,P=PXM,leafW=ST.door_leaf_m*P;
   // внутренние стены: боковые грани, потом верх с кантом
   {const sideP=new Path2D(),topP=new Path2D();
     for(const s of ML.inner)mansionWallPath(sideP,topP,{x1:s[0]*P,y1:s[1]*P,x2:s[2]*P,y2:s[3]*P},M.wi,ki);
