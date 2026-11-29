@@ -180,6 +180,9 @@ function drawTracers(hi){ctx.lineCap='round';
   ctx.lineCap='butt';}
 function draw(){
   if(HELLK){drawHell();return;}                     // ад подменяет весь кадр (hell.js)
+  if(BIL.on||POK.on){                               // за столом мира нет: тёмный фон, только сюжетные реплики, диалог и сам стол
+    ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0b0d0c';ctx.fillRect(0,0,cv.width,cv.height);
+    drawStoryHud();drawDialog();drawBilliards();drawPoker();return;}
   lvFrame++;                                        // люди на высоте рисуются по одному разу за кадр (world/levels.js)
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#22331f';ctx.fillRect(0,0,cv.width,cv.height);
   const z=cam.z,shx=(R()-.5)*shake,shy=(R()-.5)*shake;

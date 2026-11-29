@@ -19,7 +19,8 @@ function frame(now){
   dt=real;
   resTick(real,state!=='menu'&&run);                 // чёткость холста по скорости кадров (core.js)
   updPauseBtn();updButtons();                                  // подписи кнопок на экране (render/hud.js)
-  updEngines(run);updBeepers(run);updHorn(run);updMetroSound(run);updEdge(run);
+  const snd=run&&!BIL.on&&!POK.on;                   // за бильярдным/карточным столом мир молчит: ни моторов, ни сирен, ни метро
+  updEngines(snd);updBeepers(snd);updHorn(snd);updMetroSound(snd);updEdge(snd);
   draw();if(BM.open)drawBigMap();if(GR.open)drawGarage();requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 if(saveGoPending())document.getElementById('play').click();   // страница перезагружена ради загрузки слота (save.js) — сразу в игру
