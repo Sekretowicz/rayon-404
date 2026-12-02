@@ -10,7 +10,7 @@
 // Сбросить всё — `saveClear(true)` в консоли.
 'use strict';
 const SAVE_KEY='r404save',SLOTS_KEY='r404slots',SAVE_EVERY=5,SAVE_SLOTS=3,AUTO_GAP=15;   // AUTO_GAP — не чаще раза в столько секунд (поездки такси идут подряд)
-const SAVE_PROGRESS=['r404story','r404dlg','r404hell','r404hellVisits','r404taxiRides'];   // ключи прогресса, живущие у своих систем (story.js, dialog.js, hell.js, missions/taxi.js)
+const SAVE_PROGRESS=['r404story','r404dlg','r404hell','r404hellVisits','r404taxiRides','r404burgCrates'];   // ключи прогресса, живущие у своих систем (story.js, dialog.js, hell.js, missions/taxi.js)
 let saveOff=false;                                  // «Новая игра» (pause.js): после сброса страница перезагружается и ничего не должна дописать
 let saveAutoAt=-1e9;
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(_){}return null;};

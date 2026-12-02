@@ -1,6 +1,19 @@
 {
   "$schema": "schemas/jobs.schema.json",
   "level_reward_step": 50,
+  "board_rewards": [
+    { "vehicle": "ambulance", "effect": { "op": "heal" }, "repeat": true, "toast": "toast.ambulance_heal", "toast_s": 2.5 },
+    { "vehicle": "police", "effect": { "op": "give_weapon", "weapon": "shotgun", "ammo": 10 }, "toast": "toast.board_weapon", "toast_color": "#ffd23a", "toast_s": 3 },
+    { "vehicle": "swat", "effect": { "op": "armor", "value": 100 }, "toast": "toast.board_armor", "toast_color": "#8fc4ff", "toast_s": 3 },
+    { "vehicle": "jeep_army", "effect": { "op": "give_weapon", "weapon": "rifle", "ammo": 60 }, "toast": "toast.board_weapon", "toast_color": "#ffd23a", "toast_s": 3 }
+  ],
+  "rewards": [
+    { "mission": "paramedic",   "at": 12, "effect": { "op": "max_hp", "value": 150 }, "toast": "paramedic.perk" },
+    { "mission": "firefighter", "at": 12, "effect": { "op": "fireproof" }, "toast": "firefighter.perk" },
+    { "mission": "patrol",      "at": 12, "effect": { "op": "max_armor", "value": 150 }, "toast": "patrol.perk" },
+    { "mission": "taxi",        "at": 50, "effect": { "op": "unlock_car", "car": "taxi_lux" }, "toast": "taxi.unlocked", "toast_color": "#ffd23a", "toast_s": 5, "delay_s": 0 },
+    { "mission": "burglar",     "at": 50, "effect": { "op": "akimbo" }, "toast": "burglar.akimbo_reward", "toast_color": "#ffd23a", "toast_s": 6, "delay_s": 0 }
+  ],
   "paramedic": {
     "vehicle": "ambulance",
     "capacity": 3,
@@ -11,9 +24,7 @@
     "board_distance_m": 11,
     "hospital_radius_m": 9,
     "crash_penalty_s": 0.12,
-    "return_time_s": 25,
-    "perk_level": 12,
-    "perk_max_health": 150
+    "return_time_s": 25
   },
   "firefighter": {
     "vehicle": "fire",
@@ -28,8 +39,7 @@
     "moving_from_level": 6,
     "moving_chance": 0.4,
     "burning_cars": ["sedan", "wagon", "coupe", "sport", "van", "taxi", "lux", "jeep", "post"],
-    "return_time_s": 25,
-    "perk_level": 12
+    "return_time_s": 25
   },
   "burglar": {
     "vehicles": ["van", "post"],
@@ -64,7 +74,8 @@
     "crate_price": 90,
     "store_bonus": 120,
     "return_time_s": 40,
-    "away_distance_m": 80
+    "away_distance_m": 80,
+    "akimbo": { "weapon": "pistol", "rate_mult": 2, "ammo_mult": 2, "spread_mult": 1.25 }
   },
   "ride": {
     "spawn_distance_m": [60, 160],

@@ -194,8 +194,8 @@ addEventListener('keydown',e=>{if(e.code==='Backquote'&&!e.repeat&&DEV.on){devOp
 setInterval(()=>{if(DEV.on&&DEV.open&&!devPanel.matches(':hover')&&document.activeElement.tagName!=='SELECT')devBuild();},700);   // обновить подсветку звёзд и список мест
 
 // ---------- ПЕРЕКЛЮЧАТЕЛЬ В МЕНЮ ----------
-{const box=document.getElementById('devrow');
+const devMenuRow=()=>{const box=document.getElementById('devrow');
   pickRow('devrow',t('menu.dev'),[false,true].map(v=>({name:t(v?'dev.on':'dev.off'),on:DEV.on===v,go:e=>{
     DEV.on=v;try{localStorage.setItem('r404dev',v?'1':'0');}catch(_){}if(!v)Object.assign(DEV,{god:false,noWanted:false,hold:false,tpClick:false,open:false});
-    for(const b of box.querySelectorAll('button'))b.classList.toggle('on',b===e.currentTarget);devBuild();}})));}
-devBuild();
+    for(const b of box.querySelectorAll('button'))b.classList.toggle('on',b===e.currentTarget);devBuild();}})));};
+devBuild();devMenuRow();I18N.hooks.push(()=>{devMenuRow();devBuild();});

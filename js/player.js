@@ -150,14 +150,7 @@ function tumbleTick(o,k,r){
 }
 function boardCar(best){
   best.driver='player';best.coast=false;player.car=best;best.routeOk=false;best.st=0;best.station=null;best.hospCar=null;carName=best.spec.name;carNameT=2.2;
-  boardLoot(best);
+  rewardOnBoard(best);                              // бонус за посадку: скорая лечит, полицейские машины дают ствол и броню (jobs.json › board_rewards)
   if(best.burnT>0)toast(t('toast.car_on_fire'),'#ff8a3a',1.5);
   else if(best.spec.cannon)toast(t('toast.tank_controls'),'#ffd23a',3.5);
-}
-// в машине силовиков лежит снаряжение (law.json › units › on_board): ствол с патронами, бронежилет; у каждой машины — один раз
-function boardLoot(c){
-  const L=c.police&&!c.looted&&UNITS[c.type]&&UNITS[c.type].board;if(!L)return;c.looted=true;
-  if(L.weapon){giveWeapon(L.weapon,L.ammo);     // новый ствол сразу в руках — выйдешь из машины уже с ним
-    toast(t('toast.board_weapon',{weapon:WEAPONS[L.weapon].label,n:L.ammo}),'#ffd23a',3);}
-  if(L.armor&&player.armor<L.armor){player.armor=L.armor;toast(t('toast.board_armor'),'#8fc4ff',3);}
 }

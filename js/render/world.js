@@ -37,8 +37,10 @@ ctx.rotate(p.a+1.2);ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,0,10,5.5,0
       ctx.fillStyle=skin;ctx.beginPath();ctx.arc(7,3.6,2.6,0,7);ctx.arc(16,1.4,2.4,0,7);ctx.fill();}
     else if(fx>21){ctx.fillStyle='#1d1d21';ctx.fillRect(1,1.2,23,2.6);ctx.fillRect(10,3.4,2.4,3);ctx.fillStyle='#5a3e24';ctx.fillRect(15,.9,5,3.2);
       ctx.fillStyle=skin;ctx.beginPath();ctx.arc(7,3.6,2.6,0,7);ctx.arc(16,1.4,2.4,0,7);ctx.fill();}
-    else{ctx.fillStyle=skin;ctx.beginPath();ctx.arc(9,2.4,2.8,0,7);ctx.fill();ctx.fillStyle='#1d1d21';ctx.fillRect(9,.8,9,3.2);}
-    if(p.flash>0){ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.arc(fx,2.4,4.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(fx-1,2.4,2,0,7);ctx.fill();}}
+    else{ctx.fillStyle=skin;ctx.beginPath();ctx.arc(9,2.4,2.8,0,7);ctx.fill();ctx.fillStyle='#1d1d21';ctx.fillRect(9,.8,9,3.2);
+      if(isPlayer&&akimboOn(gid)){ctx.fillStyle=skin;ctx.beginPath();ctx.arc(9,-2.4,2.8,0,7);ctx.fill();ctx.fillStyle='#1d1d21';ctx.fillRect(9,-4,9,3.2);}}   // награда грабителя: второй пистолет в левой руке
+    if(p.flash>0){const fy=isPlayer&&akimboOn(gid)&&player.akHand?-2.4:2.4;   // по-македонски вспышка то справа, то слева
+      ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.arc(fx,fy,4.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(fx-1,fy,2,0,7);ctx.fill();}}
   if(!isPlayer&&p.chat&&!p.speak)ctx.translate(Math.max(0,Math.sin(time*4.4+p.step*3))*.9,0);   // слушатель кивает
   ctx.fillStyle=skin;ctx.beginPath();ctx.arc(1,0,4.3,0,7);ctx.fill();
   {const hr=isPlayer?PLAYER_LOOK.hair:p.hair;if(hr&&!p.uni&&lk!=='swat'&&lk!=='army'&&lk!=='fbi'){ctx.fillStyle=hr;ctx.beginPath();ctx.arc(-.5,0,4.4,PI*.5,PI*1.5);ctx.fill();}}   // причёска — как у сидящих в открытой машине (drawRider); под формой — свой головной убор
@@ -79,7 +81,9 @@ function drawMarker(x,y,col,label){
   const pulse=1+Math.sin(time*5)*.08;
   ctx.fillStyle=col+'44';ctx.strokeStyle=col;ctx.lineWidth=3;
   ctx.beginPath();ctx.arc(x,y,48*pulse,0,7);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText(label,x,y+5);
+  ctx.fillStyle='#fff';ctx.textAlign='center';
+  if(label&&label.codePointAt(0)>0x1F000){ctx.font='26px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",system-ui';ctx.fillText(label,x,y+9);}   // значок миссии (эмодзи) вместо «!»
+  else{ctx.font='bold 13px system-ui';ctx.fillText(label,x,y+5);}
 }
 // неподвижная часть карты: рисуется в тайлы один раз, а не каждый кадр
 const TCOL=[['plaza','#7d7b74'],['sand','#b9a77a'],['hill','#5d6a4c'],['park','#4c8a3a'],['forest','#356b2e'],['lake','#2c5f80']];
@@ -202,12 +206,11 @@ function draw(){
   // маркеры
   if(waypoint)drawMarker(waypoint.x,waypoint.y,'#c45cff',t('hud.marker_waypoint'));
   if(!SHOPS.length)drawMarker(GARAGE.x,GARAGE.y,'#3d8bff',t('hud.marker_repaint'));   // у мастерской — свои стрелки и вывеска
-  {const tv=taxiTarget();if(tv)drawMarker(tv.x,tv.y,'#ffd23a',tv.label);}
+  for(const g of shiftTargets())if(g.marker)drawMarker(g.x,g.y,g.col,g.label);   // круги-метки целей смен: клиент и адрес такси, больница
   for(const m of STORY.marks)drawMarker(m.x,m.y,m.col,m.label);   // сюжет: цель шага и точки запуска миссий (story.js)
   for(const h of HOSPITALS)if(h.x>L&&h.x<Rr&&h.y>Tp&&h.y<B){   // у входа каждой больницы — табличка с крестом на тротуаре
     ctx.fillStyle='#1d5fa8';rr(h.x-9,h.y-9,18,18,3);ctx.fill();ctx.fillStyle='#fff';rr(h.x-7,h.y-7,14,14,2);ctx.fill();
     ctx.fillStyle='#d8262f';ctx.fillRect(h.x-5,h.y-1.7,10,3.4);ctx.fillRect(h.x-1.7,h.y-5,3.4,10);}
-  for(const g of paraTargets())if(g.hosp)drawMarker(g.x,g.y,g.col,g.label);   // везём пострадавших — круг у входа ближайшей больницы
   for(const m of cash){if(m.x<L||m.x>Rr||m.y<Tp||m.y>B)continue;ctx.save();ctx.translate(m.x,m.y);ctx.rotate(Math.sin(m.t*3)*.3);ctx.fillStyle='#2f9e4a';ctx.fillRect(-7,-4,14,8);ctx.fillStyle='#bff5c9';ctx.font='bold 8px system-ui';ctx.textAlign='center';ctx.fillText('$',0,3);ctx.restore();}
   for(const it of items){if(it.x<L||it.x>Rr||it.y<Tp||it.y>B)continue;
     ctx.save();ctx.translate(it.x,it.y);
@@ -273,17 +276,13 @@ function draw(){
   drawLevelPeds(0,1e9);                             // люди на высоте, которых ещё не нарисовал хозяин их настила (world/levels.js)
   for(const b of buildings)if((b.sint||b.mint)&&!b.underMetro&&!b.gone)drawBld(b);   // магазины с интерьером — низкие, раньше домов: стена соседнего высокого дома ложится поверх их крыши
   for(const b of buildings)if(!b.sint&&!b.mint&&!b.underMetro&&!b.gone)drawBld(b);   // gone — убранные постройки (навес перед входом в метро)
-  if(taxi&&taxi.stage==='ride'&&taxi.bld){const b=taxi.bld,kk=.075*b.hgt,ox=(b.cx-cam.x)*kk,oy=(b.cy-cam.y)*kk;   // дом назначения — жёлтый контур крыши
-    ctx.strokeStyle=`rgba(255,210,58,${.6+Math.sin(time*5)*.3})`;ctx.lineWidth=5;ctx.lineJoin='round';ctx.beginPath();
-    b.pts.forEach((q,i)=>i?ctx.lineTo(q[0]+ox,q[1]+oy):ctx.moveTo(q[0]+ox,q[1]+oy));ctx.closePath();ctx.stroke();}
+  shiftDrawWorld();                                  // дом назначения такси и т. п. (missions/registry.js)
   for(const p of parts){if(p.x<L||p.x>Rr||p.y<Tp||p.y>B)continue;const a=clamp(p.life/p.ml,0,1);ctx.globalAlpha=a;ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1.6-a*.6),0,7);ctx.fill();}
   ctx.globalAlpha=1;
   drawFires();drawWater();drawShells();drawBfg();drawPlasma();drawCyberRockets();drawHelisAloft(L,Rr,Tp,B);
   drawLighting();                                   // время суток: всё выше (и вертолёт в воздухе) затемняется одним слоем, ниже (указатели, трассеры, цифры, HUD) — нет
   drawObjectsGlow(L,Rr,Tp,B);                       // горящие плафоны фонарей — поверх затемнения
-  drawParaPointers();drawFFPointers();drawBurgPointers();drawBilliardsHint();drawPokerHint();   // подсказка «F — сыграть» у стола (billiards.js)
-  for(const tv of vigTargets()){const y=tv.y-(tv.car?30:22)+Math.sin(time*6)*3;   // красный указатель над бандитами
-    ctx.fillStyle='#ff3a3a';ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tv.x,y+9);ctx.lineTo(tv.x-7,y-3);ctx.lineTo(tv.x+7,y-3);ctx.closePath();ctx.fill();ctx.stroke();}
+  shiftPointers();drawFFPointers();drawBurgPointers();drawBilliardsHint();drawPokerHint();   // подсказка «F — сыграть» у стола (billiards.js)
   drawTracers(true);                                // трассеры выстрелов на высоте (платформа метро) — поверх всего
   ctx.textAlign='center';ctx.font='bold 16px system-ui';
   for(const f of floats){ctx.globalAlpha=clamp(f.life,0,1);ctx.font='bold '+f.sz+'px system-ui';ctx.strokeStyle='#000';ctx.lineWidth=f.sz/5;ctx.strokeText(f.txt,f.x,f.y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,f.y);}
@@ -305,12 +304,6 @@ function hospRoof(b,ox,oy){
   ctx.strokeStyle='#d8262f';ctx.lineWidth=r*.1;ctx.beginPath();ctx.arc(0,0,r*.86,0,7);ctx.stroke();
   ctx.fillStyle='#d8262f';const a=r*.6,w=r*.22;ctx.fillRect(-a,-w,a*2,w*2);ctx.fillRect(-w,-a,w*2,a*2);
   ctx.restore();
-}
-function taxiTarget(){
-  if(!taxi||taxi.retry>0)return null;
-  if(taxi.stage==='ride')return{x:taxi.dx,y:taxi.dy,label:t('taxi.drop_marker'),pin:taxi.street||t('taxi.drop_pin')};
-  if(taxi.ped)return{x:taxi.ped.x,y:taxi.ped.y,label:t('taxi.client_marker'),pin:t('taxi.client_pin')};
-  return null;
 }
 function edgeArrow(wx,wy,col){
   const z=cam.z,sx=VW/2+(wx-cam.x)*z,sy=VH/2+(wy-cam.y)*z;

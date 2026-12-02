@@ -2,7 +2,7 @@
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 'use strict';
 // ---------- ПАТРУЛЬ (vigilante) ----------
-// в полицейской машине или вертолёте Tab / кнопка ПАТРУЛЬ: бандиты удирают на тачке. Тарань — когда машина побита или зажата, они выскакивают
+// в полицейской машине или вертолёте Tab / кнопка ПАТРУЛЬ (смена зарегистрирована в конце файла — registerShift): бандиты удирают на тачке. Тарань — когда машина побита или зажата, они выскакивают
 // и отстреливаются; можно и взорвать тачку вместе с ними. Уровень L — L бандитов (по 3 на машину), награда 25·L·(L+1):
 // 50, 150, 300, 500, 750… — прирост за уровень растёт на 50. Провал — только если вышло время.
 let vig=null,vigHinted=null;
@@ -23,7 +23,8 @@ function vigLevel(L){
 }
 function vigBail(b){                                 // бандиты (патруль) или банда выскакивают из машины
   const ca=Math.cos(b.a),sa=Math.sin(b.a),n=b.crew,spots=[[-sa,ca,b.spec.h/2],[sa,-ca,b.spec.h/2],[-ca,-sa,b.spec.w/2],[ca,sa,b.spec.w/2]],gang=b.gang,fac=b.fac||'skull';
-  b.crew=0;b.bandit=false;b.gang=false;b.hostile=false;b.gm=null;b.driver=null;b.vx*=.4;b.vy*=.4;b.routeOk=false;
+  b.crew=0;b.bandit=false;b.gang=false;b.hostile=false;b.gm=null;b.driver=null;b.routeOk=false;
+  if(b.burnT>0)b.coast=true;else{b.vx*=.4;b.vy*=.4;}   // горящая катится дальше по инерции без ручника (update.js), остальные притормаживают
   for(let i=0;i<n;i++){let x=b.x,y=b.y;
     for(let j=0;j<4;j++){const s=spots[(i+j)%4],r=s[2]+10+(i>>2)*12,qx=b.x+s[0]*r,qy=b.y+s[1]*r;if(!solidCircle(qx,qy,7)){x=qx;y=qy;break;}}
     const p=gang?mkGang(x,y,true,fac):Object.assign(mkPed(x,y),{bandit:true,gun:banditGun(vig?vig.L:1),hp:VIG.hp,cd:VIG.react+R()*.9,aim:false,flash:0,det:0,da:0});
@@ -43,3 +44,70 @@ function updBandit(p,k){                             // пеший бандит:
     if(p.cd<=0)npcShoot(p,tx,ty,VIG,'bandit',.6);
   }else{p.aim=false;copStep(p,tx,ty,VIG.speed,k);}
 }
+
+// ---------- смена в реестре (js/missions/registry.js): Tab, цели, ход смены, награды ----------
+function vigTargets(){
+  if(!vig||vig.retry>0)return[];
+  const T=[];for(const c of vig.cars)if(c.crew>0&&!c.dead&&cars.includes(c))T.push({x:c.x,y:c.y,car:true,col:'#ff3a3a'});
+  for(const p of peds)if(p.bandit&&!p.dead)T.push({x:p.x,y:p.y,car:false,col:'#ff3a3a'});
+  return T;
+}
+function vigEnd(msg,col){
+  if(!vig)return;
+  for(const c of vig.cars)if(c.crew>0){c.crew=0;c.bandit=false;}       // недобитые уезжают как обычный трафик
+  for(const p of peds)if(p.bandit&&!p.dead){p.bandit=false;p.aim=false;p.e=-1;p.flee=6;p.fx=player.x;p.fy=player.y;}
+  vig=null;if(msg){toast(msg,col||'#ccc',2.6);saveAuto('job');}
+}
+const vigDone=()=>vig&&vig.L>1?' · '+t('patrol.levels_done',{n:vig.L-1}):'';
+function toggleVig(){                                // Tab / кнопка ПАТРУЛЬ
+  if(state!=='play')return;
+  if(vig){vigEnd(t('patrol.over')+vigDone(),'#ccc');return;}
+  if(!isPatrolCar(player.car)){toast(t('patrol.only_police'),'#ccc',1.4);return;}
+  vigHinted=player.car;                              // подсказку «Жми Tab» этой машине больше не показываем
+  vig={L:1,retry:.8,cars:[],left:0,back:VIG.back};toast(t('patrol.started'),'#7fb4ff',2.2);
+}
+function updVig(){
+  const c=player.car,inCop=isPatrolCar(c);
+  if(!vig){if(inCop&&vigHinted!==c){vigHinted=c;if(!c.spec.heli)toast(t(isCoarse()?'patrol.hint_touch':'patrol.hint_keys'),'#7fb4ff',3);}
+    if(!c)vigHinted=null;return;}
+  if(vig.retry>0){                                   // между уровнями нужно сидеть в полицейской машине (или вертолёте)
+    if(!inCop){vig.back-=dt;if(vig.back<=0)vigEnd(t('patrol.abandoned')+vigDone(),'#ff6b6b');return;}
+    vig.back=VIG.back;vig.retry-=dt;if(vig.retry<=0)vigLevel(vig.L);return;}
+  vig.t+=dt;
+  for(const b of vig.cars){if(b.crew<=0||b.dead||!cars.includes(b))continue;
+    const d=Math.hypot(b.x-player.x,b.y-player.y),sp=Math.hypot(b.vx,b.vy);
+    b.slowT=d<260&&sp<.9?(b.slowT||0)+dt:0;          // зажали
+    if(b.burnT>0||b.hp<b.spec.hp*.4||b.slowT>1.2||(!player.car&&d<170&&sp<2.5))vigBail(b);}
+  let left=0;                                        // бандиты не пропадают, как бы далеко ни уехали — провал только по времени
+  for(const b of vig.cars)if(b.crew>0&&!b.dead&&cars.includes(b))left+=b.crew;
+  for(const p of peds)if(p.bandit&&!p.dead)left++;
+  if(left<vig.left&&left>0)toast(t('patrol.bandit_down',{n:left}),'#9fe39f',1.8);
+  vig.left=left;
+  if(left===0){const rew=vigReward(vig.L);money+=rew;addFloat(player.x,player.y-20,'+$'+rew,'#6dff8a');
+    toast(t('patrol.level_done',{level:vig.L,n:rew}),'#6dff8a',3.2);
+    vig.retry=shiftLevelDone('patrol',vig.L)?8:4;   // награда уровня — data/jobs.json › rewards (js/missions/registry.js)
+    vig.L++;vig.cars=[];vig.back=VIG.back;return;}
+  if(vig.t>vig.T)vigEnd(t('patrol.timeout')+vigDone(),'#ff6b6b');
+}
+
+// строка состояния (HUD слева сверху)
+function vigHud(){
+  let s=t('patrol.hud',{n:vig.L}),col='#7fb4ff';
+  if(vig.retry>0)s+=' · '+(isPatrolCar(player.car)?t('patrol.waiting'):t('patrol.return',{n:Math.ceil(vig.back)}));
+  else{const l=Math.max(0,vig.T-vig.t);s+=' · '+nBand(vig.left)+' · '+(l/60|0)+':'+String(l%60|0).padStart(2,'0');if(l<15&&(time*4|0)%2)col='#ff6b6b';}
+  if(vig.retry>0&&!isPatrolCar(player.car)&&(time*4|0)%2)col='#ff6b6b';
+  return[s,col];
+}
+function vigHint(){
+  if(vig)return vig.retry>0?(isPatrolCar(player.car)?'patrol_wait':'patrol_return'):heliCar()?'patrol_heli':'patrol_ram';
+  return isPatrolCar(player.car)?(isCoarse()?'patrol_touch':'patrol_keys'):'';
+}
+// красный указатель над бандитами (после света: виден и ночью)
+function drawVigPointers(){
+  for(const tv of vigTargets()){const y=tv.y-(tv.car?30:22)+Math.sin(time*6)*3;
+    ctx.fillStyle=tv.col;ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tv.x,y+9);ctx.lineTo(tv.x-7,y-3);ctx.lineTo(tv.x+7,y-3);ctx.closePath();ctx.fill();ctx.stroke();}
+}
+registerShift({id:'patrol',car:isPatrolCar,color:'rgba(40,80,190,.65)',
+  active:()=>!!vig,toggle:toggleVig,stop:vigEnd,tick:updVig,hud:vigHud,label:()=>t('buttons.patrol'),
+  hint:vigHint,targets:vigTargets,pointers:drawVigPointers,
+  mapPins:()=>vigTargets().filter(v=>v.car).map(v=>({x:v.x,y:v.y,kind:'enemy'}))});

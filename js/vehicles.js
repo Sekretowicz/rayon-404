@@ -146,15 +146,23 @@ function laneAssist(c,k){
   const s=c.spec,fw=fwdOf(c);if(Math.abs(fw)<LANE_AS.minV)return null;
   const ma=fw>0?c.a:c.a+PI;                        // куда машина едет (задним ходом — назад)
   let seg=null,bd=0;
-  forSegsNear(c.x,c.y,g=>{if(segD(c.x,c.y,g)>g.hw+LANE_AS.margin)return;
-    const ga=Math.atan2(g.y2-g.y1,g.x2-g.x1),d1=angDiff(ga,ma),d2=angDiff(ga+PI,ma),d=Math.min(Math.abs(d1),Math.abs(d2));   // улица — в обе стороны
-    if(d<=LANE_AS.max&&(seg==null||d<bd)){seg=g;bd=d;}});   // на перекрёстке — та, что ближе к курсу
-  if(!seg)return null;
+  // улица, которую вели в прошлом кадре, «залипает» (c.laE сбрасывается в input.js, когда R отпущена): на перекрёстке и развилке
+  // выбор не перескакивает на боковую улицу или соседнюю дорогу. Прочие — по близости курса, с поправкой на удаление от оси
+  forSegsNear(c.x,c.y,g=>{const sd=segD(c.x,c.y,g);if(sd>g.hw+LANE_AS.margin)return;
+    const ga=Math.atan2(g.y2-g.y1,g.x2-g.x1),d1=angDiff(ga,ma),d2=angDiff(ga+PI,ma),a=Math.min(Math.abs(d1),Math.abs(d2));   // улица — в обе стороны
+    if(a>LANE_AS.max)return;
+    const d=a+sd/Math.max(1,g.hw)*.12-(g.e===c.laE?LANE_AS.max:0);
+    if(seg==null||d<bd){seg=g;bd=d;}});
+  if(!seg){c.laE=null;return null;}
+  c.laE=seg.e;
   const e=EDGES[seg.e],L=seg.len||1,ux=(seg.x2-seg.x1)/L,uy=(seg.y2-seg.y1)/L,rx=c.x-seg.x1,ry=c.y-seg.y1;
   const sc=seg.s0+clamp(rx*ux+ry*uy,0,L),off=-rx*uy+ry*ux;   // где машина вдоль улицы и насколько сбоку от оси
   const dir=Math.cos(ma)*ux+Math.sin(ma)*uy>0?1:-1;          // едем по ходу улицы или против
   const p=pointAt(e,clamp(sc+dir*(LANE_AS.look+Math.abs(fw)*60*LANE_AS.lookS),0,e.len));
-  const tx=p[0]-p[3]*off,ty=p[1]+p[2]*off;          // та же боковая полоса в точке впереди
+  // целимся в центр ближайшей полосы СВОЕГО направления (не просто «как сейчас»): с встречки или с линии между полосами
+  // машину возвращает на свою сторону, на соседнюю полосу по пути не уходит
+  let lo=off,bd2=1e18;for(let k=0;k<e.nl;k++){const o=laneOff(e,e.ow||dir,k),d=Math.abs(o-off);if(d<bd2){bd2=d;lo=o;}}
+  const tx=p[0]-p[3]*lo,ty=p[1]+p[2]*lo;
   if(Math.hypot(tx-c.x,ty-c.y)<1)return null;
   const want=Math.atan2(ty-c.y,tx-c.x)+(fw>0?0:PI),d=angDiff(want,c.a);
   // руль, который убрал бы ease-долю угла за кадр (как в carPhysics), не больше полного; задним ходом знак меняется сам (tf<0)

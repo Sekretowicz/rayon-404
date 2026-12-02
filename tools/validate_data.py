@@ -131,9 +131,16 @@ def cross_refs(d):
     pk = d["traffic"].get("parked")
     if pk and pk["despawn_m"] <= pk["spawn_m"]:
         err.append("traffic.json › parked: despawn_m должно быть больше spawn_m")
-    for vid, v in veh.items():
-        if v.get("unlock") and not d["traffic"].get("civilian_cars", {}).get(vid):
-            err.append(f"vehicles.json › {vid} › unlock: машины нет в traffic.json › civilian_cars — открывать нечего")
+    for r in d["jobs"].get("rewards", []):
+        op = r["effect"]["op"]
+        if op == "unlock_car":
+            vid = r["effect"].get("car")
+            if vid not in veh:
+                err.append(f"jobs.json › rewards: нет машины «{vid}»")
+            elif not d["traffic"].get("civilian_cars", {}).get(vid):
+                err.append(f"jobs.json › rewards › {vid}: машины нет в traffic.json › civilian_cars — открывать нечего")
+        if op in ("max_hp", "max_armor") and "value" not in r["effect"]:
+            err.append(f"jobs.json › rewards › {r['mission']}: у {op} нужно value")
     for f in d["traffic"].get("street_gangs", {}).get("factions", {}):
         if f not in gangs:
             err.append(f"traffic.json › street_gangs: нет банды «{f}»")
@@ -172,9 +179,15 @@ def cross_refs(d):
         if wid not in weapons or weapons[wid].get("melee"):
             err.append(f"{where} › weapon: нет огнестрельного оружия «{wid}»")
     for uid, u in units.items():
-        for key, wid in (("driver_weapon", u.get("driver_weapon", {}).get("weapon")), ("on_board", u.get("on_board", {}).get("weapon"))):
-            if wid is not None and (wid not in weapons or weapons[wid].get("melee")):
-                err.append(f"law.json › units › {uid} › {key}: нет огнестрельного оружия «{wid}»")
+        wid = u.get("driver_weapon", {}).get("weapon")
+        if wid is not None and (wid not in weapons or weapons[wid].get("melee")):
+            err.append(f"law.json › units › {uid} › driver_weapon: нет огнестрельного оружия «{wid}»")
+    for r in d["jobs"].get("board_rewards", []):
+        wid = r["effect"].get("weapon")
+        if r["effect"]["op"] == "give_weapon" and (wid not in weapons or weapons[wid].get("melee")):
+            err.append(f"jobs.json › board_rewards › {r['vehicle']}: нет огнестрельного оружия «{wid}»")
+        if r["vehicle"] not in veh:
+            err.append(f"jobs.json › board_rewards: нет машины «{r['vehicle']}»")
     for h in fac.get("bandits", {}).get("heavy_weapons", []):
         wid = h.get("weapon")
         if wid not in weapons or weapons[wid].get("melee"):
@@ -463,6 +476,11 @@ def dynamic_keys(game_dir):
         body = re.search(r"(?:const|function)\s+" + m.group(1) + r"\b[^\n]*", src)
         if body:
             out |= {f"metro.{w}" for w in re.findall(r"'([a-z_]+)'", body.group(0))}
+    try:   # надписи наград смен — ключи лежат в data/jobs.json › rewards, а не в коде
+        jobs = json.loads((game_dir / "data" / "jobs.json").read_text(encoding="utf-8"))
+        out |= {r["toast"] for r in jobs.get("rewards", []) + jobs.get("board_rewards", [])}
+    except (OSError, ValueError, KeyError):
+        pass
     for arr, var, grp in re.findall(r"\[([^\[\]]*)\]\.(?:map|forEach)\(\(?(\w+)\)?=>[^;]*?t\('(\w+)\.'\+\2\)", src):
         out |= {f"{grp}.{w}" for w in re.findall(r"'(\w+)'", arr)}   # ['god','hold'].map(k=>…t('dev.'+k))
     return out

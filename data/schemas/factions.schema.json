@@ -65,8 +65,6 @@
         "crew_per_car": { "type": "integer", "minimum": 1 },
         "max_cars": { "type": "integer", "minimum": 1 },
         "return_to_car_time": { "type": "number", "minimum": 0, "description": "Секунд, чтобы вернуться в полицейскую машину, иначе патруль окончен" },
-        "perk_level": { "type": "integer", "minimum": 1, "description": "После этого уровня патруля — награда: бронежилет до perk_max_armor (и сразу полный)" },
-        "perk_max_armor": { "type": "number", "minimum": 100, "description": "Новый максимум брони игрока (было 100)" },
         "vehicles": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/id" }, "description": "На чём удирают; повтор = больший вес" },
         "heavy_weapons": {
           "type": "array", "description": "Оружие мощнее пистолета на поздних уровнях патруля. Каждому бандиту правила проверяются по порядку: уровень не ниже min_level и выпал шанс chance — берёт weapon; ни одно не сработало — пистолет",

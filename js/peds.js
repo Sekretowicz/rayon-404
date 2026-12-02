@@ -9,13 +9,13 @@ function killPed(p,byPlayer,vx,vy,how){
   if(R()<.75)cash.push({x:p.x,y:p.y,v:5+(R()*36|0),t:0});
   if(byPlayer&&!p.bandit&&!(p.gang&&p.angry)){if(how==='car'&&!p.cop)roadKill(p);else addWanted(p.cop?1.6:1,p.cop);}   // за бандитов (и за напавших «Черепов») звёзд не дают
   const gun=isGun(p.gun)?p.gun:'pistol';                                   // у силовика — drop_ammo, у бандита — drop_ammo_criminal (weapons.json)
-  if(p.bandit||p.gang){p.aim=false;items.push({x:p.x+vx*2,y:p.y+vy*2,kind:'gun',gun,n:WEAPONS[gun].dropCrim});}
+  if(p.bandit||p.gang){p.aim=false;items.push({x:p.x+vx*2,y:p.y+vy*2,z:p.z||0,kind:'gun',gun,n:WEAPONS[gun].dropCrim});}
   if(p.gang&&byPlayer)gangAlert(p.x,p.y,p.fac);
   if(byPlayer&&(p.gang||p.bandit))moraleLoss(p);                        // свои видят, как их кладут, — могут отступить (gangs.js)
   if(p.soldier&&byPlayer)soldierAlarm(p);                                  // убили солдата — поднимается вся часть рядом
-  if(p.cop){p.cop=false;p.aim=false;items.push({x:p.x+vx*2,y:p.y+vy*2,kind:'gun',gun,n:WEAPONS[gun].drop});}   // у копа выпадает ствол
+  if(p.cop){p.cop=false;p.aim=false;items.push({x:p.x+vx*2,y:p.y+vy*2,z:p.z||0,kind:'gun',gun,n:WEAPONS[gun].drop});}   // у копа выпадает ствол
   if(byPlayer&&taxi&&taxi.stage==='ride'&&player.car===taxi.car){taxi.comfort-=40;toast(t('taxi.passenger_angry'),'#ffb27a',2);}
-  if(p.patient||p.ffVictim)jobVictimDied(p);
+  if(p.patient||p.ffVictim)shiftVictimDied(p);
   panic(p.x,p.y,240);
 }
 // keepFight — не трогать тех, кто дерётся с игроком на кулаках (паника от удара кулаком; выстрел драку прекращает)
@@ -124,7 +124,7 @@ function punch(){
     if(p.hp<=0)killPed(p,true,vx,vy);else if(p.gang)gangAlert(p.x,p.y,p.fac);else if(p.soldier){wantedAtLeast(1);soldierAlarm(p);}else if(!p.cop&&!p.bandit)civHit(p);
     return;
   }
-  for(const c of cars){if(heliAir(c)||c.sink)continue;
+  for(const c of cars){if(heliAir(c)||c.sink||lvTop(player))continue;   // машины — только на земле: с платформы или моста их не ударить
     const cc=Math.cos(c.a),cs=Math.sin(c.a),lx=(fx-c.x)*cc+(fy-c.y)*cs,ly=-(fx-c.x)*cs+(fy-c.y)*cc;
     if(Math.abs(lx)>=c.spec.w/2+6||Math.abs(ly)>=c.spec.h/2+6)continue;
     damageCar(c,F.carDmg,true,'melee');sfxPunch('car');puff(fx,fy,'#cfd6dc',3,1.5,.2,2);

@@ -60,10 +60,11 @@ function parkAt(type,spot,ds=0){
 // Запоминается (localStorage r404start). По умолчанию — станция метро, если она есть на карте, иначе больница.
 let startPlace=PLACES[0].id;
 try{const v=localStorage.getItem('r404start');if(PLACES.some(p=>p.id===v))startPlace=v;else if(PLACES[0].id==='last')startPlace='last';}catch(_){}   // выбора нет, а сохранение есть — «Продолжить»
-{const box=document.getElementById('starts');
+const startRow=()=>{const box=document.getElementById('starts');
   pickRow('starts',t('menu.start'),PLACES.map(p=>({name:p.name(),on:p.id===startPlace,go:e=>{
     startPlace=p.id;try{localStorage.setItem('r404start',p.id);}catch(_){}
-    for(const b of box.querySelectorAll('button'))b.classList.toggle('on',b===e.currentTarget);}})));}
+    for(const b of box.querySelectorAll('button'))b.classList.toggle('on',b===e.currentTarget);}})));};
+startRow();I18N.hooks.push(startRow);   // язык сменили — названия мест старта заново
 document.getElementById('play').addEventListener('click',()=>{   // после обработчика в input.js (state уже 'play')
   if(startPlace==='hell'){const s=metroSpot()||HOSP;teleportTo(s.x,s.y);hellEnter({x:player.x,y:player.y});return;}   // сразу в ад (hell.js)
   if(startPlace==='hospital')return;

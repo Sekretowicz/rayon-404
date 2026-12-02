@@ -92,10 +92,15 @@ function burgAlarmFail(){
   wantedAtLeast(BURG.failStars);toast(t('burglar.alarm_fail'),'#ff6b6b',3.2);
 }
 // ---------- склад: свет, крыша, старт смены, продажа ----------
+// доставленные на склад ящики копятся между сменами и играми (r404burgCrates); набрал порог из jobs.json › rewards — награда «по-македонски»
+function burgCountCrates(n){
+  const was=burgCratesTotal;burgCratesTotal+=n;try{localStorage.setItem('r404burgCrates',burgCratesTotal);}catch(_){}
+  if(shiftLevelDone('burglar',burgCratesTotal,was))saveAuto('burglar');   // «уровень» грабителя — число сданных ящиков; награда — data/jobs.json › rewards
+}
 function burgSell(S){
   const n=burg.loaded,pay=n*BURG.price+burg.unsold*BURG.bonus;
   money+=pay;addFloat(burg.car.x,burg.car.y-20,'+$'+pay,'#6dff8a');
-  burg.loaded=0;burg.unsold=0;
+  burg.loaded=0;burg.unsold=0;if(n>0)burgCountCrates(n);
   if(burg.morning||burg.noMore){burgEnd(t('burglar.sold_end',{c:n,n:pay}),'#6dff8a');return;}
   toast(t('burglar.sold',{c:n,n:pay}),'#6dff8a',3);
 }
@@ -194,7 +199,7 @@ function burgCopHold(p,k){
   return true;}
 // ---------- подсказки, HUD, цели ----------
 function burgHud(){
-  let s=t('burglar.hud')+' · '+t('burglar.status',{c:burg.loaded,m:BURG.cap,s:burg.stores})+(player.crate?' · '+t('burglar.in_hands'):''),col='#c9a0ff';
+  let s=t('burglar.hud')+' · '+t('burglar.status',{c:burg.loaded,m:BURG.cap,s:burg.stores})+(akimboOn(BURG.ak.gun)?'':' · '+t('burglar.stolen',{c:burgCratesTotal,m:BURG.ak.crates}))+(player.crate?' · '+t('burglar.in_hands'):''),col='#c9a0ff';
   if(burg.morning){s+=' · '+t('burglar.sell_in',{n:fmtTime(burg.sellT)});if(burg.sellT<20&&(time*4|0)%2)col='#ff6b6b';}
   if(stars()>0&&!burg.open.length&&!burg.morning)s+=' · '+t('burglar.clear_wanted');
   if(burg.back<BURG.back){s+=' · '+t('burglar.return',{n:Math.ceil(burg.back)});if((time*4|0)%2)col='#ff6b6b';}
@@ -210,7 +215,7 @@ function burgHint(){
     if(burg.open.length)return'burg_carry';
     return stars()>0?'burg_wanted':'burg_go';
   }
-  return isBurgVan(player.car)&&!taxi&&!vig?(isCoarse()?'burg_touch':'burg_keys'):'';
+  return isBurgVan(player.car)?(isCoarse()?'burg_touch':'burg_keys'):'';
 }
 // метки: фургон (несём ящик), склад (утро, фургон полон или есть товар). Магазины — не метки, а подсветка зданий (burgShopsLeft, drawBurgPointers)
 function burgTargets(){
@@ -295,3 +300,14 @@ function drawDepotProps(S){
   const sell=burg&&burg.loaded>0;
   ctx.strokeStyle=sell?`rgba(90,255,140,${.45+.35*Math.sin(time*5)})`:`rgba(180,110,255,${.3+.25*Math.sin(time*4)})`;ctx.lineWidth=3;ctx.strokeRect(bu-bl-8,-bw-8,2*bl+16,2*bw+16);
 }
+
+// ---------- смена в реестре (js/missions/registry.js) ----------
+function burgMapPins(){                              // фургон и склад — по целям; пока смена идёт, подсвечены все магазины
+  if(!burg)return[];
+  const P=burgTargets().filter(g=>!g.depot).map(g=>({x:g.x,y:g.y,kind:'van'}));
+  if(!burg.morning&&!burg.noMore&&!burgFull())for(const b of burgShopsLeft())P.push({x:b.cx,y:b.cy,kind:'store'});
+  return P;
+}
+registerShift({id:'burglar',car:isBurgVan,color:'rgba(120,60,180,.7)',
+  active:()=>!!burg,toggle:toggleBurg,stop:burgEnd,tick:updBurg,hud:burgHud,label:()=>t('buttons.burglar'),
+  hint:burgHint,targets:burgTargets,pointers:drawBurgPointers,mapPins:burgMapPins});

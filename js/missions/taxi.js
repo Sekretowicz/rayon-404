@@ -6,8 +6,8 @@
 // плата — за расстояние, чаевые — за скорость и аккуратность, серия поездок подряд даёт надбавку.
 let taxi=null,taxiStreak=0;
 const isTaxiCar=c=>!!(c&&c.spec.taxiJob);
-// всего довезённых пассажиров за все игры (localStorage r404taxiRides). Машины с vehicles.json › unlock появляются
-// в трафике только когда счёт дошёл до unlock.taxi_rides (так открывается «Такси Люкс»)
+// всего довезённых пассажиров за все игры (localStorage r404taxiRides). Машины, которые открывает такси (jobs.json › rewards, unlock_car),
+// появляются в трафике только когда счёт дошёл до порога (так открывается «Такси Люкс»); SPECS[id].unlock.rides ставит js/data.js
 let taxiRides=0;try{taxiRides=Math.max(0,parseInt(localStorage.getItem('r404taxiRides'))||0);}catch(_){}
 const TAXI_UNLOCKS=Object.keys(SPECS).filter(id=>SPECS[id].unlock).sort((a,b)=>SPECS[a].unlock.rides-SPECS[b].unlock.rides);
 const carUnlocked=id=>!SPECS[id].unlock||taxiRides>=SPECS[id].unlock.rides;
@@ -19,8 +19,7 @@ function trafficWeights(){
 }
 function taxiCountRide(){
   taxiRides++;try{localStorage.setItem('r404taxiRides',taxiRides);}catch(_){}saveAuto('taxi');
-  for(const id of TAXI_UNLOCKS)if(SPECS[id].unlock.rides===taxiRides){civWeights=null;
-    toast(t('taxi.unlocked',{n:taxiRides,car:SPECS[id].name}),'#ffd23a',5);shake=Math.max(shake,4);}
+  shiftLevelDone('taxi',taxiRides);                  // «уровень» такси — число довезённых пассажиров; награда (открыть машину) — data/jobs.json › rewards
 }
 const TAXI_V=CM?150:130;                             // px/с по прямой: из этого считаем лимит времени
 const TAXI_TALK=t.list('taxi.talk');
@@ -115,3 +114,39 @@ function updTaxi(){
   if(taxi.t>taxi.T){taxiFail(t('taxi.late'));return;}
   if(Math.hypot(c.x-taxi.dx,c.y-taxi.dy)<75&&sp<1.2)taxiPay(c);
 }
+
+// ---------- смена в реестре (js/missions/registry.js): HUD, подсказка, цели ----------
+function taxiHud(){
+  let s=t('taxi.hud'),col='#ffd23a';
+  if(taxi.retry>0)s+=' · '+t('taxi.searching');
+  else if(taxi.stage==='pickup')s+=' · '+(taxi.walk?t('taxi.boarding'):t('taxi.client_at',{n:Math.round(Math.hypot(taxi.ped.x-player.x,taxi.ped.y-player.y)/PXM)}));
+  else{const l=Math.max(0,taxi.T-taxi.t);s+=' · '+(l/60|0)+':'+String(l%60|0).padStart(2,'0')+' · ☺ '+Math.max(0,Math.round(taxi.comfort))+'%';if(l<10&&(time*4|0)%2)col='#ff6b6b';}
+  if(taxiStreak)s+=' · '+t('taxi.streak',{n:taxiStreak});
+  {const nu=taxiNextUnlock();if(nu)s+=' · '+t('taxi.progress',{n:taxiRides,m:SPECS[nu].unlock.rides});}   // сколько до следующей машины в трафике
+  return[s,col];
+}
+function taxiOverlay(){                              // адрес: строка под HUD и крупная надпись в начале поездки
+  if(taxi.stage==='ride'&&taxi.street){ctx.font='bold 13px system-ui';outlined('→ '+taxi.street,14,170,'#ffe9a8',3);}
+  if(taxi.stage==='ride'&&taxi.street&&taxi.t<3.5){ctx.textAlign='center';ctx.font='900 17px system-ui';outlined(t('taxi.address',{street:taxi.street}),VW/2,VH*.28+26,'#ffe9a8',4);ctx.textAlign='left';}
+}
+function taxiHint(){
+  if(taxi)return taxi.retry>0?'':taxi.stage==='ride'?'taxi_ride':'taxi_pickup';
+  return isTaxiCar(player.car)?(isCoarse()?'taxi_touch':'taxi_keys'):'';
+}
+function taxiTarget(){                               // куда ехать: клиент или адрес назначения
+  if(!taxi||taxi.retry>0)return null;
+  if(taxi.stage==='ride')return{x:taxi.dx,y:taxi.dy,label:t('taxi.drop_marker'),pin:taxi.street||t('taxi.drop_pin')};
+  if(taxi.ped)return{x:taxi.ped.x,y:taxi.ped.y,label:t('taxi.client_marker'),pin:t('taxi.client_pin')};
+  return null;
+}
+function taxiDrawWorld(){                            // дом назначения — жёлтый контур крыши
+  if(!(taxi&&taxi.stage==='ride'&&taxi.bld))return;
+  const b=taxi.bld,kk=.075*b.hgt,ox=(b.cx-cam.x)*kk,oy=(b.cy-cam.y)*kk;
+  ctx.strokeStyle=`rgba(255,210,58,${.6+Math.sin(time*5)*.3})`;ctx.lineWidth=5;ctx.lineJoin='round';ctx.beginPath();
+  b.pts.forEach((q,i)=>i?ctx.lineTo(q[0]+ox,q[1]+oy):ctx.moveTo(q[0]+ox,q[1]+oy));ctx.closePath();ctx.stroke();
+}
+registerShift({id:'taxi',car:c=>isTaxiCar(c)&&!c.dead,color:'rgba(200,160,20,.65)',
+  active:()=>!!taxi,toggle:toggleTaxi,stop:msg=>{taxiEnd(msg);taxiStreak=0;},tick:updTaxi,hud:taxiHud,overlay:taxiOverlay,
+  label:()=>taxi?t('buttons.shift'):t('buttons.taxi'),hint:taxiHint,drawWorld:taxiDrawWorld,
+  targets:()=>{const g=taxiTarget();return g?[Object.assign(g,{col:'#ffd23a',marker:true})]:[];},
+  mapPins:()=>{const g=taxiTarget();return g?[{x:g.x,y:g.y,kind:'taxi'}]:[];}});

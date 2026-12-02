@@ -6,7 +6,8 @@
 // к задним дверям. В скорую влезает PARA.cap человек; везёшь в ЛЮБУЮ больницу (ближайшая — на стрелке), встаёшь у входа — сдал.
 // Время общее на уровень: в начале — дорога до ближайшего, за каждого подобранного — дорога от него до ближайшей больницы и бонус.
 // Аварии с людьми внутри отнимают время. Время вышло, пострадавший погиб, скорая сгорела или брошена — смена окончена.
-// После уровня PARA.perkL — награда: максимум здоровья PARA.perkHp. Числа — data/jobs.json › paramedic.
+// Награда после уровня — data/jobs.json › rewards (выдаёт js/missions/registry.js). Числа — data/jobs.json › paramedic.
+// Смена зарегистрирована в конце файла (registerShift): Tab, кнопка, HUD, стрелки и подсказка — общие, из registry.js.
 let para=null,paraHinted=null;
 const isAmbulance=c=>!!(c&&c.type===PARA.vehicle&&!c.dead&&c.burnT<0);
 const paraDone=()=>para&&para.L>1?' · '+t('paramedic.levels_done',{n:para.L-1}):'';
@@ -95,16 +96,14 @@ function paraDeliver(A){
   para.saved+=n;money+=pay;addFloat(A.x,A.y-20,'+$'+pay,'#6dff8a');
   if(para.saved<para.need){toast(t('paramedic.delivered',{n:pay,left:para.need-para.saved}),'#9fe39f',2.4);return;}
   toast(t('paramedic.level_done',{level:para.L,n:levelReward(para.L)}),'#6dff8a',3.2);
-  para.retry=3.5;
-  if(para.L===PARA.perkL&&player.maxHp<PARA.perkHp){player.maxHp=PARA.perkHp;player.hp=player.maxHp;para.retry=8;   // награда — отдельной надписью после итогов уровня
-    setTimeout(()=>{if(state==='play')toast(t('paramedic.perk',{n:PARA.perkHp}),'#6dff8a',4);},3200);}
+  para.retry=shiftLevelDone('paramedic',para.L)?8:3.5;   // выдали награду — больше времени прочитать надпись
   para.L++;para.paid=0;
 }
 // цели для стрелок, миникарты и большой карты: лежащие пострадавшие; есть кто внутри — ещё ближайшая больница
 function paraTargets(){
   if(!para||para.retry>0)return[];
   const T=para.wait.filter(p=>!p.dead).map(p=>({x:p.x,y:p.y,col:'#ff5a7a',label:t('paramedic.patient_marker'),pin:t('paramedic.patient_pin'),patient:true}));
-  if(para.aboard.length){const A=player.car||para.car,h=nearestHospital(A.x,A.y);T.unshift({x:h.x,y:h.y,col:'#4dc3ff',label:t('paramedic.hospital_marker'),pin:t('map.hospital'),hosp:true});}
+  if(para.aboard.length){const A=player.car||para.car,h=nearestHospital(A.x,A.y);T.unshift({x:h.x,y:h.y,col:'#4dc3ff',label:t('paramedic.hospital_marker'),pin:t('map.hospital'),hosp:true,marker:true});}
   return T;
 }
 function paraHud(){
@@ -116,7 +115,7 @@ function paraHud(){
 }
 function paraHint(){
   if(para)return player.car!==para.car?'para_return':para.retry>0?'para_wait':para.aboard.length>=PARA.cap||para.aboard.length&&!para.wait.length?'para_hospital':para.aboard.length?'para_more':'para_pickup';
-  return isAmbulance(player.car)&&!taxi&&!vig?(isCoarse()?'para_touch':'para_keys'):'';
+  return isAmbulance(player.car)?(isCoarse()?'para_touch':'para_keys'):'';
 }
 // пострадавший лежит на тротуаре (не путать с трупом: без крови, рядом аптечный крест)
 function drawPatient(p){
@@ -146,3 +145,8 @@ function hospitalCars(force){
     if(cars.some(c=>Math.hypot(c.x-st.x,c.y-st.y)<SPECS[PARA.vehicle].w*.8))return;
     const c=makeCar(PARA.vehicle,st.x,st.y,st.a,null);c.hospCar=i;cars.push(c);});
 }
+registerShift({id:'paramedic',car:isAmbulance,color:'rgba(200,40,50,.65)',
+  active:()=>!!para,toggle:togglePara,stop:paraEnd,tick:updPara,hud:paraHud,label:()=>t('buttons.paramedic'),
+  hint:paraHint,targets:paraTargets,pointers:drawParaPointers,spawnCars:hospitalCars,
+  mapPins:()=>paraTargets().filter(g=>!g.hosp).map(g=>({x:g.x,y:g.y,kind:'patient'})),
+  victimDied:p=>{if(p.patient&&para&&para.wait.includes(p))paraFail(t('paramedic.patient_died'));}});

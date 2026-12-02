@@ -35,7 +35,7 @@ function updFire(){
     if(R()<.08*k)puff(f.x+(R()-.5)*f.r,f.y+(R()-.5)*f.r,R()<.6?'#555':'#ff7a1a',1,1.2,1.4,f.r*.7);
     for(const p of peds)if(!p.dead&&!p.up&&!(p.burn>0)&&(p.x-f.x)**2+(p.y-f.y)**2<(f.r+4)**2)ignite(p,flameBlame(f));
     if(!player.car&&!player.up&&state==='play'&&!(player.burn>0)&&(player.x-f.x)**2+(player.y-f.y)**2<(f.r+4)**2)ignite(player);
-    for(const c of cars){if(c.dead)continue;const dx=f.x-c.x,dy=f.y-c.y,ca=Math.cos(c.a),sa=Math.sin(c.a);
+    for(const c of cars){if(c.dead||(c.spec.heli&&heliAloft(c)))continue;const dx=f.x-c.x,dy=f.y-c.y,ca=Math.cos(c.a),sa=Math.sin(c.a);
       if(Math.abs(dx*ca+dy*sa)<c.spec.w/2+f.r*.5&&Math.abs(-dx*sa+dy*ca)<c.spec.h/2+f.r*.5)damageCar(c,FIRE.carDps*dt,flameBlame(f),'fire');}}
   flames=flames.filter(f=>f.life>0);
   // горящие люди: урон, мечутся; горящий труп ещё немного дымит

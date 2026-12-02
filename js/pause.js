@@ -30,7 +30,6 @@ function pauseRefresh(){
   document.getElementById('pTitle').textContent=t('pause.title');
   document.getElementById('pHelpBox').style.display='none';
 }
-const pauseGo=(k,v)=>{const u=new URL(location.href);u.searchParams.set(k,v);location.href=u.href;};
 document.getElementById('pResume').onclick=pauseClose;
 document.getElementById('pSave').onclick=()=>savesOpen('save');   // окно слотов (ui/saves.js)
 document.getElementById('pLoad').onclick=()=>savesOpen('load');
@@ -42,7 +41,7 @@ document.getElementById('pMenu').onclick=()=>{saveNow();location.reload();};   /
 document.getElementById('pNew').onclick=e=>{const b=e.currentTarget,now=performance.now();
   if(now-PAUSE.newT>4000){PAUSE.newT=now;b.textContent=t('pause.new_confirm');b.classList.add('warn');setTimeout(()=>{b.classList.remove('warn');if(PAUSE.open)b.textContent=t('pause.new_game');},4000);return;}
   saveOff=true;saveClear();
-  try{for(const k of['r404story','r404dlg','r404hell','r404hellVisits','r404taxiRides','r404start'])localStorage.removeItem(k);}catch(_){}
+  try{for(const k of['r404story','r404dlg','r404hell','r404hellVisits','r404taxiRides','r404burgCrates','r404start'])localStorage.removeItem(k);}catch(_){}
   location.reload();};
-pickRow('pLangs',t('menu.language'),I18N.list.map(L=>({icon:L.flag,name:L.selfTitle,tip:L.title,on:L===I18N.cur,
-  go:()=>{saveNow();try{localStorage.setItem('r404lang',L.id);}catch(_){}pauseGo('lang',L.id);}})));
+langsRow('pLangs');   // язык меняется на лету (boot.js › setLang)
+I18N.hooks.push(()=>{langsRow('pLangs');pauseRefresh();document.getElementById('pHelpBox').innerHTML=t.html('menu.help');});

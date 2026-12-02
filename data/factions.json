@@ -38,7 +38,7 @@
     }
   },
   "bandits": {
-    "crew_per_car": 3, "max_cars": 4, "return_to_car_time": 30, "perk_level": 12, "perk_max_armor": 150,
+    "crew_per_car": 3, "max_cars": 4, "return_to_car_time": 30,
     "morale": { "losses": 2, "retreat_chance": 0.45, "retreat_below_health": 0.3, "retreat_time": 6, "run_speed": 2.2, "radius": 450 },
     "vehicles": ["sedan", "sport", "van", "sedan", "taxi"],
     "heavy_weapons": [

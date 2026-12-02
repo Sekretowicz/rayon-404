@@ -67,50 +67,6 @@ function spawnGangCar(fac='skull'){
   const c=spawnCar(800,1400,false,FAC[fac].car);if(!c)return;
   c.gang=true;c.fac=fac;c.pax=[];c.crew=Math.min(c.spec.seats,FAC[fac].crew.min+(R()<FAC[fac].crew.extra_chance));   // сколько в машине — factions.json › crew (мафия — по одному-двое)
 }
-function vigTargets(){
-  if(!vig||vig.retry>0)return[];
-  const T=[];for(const c of vig.cars)if(c.crew>0&&!c.dead&&cars.includes(c))T.push({x:c.x,y:c.y,car:true});
-  for(const p of peds)if(p.bandit&&!p.dead)T.push({x:p.x,y:p.y,car:false});
-  return T;
-}
-function vigEnd(msg,col){
-  if(!vig)return;
-  for(const c of vig.cars)if(c.crew>0){c.crew=0;c.bandit=false;}       // недобитые уезжают как обычный трафик
-  for(const p of peds)if(p.bandit&&!p.dead){p.bandit=false;p.aim=false;p.e=-1;p.flee=6;p.fx=player.x;p.fy=player.y;}
-  vig=null;if(msg){toast(msg,col||'#ccc',2.6);saveAuto('job');}
-}
-const vigDone=()=>vig&&vig.L>1?' · '+t('patrol.levels_done',{n:vig.L-1}):'';
-function toggleVig(){                                // Tab / кнопка ПАТРУЛЬ
-  if(state!=='play')return;
-  if(vig){vigEnd(t('patrol.over')+vigDone(),'#ccc');return;}
-  if(!isPatrolCar(player.car)){toast(t('patrol.only_police'),'#ccc',1.4);return;}
-  vigHinted=player.car;                              // подсказку «Жми Tab» этой машине больше не показываем
-  vig={L:1,retry:.8,cars:[],left:0,back:VIG.back};toast(t('patrol.started'),'#7fb4ff',2.2);
-}
-function updVig(){
-  const c=player.car,inCop=isPatrolCar(c);
-  if(!vig){if(inCop&&vigHinted!==c){vigHinted=c;if(!c.spec.heli)toast(t(isCoarse()?'patrol.hint_touch':'patrol.hint_keys'),'#7fb4ff',3);}
-    if(!c)vigHinted=null;return;}
-  if(vig.retry>0){                                   // между уровнями нужно сидеть в полицейской машине (или вертолёте)
-    if(!inCop){vig.back-=dt;if(vig.back<=0)vigEnd(t('patrol.abandoned')+vigDone(),'#ff6b6b');return;}
-    vig.back=VIG.back;vig.retry-=dt;if(vig.retry<=0)vigLevel(vig.L);return;}
-  vig.t+=dt;
-  for(const b of vig.cars){if(b.crew<=0||b.dead||!cars.includes(b))continue;
-    const d=Math.hypot(b.x-player.x,b.y-player.y),sp=Math.hypot(b.vx,b.vy);
-    b.slowT=d<260&&sp<.9?(b.slowT||0)+dt:0;          // зажали
-    if(b.burnT>0||b.hp<b.spec.hp*.4||b.slowT>1.2||(!player.car&&d<170&&sp<2.5))vigBail(b);}
-  let left=0;                                        // бандиты не пропадают, как бы далеко ни уехали — провал только по времени
-  for(const b of vig.cars)if(b.crew>0&&!b.dead&&cars.includes(b))left+=b.crew;
-  for(const p of peds)if(p.bandit&&!p.dead)left++;
-  if(left<vig.left&&left>0)toast(t('patrol.bandit_down',{n:left}),'#9fe39f',1.8);
-  vig.left=left;
-  if(left===0){const rew=vigReward(vig.L);money+=rew;addFloat(player.x,player.y-20,'+$'+rew,'#6dff8a');
-    toast(t('patrol.level_done',{level:vig.L,n:rew}),'#6dff8a',3.2);vig.retry=4;
-    if(vig.L===VIG.perkL&&player.maxArmor<VIG.perkArmor){player.maxArmor=VIG.perkArmor;player.armor=player.maxArmor;vig.retry=8;   // награда — отдельной надписью после итогов уровня
-      setTimeout(()=>{if(state==='play')toast(t('patrol.perk',{n:VIG.perkArmor}),'#6dff8a',4);},3200);}
-    vig.L++;vig.cars=[];vig.back=VIG.back;return;}
-  if(vig.t>vig.T)vigEnd(t('patrol.timeout')+vigDone(),'#ff6b6b');
-}
 // ---------- СТРЕЛЬБА ИЗ ОКНА (factions.json › drive_by) ----------
 // В едущей машине банды (после нападения, c.hostile) и у бандитов патруля (c.bandit) пассажир — второй человек в машине — высовывается
 // из своего (правого) окна и стреляет по игроку с любой стороны, в том числе поверх крыши.

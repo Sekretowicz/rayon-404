@@ -2,7 +2,7 @@
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 'use strict';
 // ---------- СТАРТ ----------
-hospitalCars(true);                                  // скорая у больницы — сразу попробовать парамедика
+shiftSpawnCars(true);                                  // скорая у больницы — сразу попробовать парамедика
 for(let i=0;i<POP.cars;i++)spawnCar(150,1300,false);
 for(let i=0;i<POP.peds;i++)spawnPed(60,1100);
 let last=performance.now();

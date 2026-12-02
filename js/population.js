@@ -37,7 +37,7 @@ function population(){
   stationCars(false);
   parkedCars(false);                                 // припаркованные машины карты (parked.js)
   hellLimo();                                        // адский лимузин у метро, если ад пройден (hell.js)
-  hospitalCars(false);                               // скорые у больниц (missions/paramedic.js)
+  shiftSpawnCars(false);                               // скорые у больниц (missions/paramedic.js)
   baseLife();                                        // солдаты и джипы у военной части (army.js)
   if(!(RACE&&RACE.noTraffic))for(let i=civ;i<POP.cars;i++)spawnCar(720,1400,false);   // на гонке трафика нет (missions/race.js)
   const alive=peds.filter(p=>!p.dead).length;
@@ -48,11 +48,7 @@ function respawn(pos){
   if(HELLK)hellLeave(false);                        // вышли из игры из ада — мир на место (hell.js)
   jackStop();player.lie=false;player.tumble=0;      // не досел в машину, лежал выкинутый (player.js)
   storyAbort();                                     // миссия и кат-сцена прерываются (story.js)
-  if(taxi){taxiEnd(null);taxiStreak=0;}
-  if(vig)vigEnd(null);
-  if(para)paraEnd(null);
-  if(ffj)ffEnd(null);
-  if(burg)burgEnd(null);player.crate=false;
+  shiftStopAll();player.crate=false;                 // смены в машинах кончаются (missions/registry.js)
   if(RACE)raceEnd(null);
   rideReset();
   if(player.car){player.car.driver=null;player.car=null;}
@@ -71,6 +67,6 @@ function resetWorld(){
   for(let i=0;i<POP.cars;i++)spawnCar(150,1300,false);
   for(let i=0;i<POP.peds;i++)spawnPed(60,1100);
   for(let i=0;i<BEAT.count;i++)spawnBeatCop(150,1100);
-  parkedReset();stationCars(true);hospitalCars(true);   // машины у участка и скорые у больниц на месте, парковки заново
+  parkedReset();stationCars(true);shiftSpawnCars(true);   // машины у участка и скорые у больниц на месте, парковки заново
   population();
 }

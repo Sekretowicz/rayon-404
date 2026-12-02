@@ -59,7 +59,6 @@ for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{}
   // такси (смена на Tab), непробиваемые шины, неон под днищем ([r,g,b] — для света ночью), в трафике только после N пассажиров (unlock)
   for(const k of Object.keys(s.dmgMul))dcheck(k==='*'||k in DMG_KINDS,w+' › damage_taken: нет вида урона «'+k+'» (damage_kinds)');
   s.taxiJob=!!v.taxi_job;s.bpTires=!!v.bulletproof_tires;
-  if(v.unlock){s.unlock={rides:v.unlock.taxi_rides};dcheck(Number.isInteger(s.unlock.rides)&&s.unlock.rides>=1,w+' › unlock › taxi_rides: нужно целое ≥ 1');}
   if(v.neon!=null){dcheck(typeof v.neon==='string'&&HEX.test(v.neon),w+' › neon: нужен цвет #rrggbb');s.neon=v.neon;s.neonRGB=[1,3,5].map(i=>parseInt(String(v.neon).slice(i,i+2),16)||0);}
   s.convertible=!!v.convertible;   // бывает без крыши — 50 на 50 (makeCar)
   dcheck(Number.isInteger(s.seats)&&s.seats>=1,w+' › seats: нужно целое число мест ≥ 1 (вместе с водителем)');
@@ -104,9 +103,8 @@ const FIRE=(()=>{const F=DATA.fire,w='fire.json',pair=(v,k)=>{dcheck(Array.isArr
 // Расстояния по карте (где появляются, разброс, секунды за метр) — в метрах карты (PXM), у машины (подъехать, встать у входа) — как размеры машин (DATA_PXM)
 const PARA=(()=>{const P=DATA.jobs.paramedic,w='jobs.json › paramedic',m=DATA_PXM;
   const o={vehicle:P.vehicle,cap:P.capacity,spawn:(P.spawn_distance_m||[0,0]).map(x=>x*PXM),start:P.start_time_s,perM:P.time_per_meter_s/PXM,bonus:P.pickup_bonus_s,
-    board:P.board_distance_m*m,hosp:P.hospital_radius_m*m,crash:P.crash_penalty_s,back:P.return_time_s,
-    perkL:P.perk_level,perkHp:P.perk_max_health};
-  nums(o,['cap','start','perM','bonus','board','hosp','crash','back','perkL','perkHp'],w);
+    board:P.board_distance_m*m,hosp:P.hospital_radius_m*m,crash:P.crash_penalty_s,back:P.return_time_s};
+  nums(o,['cap','start','perM','bonus','board','hosp','crash','back'],w);
   if(dcheck(SPECS[o.vehicle],w+' › vehicle: нет машины «'+o.vehicle+'»'))o.cap=Math.min(o.cap,SPECS[o.vehicle].seats-1);return o;})();
 // награда за прохождение уровня L у всех подработок: step × L × (L+1) / 2 (50, 150, 300, 500…)
 // пассажир и заказ такси (missions/ride.js): расстояния из метров в пиксели
@@ -116,8 +114,8 @@ const levelReward=L=>Math.round((DATA.jobs.level_reward_step||0)*L*(L+1)/2);
 const FFJ=(()=>{const F=DATA.jobs.firefighter,w='jobs.json › firefighter',m=DATA_PXM;
   const o={vehicle:F.vehicle,spawn:(F.spawn_distance_m||[0,0]).map(x=>x*PXM),spread:F.spread_m*PXM,start:F.start_time_s,perM:F.time_per_meter_s/PXM,perT:F.time_per_target_s,
     cars:F.cars||[1],victimsL:F.victims_from_level,victims:F.victims_per_car||[1,1],movingL:F.moving_from_level,moving:F.moving_chance,types:F.burning_cars||[],
-    back:F.return_time_s,perkL:F.perk_level};
-  nums(o,['spread','start','perM','perT','victimsL','movingL','moving','back','perkL'],w);
+    back:F.return_time_s};
+  nums(o,['spread','start','perM','perT','victimsL','movingL','moving','back'],w);
   dcheck(SPECS[o.vehicle]&&SPECS[o.vehicle].water,w+' › vehicle: нужна машина с water_cannon');
   for(const id of o.types)dcheck(SPECS[id],w+' › burning_cars: нет машины «'+id+'»');return o;})();
 // грабитель (missions/burglar.js): расстояния по карте — в метрах карты (PXM), у людей и фургона — как размеры машин (DATA_PXM)
@@ -125,8 +123,9 @@ const BURG=(()=>{const B=DATA.jobs.burglar,w='jobs.json › burglar',m=DATA_PXM;
   const o={vehicles:B.vehicles||[],night:B.night_hours||[22,6],morning:B.morning_hour,sellT:B.sell_time_s,pool:B.target_pool,dist:(B.target_distance_m||[0,1e9]).map(x=>x*PXM),
     crates:B.crates_per_store||[1,1],inset:(B.store_crate_inset_m??1.6)*m,doorMin:(B.store_crate_door_min_m??5)*m,gap:(B.store_crate_gap_m??3)*m,cap:B.van_capacity,vanMin:B.van_min_distance_m*m,noticeR:B.cop_notice_m*m,warnT:B.cop_warn_s,rewarnT:B.cop_rewarn_s,lingerT:B.cop_linger_s,copStop:B.cop_approach_m*m,off:B.entrance_offset_m*m,alarmR:B.alarm_radius_m*m,alarmT:B.alarm_time_s,hits:B.alarm_hits,maxMiss:B.alarm_max_misses,zone:B.alarm_zone,
     speed:B.alarm_speed,failStars:B.alarm_fail_stars,carry:B.carry_speed,pickR:B.pickup_radius_m*m,loadR:B.load_radius_m*m,seenStars:B.cop_sight_stars,
-    price:B.crate_price,bonus:B.store_bonus,back:B.return_time_s,away:B.away_distance_m*m};
-  nums(o,['inset','doorMin','gap','morning','sellT','pool','off','alarmR','alarmT','hits','maxMiss','zone','speed','failStars','carry','cap','vanMin','noticeR','warnT','rewarnT','lingerT','copStop','pickR','loadR','seenStars','price','bonus','back','away'],w);
+    price:B.crate_price,bonus:B.store_bonus,back:B.return_time_s,away:B.away_distance_m*m,
+    ak:{gun:B.akimbo.weapon,crates:((DATA.jobs.rewards||[]).find(r=>r.mission==='burglar'&&r.effect.op==='akimbo')||{}).at,rate:B.akimbo.rate_mult,ammo:B.akimbo.ammo_mult,spread:B.akimbo.spread_mult}};   // ak — награда «по-македонски»
+  nums(o,['inset','doorMin','gap','morning','sellT','pool','off','alarmR','alarmT','hits','maxMiss','zone','speed','failStars','carry','cap','vanMin','noticeR','warnT','rewarnT','lingerT','copStop','pickR','loadR','seenStars','price','bonus','back','away'],w);nums(o.ak,['crates','rate','ammo','spread'],w+' › akimbo');
   for(const id of o.vehicles)dcheck(SPECS[id],w+' › vehicles: нет машины «'+id+'»');return o;})();
 // сейчас ночь для начала смены (night_hours: [с, до), через полночь, если с > до)
 const burgNight=()=>{const[a,b]=BURG.night,h=CLOCK.h;return a<=b?h>=a&&h<b:h>=a||h<b;};
@@ -217,7 +216,7 @@ for(const k of['star_cooldown','lose_star_after_s','cars_by_stars','foot_cap_by_
 const UNITS={};
 for(const[id,u]of Object.entries(LAW.units)){const w='law.json › units › '+id;dcheck(SPECS[id],w+': нет машины «'+id+'» в vehicles.json');
   UNITS[id]={hp:u.health,crew:u.crew_by_stars||u.crew,cab:u.cab||0,shirt:u.shirt,gun:u.weapon||'pistol',look:u.look||id,   // look — чья форма на бойцах (у джипа — армейская)
-    driverGun:u.driver_weapon?{gun:u.driver_weapon.weapon,stars:u.driver_weapon.min_stars}:null,board:u.on_board||null};   // board — что даёт машина игроку, когда он в неё садится
+    driverGun:u.driver_weapon?{gun:u.driver_weapon.weapon,stars:u.driver_weapon.min_stars}:null};
   dcheck(Array.isArray(UNITS[id].crew)?UNITS[id].crew.length>MAXSTARS:Number.isFinite(UNITS[id].crew),w+': нужен crew (число) или crew_by_stars ('+(MAXSTARS+1)+' чисел)');}
 dcheck(UNITS.police&&UNITS.army,'law.json › units: нужны police и army (на них пока ссылается код)');
 const LAW_TYPES=Object.keys(UNITS);
@@ -276,13 +275,18 @@ for(const[id,g]of Object.entries(DATA.weapons.weapons)){
   if(g.plasma)nums(WEAPONS[id].plasma,Object.keys(WEAPONS[id].plasma),'weapons.json › '+id+' › plasma');
   if(g.bfg)nums(WEAPONS[id].bfg,Object.keys(WEAPONS[id].bfg),'weapons.json › '+id+' › bfg');
   if(!g.melee)nums(WEAPONS[id],['dmg','carDmg','rate','clip','reload','range','spread','noise','start'],'weapons.json › '+id);}
+dcheck(WEAPONS[BURG.ak.gun]&&!WEAPONS[BURG.ak.gun].melee,'jobs.json › burglar › akimbo: нет оружия «'+BURG.ak.gun+'»');
 dcheck(WEAPONS.fist&&WEAPONS.pistol,'weapons.json: нужны fist и pistol (на них пока ссылается код)');
 const isGun=id=>!!WEAPONS[id]&&!WEAPONS[id].melee;
 dcheck(isGun(BEAT.weapon),'law.json › beat › weapon: нет огнестрельного оружия «'+BEAT.weapon+'»');
 for(const[id,u]of Object.entries(UNITS))dcheck(isGun(u.gun),'law.json › units › '+id+' › weapon: нет огнестрельного оружия «'+u.gun+'»');
 for(const[id,u]of Object.entries(UNITS)){const w='law.json › units › '+id;
   if(u.driverGun)dcheck(isGun(u.driverGun.gun),w+' › driver_weapon: нет огнестрельного оружия «'+u.driverGun.gun+'»');
-  if(u.board&&u.board.weapon)dcheck(isGun(u.board.weapon),w+' › on_board: нет огнестрельного оружия «'+u.board.weapon+'»');}
+}
+// бонусы за посадку (jobs.json › board_rewards): машина и оружие должны существовать
+for(const r of DATA.jobs.board_rewards||[]){const w='jobs.json › board_rewards › '+r.vehicle;dcheck(SPECS[r.vehicle],w+': нет такой машины');
+  if(r.effect.op==='give_weapon')dcheck(isGun(r.effect.weapon)&&Number.isFinite(r.effect.ammo),w+': give_weapon — нужно огнестрельное weapon и ammo');
+  if(r.effect.op==='armor')dcheck(Number.isFinite(r.effect.value),w+': armor — нужно value');}
 for(const[id,u]of Object.entries(UNITS))if(SPECS[id]){const m=Math.max(...[].concat(u.crew))+u.cab;   // экипаж отряда должен помещаться в его машину
   dcheck(m<=SPECS[id].seats,'law.json › units › '+id+': экипаж '+m+' не помещается в машину ('+SPECS[id].seats+' мест, vehicles.json › '+id+' › seats)');}
 for(const[id,u]of Object.entries(UNITS))dcheck(UNITS[u.look],'law.json › units › '+id+' › look: нет отряда «'+u.look+'»');
@@ -327,7 +331,6 @@ const BAN=DATA.factions.bandits;
 const VIG=Object.assign(shooter(BAN.shooter||{},'factions.json › bandits'),{crew:BAN.crew_per_car??3,maxCars:BAN.max_cars??4,back:BAN.return_to_car_time??30,vehicles:BAN.vehicles||['sedan']});
 for(const tv of VIG.vehicles)dcheck(SPECS[tv],'factions.json › bandits › vehicles: нет машины «'+tv+'»');
 VIG.heavy=BAN.heavy_weapons||[];VIG.morale=morale(BAN.morale,'factions.json › bandits');
-VIG.perkL=BAN.perk_level??12;VIG.perkArmor=BAN.perk_max_armor??150;   // награда за патруль: максимум брони
 for(const h of VIG.heavy)dcheck(isGun(h.weapon),'factions.json › bandits › heavy_weapons: нет огнестрельного оружия «'+h.weapon+'»');
 // ствол бандита патруля на уровне L: чаще всего пистолет, на поздних уровнях иногда мощнее
 function banditGun(L){for(const h of VIG.heavy)if(L>=h.min_level&&R()<h.chance)return h.weapon;return 'pistol';}
@@ -370,6 +373,8 @@ const POP=TRAFFIC.population||{cars:20,peds:38};   // сколько машин 
 for(const tv in TRAFFIC.civilian_cars)dcheck(SPECS[tv],'traffic.json › civilian_cars: нет машины «'+tv+'»');
 // сколько пассажиров у гражданской машины: веса для 0, 1, 2… (traffic.json › passengers)
 const PAX_W=Object.fromEntries((TRAFFIC.passengers||[1]).map((w,i)=>[i,w]));
+// машины, которые открывает такси (jobs.json › rewards, op unlock_car): сколько пассажиров нужно довезти
+for(const r of DATA.jobs.rewards||[])if(r.effect.op==='unlock_car'){const s=SPECS[r.effect.car];if(dcheck(s,'jobs.json › rewards: нет машины «'+r.effect.car+'»'))s.unlock={rides:r.at};}
 for(const id in SPECS)if(SPECS[id].unlock)dcheck(TRAFFIC.civilian_cars[id]>0,'vehicles.json › '+id+' › unlock: машины нет в traffic.json › civilian_cars — открывать нечего');
 for(const f in TRAFFIC.street_gangs.factions)dcheck(FAC[f],'traffic.json › street_gangs: нет банды «'+f+'»');
 const PICK=DATA.pickups;
@@ -444,3 +449,8 @@ const HELLC=(()=>{const C=DATA.hell,m=DATA_PXM,w='hell.json',mobs={};
   o.peace={greet:C.peace?C.peace.greet_delay_s:0};
   nums(o,['cell','lava','w','h'],w);return o;})();
 if(DERR.length){dataFail(DERR.join('\n'));throw new Error('data: '+DERR.join('; '));}
+// смена языка на лету (boot.js › setLang): названия, которые собраны из переводов один раз при запуске
+I18N.hooks.push(()=>{
+  for(const id in SPECS)Object.assign(SPECS[id],{name:t('cars.'+id),role:t('car_roles.'+id),blurb:t('car_blurbs.'+id)});
+  for(const id in WEAPONS)WEAPONS[id].label=t('weapons.'+id);
+  for(const id in FAC)FAC[id].name=t('gangs.'+id);});

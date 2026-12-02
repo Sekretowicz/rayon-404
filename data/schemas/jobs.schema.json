@@ -7,10 +7,12 @@
   "properties": {
     "$schema": { "type": "string" },
     "level_reward_step": { "type": "integer", "minimum": 0, "description": "Награда за уровень L у парамедика, пожарного и патруля (как в GTA): step × L × (L+1) / 2 — при 50: 50, 150, 300, 500, 750, 1050…" },
+    "board_rewards": { "type": "array", "items": { "$ref": "#/$defs/board_reward" }, "description": "Бонусы за посадку водителем в машину (js/missions/registry.js › rewardOnBoard): скорая лечит, полицейские машины дают ствол и броню" },
+    "rewards": { "type": "array", "items": { "$ref": "#/$defs/reward" }, "description": "Награды смен в машинах за пройденный уровень (общий механизм — js/missions/registry.js)" },
     "paramedic": {
       "type": "object", "description": "Миссии парамедика: Tab в скорой. Уровень L — L пострадавших; отвезти в любую больницу (больницы — здания карты с building=hospital)",
       "required": ["vehicle", "capacity", "spawn_distance_m", "start_time_s", "time_per_meter_s", "pickup_bonus_s", "board_distance_m", "hospital_radius_m",
-                   "crash_penalty_s", "return_time_s", "perk_level", "perk_max_health"],
+                   "crash_penalty_s", "return_time_s"],
       "properties": {
         "vehicle": { "type": "string", "description": "Машина скорой (vehicles.json)" },
         "capacity": { "type": "integer", "minimum": 1, "description": "Сколько пострадавших помещается сразу (не больше мест машины минус водитель)" },
@@ -21,16 +23,14 @@
         "board_distance_m": { "type": "number", "exclusiveMinimum": 0, "description": "Остановись ближе — пострадавший сам дойдёт до задних дверей" },
         "hospital_radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Насколько близко к входу больницы остановиться, м" },
         "crash_penalty_s": { "type": "number", "minimum": 0, "description": "Сколько секунд снимает каждая единица урона скорой, пока внутри пострадавшие (их трясёт)" },
-        "return_time_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд можно быть вне скорой, прежде чем смена кончится" },
-        "perk_level": { "type": "integer", "minimum": 1, "description": "После этого уровня — награда: максимум здоровья perk_max_health" },
-        "perk_max_health": { "type": "number", "minimum": 100, "description": "Новый максимум здоровья игрока (было 100)" }
+        "return_time_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд можно быть вне скорой, прежде чем смена кончится" }
       },
       "additionalProperties": false
     },
     "firefighter": {
       "type": "object", "description": "Миссии пожарного: Tab в пожарной машине. Горят машины (а с какого-то уровня — и люди рядом); потушить всё до конца времени",
       "required": ["vehicle", "spawn_distance_m", "spread_m", "start_time_s", "time_per_meter_s", "time_per_target_s", "cars", "victims_from_level",
-                   "victims_per_car", "moving_from_level", "moving_chance", "burning_cars", "return_time_s", "perk_level"],
+                   "victims_per_car", "moving_from_level", "moving_chance", "burning_cars", "return_time_s"],
       "properties": {
         "vehicle": { "type": "string", "description": "Машина с лафетным стволом (vehicles.json, нужен water_cannon)" },
         "spawn_distance_m": { "$ref": "#/$defs/range", "description": "Где пожар: кольцо вокруг игрока, м [от, до]" },
@@ -44,8 +44,7 @@
         "moving_from_level": { "type": "integer", "minimum": 1, "description": "С этого уровня горящая машина может ехать — водитель не заметил" },
         "moving_chance": { "type": "number", "minimum": 0, "maximum": 1, "description": "Доля горящих машин, которые едут" },
         "burning_cars": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Какие машины горят (vehicles.json)" },
-        "return_time_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд можно быть вне пожарной машины" },
-        "perk_level": { "type": "integer", "minimum": 1, "description": "После этого уровня — награда: игрок не горит в огне" }
+        "return_time_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд можно быть вне пожарной машины" }
       },
       "additionalProperties": false
     },
@@ -53,7 +52,7 @@
       "type": "object", "description": "Грабитель (по Burglary из GTA SA): склад — дом карты с props.service=burglar (гараж с заездом, как автомастерская); ночью сел в обычный фургон и нажал Tab — смена. Цели — магазины с интерьером (props.service=store), взломать сигнализацию, вынести ящики в фургон, утром — на склад продать",
       "required": ["vehicles", "night_hours", "morning_hour", "sell_time_s", "target_pool", "target_distance_m", "crates_per_store", "van_capacity", "van_min_distance_m", "entrance_offset_m",
                    "alarm_radius_m", "alarm_time_s", "alarm_hits", "alarm_max_misses", "alarm_zone", "alarm_speed", "alarm_fail_stars", "carry_speed",
-                   "pickup_radius_m", "load_radius_m", "cop_sight_stars", "cop_notice_m", "cop_warn_s", "cop_rewarn_s", "cop_linger_s", "cop_approach_m", "crate_price", "store_bonus", "return_time_s", "away_distance_m"],
+                   "pickup_radius_m", "load_radius_m", "cop_sight_stars", "cop_notice_m", "cop_warn_s", "cop_rewarn_s", "cop_linger_s", "cop_approach_m", "crate_price", "store_bonus", "return_time_s", "away_distance_m", "akimbo"],
       "properties": {
         "vehicles": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Машины, на которых можно начать смену (vehicles.json): обычные фургоны, новую машину не заводим" },
         "night_hours": { "$ref": "#/$defs/hours", "description": "Когда можно начать смену, игровые часы [с, до): [22, 6] — с 22:00 до 06:00 (через полночь)" },
@@ -87,7 +86,18 @@
         "crate_price": { "type": "integer", "minimum": 0, "description": "Цена одного ящика на складе, $" },
         "store_bonus": { "type": "integer", "minimum": 0, "description": "Надбавка за каждый полностью вынесенный магазин, $" },
         "return_time_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд можно быть вдали от фургона (или в чужой машине) без ящика в руках, прежде чем смена сорвётся" },
-        "away_distance_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальше стольких метров от фургона — «вдали» (отсчёт return_time_s)" }
+        "away_distance_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальше стольких метров от фургона — «вдали» (отсчёт return_time_s)" },
+        "akimbo": {
+          "type": "object", "description": "Постоянная награда (порог ящиков — jobs.json › rewards, effect akimbo): когда на склад доставлено нужное число ящиков (за все смены), оружие `weapon` стреляет «по-македонски» — из двух рук",
+          "required": ["weapon", "rate_mult", "ammo_mult", "spread_mult"],
+          "properties": {
+            "weapon": { "type": "string", "description": "Оружие из weapons.json, которое удваивается (пистолет)" },
+            "rate_mult": { "type": "number", "exclusiveMinimum": 0, "description": "Во сколько раз чаще выстрелы (пауза между ними делится на это число)" },
+            "ammo_mult": { "type": "number", "exclusiveMinimum": 0, "description": "Во сколько раз больше патронов: магазин и каждая подобранная / купленная пачка" },
+            "spread_mult": { "type": "number", "exclusiveMinimum": 0, "description": "Во сколько раз шире разброс (стрельба от бедра двумя руками менее точна)" }
+          },
+          "additionalProperties": false
+        }
       },
       "additionalProperties": false
     },
@@ -115,6 +125,52 @@
   },
   "additionalProperties": false,
   "$defs": {
+    "board_reward": {
+      "type": "object", "description": "Что получает игрок, сев за руль машины vehicle. По умолчанию — один раз у каждой машины, repeat — при каждой посадке",
+      "required": ["vehicle", "effect", "toast"],
+      "properties": {
+        "vehicle": { "type": "string", "description": "Тип машины из vehicles.json" },
+        "repeat": { "type": "boolean", "description": "true — при каждой посадке (скорая лечит), иначе один раз у каждой машины" },
+        "effect": {
+          "type": "object", "description": "Что получает игрок",
+          "required": ["op"],
+          "properties": {
+            "op": { "enum": ["heal", "armor", "give_weapon"], "description": "heal — здоровье до максимума; armor — броня поднимается до value; give_weapon — ствол weapon с ammo патронами (если уже есть — только патроны)" },
+            "value": { "type": "number", "minimum": 0, "maximum": 100, "description": "Для armor: до скольких поднимается броня" },
+            "weapon": { "type": "string", "description": "Для give_weapon: оружие из weapons.json (огнестрельное)" },
+            "ammo": { "type": "integer", "minimum": 0, "description": "Для give_weapon: сколько патронов" }
+          },
+          "additionalProperties": false
+        },
+        "toast": { "type": "string", "description": "Ключ строки с надписью (locales); для give_weapon подстановки {weapon} и {n}" },
+        "toast_color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Цвет надписи (по умолчанию зелёный)" },
+        "toast_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд держится надпись (по умолчанию 4)" }
+      },
+      "additionalProperties": false
+    },
+    "reward": {
+      "type": "object", "description": "Награда смены в машине: когда игрок проходит уровень at у смены mission, ему выдаётся effect и показывается надпись toast. Выдаёт js/missions/registry.js",
+      "required": ["mission", "at", "effect", "toast"],
+      "properties": {
+        "mission": { "enum": ["paramedic", "firefighter", "patrol", "taxi", "burglar"], "description": "Смена, которая сообщает о пройденном уровне (shiftLevelDone в js/missions/*.js). «Уровень»: у скорой, пожарного и патруля — номер уровня, у такси — число довезённых пассажиров, у грабителя — число сданных ящиков" },
+        "at": { "type": "integer", "minimum": 1, "description": "После какого уровня (счёта) выдаётся; один раз, когда счёт дошёл до этого числа" },
+        "effect": {
+          "type": "object", "description": "Что получает игрок; op — вид награды (REWARD_OPS в js/missions/registry.js)",
+          "required": ["op"],
+          "properties": {
+            "op": { "enum": ["max_hp", "max_armor", "fireproof", "unlock_car", "akimbo"], "description": "max_hp / max_armor — новый максимум здоровья / брони value (и сразу полные); fireproof — игрок не горит; unlock_car — машина car появляется в трафике; akimbo — пистолет «по-македонски» (числа — burglar › akimbo)" },
+            "value": { "type": "number", "minimum": 100, "description": "Для max_hp и max_armor: новый максимум (было 100)" },
+            "car": { "type": "string", "description": "Для unlock_car: машина из vehicles.json (она же должна быть в traffic.json › civilian_cars)" }
+          },
+          "additionalProperties": false
+        },
+        "toast": { "type": "string", "description": "Ключ строки с надписью (locales): подстановки {n} — value (или at у unlock_car), {car} — название машины" },
+        "toast_color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Цвет надписи (по умолчанию зелёный)" },
+        "toast_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд держится надпись (по умолчанию 4)" },
+        "delay_s": { "type": "number", "minimum": 0, "description": "Через сколько секунд показать надпись (по умолчанию 3.2: после итогов уровня; 0 — сразу)" }
+      },
+      "additionalProperties": false
+    },
     "hours": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 24 }, "minItems": 2, "maxItems": 2 },
     "range": { "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 2, "maxItems": 2 }
   }

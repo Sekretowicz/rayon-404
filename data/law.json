@@ -39,13 +39,11 @@
   },
   "parked_at_station": ["police", "swat"],
   "units": {
-    "police": { "health": 60, "crew_by_stars": [1, 1, 2, 2, 2, 2, 2], "shirt": "#1f3a8a",
-      "on_board": { "weapon": "shotgun", "ammo": 10 } },
-    "swat": { "health": 110, "crew": 4, "weapon": "rifle", "shirt": "#23272e", "on_board": { "armor": 100 } },
+    "police": { "health": 60, "crew_by_stars": [1, 1, 2, 2, 2, 2, 2], "shirt": "#1f3a8a" },
+    "swat": { "health": 110, "crew": 4, "weapon": "rifle", "shirt": "#23272e" },
     "fbi": { "health": 80, "crew": 3, "weapon": "rifle", "shirt": "#17191e" },
     "army": { "health": 100, "crew": 6, "cab": 2, "weapon": "rifle", "shirt": "#4b5a2e" },
-    "jeep_army": { "health": 100, "crew": 2, "weapon": "rifle", "shirt": "#4b5a2e", "look": "army",
-      "on_board": { "weapon": "rifle", "ammo": 60 } },
+    "jeep_army": { "health": 100, "crew": 2, "weapon": "rifle", "shirt": "#4b5a2e", "look": "army" },
     "tank": { "health": 100, "crew": 0, "shirt": "#4b5a2e" }
   }
 }

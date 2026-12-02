@@ -6,7 +6,7 @@
 // выскакивают горящие люди и мечутся рядом — их тоже окатить струёй; с FFJ.movingL горящая машина может ехать — догнать и потушить.
 // Тушишь струёй лафетного ствола (water.js): машину — пока не погаснет, человека — одной струёй. Время общее на уровень:
 // не успел — машины взрываются, смена окончена. Взорвалась машина или погиб пострадавший — тоже провал.
-// После уровня FFJ.perkL — награда: игрок не горит в огне (player.fireproof). Числа — data/jobs.json › firefighter.
+// Награда после уровня — data/jobs.json › rewards (выдаёт js/missions/registry.js). Числа — data/jobs.json › firefighter.
 let ffj=null,ffHinted=null;
 const isFireTruck=c=>!!(c&&c.type===FFJ.vehicle&&!c.dead&&c.burnT<0);
 const ffDone=()=>ffj&&ffj.L>1?' · '+t('firefighter.levels_done',{n:ffj.L-1}):'';
@@ -50,11 +50,6 @@ function toggleFF(){                                 // Tab / кнопка ПО�
   ffj={L:1,car:player.car,retry:.8,back:FFJ.back,cars:[],peds:[],T:0,left:0,total:0};
   toast(t('firefighter.started'),'#ffae5a',2.2);
 }
-// пострадавший погиб (сбит, застрелен, сгорел): пациент парамедика или горящий из вызова пожарного — провал
-function jobVictimDied(p){
-  if(p.patient&&para&&para.wait.includes(p))paraFail(t('paramedic.patient_died'));
-  if(p.ffVictim&&ffj&&ffj.peds.includes(p))ffFail(t('firefighter.victim_died'));
-}
 function updFF(){
   const c=player.car;
   if(!ffj){if(isFireTruck(c)&&ffHinted!==c){ffHinted=c;toast(t(isCoarse()?'firefighter.hint_touch':'firefighter.hint_keys'),'#ffae5a',3);}
@@ -75,9 +70,7 @@ function updFF(){
   ffj.left=left;
   if(left===0){const rew=levelReward(ffj.L);money+=rew;addFloat(F.x,F.y-20,'+$'+rew,'#6dff8a');
     toast(t('firefighter.level_done',{level:ffj.L,n:rew}),'#6dff8a',3.2);
-    ffj.retry=3.5;
-    if(ffj.L===FFJ.perkL&&!player.fireproof){player.fireproof=true;player.burn=0;ffj.retry=8;   // награда — отдельной надписью после итогов уровня
-      setTimeout(()=>{if(state==='play')toast(t('firefighter.perk'),'#6dff8a',4);},3200);}
+    ffj.retry=shiftLevelDone('firefighter',ffj.L)?8:3.5;   // выдали награду — больше времени прочитать надпись
     ffj.L++;ffj.cars=[];ffj.peds=[];return;}
   if(ffj.T<=0)ffFail(t('firefighter.timeout'));
 }
@@ -98,22 +91,15 @@ function ffHud(){
 }
 function ffHint(){
   if(ffj)return player.car!==ffj.car?'ff_return':ffj.retry>0?'ff_wait':ffVictims().length&&!ffCars().length?'ff_victims':'ff_spray';
-  return isFireTruck(player.car)&&!taxi&&!vig?(isCoarse()?'ff_touch':'ff_keys'):'';
+  return isFireTruck(player.car)?(isCoarse()?'ff_touch':'ff_keys'):'';
 }
 // над горящими — оранжевый указатель (после света: виден и ночью)
 function drawFFPointers(){
   for(const g of ffTargets()){const y=g.y-(g.car?32:22)+Math.sin(time*6)*3;
     ctx.fillStyle=g.col;ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(g.x,y+9);ctx.lineTo(g.x-7,y-3);ctx.lineTo(g.x+7,y-3);ctx.closePath();ctx.fill();ctx.stroke();}
 }
-// общее для подработок: Tab / кнопка, текст кнопки, есть ли сейчас смена
-const jobActive=()=>!!(para||ffj||burg);
-function toggleJob(){if(burg||isBurgVan(player.car)&&!para&&!ffj)return toggleBurg();if(para||isAmbulance(player.car)&&!ffj)return togglePara();return toggleFF();}
-function jobButton(){                                  // что написать на кнопке: null — кнопку не показывать
-  if(burg)return t('buttons.stop')+'\n'+t('buttons.burglar');
-  if(para)return t('buttons.stop')+'\n'+t('buttons.paramedic');
-  if(ffj)return t('buttons.stop')+'\n'+t('buttons.firefighter');
-  if(isBurgVan(player.car))return t('buttons.burglar');
-  if(isAmbulance(player.car))return t('buttons.paramedic');
-  if(isFireTruck(player.car))return t('buttons.firefighter');
-  return null;
-}
+registerShift({id:'firefighter',car:isFireTruck,color:'rgba(220,100,20,.7)',
+  active:()=>!!ffj,toggle:toggleFF,stop:ffEnd,tick:updFF,hud:ffHud,label:()=>t('buttons.firefighter'),
+  hint:ffHint,targets:ffTargets,pointers:drawFFPointers,
+  mapPins:()=>{const f=ffTargets().find(g=>g.car);return f?[{x:f.x,y:f.y,kind:'fire'}]:[];},
+  victimDied:p=>{if(p.ffVictim&&ffj&&ffj.peds.includes(p))ffFail(t('firefighter.victim_died'));}});   // горящий из вызова погиб — провал

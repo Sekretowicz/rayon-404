@@ -80,7 +80,8 @@ const BM_KINDS={                                   // вид: [цвет, зна�
   depot:['#b36bff','📦','burglar.depot_pin'],store:['#ffb43a','🏪','burglar.store_pin'],van:['#6dff8a','🚐','burglar.van_pin'],
   taxi:['#ffd23a','🚕','map.taxi_cab'],patient:['#ff5a7a','🩹','map.k_patient'],fire:['#ff8a1a','🔥','map.k_fire'],
   enemy:['#ff3a3a','☠️','map.bandits'],mission:['#ff9f1c','❗','map.k_mission'],race:['#e8e8e8','🏁','map.k_race'],
-  waypoint:['#c45cff','📍','map.waypoint']};
+  waypoint:['#c45cff','📍','map.waypoint'],mafia:['#ff9f1c','🎲','map.k_mafia']};
+const BM_ICON_KIND={'🎲':'mafia'};                 // значок start.icon миссии → вид метки (и строка легенды)
 const BM_EMOJI='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",system-ui';
 const bmUsed=new Set();                            // какие виды меток есть на карте в этом кадре — только они попадают в легенду
 function bmPin(wx,wy,kind){
@@ -138,16 +139,11 @@ function drawBigMap(){
   for(const h of HOSPITALS)bmPin(h.x,h.y,'hospital');
   bmPin(COPS.x,COPS.y,'police');
   if(SHOPS.length)for(const S of SHOPS)bmPin(S.apron[0],S.apron[1],'repaint');else bmPin(GARAGE.x,GARAGE.y,'repaint');
-  {const tv=taxiTarget();if(tv)bmPin(tv.x,tv.y,'taxi');}
   {const rt=rideTarget();if(rt)bmPin(rt.x,rt.y,'taxi');}
-  for(const v of vigTargets())if(v.car)bmPin(v.x,v.y,'enemy');
   for(const S of DEPOTS)bmPin(S.apron[0],S.apron[1],'depot');
-  for(const g of paraTargets())if(!g.hosp)bmPin(g.x,g.y,'patient');
-  for(const g of burgTargets())if(!g.depot)bmPin(g.x,g.y,'van');
-  for(const m of STORY.marks)if(m.icon)bmPin(m.x,m.y,'mission');   // точки запуска миссий (значок start.icon на карте не используется — вид единый)
+  for(const p of shiftMapPins())bmPin(p.x,p.y,p.kind);   // метки смен в машинах (missions/registry.js)
+  for(const m of STORY.marks)if(m.icon)bmPin(m.x,m.y,BM_ICON_KIND[m.icon]||'mission');   // точки запуска миссий: значок start.icon → вид метки (BM_ICON_KIND), иначе общий «Задание»
   for(const g of raceMarks())bmPin(g.x,g.y,'race');   // гонки (missions/race.js)
-  if(burg&&!burg.morning&&!burg.noMore&&!burgFull())for(const b of burgShopsLeft())bmPin(b.cx,b.cy,'store');   // подсвечены все магазины, цели нет
-  {const f=ffTargets().find(g=>g.car);if(f)bmPin(f.x,f.y,'fire');}
   if(waypoint)bmPin(waypoint.x,waypoint.y,'waypoint');
   for(const rb of roadblocks)if(!rb.done){ctx.fillStyle=(time*4|0)%2?'#ff3a3a':'#ffd23a';ctx.fillRect(ox+rb.x*z-5,oy+rb.y*z-5,10,10);}
   {const px=ox+player.x*z,py=oy+player.y*z,a=player.car?player.car.a:player.a;   // игрок — стрелка по направлению

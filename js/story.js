@@ -65,7 +65,7 @@ function taskTick(task){
 // ---------- МИССИИ ----------
 const storyReady=id=>{const a=STORY_DATA.missions[id].after;return !a||STORY.done.has(a);};   // after — миссия открывается, когда пройдена другая
 const storyAvailable=id=>{const m=STORY_DATA.missions[id];return !!m&&(!m.map||[].concat(m.map).includes(window.MAP_ID||'random'));};
-const storyCanStart=()=>state==='play'&&!STORY.main&&!STORY.cut&&!taxi&&!vig&&!para&&!ffj&&!burg&&!RACE&&!METRO_P&&!JACK&&!player.lie;
+const storyCanStart=()=>state==='play'&&!STORY.main&&!STORY.cut&&!shiftCurrent()&&!RACE&&!METRO_P&&!JACK&&!player.lie;
 function storyStart(id,force){
   const m=STORY_DATA.missions[id];if(!m){console.warn('сюжет: нет миссии «'+id+'»');return false;}
   if(force){if(STORY.cut)cutEnd();if(STORY.main)storyEnd(false,'story.aborted');}
@@ -228,7 +228,7 @@ function storyMarksUpdate(){
   else if(!STORY.main&&state==='play'&&!CUT.on)
     for(const[id,m]of Object.entries(STORY_DATA.missions)){
       if(!m.start||!storyAvailable(id)||!storyReady(id)||(STORY.done.has(id)&&!m.repeat))continue;
-      const p=storyStartPos(id);if(p)out.push({x:p.x,y:p.y,col:'#ff9f1c',label:'!',icon:m.start.icon});}
+      const p=storyStartPos(id);if(p)out.push({x:p.x,y:p.y,col:'#ff9f1c',label:m.start.icon||'!',icon:m.start.icon});}
   out.push(...raceMarks());                          // гонки: метка у склада, старт, финиш (missions/race.js)
 }
 

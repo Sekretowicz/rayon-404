@@ -153,8 +153,7 @@
       "taxi_job": true,
       "bulletproof_tires": true,
       "damage_taken": { "collision": 0.5 },
-      "neon": "#33e6ff",
-      "unlock": { "taxi_rides": 50 }
+      "neon": "#33e6ff"
     },
     "mafia": {
       "length_m": 5.2, "width_m": 2.1, "mass_kg": 1800, "health": 180, "max_speed_kmh": 112, "seats": 4,

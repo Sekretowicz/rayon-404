@@ -144,9 +144,10 @@ function fire(held){                                // held — кнопка з�
   else{const tv=autoAim(player.a,wp.range);if(tv!==null)player.a=tv;}
   const cost=Math.min(wp.shells,g.clip);g.clip-=cost;   // двустволка: сразу две гильзы (если одна — веер вдвое меньше)
   const sw=cost<wp.shells?{...wp,pellets:Math.max(1,Math.round(wp.pellets*cost/wp.shells))}:wp;
-  player.cd=wp.rate;player.flash=.07;shake=Math.max(shake,wp.bfg?9:wp.auto?1.6:wp.pellets>1?4.5:2.5);
-  const a=player.a+(R()-.5)*2*wp.spread;
-  const ca=Math.cos(player.a),sa=Math.sin(player.a),mz=(longGun(player.gun)?24:18)*PED_S,x0=player.x+ca*mz-sa*1.6*PED_S,y0=player.y+sa*mz+ca*1.6*PED_S;   // дуло: в правой руке
+  const ak=akimboOn(player.gun);player.akHand=ak?(player.akHand?0:1):0;   // по-македонски: стреляют по очереди левая и правая рука
+  player.cd=wp.rate/(ak?BURG.ak.rate:1);player.flash=.07;shake=Math.max(shake,wp.bfg?9:wp.auto?1.6:wp.pellets>1?4.5:2.5);
+  const a=player.a+(R()-.5)*2*wp.spread*(ak?BURG.ak.spread:1);
+  const ca=Math.cos(player.a),sa=Math.sin(player.a),mz=(longGun(player.gun)?24:18)*PED_S,sd=(ak&&player.akHand?-1:1)*1.6*PED_S,x0=player.x+ca*mz-sa*sd,y0=player.y+sa*mz+ca*sd;   // дуло: в правой руке (по-македонски — по очереди то в правой, то в левой)
   if(wp.bfg){bfgLaunch(x0,y0,a,ca,sa);if(stars()===0)addWanted(.5);panic(player.x,player.y,wp.noise);if(g.clip===0&&g.ammo>0)startReload();return;}   // BFG: шар вместо пули (bfg.js)
   const rays=wp.plasma?[]:pelletRays(sw,x0,y0,a,wp.range,false,player.z||0),once=new Set();   // once — за одну цель звёзды и тревога один раз, сколько бы дробин ни попало
   if(wp.plasma)plasmaLaunch(x0,y0,a);else volleyFx(player,x0,y0,rays,ca,sa);   // плазмомёт: сгусток вместо пули (plasma.js), тревога и розыск — ниже, как у любого выстрела
@@ -169,11 +170,12 @@ function fire(held){                                // held — кнопка з�
 function updWeapons(){
   player.cd=Math.max(0,player.cd-dt);player.flash=Math.max(0,player.flash-dt);
   if(player.rl>0){player.rl-=dt;if(player.rl<=0){player.rl=0;const g=player.weapons[player.gun],wp=WEAPONS[player.gun];
-    if(g){const n=Math.min(wp.clip-g.clip,g.ammo);g.clip+=n;g.ammo-=n;}}}
+    if(g){const n=Math.min(clipMax(player.gun)-g.clip,g.ammo);g.clip+=n;g.ammo-=n;}}}
   for(const tv of tracers)tv.life-=dt;compact(tracers,tv=>tv.life>0);
   if(state!=='play')return;
   const pc=player.car,air=!!(pc&&(pc.alt||0)>0);   // из взлетевшего вертолёта ничего не подобрать, кроме чинилки и звезды (берутся с воздуха)
   for(const it of items){if(Math.hypot(it.x-player.x,it.y-player.y)>(pc?Math.max(22,pc.spec.w*.5):22))continue;
+    if(!pc&&!itemMate(it))continue;                     // с платформы метро или моста землю под ногами не подобрать (и наоборот)
     if(air&&it.kind!=='repair'&&it.kind!=='star')continue;
     if(pc&&it.kind!=='star'&&it.kind!=='repair')continue;   // на машине подбираются только звёзды и чинилки
     if(!pc&&it.kind==='repair')continue;                // чинилку берёт только машина

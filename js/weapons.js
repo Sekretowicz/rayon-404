@@ -17,7 +17,7 @@ function autoAim(a,range){
     if(s<bs&&rayClear(player.x,player.y,x,y)){bs=s;best=ta;}};
   let pri=1;
   for(const p of peds)if(!p.dead&&levelMate(p)){pri=p.bandit||p.angry?.3:p.cop?.4:1;test(p.x,p.y);}   // бандиты и копы — в первую очередь
-  if(!(player.z>.5))for(const c of cars)if(!c.dead&&c.driver==='ai'){pri=c.bandit?.5:1;test(c.x,c.y);}
+  if(!lvTop(player))for(const c of cars)if(!c.dead&&c.driver==='ai'){pri=c.bandit?.5:1;test(c.x,c.y);}
   if(HELLK){pri=.4;for(const m of HELLK.mobs)if(!m.dead)test(m.x,m.y);}   // враги ада (hell.js)
   return best;
 }
@@ -30,10 +30,14 @@ function newGun(id){const at=WEAPONS[id].ammoType,g={clip:0};
   Object.defineProperty(g,'ammo',{get:()=>player.pool[at],set:v=>{player.pool[at]=v;},enumerable:true});return g;}
 // какой из имеющихся стволов принимает патроны «как к id» (сам id или родня по ammo_type); null — нет такого
 const ammoGunOf=id=>player.weapons[id]?id:(WEAPONS[id].ammoType&&Object.keys(player.weapons).find(o=>WEAPONS[o].ammoType===WEAPONS[id].ammoType))||null;
+// награда грабителя (jobs.json › burglar › akimbo): когда на склад доставлено ak.crates ящиков, пистолет стреляет из двух рук
+let burgCratesTotal=0;try{burgCratesTotal=Math.max(0,parseInt(localStorage.getItem('r404burgCrates'))||0);}catch(_){}
+const akimboOn=id=>id===BURG.ak.gun&&burgCratesTotal>=BURG.ak.crates;
+const clipMax=id=>Math.round(WEAPONS[id].clip*(akimboOn(id)?BURG.ak.ammo:1));   // размер магазина (с наградой — больше)
 function giveWeapon(id,n){
   if(WEAPONS[id].melee){const h=!!player.weapons[id];player.weapons[id]={clip:0,ammo:0};if(!h){player.gun=id;player.rl=0;}return h;}   // ближнее (свиная нога): без патронов, второй такой же — ничего
-  const had=!!player.weapons[id],g=player.weapons[id]||(player.weapons[id]=newGun(id));g.ammo+=n;
-  if(!had){const k=Math.min(WEAPONS[id].clip,g.ammo);g.clip=k;g.ammo-=k;player.gun=id;player.rl=0;}
+  const had=!!player.weapons[id],g=player.weapons[id]||(player.weapons[id]=newGun(id));if(akimboOn(id))n=Math.round(n*BURG.ak.ammo);g.ammo+=n;   // две руки — вдвое больше патронов в каждой пачке
+  if(!had){const k=Math.min(clipMax(id),g.ammo);g.clip=k;g.ammo-=k;player.gun=id;player.rl=0;}
   return had;
 }
 const GUN_ORDER=Object.keys(WEAPONS).sort((a,b)=>WEAPONS[a].slot-WEAPONS[b].slot);   // по слотам (weapons.json › slot): рукопашное, пистолеты, дробовики, автоматы; внутри слота — как в файле
@@ -54,8 +58,8 @@ function switchSlot(n){
   SLOT_LAST[n]=to;switchWeapon(to);}
 function startReload(){
   const g=player.weapons[player.gun],wp=WEAPONS[player.gun];
-  if(!g||player.rl>0||g.clip>=wp.clip||g.ammo<=0)return;
-  if(wp.reload<=0){const n=Math.min(wp.clip-g.clip,g.ammo);g.clip+=n;g.ammo-=n;return;}   // без магазина (дробовик): патрон досылается сразу
+  if(!g||player.rl>0||g.clip>=clipMax(player.gun)||g.ammo<=0)return;
+  if(wp.reload<=0){const n=Math.min(clipMax(player.gun)-g.clip,g.ammo);g.clip+=n;g.ammo-=n;return;}   // без магазина (дробовик): патрон досылается сразу
   player.rl=wp.reload;
 }
 let AC=null,SHOTBUF=null,NOISE=null,CRUNCH=null;

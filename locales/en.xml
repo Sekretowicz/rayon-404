@@ -243,6 +243,7 @@
     <s id="repair_pickup">Repair kit: car as good as new</s>
     <s id="cop_threw_out">The cop threw you out of the car — you're busted</s>
     <s id="gang_threw_out">The gangster threw you out of the car!</s>
+    <s id="ambulance_heal">The ambulance patched you up: full health</s>
   </toast>
 
   <taxi>
@@ -450,6 +451,7 @@
     <s id="k_fire">Fire</s>
     <s id="k_mission">Mission</s>
     <s id="k_race">Race</s>
+    <s id="k_mafia">Mafia</s>
   </map>
 
   <garage>
@@ -716,8 +718,13 @@
     <s id="mafia_t_goto_b">Find another Skulls crew on Venevskaya Street</s>
     <s id="mafia_t_obj_b">Deal with these Skulls too</s>
     <s id="mafia_t7">The district is clean. Time to report to the don.</s>
-    <s id="mafia_t_goto_end">Return to the mansion at Polyany 57</s>
+    <s id="mafia_t_goto_end">Report back to the don in his office</s>
     <s id="mafia_t_win">Trash taken out: +${n}</s>
+    <s id="mafia_t_w1">You did good work. Here's a little money for you.</s>
+    <s id="mafia_t_w2">Thanks, don.</s>
+    <s id="mafia_t_w4">Kid, I like you. Come see me next time — I'll have something more interesting.</s>
+    <s id="mafia_t_w5">I'll be sure to drop by.</s>
+    <s id="mafia_t_w6">Sedoy, show our guest out.</s>
   </story>
   <burglar>
     <s id="depot_sign">WAREHOUSE</s>
@@ -765,6 +772,8 @@
     <s id="cop_again">The cop is staring right at you!</s>
     <s id="cop_ok">The cop is lingering nearby — lie low</s>
     <s id="in_hands">crate in hands</s>
+    <s id="akimbo_reward">Reward unlocked: akimbo pistols — fire from both hands!</s>
+    <s id="stolen">stolen: {c}/{m}</s>
   </burglar>
 
   <ride>

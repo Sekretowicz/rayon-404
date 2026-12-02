@@ -66,7 +66,8 @@
         { "objective": "story.mafia_t_obj_b" },
         { "wait_dead": { "tag": "skull_b" } },
         { "say": { "who": "story.who_hero", "text": "story.mafia_t7" } },
-        { "goto": { "at": { "point": "mafia.gate" }, "label": "story.mafia_t_goto_end", "r_m": 6 } },
+        { "goto": { "at": { "point": "mafia.don" }, "label": "story.mafia_t_goto_end", "r_m": 5, "in": "foot" } },
+        { "cutscene": "mafia_trash_won" },
         { "win": { "reward": 500, "text": "story.mafia_t_win" } }
       ]
     }
@@ -89,6 +90,30 @@
         { "say": { "who": "story.who_hero", "text": "story.mafia_t5" } },
         { "cam": { "at": { "tag": "sedoy" }, "zoom": 3, "s": 1 } },
         { "say": { "who": "story.who_sedoy", "text": "story.mafia_t6", "by": "sedoy" } },
+        { "wait": 0.3 },
+        { "fade": { "to": 1, "s": 0.5 } },
+        { "despawn": { "tag": "don" } },
+        { "despawn": { "tag": "sedoy" } },
+        { "cam": { "at": "player", "zoom": 1, "s": 0 } },
+        { "fade": { "to": 0, "s": 0.5 } }
+      ]
+    },
+    "mafia_trash_won": {
+      "steps": [
+        { "fade": { "to": 1, "s": 0.4 } },
+        { "actor": { "at": { "point": "mafia.don_seat" }, "tag": "don", "gang": "mafia", "look": { "shirt": "#17171d", "hair": "#c9c9c9" }, "face": "player" } },
+        { "actor": { "at": { "point": "mafia.don", "dx_m": 3 }, "tag": "sedoy", "gang": "mafia", "look": { "shirt": "#5b5f66", "hair": "#d8d8d8" }, "face": "player" } },
+        { "cam": { "at": { "tag": "don" }, "zoom": 3, "s": 0 } },
+        { "fade": { "to": 0, "s": 0.7 } },
+        { "say": { "who": "story.who_don", "text": "story.mafia_t_w1", "by": "don" } },
+        { "cam": { "at": "player", "zoom": 3, "s": 1.2 } },
+        { "say": { "who": "story.who_hero", "text": "story.mafia_t_w2" } },
+        { "cam": { "at": { "tag": "don" }, "zoom": 3, "s": 1.2 } },
+        { "say": { "who": "story.who_don", "text": "story.mafia_t_w4", "by": "don" } },
+        { "cam": { "at": "player", "zoom": 3, "s": 1 } },
+        { "say": { "who": "story.who_hero", "text": "story.mafia_t_w5" } },
+        { "cam": { "at": { "tag": "don" }, "zoom": 3, "s": 1 } },
+        { "say": { "who": "story.who_don", "text": "story.mafia_t_w6", "by": "don" } },
         { "wait": 0.3 },
         { "fade": { "to": 1, "s": 0.5 } },
         { "despawn": { "tag": "don" } },

@@ -167,16 +167,6 @@
               "min_stars": { "type": "integer", "minimum": 0 }
             },
             "additionalProperties": false
-          },
-          "on_board": {
-            "type": "object", "description": "Что получает игрок, впервые сев в такую машину (у каждой машины — один раз)",
-            "properties": {
-              "weapon": { "$ref": "common.schema.json#/$defs/id", "description": "Ствол из weapons.json; если уже есть — только патроны" },
-              "ammo": { "type": "integer", "minimum": 0, "description": "Сколько патронов к нему" },
-              "armor": { "type": "number", "minimum": 0, "maximum": 100, "description": "Броня: поднимается до этого значения" }
-            },
-            "dependentRequired": { "weapon": ["ammo"] },
-            "additionalProperties": false
           }
         },
         "oneOf": [{ "required": ["crew"] }, { "required": ["crew_by_stars"] }],

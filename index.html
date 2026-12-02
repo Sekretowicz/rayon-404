@@ -18,8 +18,6 @@ canvas{display:block;width:100vw;height:100vh}
 #btns button:active,#btns button.on{background:rgba(255,200,40,.6)}
 #bCar{background:rgba(40,120,60,.6)!important}
 #bGun{display:none;width:62px!important;height:62px!important;font-size:11px!important;background:rgba(90,90,100,.6)!important}
-#bTaxi{display:none;background:rgba(200,160,20,.65)!important;font-size:12px!important}
-#bVig{display:none;background:rgba(40,80,190,.65)!important;font-size:11px!important}
 #bJob{display:none;background:rgba(200,40,50,.65)!important;font-size:10px!important}
 #menu{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,rgba(30,30,40,.75),rgba(0,0,0,.92));display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;color:#eee;text-align:center;padding:20px;box-sizing:border-box}
 #menu>:first-child{margin-top:auto}#menu>:last-child{margin-bottom:auto}   /* по центру, а на низком экране — прокрутка */
@@ -93,7 +91,7 @@ window.MAP_ID=(function(){const m=new URLSearchParams(location.search).get('map'
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="btns"><button id="bJob" data-i18n="buttons.paramedic"></button><button id="bVig" data-i18n="buttons.patrol"></button><button id="bTaxi" data-i18n="buttons.taxi"></button><button id="bGun" data-i18n="buttons.gun"></button><button id="bAct" data-i18n="buttons.punch"></button><button id="bCar" data-i18n="buttons.enter"></button></div>
+<div id="btns"><button id="bJob" data-i18n="buttons.paramedic"></button><button id="bGun" data-i18n="buttons.gun"></button><button id="bAct" data-i18n="buttons.punch"></button><button id="bCar" data-i18n="buttons.enter"></button></div>
 <div id="menu">
   <h1 data-i18n="menu.title"></h1>
   <div class="sub" data-i18n="menu.subtitle"></div>

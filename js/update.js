@@ -66,7 +66,9 @@ function update(){
     if(c.door>0&&!(JACK&&JACK.c===c))c.door=Math.max(0,c.door-dt/BOARD.close);   // дверь закрывается сама
     if(c.spec.heli)heliPhysics(c,thr,st,k);else carPhysics(c,thr,st,hb,k);   // вертолёт — своя физика (heli.js)
     if(!c.dead){
-      if(c.burnT>0){c.burnT-=dt;if(R()<.6)puff(c.x,c.y,R()<.5?'#ff7a1a':'#ffcf3a',1,1.5,.5,8);if(c.burnT<=0)explode(c);}
+      if(c.burnT>0){c.burnT-=dt;
+        if(c.crew>0&&!c.spec.heli&&Math.hypot(c.x-player.x,c.y-player.y)<700)vigBail(c);   // загорелась — экипаж выпрыгивает на ходу, не дожидаясь остановки
+        if(R()<.6)puff(c.x,c.y,R()<.5?'#ff7a1a':'#ffcf3a',1,1.5,.5,8);if(c.burnT<=0)explode(c);}
       else if(c.hp<c.spec.hp*.35&&R()<.25)puff(c.x+Math.cos(c.a)*c.spec.w/3,c.y+Math.sin(c.a)*c.spec.w/3,'#777',1,1,.9,7);
     }else if(c.deadT<8&&R()<.15)puff(c.x,c.y,'#444',1,1,1.2,9);
     if(c===player.car){player.x=c.x;player.y=c.y;}
@@ -108,7 +110,7 @@ function update(){
   for(const m of cash){m.t+=dt;if(state==='play'&&Math.hypot(m.x-player.x,m.y-player.y)<(player.car?30:22)){money+=m.v;addFloat(m.x,m.y,'+$'+m.v,'#6dff8a');m.v=0;}}
   cash=cash.filter(m=>m.v>0);
   if(!AITEST.on&&!HELLK)updPolice();                                     // розыск: наряды, пешие копы, потеря звёзд, задержание (cops.js)
-  if(state==='play'){updRide();updTaxi();updVig();updPara();updFF();updBurg();updRace();}
+  if(state==='play'){updRide();shiftTick();updRace();}
   updGangCars();
   updShop();                                        // автомастерская: перекраска, ремонт, прозрачная крыша (repaint.js)
   updMansions();                                    // особняк: крыша тает, двери открываются (mansion.js)

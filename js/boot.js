@@ -48,6 +48,7 @@ const GAME_FILES=[
   'hell.js',
   'bfg.js',
   'plasma.js',
+  'missions/registry.js',
   'missions/taxi.js',
   'missions/ride.js',
   'missions/patrol.js',
@@ -146,7 +147,7 @@ for(const el of document.querySelectorAll('[data-i18n-html]'))el.innerHTML=t.htm
 // ---------- МЕНЮ: ВЫБОР КАРТЫ И ЯЗЫКА ----------
 // Карты — maps/maps.json (названия — locales, группа <maps>), языки — locales/locales.xml.
 // Выбор меняет параметры адреса (?map=…&lang=…) и перезагружает страницу: карта грузится до старта игры.
-function pickRow(boxId,label,items){const box=document.getElementById(boxId);if(items.length<2)return;
+function pickRow(boxId,label,items){const box=document.getElementById(boxId);box.textContent='';if(items.length<2)return;
   const lb=document.createElement('span');lb.textContent=label;box.appendChild(lb);
   for(const it of items){const b=document.createElement('button');if(it.on)b.className='on';if(it.tip)b.title=it.tip;
     if(it.icon){const i=document.createElement('span');i.className='ico';i.textContent=it.icon;b.appendChild(i);}
@@ -156,18 +157,29 @@ function pickRow(boxId,label,items){const box=document.getElementById(boxId);if(
 const goWith=(k,v)=>{const u=new URL(location.href);if(v==null)u.searchParams.delete(k);else u.searchParams.set(k,v);location.href=u.href;};
 const MAPS=await fetch('maps/maps.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status)))
   .then(j=>j.maps||[]).catch(e=>{console.warn('maps/maps.json: '+e.message);return[];});
-{const cur=window.CITYMAP?window.MAP_ID:(MAPS.find(m=>m.procedural)||{}).id;   // MAP_ID — index.html (без ?map — карта по умолчанию)
+const mapsRow=()=>{const cur=window.CITYMAP?window.MAP_ID:(MAPS.find(m=>m.procedural)||{}).id;   // MAP_ID — index.html (без ?map — карта по умолчанию)
   pickRow('maps',t('menu.map'),MAPS.map(m=>({icon:m.icon,name:t('maps.'+m.id),note:I18N.cur.map.has('maps.'+m.id+'_note')||I18N.def.map.has('maps.'+m.id+'_note')?t('maps.'+m.id+'_note'):'',
-    on:m.id===cur,go:()=>goWith('map',m.id)})));}
-pickRow('langs',t('menu.language'),I18N.list.map(L=>({icon:L.flag,name:L.selfTitle,tip:L.title,on:L===I18N.cur,
-  go:()=>{try{localStorage.setItem('r404lang',L.id);}catch(_){}goWith('lang',L.id);}})));
+    on:m.id===cur,go:()=>goWith('map',m.id)})));};
+// Язык меняется на лету (без перезагрузки): setLang(id) подменяет I18N.cur, перекрашивает подписи страницы и зовёт I18N.hooks
+// (файлы игры кладут туда свои обновления: названия машин/оружия/банд, меню паузы…). Хуки читают новый язык через t().
+const langsRow=(boxId='langs')=>pickRow(boxId,t('menu.language'),I18N.list.map(L=>({icon:L.flag,name:L.selfTitle,tip:L.title,on:L===I18N.cur,go:()=>setLang(L.id)})));
+I18N.hooks=[];
+function i18nPage(){document.documentElement.lang=I18N.cur.id;
+  for(const el of document.querySelectorAll('[data-i18n]'))el.textContent=t(el.dataset.i18n);
+  for(const el of document.querySelectorAll('[data-i18n-html]'))el.innerHTML=t.html(el.dataset.i18nHtml);}
+function setLang(id){const L=I18N.list.find(x=>x.id===id);if(!L||L===I18N.cur)return;
+  I18N.cur=L;I18N.lang=id;try{localStorage.setItem('r404lang',id);}catch(_){}
+  const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.set('lang',id);history.replaceState(null,'',u.href);}   // ?lang= в адресе перебивает выбор — держим его в ногу
+  i18nPage();mapsRow();langsRow();
+  for(const h of I18N.hooks){try{h();}catch(e){console.warn('смена языка:',e);}}}
+mapsRow();langsRow();
 // флаги-эмодзи: в Windows их нет в системном шрифте (видно буквы «RU»), поэтому подгружаем Noto Color Emoji
 // только с нужными символами (параметр text=). Без интернета останутся буквы — играть это не мешает.
 {const flags=I18N.list.map(L=>L.flag).join('');
   if(flags){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&text='+encodeURIComponent(flags);document.head.appendChild(l);}}
 
 // ---------- ЗАПУСК ИГРЫ: файлы GAME_FILES (скачаны в начале) — по порядку ----------
-Object.assign(window,{DATA,I18N,t,dataFail,pickRow});   // pickRow — строки выбора в меню (start.js, dev.js)
+Object.assign(window,{DATA,I18N,t,dataFail,pickRow,setLang,langsRow});   // pickRow — строки выбора в меню (start.js, dev.js)
 for(const[f,src]of GAME_FILES.map(f=>[f,GAME_SRC.get(f)])){
   let code;try{code=await src;}catch(e){dataFail('Не загрузился js/'+f+' ('+e.message+')');throw e;}
   runScript(code,'js/'+f);}

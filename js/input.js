@@ -31,14 +31,10 @@ addEventListener('keyup',e=>{keys[e.code]=false;});
 function toggleMission(){
   if(state!=='play'||storyLocked())return;
   if(RACE)return raceCancel();                    // идёт гонка: Tab отменяет её, другие миссии недоступны (missions/race.js)
-  if(taxi)return toggleTaxi();
-  if(vig)return toggleVig();
-  if(jobActive())return toggleJob();
+  if(shiftCurrent())return shiftToggle();         // идёт смена в машине — закончить её (missions/registry.js)
   const c=player.car;
   if(c&&c.pass){toast(t('ride.passenger'),'#ccc',1.4);return;}   // пассажир — не за рулём
-  if(isTaxiCar(c))return toggleTaxi();
-  if(isPatrolCar(c))return toggleVig();
-  if(isAmbulance(c)||isFireTruck(c)||isBurgVan(c))return toggleJob();
+  if(shiftToggle())return;                        // сел в машину смены — начать
   toast(t('toast.no_mission'),'#ccc',1.6);
 }
 // масштаб: +/−, Ctrl+колесо (и щипок на тачпаде), на тач-экране — щипок двумя пальцами (запоминается);
@@ -98,12 +94,8 @@ function joyVec(){if(!joy)return[0,0,0];let dx=joy.x-joy.ox,dy=joy.y-joy.oy;cons
   if(m>R0){joy.ox=joy.x-dx/m*R0;joy.oy=joy.y-dy/m*R0;dx=dx/m*R0;dy=dy/m*R0;}return[dx/R0,dy/R0,Math.min(1,m/R0)];}
 const bCar=document.getElementById('bCar'),bAct=document.getElementById('bAct');
 bCar.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleCar();});
-const bTaxi=document.getElementById('bTaxi');
-bTaxi.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!missionLock())toggleTaxi();});
-const bJob=document.getElementById('bJob');
-bJob.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!missionLock())toggleJob();});
-const bVig=document.getElementById('bVig');
-bVig.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!missionLock())toggleVig();});
+const bJob=document.getElementById('bJob');   // одна кнопка на все смены в машинах (missions/registry.js)
+bJob.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!missionLock())shiftToggle();});
 bAct.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();btnAct=true;actPress=true;bAct.classList.add('on');});
 const bGun=document.getElementById('bGun');
 let btnAlt=false;                                  // кнопка ОРУЖИЕ в вертолёте — РАКЕТЫ (держишь — пускает)
@@ -135,6 +127,7 @@ function controlPlayer(k){
   if(player.car){
     const c=player.car;let thr=0,st=0;
     if(kb){thr=(up?1:0)-(dn?1:0);st=(rt?1:0)-(lf?1:0);}
+    if(!keys.KeyR||lf||rt)c.laE=null;
     if(keys.KeyR&&!lf&&!rt&&!c.spec.heli){const la=laneAssist(c,k);if(la!=null)st=la;}   // R — выровняться по улице (A/D перебивают)
     else if(jm>.25){const ta=Math.atan2(jy,jx),df=angDiff(ta,c.a),fw=fwdOf(c);
       if(Math.abs(df)<2.0||(fw>2.5&&Math.abs(df)<2.7)){thr=jm;st=clamp(df*2.5,-1,1);}
