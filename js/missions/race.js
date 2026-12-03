@@ -15,7 +15,7 @@ let raceBest={};try{raceBest=JSON.parse(localStorage.getItem(RACE_KEY)||'{}')||{
 const raceAvail=()=>Object.values(RACEC.races).filter(d=>d.map===(window.MAP_ID||'random'));
 const raceCarOk=c=>!!c&&!c.dead&&!c.pass&&!c.sink&&!(c.burnT>0)&&!c.spec.heli&&!c.spec.cannon&&!c.spec.tracks;
 // гонку можно взять: нет другой миссии и подработки
-const raceFree=()=>state==='play'&&!RACE&&!storyLocked()&&!STORY.main&&!STORY.cut&&!shiftCurrent()&&!METRO_P&&!JACK&&!player.lie&&!HELLK&&!RIDE&&!rideOn();
+const raceFree=()=>state==='play'&&!activityBusy()&&!storyLocked()&&!HELLK&&!RIDE&&!rideOn();   // общий замок — missions/registry.js; здесь только частности гонки
 // запрет другой миссии, пока идёт гонка: true — запрещено (для кнопок и клавиш подработок)
 function missionLock(){if(!RACE)return false;toast(t('race.busy'),'#ffb27a',2);return true;}
 const raceTime=s=>(s/60|0)+':'+String(s%60|0).padStart(2,'0')+'.'+String((s*10)%10|0);

@@ -65,7 +65,7 @@ function taskTick(task){
 // ---------- МИССИИ ----------
 const storyReady=id=>{const a=STORY_DATA.missions[id].after;return !a||STORY.done.has(a);};   // after — миссия открывается, когда пройдена другая
 const storyAvailable=id=>{const m=STORY_DATA.missions[id];return !!m&&(!m.map||[].concat(m.map).includes(window.MAP_ID||'random'));};
-const storyCanStart=()=>state==='play'&&!STORY.main&&!STORY.cut&&!shiftCurrent()&&!RACE&&!METRO_P&&!JACK&&!player.lie;
+const storyCanStart=()=>state==='play'&&!activityBusy();   // замок «занято» — missions/registry.js
 function storyStart(id,force){
   const m=STORY_DATA.missions[id];if(!m){console.warn('сюжет: нет миссии «'+id+'»');return false;}
   if(force){if(STORY.cut)cutEnd();if(STORY.main)storyEnd(false,'story.aborted');}

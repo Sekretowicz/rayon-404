@@ -25,6 +25,11 @@
 //   spawnCars?(force)   ставит служебные машины смены (скорая у больниц)
 //   victimDied?(p)      человек p погиб — смена может сорваться
 // Награды за пройденный уровень — не в коде смены, а в data/jobs.json › rewards; смена только сообщает shiftLevelDone(id, L).
+//
+// Единый замок «занято»: activityBusy() — идёт ли уже что-то, из-за чего нельзя брать другую миссию (сюжетная миссия или кат-сцена,
+// гонка, смена в машине, метро, взлом, игрок лёжа). Сюжет (storyCanStart) и гонка (raceFree) спрашивают только его, плюс свои частности;
+// новый вид миссии добавляет своё условие сюда, а не в каждую проверку. RACE, STORY, METRO_P, JACK — глобальные из других файлов (читаются при вызове).
+const activityBusy=()=>!!(STORY.main||STORY.cut||RACE||shiftCurrent()||METRO_P||JACK||player.lie);
 const SHIFTS=[];
 function registerShift(d){
   for(const k of['id','car','active','toggle','stop','tick','hud','label','color'])if(!d||d[k]==null)throw new Error('registerShift: у смены '+(d&&d.id)+' нет «'+k+'»');
