@@ -9,6 +9,7 @@ button:hover { border-color: #4b5366; background: #2d323d; }
 button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 button.primary:hover { background: #5795ff; }
 button.danger { color: var(--danger); }
+button.dirty { border-color: #e0a030; color: #ffd27a; }
 button.mini { padding: 2px 7px; font-size: 12px; border-radius: 5px; }
 button.mini.wide { width: 100%; margin-top: 4px; }
 input, select { background: #13151a; color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 4px 6px; font: inherit; width: 100%; min-width: 0; }

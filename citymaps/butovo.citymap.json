@@ -182861,7 +182861,8 @@
     "name": "КДП № 121",
     "addr_street": "Южнобутовская улица",
     "addr_housenumber": "87",
-    "footprint_fill": 0.59
+    "footprint_fill": 0.59,
+    "healthcare": "hospital"
    },
    "footprint": [
     {

@@ -22,7 +22,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 for _s in (sys.stdout, sys.stderr):   # кириллица в консоли Windows
-    _s.reconfigure(encoding="utf-8")
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8")
 
 
 def free_port(start):

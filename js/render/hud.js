@@ -45,10 +45,10 @@ function drawHUD(){
   for(const m of STORY.marks)if(m.icon){const px=((m.x-mmOrg.x)*mmSc-sx0)*k,py=((m.y-mmOrg.y)*mmSc-sy0)*k;   // значок миссии (start.icon): эмодзи на тёмной подложке, у края — прижат
     const X=mx+clamp(px,10,MM-10),Y=my+clamp(py,10,MM-10);ctx.fillStyle='rgba(20,20,20,.85)';ctx.strokeStyle=m.col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y,9,0,7);ctx.fill();ctx.stroke();
     ctx.font='12px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(m.icon,X,Y+1);ctx.textBaseline='alphabetic';}
-  for(const h of HOSPITALS)dot(h.x,h.y,'#ff5a5a',2.5);   // больницы — красные точки
+  for(const h of HOSPITALS)dot(h.ax??h.x,h.ay??h.y,'#ff5a5a',2.5);   // больницы — красные точки
   for(const g of shiftTargets())dot(g.x,g.y,g.col,g.car===false?3:4,true);   // цели смен в машинах (missions/registry.js)
   if(waypoint)dot(waypoint.x,waypoint.y,'#c45cff',4,true);
-  for(const S of DEPOTS)dot(S.apron[0],S.apron[1],'#b36bff',4,false);   // склады грабителей
+  for(const S of DEPOTS){const p=pinOnBuilding(S.apron[0],S.apron[1]);dot(p.x,p.y,'#b36bff',4,false);}   // склады грабителей
   for(const it of items)if(it.kind==='star')dot(it.x,it.y,'#fff3a0',3);else if(it.kind==='repair')dot(it.x,it.y,'#7fb4ff',3);   // звёзды, снимающие розыск
   for(const rb of roadblocks)if(!rb.done)dot(rb.x,rb.y,(time*4|0)%2?'#ff3a3a':'#ffd23a',4,true);   // блокпост — мигает красно-жёлтым
   dot(player.x,player.y,'#fff',3.5);

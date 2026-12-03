@@ -298,8 +298,8 @@ function draw(){
 }
 // больница (state.js › HOSPITALS): на крыше — белый круг с красным крестом, как вертолётная площадка
 function hospRoof(b,ox,oy){
-  const r=clamp(Math.min(b.hw,b.hh)*.55,10,46);
-  ctx.save();ctx.translate(b.cx+ox,b.cy+oy);ctx.rotate(b.a);
+  const A=buildingAnchor(b),r=clamp(Math.min(b.hw*.55,b.hh*.55,b.ancR*.9),8,46);   // на самой крыше, даже если дом сложной формы
+  ctx.save();ctx.translate(A.x+ox,A.y+oy);ctx.rotate(b.a);
   ctx.fillStyle='#f4f4ef';ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
   ctx.strokeStyle='#d8262f';ctx.lineWidth=r*.1;ctx.beginPath();ctx.arc(0,0,r*.86,0,7);ctx.stroke();
   ctx.fillStyle='#d8262f';const a=r*.6,w=r*.22;ctx.fillRect(-a,-w,a*2,w*2);ctx.fillRect(-w,-a,w*2,a*2);

@@ -228,19 +228,29 @@ function requestRender() {
   });
 }
 
-let saveTimer = null;
+// Правки карты НЕ сохраняются сами: только кнопка «Сохранить» / Ctrl+S (saveDoc).
+// Автоматически запоминается лишь вид и настройки интерфейса (saveLocal).
+let saveTimer = null, docDirty = false;
+function setDirty(v) {
+  docDirty = v;
+  const b = document.querySelector('[data-cmd="save"]');
+  if (b) { b.classList.toggle('dirty', v); b.textContent = v ? 'Сохранить *' : 'Сохранить'; }
+  document.title = (v ? '* ' : '') + 'CityMap Editor';
+}
 function changed() {
   sceneDirty = true;
   requestRender();
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(saveLocal, 400);
+  if (!docDirty) setDirty(true);
 }
 function saveLocal() {
-  try {
-    localStorage.setItem(LS_DOC, JSON.stringify(App.doc));
-    localStorage.setItem(LS_UI, JSON.stringify(App.ui));
-  } catch (e) { /* квота/приватный режим — не критично */ }
+  try { localStorage.setItem(LS_UI, JSON.stringify(App.ui)); }
+  catch (e) { /* квота/приватный режим — не критично */ }
 }
+function saveDoc() {
+  try { localStorage.setItem(LS_DOC, JSON.stringify(App.doc)); return true; }
+  catch (e) { return false; }
+}
+window.addEventListener('beforeunload', e => { if (docDirty) { e.preventDefault(); e.returnValue = ''; } });
 
 function pushUndo() {
   App.undo.push(JSON.stringify(App.doc));
@@ -829,7 +839,10 @@ function cmdSave() {
   const errors = validateDoc(App.doc).filter(i => i.level === 'error').length;
   // Картинки подложек встраиваются в файл как data: URI — файл карты самодостаточен
   download(fileBase() + '.citymap.json', JSON.stringify(deflateDoc(App.doc), null, 1));
-  toast(errors ? `Сохранено, но есть ошибки формата: ${errors} (кнопка «Проверить формат»)` : 'Карта сохранена');
+  const ok = saveDoc();
+  if (ok) setDirty(false);
+  const warn = ok ? '' : ' (в браузере сохранить не удалось — нет места)';
+  toast(errors ? `Сохранено, но есть ошибки формата: ${errors} (кнопка «Проверить формат»)${warn}` : 'Карта сохранена' + warn);
 }
 function cmdExport() { download(fileBase() + '.engine.json', JSON.stringify(bakeForEngine(App.doc), null, 1)); toast('Экспорт для движка готов'); }
 function cmdSvg() {

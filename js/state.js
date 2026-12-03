@@ -13,7 +13,7 @@ const HUB=CM?sidewalkNear(MW*.5,MH*.5):sidewalkNear(C.x+RING[1]+UM(10),C.y+UM(60
 // на процедурной — главная у центра и ещё две в дальних районах. Нет ни одной — одна в центре (HUB).
 // HOSP — главная (ближе всех к центру): старт игры. Умер — очнёшься в ближайшей (nearestHospital)
 const HOSPITALS=(()=>{const out=[],hb=(x,y,r)=>{let best=null,bd=r;for(const b of buildings){const d=Math.hypot(b.cx-x,b.cy-y)-b.rad;if(d<bd){bd=d;best=b;}}return best;};
-  if(CM){for(const b of buildings)if(b.hosp!==undefined&&inBound(b.cx,b.cy))out.push(Object.assign(sidewalkNear(b.cx,b.cy),{b,name:b.hosp}));}
+  if(CM){for(const b of buildings)if(b.hosp!==undefined&&inBound(b.cx,b.cy)){const A=buildingAnchor(b);out.push(Object.assign(sidewalkNear(A.x,A.y),{b,name:b.hosp,ax:A.x,ay:A.y}));};}
   else{const add=p=>{const b=hb(p.x,p.y,UM(40));if(b)b.hosp='';out.push(Object.assign(p,{b,name:''}));};add(HUB);
     const cand=buildings.filter(b=>b.addr&&b.hw>UM(20));   // ещё две — самые далёкие от уже выбранных (без случайности: карта та же — и больницы те же)
     for(let k=0;k<2&&cand.length;k++){let best=null,bd=0;for(const b of cand){const d=Math.min(...out.map(h=>Math.hypot(h.x-b.cx,h.y-b.cy)));if(d>bd){bd=d;best=b;}}

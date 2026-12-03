@@ -63,7 +63,7 @@ function updCop(p,k){
   if(p.soldier&&!cyberNear(p,CVG.r*2.4)&&soldierCalm(p)){soldierIdle(p,k);return;}   // солдат военной части не в бою — стоит у своих (army.js)
   if(burgCopHold(p,k))return;                       // коп заинтересовался ящиком в руках игрока: подходит и стоит рядом (missions/burglar.js)
   const c=p.car;p.out=(p.out||0)+dt;
-  const calm=stars()<1||state!=='play',hasCar=c&&!c.dead&&!c.driver&&cars.includes(c);
+  const calm=stars()<1||state!=='play'||CUT.on,hasCar=c&&!c.dead&&!c.driver&&cars.includes(c);
   // стреляющие бандиты рядом: без розыска — сразу по ним; в розыске — если бандит заметно ближе игрока
   let foe=state==='play'&&HOSTILES.length?copFoe(p):null;
   if(foe&&p.post&&!foe.cyber)foe=null;              // пост блокпоста бандитов не гоняет, а кибердемона — да
@@ -244,6 +244,7 @@ function drawGunIcon(g,id,s,col){if(id==='bfg')drawBfgIcon(g,s,col);else if(id==
 // каждый шаг update(): вызов нарядов по числу звёзд, блокпосты, пешие копы выходят из машин, звёзды гаснут, когда игрока не видно,
 // задержание (пешком у копа или в машине, которую тянут за дверь)
 function updPolice(){
+  if(CUT.on){bustT=0;pullT=0;return;}   // кат-сцена: розыск «замирает» — ни задержания, ни вытаскивания из машины, ни новых нарядов
   if(state==='play'){
     copT-=dt;roadKills=Math.max(0,roadKills-dt/RK.forget_s);
     HOSTILES=peds.filter(q=>!q.dead&&(q.gang||q.bandit)&&time-(q.shotAt??-1e9)<CVG.hostile);

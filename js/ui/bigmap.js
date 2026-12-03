@@ -136,11 +136,11 @@ function drawBigMap(){
   drawMetroBig(ox,oy,z);                            // линия метро и станции
   // значки
   bmUsed.clear();
-  for(const h of HOSPITALS)bmPin(h.x,h.y,'hospital');
-  bmPin(COPS.x,COPS.y,'police');
-  if(SHOPS.length)for(const S of SHOPS)bmPin(S.apron[0],S.apron[1],'repaint');else bmPin(GARAGE.x,GARAGE.y,'repaint');
+  for(const h of HOSPITALS)bmPin(h.ax??h.x,h.ay??h.y,'hospital');   // значки служб — на самих зданиях (buildingAnchor), а не на дороге
+  {const p=pinOnBuilding(COPS.x,COPS.y);bmPin(p.x,p.y,'police');}
+  if(SHOPS.length)for(const S of SHOPS){const p=pinOnBuilding(S.apron[0],S.apron[1]);bmPin(p.x,p.y,'repaint');}else{const p=pinOnBuilding(GARAGE.x,GARAGE.y);bmPin(p.x,p.y,'repaint');}
   {const rt=rideTarget();if(rt)bmPin(rt.x,rt.y,'taxi');}
-  for(const S of DEPOTS)bmPin(S.apron[0],S.apron[1],'depot');
+  for(const S of DEPOTS){const p=pinOnBuilding(S.apron[0],S.apron[1]);bmPin(p.x,p.y,'depot');}
   for(const p of shiftMapPins())bmPin(p.x,p.y,p.kind);   // метки смен в машинах (missions/registry.js)
   for(const m of STORY.marks)if(m.icon)bmPin(m.x,m.y,BM_ICON_KIND[m.icon]||'mission');   // точки запуска миссий: значок start.icon → вид метки (BM_ICON_KIND), иначе общий «Задание»
   for(const g of raceMarks())bmPin(g.x,g.y,'race');   // гонки (missions/race.js)

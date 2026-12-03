@@ -38,7 +38,21 @@ if(CM)for(const d of CM.districts||[])if(d.props&&d.props.map_boundary&&d.points
   P.forEach((p,i)=>i?BPATH.lineTo(p[0],p[1]):BPATH.moveTo(p[0],p[1]));BPATH.closePath();}
 const inBound=(x,y)=>!BOUND.length||BOUND.some(P=>inPoly(P,x,y));
 function inPoly(P,x,y){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
-const BAYBOXES=[];                                  // боксы-ниши всех домов с bays (у каждого дома — также b.bays); из них набираются мастерские и склады ниже
+// точка внутри дома для значков карты: центр, если он в контуре, иначе самая «глубокая» точка контура (Г, П, дуга — центр может быть снаружи)
+function buildingAnchor(b){
+  if(b.anc)return b.anc;
+  const P=b.pts,ed=(x,y)=>{let m=1e18;for(let i=0,j=P.length-1;i<P.length;j=i++){const ax=P[j][0],ay=P[j][1],bx=P[i][0],by=P[i][1],dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy||1,u=clamp(((x-ax)*dx+(y-ay)*dy)/l,0,1);m=Math.min(m,Math.hypot(x-ax-u*dx,y-ay-u*dy));}return m;};
+  let best={x:b.cx,y:b.cy},bd=inPoly(P,b.cx,b.cy)?ed(b.cx,b.cy):-1;
+  if(!(bd>Math.min(b.hw,b.hh)*.5)){const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),N=32;
+    for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const x=x0+(x1-x0)*i/N,y=y0+(y1-y0)*j/N;if(!inPoly(P,x,y))continue;const d=ed(x,y);if(d>bd){bd=d;best={x,y};}}}
+  b.ancR=Math.max(bd,0);return b.anc=best;
+}
+// где ставить значок объекта у (x,y) на карте: внутри ближайшего дома (если он рядом), а не на дороге или тротуаре
+function pinOnBuilding(x,y,r=UM(30)){
+  let best=null,bd=r;for(const b of buildings){const d=Math.hypot(b.cx-x,b.cy-y)-b.rad;if(d<bd){bd=d;best=b;}}
+  return best?buildingAnchor(best):{x,y};
+}
+const BAYBOXES=[];                                // боксы-ниши всех домов с bays (у каждого дома — также b.bays); из них набираются мастерские и склады ниже
 if(CM){
   const BT={};for(const tv of CM.buildingTypes||[])BT[tv.id]=tv;
   for(const cb of CM.buildings){
