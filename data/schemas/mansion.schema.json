@@ -92,6 +92,7 @@
           "building": { "type": "string", "description": "id здания карты (props.service = mansion)" },
           "origin": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "Центр дома, метры карты: вокруг него повёрнуты комнаты (rect)" },
           "rot": { "type": "number", "description": "Поворот дома, градусы по часовой (как building.rot): комнаты рисуются повёрнутыми, оси дверей — тоже; стены и двери уже в метрах карты" },
+          "portico": { "type": "boolean", "description": "false — без портика (колонны и козырёк) над парадной дверью; по умолчанию рисуется" },
           "rooms": {
             "type": "array",
             "items": {
@@ -143,7 +144,7 @@
         "properties": {
           "id": { "type": "string" },
           "map": { "type": "string", "description": "id карты, на которой стоит здание" },
-          "layout": { "$ref": "#/properties/maps/additionalProperties", "description": "Планировка; building — id здания карты (нужно props.service = restaurant)" }
+          "layout": { "$ref": "#/properties/maps/additionalProperties", "description": "Планировка; building — id здания карты (нужно props.service = restaurant / fightclub)" }
         },
         "additionalProperties": false
       }

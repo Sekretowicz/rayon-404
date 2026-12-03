@@ -146,7 +146,7 @@ function drawMansionBuilding(b){
     ctx.beginPath();for(let i=0;i<b.pts.length;i+=3){ctx.moveTo(b.cx,b.cy);ctx.lineTo(b.pts[i][0],b.pts[i][1]);}ctx.stroke();ctx.globalAlpha=1;}
   ctx.restore();
   // портик над парадным входом: плита крыльца-козырька на двух колоннах, чуть ниже крыши
-  {const f=M.front,Pt=ST.portico,w=Pt.width_m*P,dp=Pt.depth_m*P,k2=kk*.55,cx=f.x+f.nx*dp/2,cy=f.y+f.ny*dp/2,r=Pt.column_r_m*P;
+  if(M.ML.portico!==false){const f=M.front,Pt=ST.portico,w=Pt.width_m*P,dp=Pt.depth_m*P,k2=kk*.55,cx=f.x+f.nx*dp/2,cy=f.y+f.ny*dp/2,r=Pt.column_r_m*P;
     ctx.save();ctx.fillStyle='rgba(0,0,0,.18)';ctx.translate(cx,cy);ctx.rotate(Math.atan2(f.ty,f.tx));ctx.fillRect(-w/2,-dp/2,w,dp);ctx.restore();
     ctx.fillStyle=Pt.column;for(const sg of[-1,1]){const px2=f.x+f.tx*sg*(w/2-r)+f.nx*(dp-r),py2=f.y+f.ty*sg*(w/2-r)+f.ny*(dp-r),q=mpp(px2,py2,k2*.5);
       ctx.beginPath();ctx.arc(q[0],q[1],r,0,7);ctx.fill();}

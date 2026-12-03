@@ -197353,7 +197353,9 @@
     "addr_street": "Бартеневская улица",
     "addr_housenumber": "10",
     "osm_building": "warehouse",
-    "footprint_fill": 1.0
+    "footprint_fill": 1.0,
+    "service": "fightclub",
+    "name": "Бойцовский клуб «Нокдаун»"
    }
   },
   {
@@ -305749,6 +305751,1040 @@
    "rot": 0,
    "props": {
     "story": "rest.patio"
+   }
+  },
+  {
+   "id": "o_fc_1",
+   "asset": "furn_runner",
+   "x": 3830.246,
+   "y": 958.683,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_2",
+   "asset": "furn_desk_small",
+   "x": 3826.081,
+   "y": 952.708,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_3",
+   "asset": "furn_wardrobe",
+   "x": 3835.052,
+   "y": 951.228,
+   "rot": 189.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_4",
+   "asset": "furn_wardrobe",
+   "x": 3832.685,
+   "y": 950.829,
+   "rot": 189.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_5",
+   "asset": "fc_bench",
+   "x": 3833.007,
+   "y": 967.566,
+   "rot": 9.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_6",
+   "asset": "fc_bench",
+   "x": 3830.444,
+   "y": 967.134,
+   "rot": 9.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_7",
+   "asset": "furn_plant",
+   "x": 3821.98,
+   "y": 965.605,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_8",
+   "asset": "furn_plant",
+   "x": 3824.509,
+   "y": 949.4,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_9",
+   "asset": "fc_lamp",
+   "x": 3830.994,
+   "y": 954.246,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_10",
+   "asset": "fc_lamp",
+   "x": 3829.498,
+   "y": 963.12,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_11",
+   "asset": "fc_lamp",
+   "x": 3834.683,
+   "y": 959.431,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_12",
+   "asset": "fc_bar",
+   "x": 3827.525,
+   "y": 936.928,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_13",
+   "asset": "fc_table_high",
+   "x": 3838.601,
+   "y": 930.176,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_14",
+   "asset": "fc_table_high",
+   "x": 3834.864,
+   "y": 933.095,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_15",
+   "asset": "fc_table_high",
+   "x": 3835.531,
+   "y": 945.377,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_16",
+   "asset": "fc_table_high",
+   "x": 3832.9,
+   "y": 945.947,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_17",
+   "asset": "furn_sofa",
+   "x": 3830.962,
+   "y": 927.366,
+   "rot": 189.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_18",
+   "asset": "furn_coffee_table",
+   "x": 3830.613,
+   "y": 929.437,
+   "rot": 189.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_19",
+   "asset": "furn_armchair",
+   "x": 3830.364,
+   "y": 930.916,
+   "rot": 9.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_20",
+   "asset": "fc_tv",
+   "x": 3841.637,
+   "y": 933.223,
+   "rot": 279.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_21",
+   "asset": "fc_tv",
+   "x": 3839.642,
+   "y": 945.056,
+   "rot": 279.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_22",
+   "asset": "fc_lamp",
+   "x": 3836.624,
+   "y": 932.884,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_23",
+   "asset": "fc_lamp",
+   "x": 3834.712,
+   "y": 944.224,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_24",
+   "asset": "fc_lamp",
+   "x": 3831.765,
+   "y": 937.643,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_25",
+   "asset": "furn_plant",
+   "x": 3841.448,
+   "y": 928.931,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_26",
+   "asset": "fc_barrel_fire",
+   "x": 3824.546,
+   "y": 947.378,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_27",
+   "asset": "fc_cashier",
+   "x": 3824.636,
+   "y": 987.146,
+   "rot": 9.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_28",
+   "asset": "fc_rope",
+   "x": 3827.73,
+   "y": 985.032,
+   "rot": 189.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_29",
+   "asset": "fc_rope",
+   "x": 3823.391,
+   "y": 984.3,
+   "rot": 189.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_30",
+   "asset": "fc_odds_board",
+   "x": 3819.79,
+   "y": 976.188,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_31",
+   "asset": "fc_table_high",
+   "x": 3826.932,
+   "y": 972.322,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_32",
+   "asset": "fc_table_high",
+   "x": 3831.12,
+   "y": 974.549,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_33",
+   "asset": "fc_bench",
+   "x": 3834.556,
+   "y": 974.621,
+   "rot": 279.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_34",
+   "asset": "fc_bench",
+   "x": 3834.057,
+   "y": 977.58,
+   "rot": 279.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_35",
+   "asset": "fc_lamp",
+   "x": 3829.807,
+   "y": 973.314,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_36",
+   "asset": "fc_lamp",
+   "x": 3828.643,
+   "y": 980.216,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_37",
+   "asset": "fc_lamp",
+   "x": 3822.644,
+   "y": 979.712,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_38",
+   "asset": "furn_plant",
+   "x": 3821.582,
+   "y": 967.364,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_39",
+   "asset": "furn_desk_boss",
+   "x": 3837.263,
+   "y": 986.233,
+   "rot": 9.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_40",
+   "asset": "furn_safe",
+   "x": 3839.738,
+   "y": 990.2,
+   "rot": 279.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_41",
+   "asset": "furn_money_pile",
+   "x": 3836.037,
+   "y": 991.097,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_42",
+   "asset": "furn_sofa",
+   "x": 3835.305,
+   "y": 978.297,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_43",
+   "asset": "furn_coffee_table",
+   "x": 3837.031,
+   "y": 978.588,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_44",
+   "asset": "furn_armchair",
+   "x": 3837.447,
+   "y": 976.123,
+   "rot": 189.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_45",
+   "asset": "furn_armchair",
+   "x": 3836.615,
+   "y": 981.053,
+   "rot": 9.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_46",
+   "asset": "furn_bookcase",
+   "x": 3842.211,
+   "y": 977.94,
+   "rot": 279.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_47",
+   "asset": "furn_bookcase",
+   "x": 3841.679,
+   "y": 981.096,
+   "rot": 279.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_48",
+   "asset": "furn_floor_lamp",
+   "x": 3836.269,
+   "y": 972.882,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_49",
+   "asset": "fc_locker_bank",
+   "x": 3865.749,
+   "y": 979.678,
+   "rot": 279.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_50",
+   "asset": "fc_locker_bank",
+   "x": 3865.234,
+   "y": 982.735,
+   "rot": 279.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_51",
+   "asset": "fc_locker_bank",
+   "x": 3863.887,
+   "y": 990.722,
+   "rot": 279.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_52",
+   "asset": "fc_locker_bank",
+   "x": 3863.372,
+   "y": 993.779,
+   "rot": 279.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_53",
+   "asset": "fc_locker_bank",
+   "x": 3859.045,
+   "y": 995.382,
+   "rot": 9.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_54",
+   "asset": "fc_bench",
+   "x": 3859.877,
+   "y": 981.426,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_55",
+   "asset": "fc_bench",
+   "x": 3856.426,
+   "y": 980.844,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_56",
+   "asset": "fc_bench",
+   "x": 3858.63,
+   "y": 988.821,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_57",
+   "asset": "fc_bench",
+   "x": 3855.179,
+   "y": 988.24,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_58",
+   "asset": "fc_massage",
+   "x": 3853.278,
+   "y": 993.497,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_59",
+   "asset": "fc_massage",
+   "x": 3853.661,
+   "y": 991.229,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_60",
+   "asset": "fc_lamp",
+   "x": 3857.661,
+   "y": 979.531,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_61",
+   "asset": "fc_lamp",
+   "x": 3855.999,
+   "y": 989.392,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_62",
+   "asset": "fc_lamp",
+   "x": 3861.76,
+   "y": 985.293,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_63",
+   "asset": "fc_punching_bag",
+   "x": 3851.402,
+   "y": 976.955,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_64",
+   "asset": "fc_punching_bag",
+   "x": 3850.954,
+   "y": 979.617,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_65",
+   "asset": "fc_punching_bag",
+   "x": 3849.407,
+   "y": 988.788,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_66",
+   "asset": "fc_punching_bag",
+   "x": 3848.959,
+   "y": 991.45,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_67",
+   "asset": "fc_mat",
+   "x": 3846.066,
+   "y": 982.14,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_68",
+   "asset": "fc_bench_press",
+   "x": 3843.667,
+   "y": 990.355,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_69",
+   "asset": "fc_weight_rack",
+   "x": 3846.226,
+   "y": 993.221,
+   "rot": 9.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_70",
+   "asset": "fc_lamp",
+   "x": 3847.8,
+   "y": 977.869,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_71",
+   "asset": "fc_lamp",
+   "x": 3846.304,
+   "y": 986.743,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_72",
+   "asset": "fc_ring",
+   "x": 3855.081,
+   "y": 952.729,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_73",
+   "asset": "fc_seats",
+   "x": 3860.739,
+   "y": 951.655,
+   "rot": 279.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_74",
+   "asset": "fc_seats",
+   "x": 3860.074,
+   "y": 955.599,
+   "rot": 279.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_75",
+   "asset": "fc_seats",
+   "x": 3861.922,
+   "y": 951.854,
+   "rot": 279.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_76",
+   "asset": "fc_seats",
+   "x": 3861.257,
+   "y": 955.799,
+   "rot": 279.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_77",
+   "asset": "fc_seats",
+   "x": 3850.089,
+   "y": 949.859,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_78",
+   "asset": "fc_seats",
+   "x": 3849.424,
+   "y": 953.804,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_79",
+   "asset": "fc_seats",
+   "x": 3848.906,
+   "y": 949.66,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_80",
+   "asset": "fc_seats",
+   "x": 3848.241,
+   "y": 953.604,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_81",
+   "asset": "fc_seats",
+   "x": 3858.247,
+   "y": 947.787,
+   "rot": 189.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_82",
+   "asset": "fc_seats",
+   "x": 3853.711,
+   "y": 947.022,
+   "rot": 189.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_83",
+   "asset": "fc_seats",
+   "x": 3858.446,
+   "y": 946.603,
+   "rot": 189.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_84",
+   "asset": "fc_seats",
+   "x": 3853.91,
+   "y": 945.839,
+   "rot": 189.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_85",
+   "asset": "fc_seats",
+   "x": 3856.451,
+   "y": 958.436,
+   "rot": 9.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_86",
+   "asset": "fc_seats",
+   "x": 3851.915,
+   "y": 957.672,
+   "rot": 9.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_87",
+   "asset": "fc_seats",
+   "x": 3856.252,
+   "y": 959.62,
+   "rot": 9.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_88",
+   "asset": "fc_seats",
+   "x": 3851.716,
+   "y": 958.855,
+   "rot": 9.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_89",
+   "asset": "fc_bleachers",
+   "x": 3871.515,
+   "y": 938.26,
+   "rot": 279.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_90",
+   "asset": "fc_bleachers",
+   "x": 3870.385,
+   "y": 944.965,
+   "rot": 279.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_91",
+   "asset": "fc_bleachers",
+   "x": 3869.254,
+   "y": 951.671,
+   "rot": 279.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_92",
+   "asset": "fc_bleachers",
+   "x": 3868.124,
+   "y": 958.376,
+   "rot": 279.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_93",
+   "asset": "fc_bleachers",
+   "x": 3864.356,
+   "y": 933.808,
+   "rot": 189.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_94",
+   "asset": "fc_bleachers",
+   "x": 3858.045,
+   "y": 932.744,
+   "rot": 189.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_95",
+   "asset": "fc_bleachers",
+   "x": 3851.734,
+   "y": 931.68,
+   "rot": 189.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_96",
+   "asset": "furn_runner",
+   "x": 3852.853,
+   "y": 965.943,
+   "rot": 189.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_97",
+   "asset": "fc_table_high",
+   "x": 3846.645,
+   "y": 936.602,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_98",
+   "asset": "fc_table_high",
+   "x": 3845.071,
+   "y": 942.929,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_99",
+   "asset": "fc_table_high",
+   "x": 3863.351,
+   "y": 969.842,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_100",
+   "asset": "fc_barrel_fire",
+   "x": 3845.177,
+   "y": 930.27,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_101",
+   "asset": "fc_barrel_fire",
+   "x": 3865.774,
+   "y": 975.321,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_102",
+   "asset": "fc_barrel_fire",
+   "x": 3837.654,
+   "y": 970.682,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_103",
+   "asset": "fc_lamp",
+   "x": 3865.951,
+   "y": 942.392,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_104",
+   "asset": "fc_lamp",
+   "x": 3849.188,
+   "y": 939.566,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_105",
+   "asset": "fc_lamp",
+   "x": 3862.293,
+   "y": 964.086,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_106",
+   "asset": "fc_lamp",
+   "x": 3845.53,
+   "y": 961.26,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_107",
+   "asset": "fc_sign",
+   "x": 3819.655,
+   "y": 960.751,
+   "rot": 279.57,
+   "props": {}
+  },
+  {
+   "id": "o_fc_108",
+   "asset": "fc_barrel_fire",
+   "x": 3820.657,
+   "y": 952.401,
+   "rot": 99.57,
+   "props": {}
+  },
+  {
+   "id": "o_fcp_1",
+   "asset": "story_point",
+   "x": 3817.289,
+   "y": 956.499,
+   "rot": 0,
+   "props": {
+    "story": "fc.gate"
+   }
+  },
+  {
+   "id": "o_fcp_2",
+   "asset": "story_point",
+   "x": 3828.767,
+   "y": 958.434,
+   "rot": 0,
+   "props": {
+    "story": "fc.hall"
+   }
+  },
+  {
+   "id": "o_fcp_3",
+   "asset": "story_point",
+   "x": 3827.659,
+   "y": 952.974,
+   "rot": 0,
+   "props": {
+    "story": "fc.guard"
+   }
+  },
+  {
+   "id": "o_fcp_4",
+   "asset": "story_point",
+   "x": 3829.891,
+   "y": 937.327,
+   "rot": 0,
+   "props": {
+    "story": "fc.bar"
+   }
+  },
+  {
+   "id": "o_fcp_5",
+   "asset": "story_point",
+   "x": 3825.001,
+   "y": 984.977,
+   "rot": 0,
+   "props": {
+    "story": "fc.cashier"
+   }
+  },
+  {
+   "id": "o_fcp_6",
+   "asset": "story_point",
+   "x": 3824.403,
+   "y": 988.527,
+   "rot": 0,
+   "props": {
+    "story": "fc.cashier_staff"
+   }
+  },
+  {
+   "id": "o_fcp_7",
+   "asset": "story_point",
+   "x": 3855.081,
+   "y": 952.729,
+   "rot": 0,
+   "props": {
+    "story": "fc.ring"
+   }
+  },
+  {
+   "id": "o_fcp_8",
+   "asset": "story_point",
+   "x": 3852.95,
+   "y": 949.733,
+   "rot": 0,
+   "props": {
+    "story": "fc.corner_red"
+   }
+  },
+  {
+   "id": "o_fcp_9",
+   "asset": "story_point",
+   "x": 3857.213,
+   "y": 955.725,
+   "rot": 0,
+   "props": {
+    "story": "fc.corner_blue"
+   }
+  },
+  {
+   "id": "o_fcp_10",
+   "asset": "story_point",
+   "x": 3859.321,
+   "y": 953.444,
+   "rot": 0,
+   "props": {
+    "story": "fc.ringside"
+   }
+  },
+  {
+   "id": "o_fcp_11",
+   "asset": "story_point",
+   "x": 3853.252,
+   "y": 963.576,
+   "rot": 0,
+   "props": {
+    "story": "fc.aisle"
+   }
+  },
+  {
+   "id": "o_fcp_12",
+   "asset": "story_point",
+   "x": 3857.323,
+   "y": 984.545,
+   "rot": 0,
+   "props": {
+    "story": "fc.lockers"
+   }
+  },
+  {
+   "id": "o_fcp_13",
+   "asset": "story_point",
+   "x": 3846.814,
+   "y": 977.702,
+   "rot": 0,
+   "props": {
+    "story": "fc.gym"
+   }
+  },
+  {
+   "id": "o_fcp_14",
+   "asset": "story_point",
+   "x": 3838.292,
+   "y": 981.336,
+   "rot": 0,
+   "props": {
+    "story": "fc.office"
+   }
+  },
+  {
+   "id": "o_fcp_15",
+   "asset": "story_point",
+   "x": 3836.997,
+   "y": 987.811,
+   "rot": 0,
+   "props": {
+    "story": "fc.boss"
+   }
+  },
+  {
+   "id": "o_fcp_16",
+   "asset": "story_point",
+   "x": 3838.358,
+   "y": 989.967,
+   "rot": 0,
+   "props": {
+    "story": "fc.safe"
+   }
+  },
+  {
+   "id": "o_fcp_17",
+   "asset": "story_point",
+   "x": 3863.073,
+   "y": 986.528,
+   "rot": 0,
+   "props": {
+    "story": "fc.back_door"
    }
   }
  ]

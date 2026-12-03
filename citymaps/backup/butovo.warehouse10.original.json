@@ -1,0 +1,21 @@
+{
+ "note": "Старое здание «Бартеневская улица, 10» (склад) до бойцовского клуба. Вернуть: python tools/fightclub.py restore",
+ "building": {
+  "id": "b_507214187",
+  "typeId": "bt_industrial",
+  "x": 3845.53,
+  "y": 961.26,
+  "rot": 99.57,
+  "overrides": {
+   "width": 64.11,
+   "depth": 47.28
+  },
+  "props": {
+   "osm": "way/507214187",
+   "addr_street": "Бартеневская улица",
+   "addr_housenumber": "10",
+   "osm_building": "warehouse",
+   "footprint_fill": 1.0
+  }
+ }
+}
