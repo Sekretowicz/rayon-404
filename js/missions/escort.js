@@ -16,38 +16,47 @@ storyStep('dress',name=>{
 });
 
 // ---------- ПАССАЖИРЫ ----------
-function escSeat(c,p){
+function escSeat(c,p,seat){
   if(p.actor)p.actor.to=null;p.ally=null;p.rider=true;
-  pedBoard(c,p,1);
+  const i=peds.indexOf(p);if(i>=0)peds.splice(i,1);
+  return seatAt(c,p,seat);
 }
 // актёры идут к дверям и садятся; шаг ждёт, пока сядут все (кто не дошёл за 7 с — садится так)
 storyStep('board',(a,task)=>{
   const c=escCar(a.car);if(!c)return storyBad('board: нет машины с тегом «'+a.car+'»');
-  const list=a.who.flatMap(tag=>escPeds(tag).map(p=>({p})));
-  list.forEach((q,i)=>{q.p.ally=null;if(!q.p.actor)q.p.actor={face:null,talkT:0};
-    const[x,y]=doorPt(c,i%2?1:-1,BOARD.stand);Object.assign(q.p.actor,{to:{x:x-Math.cos(c.a)*i*4,y:y-Math.sin(c.a)*i*4},walkT:7,face:null,run:!!a.run});});
+  const list=a.who.flatMap(tag=>escPeds(tag).map(p=>({p}))),taken=new Set();
+  for(const q of list){q.p.ally=null;if(!q.p.actor)q.p.actor={face:null,talkT:0};
+    // каждому своё свободное пассажирское место — то, до чьей двери ближе
+    q.plan=hasDoor(c)?boardPlan(c,q.p.x,q.p.y,Array.from({length:c.spec.seats-1},(_,i)=>i+1).filter(i=>!seatBusy(c,i)&&!taken.has(i))):null;
+    if(q.plan)taken.add(q.plan.seat);
+    Object.assign(q.p.actor,{to:null,walkT:7,face:null,run:!!a.run});}
   let left=7.5;
   const step=()=>{
     left-=dt;
-    for(let i=list.length-1;i>=0;i--){const{p}=list[i];
-      if(p.dead)list.splice(i,1);
-      else if(task.skip||left<=0||!p.actor.to){escSeat(c,p);c.door=1;c.doorS=i%2?1:-1;sfxPunch('car');list.splice(i,1);}}
-    return !list.length;
+    for(let i=list.length-1;i>=0;i--){const{p,plan}=list[i];
+      if(p.dead){list.splice(i,1);continue;}
+      const[gx,gy]=plan?entryPt(c,plan):[c.x,c.y];
+      if(task.skip||left<=0||p.actor.walkT<=0||Math.hypot(gx-p.x,gy-p.y)<(plan?9:c.spec.h/2+8)){
+        const seat=escSeat(c,p,plan?plan.seat:1);if(plan&&!task.skip)boardFx(c,p,{...plan,seat});sfxPunch('car');list.splice(i,1);continue;}
+      const[x,y]=plan?doorRoute(c,plan,p):[gx,gy];p.actor.to={x,y};}
+    return !list.length&&(task.skip||!boardHold(c));
   };
   if(!step())return step;
 });
 // пассажиры выходят: у дверей машины или в месте at; player — игрок тоже выходит из этой машины
-storyStep('alight',a=>{
+storyStep('alight',(a,task)=>{
   const c=escCar(a.car);if(!c)return STORY.main?storyBad('alight: нет машины с тегом «'+a.car+'»'):undefined;   // сцену смотрят отдельно от миссии — высаживать некого
   if(a.player&&player.car===c){
-    const s=[c.spec.wheelS,-c.spec.wheelS].find(q=>{const[x,y]=doorPt(c,q,BOARD.stand);return !solidCircle(x,y,6);})||c.spec.wheelS,[x,y]=doorPt(c,s,BOARD.stand);
-    player.x=x;player.y=y;player.car=null;c.driver=null;c.vx=c.vy=0;}
+    const seat=c.pass?c.plSeat:0;c.vx=c.vy=0;c.driver=null;
+    if(task.skip||!jackExit(c,seat)){[player.x,player.y]=exitSpot(c,seat,BOARD.stand);player.car=null;}
+    c.pass=false;}
   const at=a.at&&storyLoc(a.at);
   c.people.map((p,k)=>p&&p.rider?k:-1).filter(k=>k>=0).forEach((k,i)=>{
     let x,y;
     if(at){x=at.x+(i-1)*14;y=at.y;if(solidCircle(x,y,5)){x=at.x;y=at.y;}}
-    else{[x,y]=doorPt(c,i%2?1:-1,BOARD.stand+2+i*3);if(solidCircle(x,y,5))[x,y]=doorPt(c,i%2?-1:1,BOARD.stand+2);}
-    carOut(c,k,x,y);});
+    else{[x,y]=exitSpot(c,k,BOARD.stand+2+i*3);if(solidCircle(x,y,5)){x=c.x;y=c.y;}}
+    carOut(c,k,x,y,task.skip);});
+  if(!task.skip&&(boardHold(c)||JACK))return()=>task.skip||!boardHold(c)&&!(JACK&&JACK.c===c);   // ждём, пока выберутся
 });
 
 // ---------- ОХРАНА ----------
@@ -91,10 +100,10 @@ function escRaidTick(){
     escBail(c,a);ESC.pending.splice(i,1);}
 }
 function escBail(c,a){
-  c.script=null;c.driver=null;c.vx=c.vy=0;c.door=1;c.doorS=c.spec.wheelS;
+  c.script=null;c.driver=null;c.vx=c.vy=0;
   c.raid.forEach((p,i)=>{
-    let[x,y]=doorPt(c,i%2?1:-1,BOARD.stand+(i>>1)*10);if(solidCircle(x,y,6)){x=c.x;y=c.y;}
-    const k=c.people.indexOf(p);if(k>=0)carOut(c,k,x,y);   // кого нет внутри — выскочил раньше или сгорел
+    const k=c.people.indexOf(p);
+    if(k>=0){let[x,y]=exitSpot(c,k,BOARD.stand+6);if(solidCircle(x,y,6)){x=c.x;y=c.y;}carOut(c,k,x,y);}   // кого нет внутри — выскочил раньше или сгорел
     const n=ESC.raiders.length;p.raider={prey:n%2?a.prey:null};p.cd=.8+R();
     ESC.raiders.push(p);storyTag(a.tag,p);});
 }

@@ -36,7 +36,7 @@ function rideCancel(msg){
   RIDE=null;if(msg)toast(t('ride.cancelled'),'#ccc',1.6);
 }
 // сесть пассажиром в c (на свободное место, переднее — первым); dest — куда везти (метка) или null — едем как едем
-// игрок подбегает к двери, открывает и ныряет на место — та же анимация, что при посадке за руль (player.js › jackTick, JACK.pax)
+// из свободных мест берём то, до чьей двери ближе; та же анимация, что при посадке за руль (player.js › jackTick, JACK.pax)
 function rideSit(c,dest){
   const drv=c.driver==='ai';                                    // пустой машине отказывать и выкидывать некому
   if(drv&&stars()>RIDEC.maxStars){toast(t('ride.refuse'),'#ffb27a',1.8);return false;}
@@ -44,14 +44,13 @@ function rideSit(c,dest){
   if(RIDE&&RIDE.car!==c)rideCancel(false);
   const kick=drv&&!c.ordered&&Math.hypot(c.vx,c.vy)>RIDEC.kickV;       // сел на ходу к постороннему — водитель выкинет
   if(!hasDoor(c)){rideSeat(c,dest,kick);return true;}
-  const free=[-c.spec.wheelS,c.spec.wheelS].filter(s=>{const[x,y]=doorPt(c,s,BOARD.stand);return !solidCircle(x,y,5);});
-  if(!free.length){toast(t('toast.cant_exit'),'#ccc',1);return false;}
-  const s=free[0],[dx,dy]=doorPt(c,s,BOARD.stand);c.doorS=s;
-  JACK={c,s,ph:'reach',t:0,x0:player.x,y0:player.y,T:clamp(Math.hypot(dx-player.x,dy-player.y)/BOARD.reachSpeed,.05,BOARD.reach),pax:true,drv,dest,kick};
+  const plan=boardPlan(c,player.x,player.y,Array.from({length:c.spec.seats-1},(_,i)=>i+1).filter(i=>!seatBusy(c,i)));
+  if(!plan){toast(t('toast.cant_exit'),'#ccc',1);return false;}
+  jackBegin(c,plan,{pax:true,drv,dest,kick});
   return true;
 }
-function rideSeat(c,dest,kick){
-  c.plSeat=carFreeSeat(c,1);player.car=c;c.pass=true;c.routeOk=false;carName=c.spec.name;carNameT=2.2;c.kickT=kick?RIDEC.kickT:0;
+function rideSeat(c,dest,kick,seat){
+  c.plSeat=seat>0&&!seatBusy(c,seat)?seat:carFreeSeat(c,1);player.car=c;c.pass=true;c.routeOk=false;carName=c.spec.name;carNameT=2.2;c.kickT=kick?RIDEC.kickT:0;
   player.x=c.x;player.y=c.y;
   if(dest){c.goal={x:dest.x,y:dest.y,ride:true};RIDE={car:c,st:'drive',dest:{x:dest.x,y:dest.y},t:0,x0:c.x,y0:c.y};toast(t('ride.seated_dest'),'#ffe27a',2.6);}
   else{RIDE=null;toast(t(kick?'ride.seated_stranger':'ride.seated'),'#ccc',2.4);}
@@ -78,10 +77,11 @@ function rideLeave(fling){
   const c=player.car;if(!c||!c.pass)return false;
   const sp=Math.hypot(c.vx,c.vy);
   if(!fling&&sp>RIDEC.exitV){toast(t('ride.no_exit'),'#ccc',1.2);return true;}
-  const ca=Math.cos(c.a),sa=Math.sin(c.a);let x=c.x,y=c.y,side=-c.spec.wheelS,ok=false;
-  for(const s of[-c.spec.wheelS,c.spec.wheelS]){const ex=c.x+sa*(c.spec.h/2+12)*s,ey=c.y-ca*(c.spec.h/2+12)*s;if(!solidCircle(ex,ey,7)){x=ex;y=ey;side=s;ok=true;break;}}
+  const anim=!fling&&jackExit(c,c.plSeat);          // стоим — выбирается через свою дверь (player.js); иначе сразу сбоку
+  const ca=Math.cos(c.a),sa=Math.sin(c.a);let x=c.x,y=c.y,side=-c.spec.wheelS,ok=anim;
+  if(!anim)for(const s of[-c.spec.wheelS,c.spec.wheelS]){const ex=c.x+sa*(c.spec.h/2+12)*s,ey=c.y-ca*(c.spec.h/2+12)*s;if(!solidCircle(ex,ey,7)){x=ex;y=ey;side=s;ok=true;break;}}
   if(!ok){toast(t('toast.cant_exit'),'#ccc',1);return true;}
-  c.pass=false;player.car=null;player.x=x;player.y=y;player.a=c.a;c.door=1;c.doorS=side;
+  c.pass=false;if(!anim){player.car=null;player.x=x;player.y=y;player.a=c.a;c.door=1;c.doorS=side;c.doorR=0;}
   if(c.goal&&c.goal.ride){c.goal=null;c.routeOk=false;}c.ordered=false;
   if(RIDE&&RIDE.car===c)RIDE=null;
   if(fling)flingPlayer(c,side);

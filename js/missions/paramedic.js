@@ -31,7 +31,7 @@ function paraLevel(){
 function paraUnload(c,p,i,flee){
   const k=c.people.indexOf(p);if(k<0)return;          // сгорел вместе со скорой
   const ca=Math.cos(c.a),sa=Math.sin(c.a),bx=c.x-ca*(c.spec.w/2+8),by=c.y-sa*(c.spec.w/2+8),x=bx-sa*(i-1)*9,y=by+ca*(i-1)*9,wall=solidCircle(x,y,7);
-  carOut(c,k,wall?bx:x,wall?by:y);if(flee){p.flee=3;p.fx=c.x;p.fy=c.y;}
+  carOut(c,k,wall?bx:x,wall?by:y,true);exitFx(c,p,k,{s:1,row:0,rear:true});if(flee){p.flee=3;p.fx=c.x;p.fy=c.y;}
 }
 function paraEnd(msg,col){
   if(!para)return;
@@ -83,7 +83,7 @@ function updPara(){
   if(para.aboard.length&&sp<1.2){const h=nearestHospital(A.x,A.y);if(Math.hypot(h.x-A.x,h.y-A.y)<PARA.hosp)paraDeliver(A);}
 }
 function paraBoard(p){
-  p.patient=false;p.walk=false;p.rider=true;pedBoard(para.car,p,1);
+  p.patient=false;p.walk=false;p.rider=true;const seat=pedBoard(para.car,p,1);boardFx(para.car,p,{seat,rear:true});   // забирается через задние двери
   kickRear(para.car);para.wait=para.wait.filter(q=>q!==p);para.aboard.push(p);
   const h=nearestHospital(p.x,p.y),add=PARA.bonus+Math.hypot(h.x-p.x,h.y-p.y)*PARA.perM;para.T+=add;
   toast(t('paramedic.boarded',{n:para.aboard.length,cap:PARA.cap,s:Math.round(add)}),'#ff8a9a',2);

@@ -12,7 +12,7 @@
     "skins": { "$ref": "common.schema.json#/$defs/colors" },
     "temper": {
       "type": "object", "description": "Нрав прохожих: игрок ударил — обычно разбегаются, но смелые дают сдачи кулаком. Дистанции — px до масштаба мира K (×1.5)",
-      "required": ["fight_back_chance", "fight_back_armed", "join_friend_chance", "punch_damage", "punch_interval", "reach", "chase_speed", "fight_time", "give_up_distance", "flee_below_health", "reclaim_chance", "reclaim_pull_time"],
+      "required": ["fight_back_chance", "fight_back_armed", "join_friend_chance", "punch_damage", "punch_interval", "reach", "chase_speed", "fight_time", "give_up_distance", "flee_below_health", "reclaim_chance"],
       "properties": {
         "fight_back_chance": { "$ref": "common.schema.json#/$defs/chance", "description": "Доля смелых: ударишь — дерутся в ответ (у каждого прохожего смелость своя и не меняется)" },
         "fight_back_armed": { "$ref": "common.schema.json#/$defs/chance", "description": "То же, если у игрока в руках ствол; достал ствол посреди драки — драчун убегает, если он не из этой доли" },
@@ -24,8 +24,7 @@
         "fight_time": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд злится после последнего удара игрока" },
         "give_up_distance": { "type": "number", "minimum": 0, "description": "Игрок дальше — бросает драку" },
         "flee_below_health": { "$ref": "common.schema.json#/$defs/chance", "description": "Здоровья меньше этой доли — убегает" },
-        "reclaim_chance": { "$ref": "common.schema.json#/$defs/chance", "description": "Доля водителей с характером: угонишь машину — не убегают, а возвращаются, выкидывают игрока и лезут в драку (если у игрока ствол в руках — fight_back_armed). Водители полиции и армии — никогда" },
-        "reclaim_pull_time": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд хозяин тянет игрока из стоящей машины, пока не выкинет" }
+        "reclaim_chance": { "$ref": "common.schema.json#/$defs/chance", "description": "Доля водителей с характером: угонишь машину — не убегают, а возвращаются, выкидывают игрока и лезут в драку (если у игрока ствол в руках — fight_back_armed). Водители полиции и армии — никогда" }
       },
       "additionalProperties": false
     },
@@ -40,13 +39,19 @@
     },
     "board": {
       "type": "object", "description": "Посадка в машину с анимацией (кроме вертолёта, танка и гусениц): игрок подбегает к двери водителя, открывает её, выдёргивает водителя (тот кувыркается, лежит и убегает) и садится. Дистанции — px до K, времена — секунды",
-      "required": ["reach_time", "reach_speed", "door_open_time", "pull_time", "enter_time", "door_close_time", "stand_off", "lean", "grab_distance", "other_door_after", "throw_speed", "tumble_time", "lie_time", "door_front", "door_length", "door_angle_deg"],
+      "required": ["reach_time", "reach_speed", "door_open_time", "pull_time", "drag_max_speed", "enter_time", "crawl_time", "settle_time", "seat_back", "exit_speed", "exit_queue_time", "door_close_time", "stand_off", "lean", "grab_distance", "other_door_after", "throw_speed", "tumble_time", "lie_time", "door_front", "door_length", "door_angle_deg"],
       "properties": {
         "reach_time": { "type": "number", "exclusiveMinimum": 0, "description": "Самое долгое, сколько игрок бежит к двери" },
         "reach_speed": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость подбегания к двери, px/с" },
         "door_open_time": { "type": "number", "exclusiveMinimum": 0 },
-        "pull_time": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько выдёргивает водителя" },
-        "enter_time": { "type": "number", "exclusiveMinimum": 0, "description": "Самое меньшее, сколько садится: от двери через салон на место водителя (дальше — со скоростью reach_speed)" },
+        "pull_time": { "type": "number", "exclusiveMinimum": 0, "description": "Рывок после открытия двери: сколько тянет, пока сидящий не вылетит, — одинаково для игрока и NPC" },
+        "drag_max_speed": { "type": "number", "minimum": 0, "description": "Из машины не быстрее этого можно вытащить сидящего — одинаково для игрока и NPC; угоняемая быстрее — притормаживает до этой скорости, дальше катится сама" },
+        "enter_time": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько забирается из двери на ближнее сиденье (игрок и NPC)" },
+        "crawl_time": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько переползает с этого сиденья на своё (сел с пассажирской стороны за руль)" },
+        "settle_time": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько усаживается, пока захлопывается дверь" },
+        "exit_speed": { "type": "number", "minimum": 0, "description": "Игрок выбирается с анимацией, пока машина не быстрее этого (NPC — вдвое); быстрее — выпрыгивает сразу" },
+        "exit_queue_time": { "type": "number", "minimum": 0, "description": "Пауза между выходящими из одной двери" },
+        "seat_back": { "type": "number", "description": "Где сиденье по длине машины: на эту долю длины двери позади её петли (меньше — ближе к рулю)" },
         "door_close_time": { "type": "number", "exclusiveMinimum": 0, "description": "Дверь закрывается сама (и после выхода)" },
         "stand_off": { "type": "number", "description": "Где стоит игрок: на столько от борта" },
         "lean": { "type": "number", "minimum": 0, "description": "Насколько откидывается назад, вытаскивая водителя" },

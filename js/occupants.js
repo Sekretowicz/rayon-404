@@ -36,23 +36,25 @@ function carFreeSeat(c,from=0){for(let i=from;i<c.spec.seats;i++)if(!c.people[i]
 function carSeat(c,p,from=0){let i=carFreeSeat(c,from);if(i<0)i=Math.max(from,c.people.length);c.people[i]=p;return i;}
 // пешеход p садится в машину c
 function pedBoard(c,p,from){const i=peds.indexOf(p);if(i>=0)peds.splice(i,1);return carSeat(c,p,from);}
-// человек с места i выходит в точку x,y и снова становится пешеходом; null — место пустое
-function carOut(c,i,x,y){
+// человек с места i выходит в точку x,y и снова становится пешеходом; null — место пустое. now — без анимации выхода
+function carOut(c,i,x,y,now){
   const p=c.people[i];if(!p)return null;
   c.people[i]=null;if(c.gm===p)c.gm=null;
-  Object.assign(p,{x,y,vx:0,vy:0,z:0,lv:null,up:false,e:-1,boarded:false,rider:false,chat:null,reclaim:null,flee:0,fight:0,aim:false,gest:0,punch:0,lie:false,tumble:0});
+  Object.assign(p,{x,y,vx:0,vy:0,z:0,lv:null,up:false,e:-1,boarded:false,bseat:null,nearT:0,rider:false,chat:null,reclaim:null,flee:0,fight:0,aim:false,gest:0,punch:0,lie:false,tumble:0});
   if(p.cop){p.car=c;p.out=0;}
-  peds.push(p);return p;
+  peds.push(p);
+  if(now)p.exit=null;else exitFx(c,p,i);        // выбирается через дверь (boarding.js); now — выбросило сразу
+  return p;
 }
 // игрок садится за руль, а внутри кто-то остался (не пассажиры задания) — выбираются наружу
 function carEvict(c){
   c.people.forEach((o,i)=>{if(!o||o.rider)return;
-    let[x,y]=doorPt(c,i%2?-c.spec.wheelS:c.spec.wheelS,BOARD.stand+(i>>1)*6);if(solidCircle(x,y,5)){x=c.x;y=c.y;}
-    const p=carOut(c,i,x,y);if(!p.cop){p.flee=6;p.fx=player.x;p.fy=player.y;}});
+    let[x,y]=exitSpot(c,i,8);if(solidCircle(x,y,5)){x=c.x;y=c.y;}
+    const p=carOut(c,i,x,y);if(!p.cop&&!outArmed(p)){p.flee=6;p.fx=player.x;p.fy=player.y;}});
 }
 // машина взорвалась: все, кто внутри, остаются лежать рядом
 function carBurn(c){
   for(let i=0;i<c.people.length;i++){
-    const p=carOut(c,i,c.x+(R()-.5)*50,c.y+(R()-.5)*40);
+    const p=carOut(c,i,c.x+(R()-.5)*50,c.y+(R()-.5)*40,true);
     if(p)Object.assign(p,{dead:true,cop:false,skin:'#3a2a20',a:R()*7,dt:0});}
 }

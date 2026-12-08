@@ -8,7 +8,7 @@ function drawCar(c){
   if(!c.spec.heli){const[sx,sy]=shadowOff(h*.55,c.a,3);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();   // тень от солнца (render/light.js); вертолёт рисует свою сам
     sweepPoly(ctx,[[-w/2+2,-h/2+1],[w/2-2,-h/2+1],[w/2-2,h/2-1],[-w/2+2,h/2-1]],sx,sy);ctx.fill('nonzero');}
   (CAR_DRAW[c.type]||drawSedanCar)(c,w,h);   // без особого вида — как седан
-  if(c.door>.02&&!c.dead)drawCarDoor(c,w,h);
+  if(!c.dead)drawCarDoors(c,w,h);
   if(c.rear>.01&&!c.dead)drawRearDoors(c,w,h);
   if(!c.dead&&!c.spec.heli&&(isReversing(c)||isBraking(c))){if(c.type==='tank')reverseLights(w,h,3,h/2-7.3);else if(c.type==='jefferson')reverseLights(w,h,0,h/2-1.6);else if(c.type==='quasar')quasarReverse(w,h);else reverseLights(w,h);}
   ctx.restore();
@@ -23,14 +23,22 @@ function drawCar(c){
 // стрелок из окна: человек (вид сверху, как на тротуаре) наполовину над бортом; чем сильнее высунулся (c.lean), тем крупнее виден; рука со стволом — к игроку
 // место стрелка пересчитываем при рисовании, по уже сдвинутой физикой и расталкиванием машине (иначе он отстаёт на кадр и дрожит)
 function drawGunner(c){const g=c.gm;placeGunner(c);ctx.save();ctx.globalAlpha=Math.min(1,c.lean*2);drawPed(g,g.shirt,g.skin,false);ctx.restore();}
-// открытая дверь водителя (посадка и выход, player.js): тёмный проём в борту и откинутая на петле створка цвета кузова со стеклом.
-// Общая накладка поверх любого вида машины; c.doorS — борт (1 — левый, -y в осях машины), c.door — насколько открыта (0…1)
+// открытая боковая дверь (посадка и выход, player.js, boarding.js): тёмный проём в борту и откинутая на петле створка цвета кузова со стеклом.
+// Общая накладка поверх любого вида машины; s — борт (1 — левый, -y в осях машины), open — насколько открыта (0…1), row — ряд (1 — задняя)
 // петля и длина двери в px: свои у машины (vehicles.json › door) или доли длины кузова из peds.json › board
 function doorHinge(c){return c.spec.doorX??c.spec.w*BOARD.doorX;}
 function doorLen(c){return c.spec.doorL??c.spec.w*BOARD.doorLen;}
-function drawCarDoor(c,w,h){
-  const s=c.doorS||1,L=doorLen(c),xh=doorHinge(c),y0=-s*(h/2-.6),q=c.door*BOARD.doorAng,ex=xh-L*Math.cos(q),ey=y0-s*L*Math.sin(q);
-  ctx.fillStyle='rgba(18,18,22,'+(.9*Math.min(1,c.door*3))+')';ctx.fillRect(xh-L,s>0?-h/2+.3:h/2-2.1,L,1.8);   // проём
+// открытые боковые двери: своя (c.door) и тех, кто садится или выходит (boarding.js). Одну дверь рисуем один раз —
+// по самой открытой, иначе она двоится
+function drawCarDoors(c,w,h){
+  const D={},add=(s,row,open)=>{const k=s+':'+row;if(open>.02&&!(D[k]&&D[k][2]>=open))D[k]=[s,row,open];};
+  add(c.doorS||1,c.doorR||0,c.door||0);
+  for(const A of c.boarding||[])if(!A.rear)add(A.s,A.row,A.door);
+  for(const k in D)drawCarDoor(c,w,h,D[k][0],D[k][2],D[k][1]);
+}
+function drawCarDoor(c,w,h,s,open,row){
+  const L=doorLen(c),xh=doorHinge(c)-L*row,y0=-s*(h/2-.6),q=open*BOARD.doorAng,ex=xh-L*Math.cos(q),ey=y0-s*L*Math.sin(q);
+  ctx.fillStyle='rgba(18,18,22,'+(.9*Math.min(1,open*3))+')';ctx.fillRect(xh-L,s>0?-h/2+.3:h/2-2.1,L,1.8);   // проём
   ctx.lineCap='round';ctx.strokeStyle=shade(c.col||'#888',-.25);ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(xh,y0);ctx.lineTo(ex,ey);ctx.stroke();
   ctx.strokeStyle=c.col||'#888';ctx.lineWidth=1.7;ctx.stroke();
   ctx.strokeStyle='rgba(150,190,220,.85)';ctx.lineWidth=.8;ctx.beginPath();   // стекло двери
@@ -422,6 +430,11 @@ function drawSoldierTop(x,y,face){   // солдат на лавке в масш
   ctx.fillStyle='#4f5d33';ctx.beginPath();ctx.arc(.5,0,5.2,0,7);ctx.fill();
   ctx.fillStyle='#3a4623';ctx.beginPath();ctx.arc(-.1,-.6,3,0,7);ctx.fill();                                               // каска
   ctx.restore();}
+// место si в открытом кузове армейского грузовика (в осях машины): по трое на лавку, от кабины к корме
+function armyBedSeat(c,si){
+  const w=c.spec.w,h=c.spec.h,i=si-UNITS.army.cab,bx=-w/2,bw=w-29;
+  return[bx+bw-9-(i>>1)*(bw-18)/2,(i%2?1:-1)*(h/2-4.2)];
+}
 function drawArmyCar(c,w,h){  // армейский грузовик: массивный капот, кабина на двоих, открытый кузов на 6 (сидят те, кто в c.people за кабиной)
   const col=c.dead?'#2a2626':c.col,hood=13,cabL=13,cab=hood+cabL,bx=-w/2,bw=w-cab-3,hx=w/2-hood,cx=hx-cabL;
   wheelsOut([w/2-7,-w/2+9,-w/2+19],h,9);
@@ -449,8 +462,8 @@ function drawArmyCar(c,w,h){  // армейский грузовик: масси
   ctx.fillStyle='#4a3c26';ctx.fillRect(bx+3,-h/2+2.4,bw-6,3.2);ctx.fillRect(bx+3,h/2-5.6,bw-6,3.2);   // лавки вдоль бортов
   ctx.fillStyle='#5e4d32';ctx.fillRect(bx+3,-h/2+2.4,bw-6,.8);ctx.fillRect(bx+3,h/2-3.2,bw-6,.8);
   for(let i=0;i<6;i++){   // в кузове — те, кто там сидит, каждый на своём месте (3 на лавку, от кабины к корме)
-    const si=i+UNITS.army.cab,p=c.pass&&c.plSeat===si?PLAYER_LOOK:(c.people||[])[si];if(!p)continue;
-    const row=i%2?1:-1,x=bx+bw-9-(i>>1)*(bw-18)/2,y=row*(h/2-4.2);
+    const si=i+UNITS.army.cab,p=c.pass&&c.plSeat===si?PLAYER_LOOK:(c.people||[])[si];if(!p||boardShown(c,p))continue;
+    const row=i%2?1:-1,[x,y]=armyBedSeat(c,si);
     if(p.unit&&UNITS[p.unit].look==='army')drawSoldierTop(x,y,-row);
     else{ctx.save();ctx.translate(x,y);ctx.rotate(-row*PI/2);drawRider(0,0,p,false);ctx.restore();}}   // не солдат — в своей одежде
   ctx.fillStyle='#a01818';ctx.fillRect(-w/2,-h/2+2,2,4);ctx.fillRect(-w/2,h/2-6,2,4);         // стопы
@@ -743,28 +756,31 @@ function coupeLights(w,h){
     ctx.fillStyle='#a01818';ctx.fillRect(-w/2,s>0?h/2-7:-h/2+2,1.6,5);ctx.fillStyle='#d8282e';ctx.fillRect(-w/2,s>0?h/2-3.4:-h/2+2,1.6,1.4);}
 }
 // открытый салон в проёме от заднего стекла (rwE) до лобового (wsE): пол и обивка вторичным цветом, передние кресла, задний диван,
-// торпедо с рулём слева, лобовое стекло в рамке, сложенный тент сразу за диваном. Силуэт тот же, что у стёкол крытой машины
+// торпедо с рулём слева, лобовое стекло в рамке, сложенный тент сразу за диваном. У двухместной вместо дивана — крышка за спинками. Силуэт тот же, что у стёкол крытой машины
 function openCabin(c,w,h,hoodE,wsE,rwE){
   const ic=c.col2,sy=h*.24,fs=wsE-4.2,rs=rwE+4;   // fs, rs — середины передних кресел и заднего дивана (по ним же садятся люди)
-  ctx.fillStyle=shade(ic,-.55);rr(rwE,-h/2+2.4,wsE-rwE+.6,h-4.8,2.5);ctx.fill();                                       // пол и обивка дверей
-  ctx.fillStyle=shade(ic,-.3);ctx.fillRect(rs+2,-.9,wsE-rs-3,1.8);                                                    // тоннель
+  const two=c.spec.seats<=2,back=two?fs-4:rwE;     // back — задний край салона
+  if(two){ctx.fillStyle=c.col;rr(rwE-.5,-h/2+2.4,back-rwE+1,h-4.8,2);ctx.fill();}   // крышка там, где у четырёхместной диван
+  ctx.fillStyle=shade(ic,-.55);rr(back,-h/2+2.4,wsE-back+.6,h-4.8,two?1.5:2.5);ctx.fill();                                       // пол и обивка дверей
+  ctx.fillStyle=shade(ic,-.3);ctx.fillRect(two?back+1:rs+2,-.9,wsE-(two?back+2:rs+3),1.8);                                                    // тоннель
   ctx.fillStyle=shade(ic,-.08);for(const y of[-sy,sy])rr(fs-2.4,y-3.2,5.2,6.4,1.6),ctx.fill();                       // передние подушки
   ctx.fillStyle=ic;for(const y of[-sy,sy])rr(fs-3.6,y-3.4,2,6.8,1),ctx.fill();                                        // передние спинки
-  ctx.fillStyle=shade(ic,-.08);rr(rs-1.6,-h/2+3,4.6,h-6,1.6);ctx.fill();                                              // задний диван
-  ctx.fillStyle=ic;rr(rwE+.5,-h/2+3,2,h-6,1);ctx.fill();
+  if(!two){ctx.fillStyle=shade(ic,-.08);rr(rs-1.6,-h/2+3,4.6,h-6,1.6);ctx.fill();                                     // задний диван
+    ctx.fillStyle=ic;rr(rwE+.5,-h/2+3,2,h-6,1);ctx.fill();}
   ctx.fillStyle='#1d1f24';ctx.fillRect(wsE-1.6,-h/2+2.4,1.8,h-4.8);                                                   // торпедо
   ctx.strokeStyle='#121316';ctx.lineWidth=.9;ctx.beginPath();ctx.ellipse(wsE-2.3,-sy*c.spec.wheelS,.8,2.2,0,0,7);ctx.stroke();   // руль на стороне водителя
   ctx.fillStyle='#1c2833';rr(wsE,-h/2+2.4,hoodE-wsE,h-4.8,1.5);ctx.fill();glassGlint(wsE,hoodE,h);                     // лобовое
   ctx.fillStyle='#2a2e34';ctx.fillRect(wsE,-h/2+2.4,.6,h-4.8);                                                        // верхняя кромка рамки
-  ctx.fillStyle='#24262b';rr(rwE-4,-h/2+2.6,3.8,h-5.2,1.8);ctx.fill();                                                // сложенный тент
-  ctx.fillStyle='#34373e';for(let x=rwE-3.3;x<rwE-.6;x+=1.3)ctx.fillRect(x,-h/2+3,.5,h-6);
+  ctx.fillStyle='#24262b';rr(back-4,-h/2+2.6,3.8,h-5.2,1.8);ctx.fill();                                               // сложенный тент
+  ctx.fillStyle='#34373e';for(let x=back-3.3;x<back-.6;x+=1.3)ctx.fillRect(x,-h/2+3,.5,h-6);
 }
 // люди в открытой машине: водитель спереди со стороны руля, на месте 1 — рядом, 2 и 3 — сзади (c.people, occupants.js);
 // высунувшегося из окна стрелка (c.gm) рисует drawGunner, а не сиденье
 function openRiders(c,fs,rs){
+  c.seatX=[fs,rs];                                   // где кресла по длине — туда же забираются садящиеся (boarding.js)
   const sy=c.spec.h*.24,ws=c.spec.wheelS,L=c.people||[],back=[[rs,-sy],[rs,sy]],
-    at=i=>c.pass&&c.plSeat===i?PLAYER_LOOK:c.gm&&c.lean>0&&L[i]===c.gm?null:L[i];
-  const d=c.driver==='player'?PLAYER_LOOK:c.driver==='ai'?L[0]:null;
+    at=i=>c.pass&&c.plSeat===i?PLAYER_LOOK:c.gm&&c.lean>0&&L[i]===c.gm||boardShown(c,L[i])?null:L[i];
+  const d=c.driver==='player'?PLAYER_LOOK:c.driver==='ai'&&!boardShown(c,L[0])?L[0]:null;
   for(let i=2;i<4;i++)if(at(i))drawRider(...back[i-2],at(i),false);
   if(at(1))drawRider(fs,sy*ws,at(1),false);
   if(d)drawRider(fs,-sy*ws,d,true);

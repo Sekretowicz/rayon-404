@@ -9,7 +9,7 @@ ctx.rotate(p.a+1.2);ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,0,10,5.5,0
   ctx.rotate(p.a);
   const sw=Math.sin(p.step)*4,lk=p.officer?'officer':p.unit&&UNITS[p.unit]?UNITS[p.unit].look:p.unit;   // lk — чья форма (у бойцов джипа — армейская)
   ctx.fillStyle='#222';ctx.beginPath();ctx.ellipse(sw,-3.5,3.2,2,0,0,7);ctx.ellipse(-sw,3.5,3.2,2,0,0,7);ctx.fill();
-  {const[sx,sy]=shadowOff(DATA_PXM*1.75,p.a,2),d=Math.hypot(sx,sy)/PED_S;   // тень от солнца: вытянута от ног в сторону от него
+  if(!p.inCar){const[sx,sy]=shadowOff(DATA_PXM*1.75,p.a,2),d=Math.hypot(sx,sy)/PED_S;   // тень от солнца: вытянута от ног в сторону от него (забирается в машину — без неё)
     ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(sx/PED_S/2,sy/PED_S/2,6+d/2,6.5,Math.atan2(sy,sx),0,7);ctx.fill();}
   ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,0,5,8,0,0,7);ctx.fill();
   const own=isPlayer?PLAYER_LOOK:p;                  // костюм и шляпа (story.json › looks)
@@ -18,8 +18,9 @@ ctx.rotate(p.a+1.2);ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,0,10,5.5,0
   if(lk==='fbi'){ctx.fillStyle='#f2c21b';ctx.fillRect(-4.6,-3.5,1.6,7);}                                     // жёлтое FBI на спине
   if(lk==='army'){ctx.fillStyle='#3a4623';ctx.beginPath();ctx.arc(-2,-4,1.8,0,7);ctx.arc(1.5,4.5,1.6,0,7);ctx.arc(-1,2,1.2,0,7);ctx.fill();   // камуфляж
     if(!p.aim&&!isPlayer&&isGun(p.gun)){ctx.save();ctx.rotate(-.55);ctx.fillStyle='#1d1d21';ctx.fillRect(-9,-1.1,17,2.2);ctx.fillStyle='#5a3e24';ctx.fillRect(-9,-1.3,5,2.6);ctx.restore();}}   // автомат за спиной на ремне
-  if(isPlayer?player.gun==='fist'&&!player.crate&&(p.punch>0||p.guard>0):!p.aim&&(p.gest>.02||p.fight>0||p.punch>0))drawPedArms(p,shirt,skin);   // машет руками в разговоре, кулаки в драке (у игрока — те же кулаки: стойка после удара и выброс руки)
-  if(isPlayer&&player.crate)drawCarriedCrate(shirt,skin);   // ящик в обеих руках (missions/burglar.js)
+  if(!p.inCar&&(isPlayer?player.gun==='fist'&&!player.crate&&(p.punch>0||p.guard>0):!p.aim&&(p.gest>.02||p.fight>0||p.punch>0)))drawPedArms(p,shirt,skin);   // машет руками в разговоре, кулаки в драке (у игрока — те же кулаки: стойка после удара и выброс руки)
+  if(p.inCar){}                                      // в дверь лезет без оружия в руках
+  else if(isPlayer&&player.crate)drawCarriedCrate(shirt,skin);   // ящик в обеих руках (missions/burglar.js)
   else if(isPlayer?player.gun!=='fist':p.aim){           // ствол в вытянутой правой руке
     const gid=isPlayer?player.gun:p.gun,fx=gid==='bfg'?34:gid==='bazooka'?33:gid==='chaingun'?30:gid==='flamethrower'||gid==='freezer'?28:gid==='shotgun'||gid==='sshotgun'?28:gid==='rifle'||gid==='plasma'?27:21;   // автомат и дробовик — у плеча, обеими руками
     if(gid==='hamon'){const sw=isPlayer&&player.punch>0?Math.sin((1-player.punch/.22)*PI)*1.3:0;   // свиная нога в правой руке: замах вперёд-вниз
@@ -256,9 +257,9 @@ function draw(){
   drawBurgCrates();                                 // ящики у входа магазина (missions/burglar.js)
   for(const p of peds)if(p.dead&&!(p.z>0))drawPed(p,p.shirt,p.skin);
   drawHeliPad(L,Rr,Tp,B);
-  for(const c of cars)if(c.x>L-40&&c.x<Rr+40&&c.y>Tp-40&&c.y<B+40&&!heliAloft(c)){if(jackIn(c))drawPed(player,PLAYER_LOOK.shirt,PLAYER_LOOK.skin,true);(c.sink?drawSinkingCar(c):drawCar(c));}   // садящегося игрока — под кузов (player.js); взлетевший вертолёт — позже, поверх домов
+  for(const c of cars)if(c.x>L-40&&c.x<Rr+40&&c.y>Tp-40&&c.y<B+40&&!heliAloft(c)){(c.sink?drawSinkingCar(c):drawCar(c));if(c.boarding||jackIn(c))drawBoarders(c);}   // садящиеся — поверх кузова (boarding.js); взлетевший вертолёт — позже, поверх домов
   drawFootBridges(L,Rr,Tp,B);                       // пешеходные мосты — над машинами, под людьми
-  for(const p of peds)if(!p.dead&&!(p.z>0)&&p.x>L&&p.x<Rr&&p.y>Tp&&p.y<B){   // кто выше земли — позже, на своём уровне
+  for(const p of peds)if(!p.dead&&!p.exit&&!(p.z>0)&&p.x>L&&p.x<Rr&&p.y>Tp&&p.y<B){   // кто выше земли — позже, на своём уровне
     if(p.patient&&!p.walk){drawPatient(p);continue;}drawPed(p,p.shirt,p.skin);
     if(p.fare&&!(taxi&&taxi.walk)){const a=p.a-PI/2,w=Math.sin(time*9)*3;ctx.fillStyle=p.skin;ctx.beginPath();ctx.arc(p.x+Math.cos(p.a)*4+Math.cos(a)*(9+w),p.y+Math.sin(p.a)*4+Math.sin(a)*(9+w),3,0,7);ctx.fill();}}  // клиент машет рукой
   if(!player.car&&!jackIn()&&!metroHidden()&&!(player.z>0)&&state!=='menu'&&!(state==='dead'))drawPed(player,PLAYER_LOOK.shirt,PLAYER_LOOK.skin,true);

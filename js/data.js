@@ -54,7 +54,7 @@ const DMG_KINDS={};
 for(const[k,v]of Object.entries(DATA.vehicles.damage_kinds||{})){DMG_KINDS[k]={soak:v.mass_soak};nums(DMG_KINDS[k],['soak'],'vehicles.json › damage_kinds › '+k);}
 for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{},w='vehicles.json › '+id;
   const s=SPECS[id]={name:t('cars.'+id),role:t('car_roles.'+id),blurb:t('car_blurbs.'+id),w:Math.round(v.length_m*DATA_PXM),h:Math.round(v.width_m*DATA_PXM),acc:h.accel,brake:h.brake,
-    max:v.max_speed_kmh/3.6*DATA_PXM/60,turn:h.turn,hp:v.health,seats:v.seats,mass:v.mass_kg/DATA_KG,grip:h.grip,coast:h.coast,steer:h.steer??1,tracks:!!h.tracks,dmgMul:{...v.damage_taken},beep:!!v.reverse_beep,horn:v.horn||'car',emergency:v.emergency||null,colors:paintsOf(v.colors,w+' › colors'),bonus:v.steal_bonus||0,rear:!!v.rear_doors,wheelS:v.right_hand_drive?-1:1,doorX:v.door&&v.door.front_m!=null?v.door.front_m*DATA_PXM:null,doorL:v.door&&v.door.length_m!=null?v.door.length_m*DATA_PXM:null};
+    max:v.max_speed_kmh/3.6*DATA_PXM/60,turn:h.turn,hp:v.health,seats:v.seats,mass:v.mass_kg/DATA_KG,grip:h.grip,coast:h.coast,steer:h.steer??1,tracks:!!h.tracks,dmgMul:{...v.damage_taken},beep:!!v.reverse_beep,horn:v.horn||'car',emergency:v.emergency||null,colors:paintsOf(v.colors,w+' › colors'),bonus:v.steal_bonus||0,rear:!!v.rear_doors,sideDoors:v.side_doors??4,wheelS:v.right_hand_drive?-1:1,doorX:v.door&&v.door.front_m!=null?v.door.front_m*DATA_PXM:null,doorL:v.door&&v.door.length_m!=null?v.door.length_m*DATA_PXM:null};
   nums(s,['w','h','brake','max','turn','hp','seats','mass','grip','steer'],w);
   // такси (смена на Tab), непробиваемые шины, неон под днищем ([r,g,b] — для света ночью), в трафике только после N пассажиров (unlock)
   for(const k of Object.keys(s.dmgMul))dcheck(k==='*'||k in DMG_KINDS,w+' › damage_taken: нет вида урона «'+k+'» (damage_kinds)');
@@ -357,11 +357,11 @@ const FOOT=PEDS.speed_scale||1;                    // множитель ско�
 // нрав прохожих (peds.json › temper): кто даёт сдачи, как бьёт, когда бросает драку (js/peds.js, updBrawler)
 const TEMPER=(()=>{const m=PEDS.temper||{},o={fight:m.fight_back_chance,fightArmed:m.fight_back_armed,join:m.join_friend_chance,dmg:m.punch_damage,rate:m.punch_interval,
   reach:U(m.reach),speed:m.chase_speed,time:m.fight_time,giveUp:U(m.give_up_distance),fleeHp:m.flee_below_health,
-  reclaim:m.reclaim_chance,reclaimPull:m.reclaim_pull_time};nums(o,Object.keys(o),'peds.json › temper');return o;})();
+  reclaim:m.reclaim_chance};nums(o,Object.keys(o),'peds.json › temper');return o;})();
 // тела людей (peds.json › body): радиус, в котором люди расталкиваются, и какая доля сдвига достаётся игроку (js/peds.js, bumpPeds)
 const BODY=(()=>{const m=PEDS.body||{},o={r:U(m.radius),player:m.player_share};nums(o,Object.keys(o),'peds.json › body');return o;})();
-// посадка в машину с анимацией (peds.json › board): подбежать к двери, открыть, выдернуть водителя, сесть (js/player.js, jackTick)
-const BOARD=(()=>{const m=PEDS.board||{},o={reach:m.reach_time,reachSpeed:U(m.reach_speed),open:m.door_open_time,pull:m.pull_time,enter:m.enter_time,close:m.door_close_time,
+// посадка в машину с анимацией (peds.json › board): подбежать к двери, открыть, выдернуть водителя, сесть (js/player.js, jackTick; общее с NPC — js/boarding.js)
+const BOARD=(()=>{const m=PEDS.board||{},o={reach:m.reach_time,reachSpeed:U(m.reach_speed),open:m.door_open_time,pull:m.pull_time,dragV:U(m.drag_max_speed),enter:m.enter_time,crawl:m.crawl_time,settle:m.settle_time,seatBack:m.seat_back,exitV:U(m.exit_speed),queue:m.exit_queue_time,close:m.door_close_time,
   stand:U(m.stand_off),lean:U(m.lean),grab:U(m.grab_distance),giveSide:m.other_door_after,throwV:U(m.throw_speed),tumble:m.tumble_time,lie:m.lie_time,doorX:m.door_front,doorLen:m.door_length,doorAng:m.door_angle_deg*PI/180,rearOpen:m.rear_open_time??.45,rearClose:m.rear_close_time??.6,rearAng:(m.rear_angle_deg??105)*PI/180,rearStay:m.rear_stay_s??1.1};
   nums(o,Object.keys(o),'peds.json › board');return o;})();
 // разговоры (peds.json › talk): кто, когда и сколько болтает (js/peds.js, tryChat / tickChat)

@@ -38,6 +38,7 @@ const GAME_FILES=[
   'fire.js',
   'cops.js',
   'player.js',
+  'boarding.js',
   'spawn.js',
   'roadblocks.js',
   'army.js',

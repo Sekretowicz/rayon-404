@@ -34,6 +34,7 @@ function updPed(p,k){
   if(p.dead){p.x+=p.vx*k;p.y+=p.vy*k;p.vx*=Math.pow(.88,k);p.vy*=Math.pow(.88,k);p.dt+=dt;return;}
   if(p.frozen>0&&frozenPed(p))return;              // ледяная статуя (freeze.js): стоит, пока не оттает; задели — разбился
   if(p.chill>0)k*=1-.8*p.chill;                     // озяб, но ещё не замёрз — еле шевелится
+  if(p.exit&&boardExiting(p))return;             // ещё выбирается из машины (boarding.js)
   if(p.raider){updRaider(p,k);return;}            // стрелок сюжетной засады (missions/escort.js)
   if(p.ally){updAlly(p,k);return;}                  // свой в бою (там же)
   if(p.actor){storyActor(p,k);return;}            // актёр кат-сцены: стоит, смотрит, жестикулирует, ходит по шагу act (story.js)
@@ -75,7 +76,7 @@ function walkRoute(p,k){
 // Лежачих (мёртвые, пострадавшие для скорой) и сидящих в такси не трогаем; разные высоты (настил, мостик) не сталкиваются
 function bumpPeds(){
   const D=BODY.r*2,G=new Map(),key=(gx,gy)=>(gx+32768)*65536+gy+32768;
-  const L=[];for(const p of peds)if(!p.dead&&!p.fare&&!p.patient&&!p.boarded)L.push(p);
+  const L=[];for(const p of peds)if(!p.dead&&!p.fare&&!p.patient&&!p.boarded&&!p.exit)L.push(p);
   if(!player.car&&!METRO_P&&!JACK&&state==='play')L.push(player);   // садится в машину — его ведёт анимация (player.js)
   L.forEach((o,i)=>{const k=key(Math.floor(o.x/D),Math.floor(o.y/D));let c=G.get(k);if(!c)G.set(k,c=[]);c.push(i);});
   L.forEach((a,i)=>{const gx=Math.floor(a.x/D),gy=Math.floor(a.y/D);
@@ -160,10 +161,10 @@ function updReclaim(p,k){
   if(state!=='play'||c.dead||!cars.includes(c)){p.reclaim=null;p.e=-1;return;}
   if(player.car!==c){p.reclaim=null;p.tug=0;if(!player.car&&Math.hypot(player.x-p.x,player.y-p.y)<TEMPER.giveUp)startBrawl(p);else p.e=-1;return;}
   if(Math.hypot(c.x-p.x,c.y-p.y)>TEMPER.giveUp){p.reclaim=null;p.e=-1;return;}
-  if(!runToDoor(p,c,TEMPER.speed,k)||Math.hypot(c.vx,c.vy)>1.2){p.tug=0;return;}
-  const s=grabSide(p,c);p.tug=(p.tug||0)+dt;c.doorS=s;c.door=Math.max(c.door||0,Math.min(1,p.tug/BOARD.open));p.gest=1;
-  if(p.tug>=(c.police||c.gang?BOARD.open:TEMPER.reclaimPull)){   // коп и бандит выкидывают сразу, гражданский тянет дольше
-    throwOut(s);p.reclaim=null;p.tug=0;
+  if(!runToDoor(p,c,TEMPER.speed,k)){p.tug=0;return;}
+  const s=grabSide(p,c);
+  if(dragStep(p,c,s)){
+    throwOut(s);p.reclaim=null;
     if(c.police){state='busted';stateT=3;bustT=0;toast(t('toast.cop_threw_out'),'#6fa8ff',2.5);return;}   // коп выкинул — сразу арест
     startBrawl(p);toast(t(c.gang?'toast.gang_threw_out':'toast.owner_back'),'#ff8a3a',2);}
 }

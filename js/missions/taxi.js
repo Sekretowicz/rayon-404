@@ -38,15 +38,14 @@ function taxiEnd(msg,col){
 }
 function taxiDropPed(c,flee){                        // пассажир вылезает рядом с машиной; его там уже нет (вышел, сгорел) — ничего
   const k=c.people.indexOf(taxi.rider);if(k<0)return;
-  const ca=Math.cos(c.a),sa=Math.sin(c.a);let x=c.x,y=c.y;
-  for(const sd of[c.spec.wheelS,-c.spec.wheelS]){const qx=c.x-sa*(c.spec.h/2+10)*sd,qy=c.y+ca*(c.spec.h/2+10)*sd;if(!solidCircle(qx,qy,7)){x=qx;y=qy;break;}}
+  let[x,y]=exitSpot(c,k,10);if(solidCircle(x,y,6)){x=c.x;y=c.y;}
   const p=carOut(c,k,x,y);if(flee){p.flee=4;p.fx=c.x;p.fy=c.y;}
 }
 function taxiFail(msg){
   if(taxi.stage==='ride')taxiDropPed(taxi.car,true);
   taxiStreak=0;toast(msg,'#ff6b6b',2.6);taxiNext(3);
 }
-function taxiBoard(c){
+function taxiBoard(c,plan){
   const p=taxi.ped;
   let d=taxiAddress(c,CM?3000:1100,CM?9000:2800)||taxiAddress(c,CM?1500:600,CM?15000:4000),street='',bld=null;
   if(d){bld=d.b;street=d.b.addr;}
@@ -55,7 +54,8 @@ function taxiBoard(c){
     d=sidewalkNear(r.x,r.y);street=EDGES[nearest(d.x,d.y).e].name||'';}
   const L=Math.hypot(d.x-c.x,d.y-c.y);
   Object.assign(taxi,{stage:'ride',ped:null,walk:false,dx:d.x,dy:d.y,street,bld,dist:L,t:0,T:Math.round(L/TAXI_V+(CM?22:14)),comfort:100,hp:c.hp});
-  p.fare=false;p.rider=true;taxi.rider=p;pedBoard(c,p,c.spec.seats>2?2:1);   // садится назад
+  p.fare=false;p.rider=true;taxi.rider=p;const i=peds.indexOf(p);if(i>=0)peds.splice(i,1);
+  const seat=seatAt(c,p,plan?plan.seat:c.spec.seats>2?2:1);if(plan)boardFx(c,p,{...plan,seat});
   c.busy=true;
   toast(t('taxi.quote',{text:pickOne(TAXI_TALK)}),'#ffe27a',3);
 }
@@ -101,10 +101,15 @@ function updTaxi(){
   if(taxi.stage==='pickup'){
     const p=taxi.ped;
     if(!p||p.dead||!peds.includes(p)){taxiStreak=0;toast(t('taxi.client_gone'),'#ff6b6b',2);taxiNext(3);return;}
-    const ca=Math.cos(c.a),sa=Math.sin(c.a),dx=p.x-c.x,dy=p.y-c.y,d=Math.hypot(dx,dy);
+    const d=Math.hypot(p.x-c.x,p.y-c.y);
     if(d<120&&sp<.9&&stars()<2){                     // остановился рядом — клиент идёт к двери
-      const sd=(-dx*sa+dy*ca)>=0?1:-1,tx=c.x-sa*(c.spec.h/2+7)*sd,ty=c.y+ca*(c.spec.h/2+7)*sd,ex=tx-p.x,ey=ty-p.y,e=Math.hypot(ex,ey);
-      if(e<9){taxiBoard(c);return;}
+      // садится назад, к той двери, до которой ближе; заднего дивана нет или занят — на любое пассажирское
+      if(!taxi.plan||!taxi.walk||seatBusy(c,taxi.plan.seat)){const free=Array.from({length:c.spec.seats-1},(_,i)=>i+1).filter(i=>!seatBusy(c,i)),back=free.filter(i=>i>1);
+        taxi.plan=boardPlan(c,p.x,p.y,back.length?back:free);}
+      const P=taxi.plan;if(!P)return;
+      const[gx,gy]=entryPt(c,P);
+      if(Math.hypot(gx-p.x,gy-p.y)<9){taxiBoard(c,P);return;}
+      const[tx,ty]=doorRoute(c,P,p),ex=tx-p.x,ey=ty-p.y,e=Math.hypot(ex,ey)||1;
       const k=dt*60,st=Math.min(1.5*FOOT*k,e);moveCircle(p,ex/e*st,ey/e*st,4.5);p.a=Math.atan2(ey,ex);p.step+=dt*10*FOOT;taxi.walk=true;
     }else{taxi.walk=false;if(d<120&&stars()>=2&&toastT<=0)toast(t('taxi.wont_board'),'#ffb27a',1.5);}
     return;

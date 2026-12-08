@@ -21,14 +21,20 @@ function vigLevel(L){
   Object.assign(vig,{cars:list,left:total,t:0,T:Math.min(300,90+20*L),retry:0});
   toast(list.length>1?t('patrol.level_start_cars',{level:L,bandits:nBand(total),cars:t('patrol.cars',{n:list.length})}):t('patrol.level_start',{level:L,bandits:nBand(total)}),'#ff8a8a',3);
 }
+// бандит или член банды оказался вне машины — не убегает, а лезет в бой; false — это не он
+function outArmed(p){
+  if(!p||!(p.gang||p.bandit))return false;
+  Object.assign(p,{angry:!!p.gang,cd:(p.gang?FAC[p.fac||'skull'].st:VIG).react+R()*.9,flash:0,det:0,da:0});
+  return true;
+}
 function vigBail(b){                                 // бандиты (патруль) или банда выскакивают из машины
-  const ca=Math.cos(b.a),sa=Math.sin(b.a),spots=[[-sa,ca,b.spec.h/2],[sa,-ca,b.spec.h/2],[-ca,-sa,b.spec.w/2],[ca,sa,b.spec.w/2]],gang=b.gang,fac=b.fac||'skull';
+  if(JACK&&JACK.c===b&&!(b.burnT>0))return;          // игрок уже лезет за руль — он сам выкидывает водителя (player.js)
+  const gang=b.gang,fac=b.fac||'skull';
   const seats=b.people.map((p,i)=>p&&(p.gang||p.bandit)?i:-1).filter(i=>i>=0);
   b.bandit=false;b.gang=false;b.hostile=false;b.gm=null;b.routeOk=false;if(b.driver==='ai')b.driver=null;   // игрока за рулём не трогаем
   if(b.burnT>0)b.coast=true;else{b.vx*=.4;b.vy*=.4;}   // горящая катится дальше по инерции без ручника (update.js), остальные притормаживают
-  seats.forEach((si,i)=>{let x=b.x,y=b.y;
-    for(let j=0;j<4;j++){const s=spots[(i+j)%4],r=s[2]+10+(i>>2)*12,qx=b.x+s[0]*r,qy=b.y+s[1]*r;if(!solidCircle(qx,qy,7)){x=qx;y=qy;break;}}
-    const p=carOut(b,si,x,y);Object.assign(p,{angry:!!p.gang,cd:(p.gang?FAC[p.fac||'skull'].st:VIG).react+R()*.9,flash:0,det:0,da:0});
+  seats.forEach(si=>{let[x,y]=exitSpot(b,si,10);if(solidCircle(x,y,6)){x=b.x;y=b.y;}   // каждый в свою дверь
+    const p=carOut(b,si,x,y);outArmed(p);
     p.a=Math.atan2(player.y-y,player.x-x);});
   if(gang)toast(t('gang_bail.'+fac),FAC[fac].col,1.8);
   else if(vig)toast(t('patrol.bandits_bail'),'#ff8a3a',1.8);

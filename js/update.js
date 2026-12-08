@@ -61,7 +61,8 @@ function simStep(){
     else if(c.frozen>0){hb=true;c.coast=false;}      // вмёрзла: не рулит ни водитель, ни игрок (freeze.js)
     else if(c===player.car&&AITEST.ctl)[thr,st,hb]=AITEST.ctl(c);   // полигон ИИ: машину игрока ведёт сценарий (aitest.js)
     else if(c===player.car&&pc)[thr,st,hb]=pc;
-    else if(c.jacked)hb=true;                        // игрок открывает дверь и выдёргивает водителя (player.js)
+    else if(c.jacked)hb=!canDrag(c);   // угоняют (player.js): быстрая притормаживает, медленная катится дальше сама
+    else if(c.driver==='ai'&&boardHold(c))hb=true;   // кто-то садится (boarding.js)
     else if(c.driver==='ai')[thr,st,hb]=updAI(c);
     else if(c.coast&&Math.hypot(c.vx,c.vy)>.05)hb=false;   // брошенная на ходу катится сама (player.js), остановилась — на ручник
     else{hb=true;c.coast=false;}
@@ -69,7 +70,8 @@ function simStep(){
     if(!(c.frozen>0)&&(c.gm||c.hostile||c.bandit))updDriveBy(c);   // стрелок из окна (gangs.js)
     if(c.spec.rear){const sp=Math.hypot(c.vx||0,c.vy||0);if(sp>1.6||c.dead)c.rearT=0;   // задние двери: открыты, пока грузят (kickRear), едущая машина их захлопывает
       c.rearT=Math.max(0,(c.rearT||0)-dt);c.rear=c.rearT>0?Math.min(1,(c.rear||0)+dt/BOARD.rearOpen):Math.max(0,(c.rear||0)-dt/BOARD.rearClose);}
-    if(c.door>0&&!(JACK&&JACK.c===c))c.door=Math.max(0,c.door-dt/BOARD.close);   // дверь закрывается сама
+    if(c.door>0&&!(JACK&&JACK.c===c)){c.door=Math.max(0,c.door-dt/BOARD.close);if(!c.door)c.doorR=0;}   // дверь закрывается сама
+    boardTick(c);                                   // NPC забираются внутрь (boarding.js)
     if(c.spec.heli)heliPhysics(c,thr,st,k);else carPhysics(c,thr,st,hb,k);   // вертолёт — своя физика (heli.js)
     if(!c.dead){
       if(c.burnT>0){c.burnT-=dt;
@@ -106,10 +108,10 @@ function simStep(){
     const sp=Math.hypot(c.vx,c.vy),ca=Math.cos(c.a),sa=Math.sin(c.a),hw=c.spec.w/2+4,hh=c.spec.h/2+4;
     const hit=(o)=>{const dx=o.x-c.x,dy=o.y-c.y,lx=dx*ca+dy*sa,ly=-dx*sa+dy*ca;if(Math.abs(lx)>=hw||Math.abs(ly)>=hh)return null;return[lx,ly];};
     const push=(o,lx,ly,r)=>{const px=hw-Math.abs(lx),py=hh-Math.abs(ly);let ox=0,oy=0;if(px<py)ox=Math.sign(lx||1)*px;else oy=Math.sign(ly||1)*py;moveCircle(o,ca*ox-sa*oy,sa*ox+ca*oy,r);};
-    for(const p of peds){if(p.dead||p.up)continue;const h=hit(p);if(!h)continue;
+    for(const p of peds){if(p.dead||p.up||p.exit&&p.exit.c===c)continue;const h=hit(p);if(!h)continue;
       if(sp>(c.spec.tracks?1.2:c===drivenCar()?2.2:5)){killPed(p,c===drivenCar(),c.vx*.7,c.vy*.7,'car');pedHitSfx(c,p.x,p.y);}  // трафик пешеходов не давит, только толкает; гусеницы давят и медленно
       else{push(p,h[0],h[1],4.5);if(sp>1&&p.flee<=0){p.flee=1.5;p.fx=c.x;p.fy=c.y;}}}
-    if(!player.car&&!player.up&&state==='play'){const h=hit(player);if(h){
+    if(!player.car&&!player.up&&state==='play'&&!(JACK&&JACK.c===c)){const h=hit(player);if(h){
       if(sp>(c.spec.tracks?1.2:3.2)&&c.driver){hurtPlayer(sp*(c.spec.tracks?20:5));pedHitSfx(c,player.x,player.y);moveCircle(player,c.vx*3,c.vy*3,5);c.vx*=.6;c.vy*=.6;}else push(player,h[0],h[1],5);}}
   }
   // деньги

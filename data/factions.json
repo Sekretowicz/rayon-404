@@ -16,7 +16,7 @@
     "skull": {
       "color": "#c58aff", "vehicle": "gang",
       "outfits": ["#4a1f6e", "#2a1238", "#3b1a52"], "bandana": "#8e3fd6",
-      "crew": { "min": 2, "extra_chance": 0.4 }, "bail_at_health": 0.8, "car_spawn_chance": 0.025,
+      "crew": { "min": 2, "extra_chance": 0 }, "bail_at_health": 0.8, "car_spawn_chance": 0.025,
       "morale": { "losses": 2, "retreat_chance": 0.55, "retreat_below_health": 0.35, "retreat_time": 6, "run_speed": 2.3, "radius": 450 },
       "street_group": { "size": [2, 4], "hassle_radius": 34, "hassle_time": 2.5 },
       "shooter": {

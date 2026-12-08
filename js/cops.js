@@ -6,7 +6,6 @@
 // с одной звезды бегут задерживать, с двух — стреляют на поражение. Каждый помнит свою машину и место (дверь).
 // Игрок уезжает (law.json › crew_out) — бегут к своим дверям, садятся и продолжают погоню; звёзды сбросились — уезжают.
 // После посадки — пауза, прежде чем выйти снова
-let pullT=0;                                       // сколько секунд коп тянет игрока из стоящей машины (updPolice)
 let copChaseT=0;                                   // сколько секунд подряд игрок едет (обновляет update())
 // сколько бойцов может выйти из машины: все силовики внутри (у танка штат 0 — из него не выходят)
 function crewOf(c){const u=UNITS[c.type]||UNITS.police;return u.crew===0?0:carCops(c);}
@@ -16,12 +15,13 @@ function deployCops(c,n){
   const seats=c.people.map((p,i)=>p&&p.cop?i:-1).filter(i=>i>=0);
   if(c.type==='army')seats.sort((a,b)=>(a<u.cab)-(b<u.cab));   // сначала кузов, потом кабина
   let gone=0;
-  for(let i=0,lim=n*2;i<lim&&gone<n&&seats.length;i++){   // по очереди с обоих бортов, вдоль машины от кабины к корме
-    const sd=i%2?1:-1,along=c.spec.w/2-10-(i>>1)*12,x=c.x+ca*along-sa*(c.spec.h/2+10)*sd,y=c.y+sa*along+ca*(c.spec.h/2+10)*sd;
-    if(solidCircle(x,y,7))continue;
-    const si=seats.shift(),p=carOut(c,si,x,y);
-    Object.assign(p,{seat:{sd,along},seatI:si,gun:si===0&&dg?dg:u.gun,cd:COP.react+R()*.6,flash:0,det:0,da:0});
-    p.a=Math.atan2(player.y-y,player.x-x);gone++;}
+  while(gone<n&&seats.length){                     // каждый — в свою дверь; из кузова — через задний борт, веером
+    const si=seats.shift();if(!exitPlan(c,si))continue;
+    let[x,y]=exitSpot(c,si,10);
+    if(bedSeat(c,si)){const side=(gone%3-1)*11,qx=x-sa*side,qy=y+ca*side;if(!solidCircle(qx,qy,7)){x=qx;y=qy;}}
+    const p=carOut(c,si,x,y);
+    Object.assign(p,{seatI:si,gun:si===0&&dg?dg:u.gun,cd:COP.react+R()*.6,flash:0,det:0,da:0});
+    if(!p.exit)p.a=Math.atan2(player.y-y,player.x-x);gone++;}
   if(gone){c.driver=null;c.copsOut=true;c.vx*=.3;c.vy*=.3;}   // выйти некуда (зажаты стенами) — сидят и едут дальше
 }
 // выстрел пешего стрелка по игроку: S — характеристики (COP или VIG), by — кого пуля не задевает (true — копов, 'bandit' — бандитов)
@@ -75,13 +75,14 @@ function updCop(p,k){
   // отбой — назад в машину; игрок уехал — тоже к машине, догонять (пеший пост блокпоста и солдаты части остаются)
   if(calm||(hasCar&&!p.post&&p.out>=CREW_OUT.min&&copChaseT>=CREW_OUT.chase)){p.aim=false;
     if(!hasCar){if(calm){p.cop=false;p.e=-1;return;}}   // машины нет: без розыска — просто прохожий, в розыске — воюет дальше пешком
-    else{const ca=Math.cos(c.a),sa=Math.sin(c.a),st=p.seat||{sd:-1,along:0},al=Math.min(st.along,c.spec.w/2-6),   // к своей двери
-        dx=c.x+ca*al-sa*(c.spec.h/2+8)*st.sd,dy=c.y+sa*al+ca*(c.spec.h/2+8)*st.sd;
-      if(Math.hypot(dx-p.x,dy-p.y)<12||Math.hypot(c.x-p.x,c.y-p.y)<c.spec.h/2+8){p.boarded=true;if(p.seatI!=null&&!c.people[p.seatI])c.people[p.seatI]=p;else carSeat(c,p);   // садится на своё место; из peds уберёт update.js
+    else{if(p.bseat==null||seatBusy(c,p.bseat))p.bseat=p.seatI!=null&&!seatBusy(c,p.seatI)?p.seatI:carFreeSeat(c);   // своё место, занято — любое свободное
+      const plan=p.bseat>=0&&hasDoor(c)?boardPlan(c,p.x,p.y,[p.bseat]):null,[dx,dy]=plan?entryPt(c,plan):[c.x,c.y];
+      if(Math.hypot(c.x-p.x,c.y-p.y)<carRad(c)+12)p.nearT=(p.nearT||0)+dt;   // топчется у машины и не может подойти к двери — садится как есть
+      if(Math.hypot(dx-p.x,dy-p.y)<9||p.nearT>2.5||!plan&&Math.hypot(c.x-p.x,c.y-p.y)<c.spec.h/2+8){p.boarded=true;const seat=seatAt(c,p,p.bseat);if(plan)boardFx(c,p,{...plan,seat});p.bseat=null;p.nearT=0;   // из peds уберёт update.js
         if(!peds.some(q=>q!==p&&q.cop&&!q.dead&&!q.boarded&&q.car===c)){
           if(!c.people[0]){const j=c.people.findIndex(Boolean);c.people[0]=c.people[j];c.people[j]=null;}   // водитель не вернулся — за руль садится напарник
           c.driver='ai';c.copsOut=false;c.routeOk=false;c.redeploy=CREW_OUT.again;}}   // сели все живые — едут дальше
-      else{copStep(p,dx,dy,calm?1.4:2.3,k);
+      else{const[wx,wy]=plan?doorRoute(c,plan,p):[dx,dy];copStep(p,wx,wy,calm?1.4:2.3,k);
         if(!calm&&stars()>=2&&player.car&&p.cd<=0){const tx=player.car.x,ty=player.car.y;   // на бегу огрызаются по уезжающей машине
           if(Math.hypot(tx-p.x,ty-p.y)<COP.range&&rayClear(p.x,p.y,tx,ty)){p.a=Math.atan2(ty-p.y,tx-p.x);npcShoot(p,tx,ty,COP,true,.8);}}}
       return;}}
@@ -103,7 +104,7 @@ function updCop(p,k){
     if(!p.aim){p.aim=true;p.cd=Math.max(p.cd,COP.react*.6);}         // заметил — пауза на прицеливание
     p.a=Math.atan2(ty-p.y,tx-p.x);
     const wp=WEAPONS[p.gun]||WEAPONS.pistol,rr=wp.falloff?Math.min(COP.range,wp.range):COP.range;   // с дробовиком — подбегает ближе
-    const grab=player.car&&Math.hypot(player.car.vx,player.car.vy)<1.2&&(!p.post||Math.hypot(tx-p.post.x,ty-p.post.y)<RBLK.post);   // машина игрока встала — подходят вплотную вытащить водителя
+    const grab=player.car&&canDrag(player.car)&&(!p.post||Math.hypot(tx-p.post.x,ty-p.post.y)<RBLK.post);   // машина игрока встала — подходят вплотную вытащить водителя
     if(grab){if(hasDoor(player.car))runToDoor(p,player.car,COP.speed,k);else if(d>player.car.spec.w/2+12)copStep(p,tx,ty,COP.speed,k);}   // к двери водителя
     else if(p.post){if(Math.hypot(p.x-p.post.x,p.y-p.post.y)>6)copStep(p,p.post.x,p.post.y,1.2,k);}   // на блокпосту — стреляет из-за своей машины, не наступает
     else if(d>rr*(wp.falloff?.3:.65))copStep(p,tx,ty,wp.falloff?1.7:.9,k);  // подходит, не опуская ствол
@@ -249,7 +250,7 @@ function drawGunIcon(g,id,s,col){if(id==='bfg')drawBfgIcon(g,s,col);else if(id==
 // каждый шаг update(): вызов нарядов по числу звёзд, блокпосты, пешие копы выходят из машин, звёзды гаснут, когда игрока не видно,
 // задержание (пешком у копа или в машине, которую тянут за дверь)
 function updPolice(){
-  if(CUT.on){bustT=0;pullT=0;return;}   // кат-сцена: розыск «замирает» — ни задержания, ни вытаскивания из машины, ни новых нарядов
+  if(CUT.on){bustT=0;return;}   // кат-сцена: розыск «замирает» — ни задержания, ни вытаскивания из машины, ни новых нарядов
   if(state==='play'){
     copT-=dt;roadKills=Math.max(0,roadKills-dt/RK.forget_s);
     HOSTILES=peds.filter(q=>!q.dead&&(q.gang||q.bandit)&&time-(q.shotAt??-1e9)<CVG.hostile);
@@ -259,27 +260,28 @@ function updPolice(){
     const need=LAW.cars_by_stars[stars()];
     if(copT<=0&&cops.length+cars.filter(c=>!c.dead&&c.driver!=='ai'&&!c.rb&&footCars.has(c)).length<need){const c=spawnCar(650,1150,true);if(c){c.called=true;if(c.spec.cannon)toast(t('toast.tank_coming'),'#ff6b6b',2.4);}copT=1.2;}   // called — наряд по вызову, не патруль из трафика
     updRoadblocks();
-    const pv=player.car?Math.hypot(player.car.vx,player.car.vy):0;copChaseT=pv>=1.2?copChaseT+dt:0;   // игрок едет — копы снаружи бегут к машинам (cops.js)
+    const pv=player.car?Math.hypot(player.car.vx,player.car.vy):0;copChaseT=pv>BOARD.dragV?copChaseT+dt:0;   // игрок едет — копы снаружи бегут к машинам (cops.js)
     for(const c of cops)if(c.redeploy>0)c.redeploy-=dt;
     if(HOSTILES.length)for(const c of cops){if(c.redeploy>0||c.frozen>0)continue;const k=crewOf(c);   // бандиты стреляют рядом — экипаж выходит разобраться
       if(k>0&&Math.abs(fwdOf(c))<3.5&&HOSTILES.some(q=>Math.hypot(q.x-c.x,q.y-c.y)-(q.r||0)<CVG.car*(q.cyber?3:1)&&rayClear(c.x,c.y,q.x,q.y)))deployCops(c,k);}
     if(stars()>=1){let n=foot.filter(p=>!p.rb&&!p.soldier&&!p.beat).length;const cap=LAW.foot_cap_by_stars[stars()];   // выходят, если игрок пешком в досягаемости или его машина стоит рядом; столкновения мало
       for(const c of cops){if(n>=cap)break;if(c.redeploy>0||c.copsOut||c.frozen>0)continue;const d=Math.hypot(c.x-player.x,c.y-player.y),k=crewOf(c);
-        const reach=player.car?pv<1.2&&!heliAir(player.car)&&d<200&&Math.abs(fwdOf(c))<2.2:d<COP.range&&Math.abs(fwdOf(c))<3.5;
+        const reach=player.car?pv<=BOARD.dragV&&!heliAir(player.car)&&d<200&&Math.abs(fwdOf(c))<2.2:d<COP.range&&Math.abs(fwdOf(c))<3.5;
         if(k>0&&reach&&rayClear(c.x,c.y,player.x,player.y)){deployCops(c,k);n+=k;}}}
     if(stars()>0){
       const seen=cops.some(c=>Math.hypot(c.x-player.x,c.y-player.y)<SEEN_D)||foot.some(p=>Math.hypot(p.x-player.x,p.y-player.y)<SEEN_D);
       if(seen)calm=0;else{calm+=dt;if(calm>LAW.lose_star_after_s[stars()]){wanted=Math.max(0,Math.floor(wanted)-1);calm=0;toast(t(wanted<1?'wanted.lost':'wanted.losing'),'#9fe39f',2);}}
       // задержание (и полоска) — только когда игрок пешком, без оружия (кулаки), 1–2 звезды и коп рядом (пеший или в машине).
-      // В машине полоски нет: копы выкидывают из неё (pullT ниже), и дальше арест — пешим
+      // В машине полоски нет: копы выкидывают из неё (dragStep ниже), и дальше арест — пешим
       const dP=o=>sameLevel(o,player)?Math.hypot(o.x-player.x,o.y-player.y):1e9;   // задерживают только на том же уровне (world/levels.js)
       const near=!player.car&&stars()<=2&&player.gun==='fist'&&(foot.some(p=>!(p.frozen>0)&&dP(p)<26)||cops.some(c=>!(c.frozen>0)&&dP(c)<62&&Math.abs(fwdOf(c))<2.6));
       if(near&&!METRO_P)bustT+=dt;else bustT=0;     // в метро не задержать
       if(bustT>1.4){state='busted';stateT=3;bustT=0;}
-      // игрок в машине, и она почти стоит: коп у двери тянет его наружу (дверь открывается, без полоски) и выкидывает — дальше он пешком, и его берут как обычно
-      const pcD=player.car&&hasDoor(player.car)&&!heliAir(player.car)?player.car:null,pspd=player.car?Math.hypot(player.car.vx,player.car.vy):0;
-      const g=pcD&&!METRO_P&&pspd<1.2&&foot.find(p=>{if(p.frozen>0||p.grabC!==pcD||!sameLevel(p,player))return false;const d=doorPt(pcD,p.grabS,BOARD.stand);return Math.hypot(p.x-d[0],p.y-d[1])<BOARD.grab*1.5;});
-      if(g){pullT+=dt;pcD.doorS=g.grabS;pcD.door=Math.max(pcD.door||0,Math.min(1,pullT/BOARD.open));if(pullT>2.6){pullT=0;throwOut(g.grabS);}}else pullT=0;
+      // игрок в еле едущей машине: коп у двери выкидывает его, как любой другой (player.js, dragStep) — дальше он пешком, и его берут как обычно
+      const pcD=player.car&&hasDoor(player.car)&&!heliAir(player.car)?player.car:null;
+      const g=pcD&&!METRO_P&&canDrag(pcD)&&foot.find(p=>{if(p.frozen>0||p.grabC!==pcD||!sameLevel(p,player))return false;const d=doorPt(pcD,p.grabS,BOARD.stand);return Math.hypot(p.x-d[0],p.y-d[1])<BOARD.grab*1.5;});
+      for(const p of foot)if(p!==g)p.tug=0;
+      if(g&&dragStep(g,pcD,g.grabS))throwOut(g.grabS);
     }else{calm=0;bustT=0;}
   }
 }
