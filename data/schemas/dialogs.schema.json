@@ -22,6 +22,7 @@
         "properties": {
           "name": { "type": "string", "description": "Ключ перевода: имя над репликой" },
           "title": { "type": "string", "description": "Ключ перевода: подпись под именем (звание, ремесло)" },
+          "range_m": { "type": "number", "exclusiveMinimum": 0, "description": "Свой радиус разговора (м масштаба машин), вместо ui.range_m — у кассира за стойкой он больше" },
           "look": {
             "type": "object", "additionalProperties": false,
             "description": "Вид собеседника: shirt / skin — цвета тела, accent — цвет рамки окна, hat — головной убор (morion — шлем, bast — лыковая шапка, doom — зелёный шлем), cloak — цвет плаща, goose — рядом ходит гусь",
@@ -99,6 +100,8 @@
       "description": "Условие: все перечисленные поля верны. money — денег не меньше N; has — есть оружие; flag — поставлен флаг собеседника; talked — говорили уже не меньше N раз; not / all / any — вложенные условия. Новый вид — dialogCondDef в js/dialog.js",
       "properties": {
         "money": { "type": "integer" }, "has": { "type": "string" }, "flag": { "type": "string" }, "talked": { "type": "integer" },
+        "fc": { "type": "string", "description": "Состояние бойцовского клуба (js/fights.js): open — окно ставок, card — пара объявлена, live — бой идёт, wait — пауза между боями, night — вечер боёв идёт, done — вечер закончился, ticket — у игрока ставка на этот бой, claim — есть выигрыш на кассе, tip — распорядитель уже дал совет, msg_ok / msg_late / msg_dup / msg_poor / msg_paid / msg_none — итог последнего действия на кассе" },
+        "suit": { "type": "boolean", "description": "Герой в костюме семьи (true) или в своей одежде (false)" },
         "not": { "$ref": "#/$defs/cond" },
         "all": { "type": "array", "items": { "$ref": "#/$defs/cond" } },
         "any": { "type": "array", "items": { "$ref": "#/$defs/cond" } }
@@ -113,6 +116,8 @@
         "properties": {
           "money": { "type": "integer" }, "give": { "type": "string" }, "heal": { "type": "number" }, "armor": { "type": "number" },
           "flag": { "type": "string" }, "unflag": { "type": "string" }, "toast": { "type": "string" }, "call": { "type": "string" },
+          "fc_bet": { "type": "object", "required": ["side", "chip"], "additionalProperties": false, "description": "Ставка в бойцовском клубе: side — a (красный угол) или b, chip — номер суммы из fights.json › bets › chips (с нуля)", "properties": { "side": { "enum": ["a", "b"] }, "chip": { "type": "integer", "minimum": 0 } } },
+          "fc_claim": { "type": "integer", "description": "Забрать выигрыш на кассе клуба" }, "fc_tip": { "type": "integer", "description": "Купить у распорядителя совет, на кого ставить" },
           "ammo": { "type": "object", "required": ["gun", "n"], "additionalProperties": false, "properties": { "gun": { "type": "string" }, "n": { "type": "integer", "minimum": 1 } } }
         },
         "additionalProperties": false

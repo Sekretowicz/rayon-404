@@ -33,8 +33,8 @@ function treesIn(x0,y0,x1,y1,fn){
 // треск древесины (дерево сломали) и глухой удар кроны о землю
 function sfxTreeCrack(vol=1){
   try{audio();const t0=AC.currentTime+.005,out=crunchOut(vol*.8);
-    for(let i=0;i<7;i++)noiseHit(t0+i*.035+R()*.03,.05+R()*.05,'bandpass',900+R()*1600,500,4,.35+R()*.3,out);   // щепки
-    toneHit(t0,.25,'triangle',150+R()*30,70,.5,out);                                                        // ствол
+    for(let i=0;i<7;i++)noiseHit(t0+i*.035+FR()*.03,.05+FR()*.05,'bandpass',900+FR()*1600,500,4,.35+FR()*.3,out);   // щепки
+    toneHit(t0,.25,'triangle',150+FR()*30,70,.5,out);                                                        // ствол
     noiseHit(t0+.08,.5,'lowpass',1800,400,.7,.35,out);                                                      // шелест кроны
   }catch(_){}}
 function sfxTreeThud(vol=1){

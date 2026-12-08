@@ -5,7 +5,7 @@
 // how='car' — сбит машиной: звезда, только если видел силовик или игрок давит часто (roadKill в cops.js)
 function killPed(p,byPlayer,vx,vy,how){
   if(p.dead)return;p.dead=true;p.vx=vx;p.vy=vy;p.dt=0;leaveChat(p);p.fight=0;p.gest=0;
-  decals.push({k:0,x:p.x+vx*3,y:p.y+vy*3,r:9+R()*6});
+  if(p.frozen>0)shatterPed(p);else decals.push({k:0,x:p.x+vx*3,y:p.y+vy*3,r:9+R()*6});   // замороженный разлетается льдом, без крови (freeze.js)
   if(R()<.75)cash.push({x:p.x,y:p.y,v:5+(R()*36|0),t:0});
   if(byPlayer&&!p.bandit&&!(p.gang&&p.angry)){if(how==='car'&&!p.cop)roadKill(p);else addWanted(p.cop?1.6:1,p.cop);}   // за бандитов (и за напавших «Черепов») звёзд не дают
   const gun=isGun(p.gun)?p.gun:'pistol';                                   // у силовика — drop_ammo, у бандита — drop_ammo_criminal (weapons.json)
@@ -32,6 +32,10 @@ function pedNext(p){
 }
 function updPed(p,k){
   if(p.dead){p.x+=p.vx*k;p.y+=p.vy*k;p.vx*=Math.pow(.88,k);p.vy*=Math.pow(.88,k);p.dt+=dt;return;}
+  if(p.frozen>0&&frozenPed(p))return;              // ледяная статуя (freeze.js): стоит, пока не оттает; задели — разбился
+  if(p.chill>0)k*=1-.8*p.chill;                     // озяб, но ещё не замёрз — еле шевелится
+  if(p.raider){updRaider(p,k);return;}            // стрелок сюжетной засады (missions/escort.js)
+  if(p.ally){updAlly(p,k);return;}                  // свой в бою (там же)
   if(p.actor){storyActor(p,k);return;}            // актёр кат-сцены: стоит, смотрит, жестикулирует, ходит по шагу act (story.js)
   if(p.aitest){p.x+=p.vx*k;p.y+=p.vy*k;return;}     // пешеход полигона ИИ идёт по прямой, куда ведёт сценарий (aitest.js)
   if(p.lie){tumbleTick(p,k,4.5);return;}           // выкинули из машины (player.js, ejectDriver): кувырок по асфальту, лежит, потом встаёт

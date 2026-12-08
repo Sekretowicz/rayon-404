@@ -48,8 +48,27 @@ function buildingAnchor(b){
   b.ancR=Math.max(bd,0);return b.anc=best;
 }
 // где ставить значок объекта у (x,y) на карте: внутри ближайшего дома (если он рядом), а не на дороге или тротуаре
+// ЧАНКИ ДОМОВ: дома разложены по клеткам BCH×BCH, чтобы кадр, тени, значки и тайлы большой карты перебирали только соседние,
+// а не все дома карты (в Самаре их 8 тысяч). Строится при первом запросе — когда все дома уже созданы.
+// bldIn возвращает дома, чей круг (cx±rad, cy±rad) может задевать прямоугольник, в порядке массива buildings (порядок рисования).
+// Массив общий и переиспользуется: out передаётся свой, если результат нужен дольше следующего вызова.
+const BCH=1024,BCG=new Map(),BLDBUF=[];let bcgN=-1,bcgMark=0;
+function bcgBuild(){
+  BCG.clear();bcgN=buildings.length;
+  buildings.forEach((b,i)=>{b.bi=i;
+    for(let x=Math.floor((b.cx-b.rad)/BCH);x<=Math.floor((b.cx+b.rad)/BCH);x++)for(let y=Math.floor((b.cy-b.rad)/BCH);y<=Math.floor((b.cy+b.rad)/BCH);y++){
+      const k=x*65536+y;let q=BCG.get(k);if(!q)BCG.set(k,q=[]);q.push(b);}});
+}
+function bldIn(x0,y0,x1,y1,out=BLDBUF){
+  if(bcgN!==buildings.length)bcgBuild();
+  out.length=0;bcgMark++;
+  for(let x=Math.floor(x0/BCH),xe=Math.floor(x1/BCH);x<=xe;x++)for(let y=Math.floor(y0/BCH),ye=Math.floor(y1/BCH);y<=ye;y++){
+    const q=BCG.get(x*65536+y);if(!q)continue;
+    for(const b of q)if(b.bm!==bcgMark){b.bm=bcgMark;if(b.cx+b.rad>=x0&&b.cx-b.rad<=x1&&b.cy+b.rad>=y0&&b.cy-b.rad<=y1)out.push(b);}}
+  return out.sort((a,b)=>a.bi-b.bi);
+}
 function pinOnBuilding(x,y,r=UM(30)){
-  let best=null,bd=r;for(const b of buildings){const d=Math.hypot(b.cx-x,b.cy-y)-b.rad;if(d<bd){bd=d;best=b;}}
+  let best=null,bd=r;for(const b of bldIn(x-r,y-r,x+r,y+r,[])){const d=Math.hypot(b.cx-x,b.cy-y)-b.rad;if(d<bd){bd=d;best=b;}}
   return best?buildingAnchor(best):{x,y};
 }
 const BAYBOXES=[];                                // боксы-ниши всех домов с bays (у каждого дома — также b.bays); из них набираются мастерские и склады ниже
@@ -61,7 +80,7 @@ if(CM){
     const a=(cb.rot||0)*PI/180,ca=Math.cos(a),sa=Math.sin(a),base=o.color||tv.color||'#cbbba3',j=(srnd()-.5)*.16;
     const b={cx:cb.x*PXM,cy:cb.y*PXM,a,hw:w/2,hh:d/2,c:base,side:shade(base,-.5+j),roof:shade(base,-.12+j),edge:shade(base,-.3+j),
       hgt:clamp(.3+fl*.11,.4,2.4),ac:srnd(),rad:Math.hypot(w,d)/2};
-    {const pr=cb.props||{};b.cid=cb.id;if(pr.addr_housenumber)b.num=String(pr.addr_housenumber);if(pr.addr_street&&b.num)b.addr=pr.addr_street+', '+b.num;if(pr.service)b.service=pr.service;if(pr.service==='store'&&pr.store_door_x!=null)b.sdoor=[pr.store_door_x*PXM,pr.store_door_y*PXM];if(pr.shop||pr.osm_building==='supermarket')b.store=pr.shop||pr.osm_building;if(pr.osm_building)b.kind=pr.osm_building;   // sdoor — дверь магазина с интерьером (stores.js)
+    {const pr=cb.props||{};b.cid=cb.id;if(pr.addr_housenumber)b.num=String(pr.addr_housenumber);if(pr.addr_street&&b.num)b.addr=pr.addr_street+', '+b.num;if(pr.service)b.service=pr.service;if(pr.service==='store'&&pr.store_door_x!=null)b.sdoor=[pr.store_door_x*PXM,pr.store_door_y*PXM];if(pr.service==='atelier'&&pr.door_x!=null)b.adoor=[pr.door_x*PXM,pr.door_y*PXM];if(pr.shop||pr.osm_building==='supermarket')b.store=pr.shop||pr.osm_building;if(pr.osm_building)b.kind=pr.osm_building;   // sdoor — дверь магазина с интерьером (stores.js)
       if(pr.osm_building==='hospital'||pr.amenity==='hospital'||pr.healthcare==='hospital')b.hosp=pr.name||'';}   // больница (их может быть несколько — state.js › HOSPITALS)
     // footprint — настоящий контур (Г, П, дуга) в долях ширины/глубины; без него прямоугольник
     const fp=cb.footprint&&cb.footprint.length>=3?cb.footprint.map(q=>[q.x*2,q.y*2]):[[-1,-1],[1,-1],[1,1],[-1,1]];

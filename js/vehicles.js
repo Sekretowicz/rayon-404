@@ -123,7 +123,7 @@ function toggleGearbox(){
   manualBox=!manualBox;try{localStorage.setItem('r404box',manualBox?'manual':'auto');}catch(_){}
   toast(t(manualBox?'toast.box_manual':'toast.box_auto'),'#ffd23a',3);
 }
-const isManual=c=>manualBox&&c===player.car&&!c.spec.heli&&!c.dead;
+const isManual=c=>manualBox&&c===drivenCar()&&!c.spec.heli&&!c.dead;
 function shiftGear(d){
   const c=player.car;if(!c||!isManual(c)||c.gear==null)return;
   const e=c.spec.engine,v=fwdOf(c)/MPS_PX,g=c.gear,ng=clamp(g+d,-1,e.gears);if(ng===g)return;
@@ -177,10 +177,16 @@ function carPhysics(c,thr,steer,hb,k){
   if(c===player.car){c.st=(c.st||0)+(steer-(c.st||0))*Math.min(1,s.steer*k);steer=c.st;}   // тяжёлый руль доворачивается не сразу
   let pthr=thr;                                    // газ, дошедший до мотора: пока жмём против хода — это тормоз
   const man=isManual(c);
-  if(man){pthr=Math.max(0,thr);if(thr<0)fw-=Math.sign(fw)*Math.min(Math.abs(fw),s.brake*(-thr)*k);}   // механика: S — только тормоз
-  else if(thr>0&&fw<-.2){fw+=s.brake*thr*k;pthr=0;}
-  else if(thr<0&&fw>.2){fw-=s.brake*(-thr)*k;pthr=0;}
-  const run=!c.dead&&!c.sink&&(c===player.car||!!c.driver);
+  const pedal=man?thr<0:thr>0&&fw<-.2||thr<0&&fw>.2,v0=Math.abs(fw);   // нажат тормоз (у механики — и на месте)
+  const bf=s.brake*(c===player.car?BRAKING.power:1);   // у игрока тормозной путь длиннее; ИИ рассчитывает дистанции на полные тормоза
+  if(man){pthr=Math.max(0,thr);if(thr<0)fw-=Math.sign(fw)*Math.min(Math.abs(fw),bf*(-thr)*k);}   // механика: S — только тормоз
+  else if(thr>0&&fw<-.2){fw+=bf*thr*k;pthr=0;}
+  else if(thr<0&&fw>.2){fw-=bf*(-thr)*k;pthr=0;}
+  const run=!c.dead&&!c.sink&&!!c.driver;
+  // стоп-сигналы (isBraking, render/vehicles.js) и визг шин (updSkids, engine.js): тормоз или ручник на ходу
+  const brk=run&&!(c.frozen>0)&&(pedal||hb&&v0>.2);
+  c.brakeT=brk?BRAKING.hold:Math.max(0,(c.brakeT||0)-k/60);
+  c.screech=brk&&!s.tracks&&v0>BRAKING.min?clamp((v0-BRAKING.min)/(BRAKING.full-BRAKING.min),.35,1):0;
   fw+=ptDrive(c,pthr,fw/MPS_PX,run,k/60,man)*A_PX*k;
   fw=Math.sign(fw)*Math.max(0,Math.abs(fw)-ptDrag(e,fw/MPS_PX)*A_PX*k);   // воздух и качение: до нуля, не назад
   fw=clamp(fw,s.tracks?-s.max:-s.max*.45,c.flat&&!s.tracks?s.max*RBLK.flat:s.max);   // пробитые шипами шины (гусеницам шипы не страшны)
@@ -381,9 +387,8 @@ function explode(c){
   const byPl=!!c.byPlayer&&c!==player.car;        // прямо подбил игрок (выстрелом или тараном); последствия взрыва (цепочка, жертвы, огонь) на него не вешаются
   if(byPl&&c.police)addWanted(1.2,true);         // уничтоженная спецтехника — тяжкое
   if(c.police){const gun=(UNITS[c.type]||UNITS.police).gun;items.push({x:c.x+(R()-.5)*30,y:c.y+(R()-.5)*30,kind:'ammo',gun,n:WEAPONS[gun].drop});}   // из полицейской машины выпадают патроны
-  if(c.crew>0){for(let i=0;i<c.crew;i++){const x=c.x+(R()-.5)*40,y=c.y+(R()-.5)*40,p=c.gang?mkGang(x,y,false,c.fac):mkPed(x,y);Object.assign(p,{dead:true,skin:'#3a2a20',a:R()*7});peds.push(p);}   // пассажиры сгорели вместе с тачкой
-    if(c.gang)gangAlert(c.x,c.y,c.fac);c.crew=0;c.bandit=false;c.gang=false;c.hostile=false;c.gm=null;}
-  if(c.troops+c.cab>0){for(let i=0;i<c.troops+c.cab;i++){const p=mkPed(c.x+(R()-.5)*50,c.y+(R()-.5)*40);Object.assign(p,{unit:'army',dead:true,shirt:UNITS.army.shirt,a:R()*7});peds.push(p);}c.troops=c.cab=0;}   // кабина и солдаты в кузове
+  const armed=carArmed(c);carBurn(c);              // кто был внутри — остаётся лежать рядом (occupants.js)
+  if(armed){if(c.gang)gangAlert(c.x,c.y,c.fac);c.bandit=false;c.gang=false;c.hostile=false;}
   for(const o of cars)if(o!==c&&!o.dead&&!heliAir(o)){const d=Math.hypot(o.x-c.x,o.y-c.y)||1;if(d<95){damageCar(o,70,false,'explosion');o.vx+=(o.x-c.x)/d*5;o.vy+=(o.y-c.y)/d*5;}}
   for(const p of peds)if(!p.dead&&!(p.z>1)&&Math.hypot(p.x-c.x,p.y-c.y)<95)killPed(p,false,(p.x-c.x)*.1,(p.y-c.y)*.1);
   objectsBlast(c.x,c.y,95,false);                  // фонари и прочее разрушаемое рядом (objects.js)

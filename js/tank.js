@@ -8,7 +8,7 @@
 // (от min до range от оси башни) и рвётся там или о первое препятствие: стену, машину, человека.
 const TANK_TUR=-5,TANK_BARREL=40;   // ось башни (от центра корпуса вдоль, px) и длина ствола от оси, px
 let shells=[];
-const tankCar=()=>{const c=player.car;return c&&c.spec.cannon&&!c.dead&&c.burnT<0?c:null;};
+const tankCar=()=>{const c=drivenCar();return c&&c.spec.cannon&&!c.dead&&c.burnT<0?c:null;};
 // ось башни и конец ствола в мировых координатах, куда смотрит ствол
 function tankMuzzle(c){
   const C=c.spec.cannon,mt=C.mount??TANK_TUR,bl=C.barrel??TANK_BARREL,a=c.a+(c.tur||0),bx=c.x+Math.cos(c.a)*mt,by=c.y+Math.sin(c.a)*mt;
@@ -66,15 +66,15 @@ function updTanks(){
     // гусеницы: верхняя ветвь каждой бежит со скоростью своего борта (при развороте на месте — в разные стороны)
     const da=angDiff(c.a,c.pa??c.a),v=fwdOf(c)*k,hh=c.spec.h/2;c.pa=c.a;
     c.tl=((c.tl||0)+v+da*hh)%1e4;c.tr=((c.tr||0)+v-da*hh)%1e4;
-    if(c.dead||c===player.car)continue;
+    if(c.dead||c===player.car||c.frozen>0)continue;
     turnTurret(c,c.driver==='ai'&&c.police&&stars()>0&&state==='play'?Math.atan2(player.y-c.y,player.x-c.x):c.a);}   // следит за игроком, но не стреляет
   const c=state==='play'?tankCar():null;
-  if(c){const C=c.spec.cannon,useMouse=!isCoarse()&&mouse.t>-1e8,key=!!(keys.Space||btnAct);
+  if(c){const C=c.spec.cannon,useMouse=CMD.mouse,key=CMD.space;
     let wa,dist=C.range;
-    if(useMouse){const[wx,wy]=mouseWorld(),m=tankMuzzle(c);wa=Math.atan2(wy-m.by,wx-m.bx);dist=Math.hypot(wx-m.bx,wy-m.by);}
+    if(useMouse){const{wx,wy}=CMD,m=tankMuzzle(c);wa=Math.atan2(wy-m.by,wx-m.bx);dist=Math.hypot(wx-m.bx,wy-m.by);}
     else{const ta=autoAim(c.a,C.range);wa=ta===null?c.a:ta;}                          // без мыши — на ближайшую цель перед танком
     const left=turnTurret(c,wa);
-    if((mouse.down||key)&&c.reload<=0&&left<(useMouse?.06:.25))fireCannon(c,dist);}
+    if((CMD.fire||key)&&c.reload<=0&&left<(useMouse?.06:.25))fireCannon(c,dist);}
   // снаряды: летят шагами по 4 px, чтобы не проскочить сквозь человека или угол машины
   for(const s of shells){const step=Math.hypot(s.vx,s.vy)*k,n=Math.max(1,Math.ceil(step/4)),sx=s.vx*k/n,sy=s.vy*k/n,C=s.src.spec.cannon;
     if(C.plasma){if(R()<.8*k)puff(s.x,s.y,'#5ab4ff',1,.5,.3,3);}else if(R()<.5*k)puff(s.x,s.y,'#9a9a95',1,.6,.5,3);

@@ -55,6 +55,10 @@ def describe(name, a, tx):
         return f"затемнение до {a['to']} за {a.get('s', 0)} с"
     if name == "spawn_car":
         return f"машина {a['type']} у {loc_text(a['at'])}" + (f" [тег {a['tag']}]" if "tag" in a else "") + (", едет сама" if a.get("driver") else "")
+    if name == "drive":
+        return f"машина {a['type']} едет {loc_text(a['from'])} → {loc_text(a['to'])}, {a['kmh']} км/ч [тег {a['tag']}]"
+    if name == "card":
+        return f"подпись {q(a['text'])}, {a['s']} с"
     if name == "spawn_ped":
         return f"{a.get('n', 1)} чел." + (f" банды {a['gang']}" if "gang" in a else "") + f" у {loc_text(a['at'])}" + (f" [тег {a['tag']}]" if "tag" in a else "")
     if name == "teleport":
@@ -75,7 +79,7 @@ def point_keys(steps):
     out = []
     for st in steps:
         (name, arg), = st.items()
-        for l in ([arg] if name == "teleport" else [arg.get(k) for k in ("at", "walk", "face")] if isinstance(arg, dict) else []):
+        for l in ([arg] if name == "teleport" else [w[k] for w in arg["cars"] for k in ("from", "to")] if name == "raid" else [arg.get(k) for k in ("at", "walk", "face", "from", "to")] if isinstance(arg, dict) else []):
             if isinstance(l, dict) and "point" in l:
                 out.append(l["point"])
     return out

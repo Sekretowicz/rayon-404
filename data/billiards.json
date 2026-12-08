@@ -27,7 +27,7 @@
   "ai": {
     "think_s": 0.9,
     "place_delay_s": 0.8,
-    "eval_budget_ms": 6,
+    "evals_per_step": 4,
     "max_cands": 60,
     "sim_step_s": 0.004,
     "sim_max_steps": 2500,

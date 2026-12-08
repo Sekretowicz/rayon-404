@@ -110,6 +110,107 @@
           "choices": [ { "text": "doom.c_bye", "to": "end" } ]
         }
       }
+    },
+    "fc_cashier": {
+      "name": "fight.cashier_name",
+      "title": "fight.cashier_title",
+      "range_m": 5,
+      "look": { "shirt": "#3a6b4a", "skin": "#e0b48a", "accent": "#6dff8a" },
+      "start": "start",
+      "nodes": {
+        "start": {
+          "texts": [ { "if": { "fc": "open" }, "text": "fight.c_open" }, { "if": { "fc": "live" }, "text": "fight.c_live" }, { "if": { "fc": "wait" }, "text": "fight.c_wait" }, { "if": { "fc": "done" }, "text": "fight.c_done" }, { "text": "fight.c_closed" } ],
+          "choices": [
+            { "text": "fight.c_bet_a", "if": { "all": [ { "fc": "open" }, { "not": { "fc": "ticket" } } ] }, "to": "bet_a" },
+            { "text": "fight.c_bet_b", "if": { "all": [ { "fc": "open" }, { "not": { "fc": "ticket" } } ] }, "to": "bet_b" },
+            { "text": "fight.c_ticket_q", "if": { "fc": "ticket" }, "to": "ticket" },
+            { "text": "fight.c_claim", "if": { "fc": "claim" }, "do": [ { "fc_claim": 1 } ], "to": "paid" },
+            { "text": "fight.c_rules", "to": "rules" },
+            { "text": "fight.c_bye", "to": "end" }
+          ]
+        },
+        "bet_a": {
+          "text": "fight.c_howmuch_a",
+          "choices": [
+            { "text": "fight.c_chip1", "do": [ { "fc_bet": { "side": "a", "chip": 0 } } ], "to": "placed" },
+            { "text": "fight.c_chip2", "do": [ { "fc_bet": { "side": "a", "chip": 1 } } ], "to": "placed" },
+            { "text": "fight.c_chip3", "do": [ { "fc_bet": { "side": "a", "chip": 2 } } ], "to": "placed" },
+            { "text": "fight.c_chip4", "do": [ { "fc_bet": { "side": "a", "chip": 3 } } ], "to": "placed" },
+            { "text": "fight.c_chip5", "do": [ { "fc_bet": { "side": "a", "chip": 4 } } ], "to": "placed" },
+            { "text": "fight.c_back", "to": "start" }
+          ]
+        },
+        "bet_b": {
+          "text": "fight.c_howmuch_b",
+          "choices": [
+            { "text": "fight.c_chip1", "do": [ { "fc_bet": { "side": "b", "chip": 0 } } ], "to": "placed" },
+            { "text": "fight.c_chip2", "do": [ { "fc_bet": { "side": "b", "chip": 1 } } ], "to": "placed" },
+            { "text": "fight.c_chip3", "do": [ { "fc_bet": { "side": "b", "chip": 2 } } ], "to": "placed" },
+            { "text": "fight.c_chip4", "do": [ { "fc_bet": { "side": "b", "chip": 3 } } ], "to": "placed" },
+            { "text": "fight.c_chip5", "do": [ { "fc_bet": { "side": "b", "chip": 4 } } ], "to": "placed" },
+            { "text": "fight.c_back", "to": "start" }
+          ]
+        },
+        "placed": {
+          "texts": [ { "if": { "fc": "msg_ok" }, "text": "fight.c_placed" }, { "if": { "fc": "msg_late" }, "text": "fight.c_late" }, { "if": { "fc": "msg_dup" }, "text": "fight.c_dup" }, { "if": { "fc": "msg_poor" }, "text": "fight.c_poor" }, { "text": "fight.c_late" } ],
+          "choices": [ { "text": "fight.c_back", "to": "start" }, { "text": "fight.c_bye", "to": "end" } ]
+        },
+        "ticket": { "text": "fight.c_ticket", "choices": [ { "text": "fight.c_back", "to": "start" } ] },
+        "paid": {
+          "texts": [ { "if": { "fc": "msg_paid" }, "text": "fight.c_paid" }, { "text": "fight.c_nothing" } ],
+          "choices": [ { "text": "fight.c_back", "to": "start" }, { "text": "fight.c_bye", "to": "end" } ]
+        },
+        "rules": { "text": "fight.c_rules_text", "choices": [ { "text": "fight.c_back", "to": "start" } ] }
+      }
+    },
+    "atelier_tailor": {
+      "name": "story.who_tailor",
+      "title": "story.atelier_title",
+      "look": { "shirt": "#6c3d91", "skin": "#e0b48a", "accent": "#c78bff" },
+      "start": "start",
+      "nodes": {
+        "start": {
+          "texts": [ { "if": { "suit": true }, "text": "story.atelier_suit_on" }, { "text": "story.atelier_suit_off" } ],
+          "choices": [
+            { "text": "story.atelier_c_suit", "if": { "suit": false }, "do": [ { "call": "atelierSuit" } ], "to": "start" },
+            { "text": "story.atelier_c_plain", "if": { "suit": true }, "do": [ { "call": "atelierPlain" } ], "to": "start" },
+            { "text": "story.atelier_c_bye", "to": "end" }
+          ]
+        }
+      }
+    },
+    "fc_host": {
+      "name": "fight.host_name",
+      "title": "fight.host_title",
+      "range_m": 4.5,
+      "look": { "shirt": "#23262e", "skin": "#d2a47c", "accent": "#ffb27a" },
+      "start": "start",
+      "nodes": {
+        "start": {
+          "texts": [ { "if": { "talked": 1 }, "text": "fight.h_greet_again" }, { "text": "fight.h_greet" } ],
+          "choices": [
+            { "text": "fight.h_how", "to": "how" },
+            { "text": "fight.h_when", "to": "when" },
+            { "text": "fight.h_tonight", "if": { "fc": "card" }, "to": "tonight" },
+            { "text": "fight.h_top", "to": "top" },
+            { "text": "fight.h_tip", "if": { "all": [ { "fc": "open" }, { "not": { "fc": "tip" } } ] }, "to": "tip_offer" },
+            { "text": "fight.h_tip_again", "if": { "fc": "tip" }, "to": "tip" },
+            { "text": "fight.c_bye", "to": "end" }
+          ]
+        },
+        "how": { "text": "fight.h_how_text", "choices": [ { "text": "fight.c_back", "to": "start" } ] },
+        "when": { "text": "fight.h_when_text", "choices": [ { "text": "fight.c_back", "to": "start" } ] },
+        "tonight": { "text": "fight.h_tonight_text", "choices": [ { "text": "fight.c_back", "to": "start" } ] },
+        "top": { "text": "fight.h_top_text", "choices": [ { "text": "fight.c_back", "to": "start" } ] },
+        "tip_offer": {
+          "text": "fight.h_tip_offer",
+          "choices": [ { "text": "fight.h_tip_pay", "do": [ { "fc_tip": 1 } ], "to": "tip" }, { "text": "fight.c_back", "to": "start" } ]
+        },
+        "tip": {
+          "texts": [ { "if": { "fc": "tip" }, "text": "fight.h_tip_text" }, { "text": "fight.h_tip_poor" } ],
+          "choices": [ { "text": "fight.c_back", "to": "start" }, { "text": "fight.c_bye", "to": "end" } ]
+        }
+      }
     }
   },
   "shops": {

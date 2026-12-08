@@ -3,13 +3,14 @@
   "$id": "https://gorodok.local/data/schemas/law.schema.json",
   "title": "Полиция и розыск (data/law.json)",
   "type": "object",
-  "required": ["max_stars", "minor_max_stars", "star_cooldown", "star_pickup_cooldown", "cars_by_stars", "foot_cap_by_stars", "dispatch", "default_unit", "shooter", "units"],
+  "required": ["max_stars", "minor_max_stars", "star_cooldown", "star_pickup_cooldown", "disguise_max_stars", "cars_by_stars", "foot_cap_by_stars", "dispatch", "default_unit", "shooter", "units"],
   "properties": {
     "$schema": { "type": "string" },
     "max_stars": { "type": "integer", "minimum": 1 },
     "minor_max_stars": { "type": "integer", "minimum": 0, "description": "Выше скольких звёзд розыск растёт только за тяжкое: убийство силовика или уничтоженную полицейскую/спецтехнику" },
     "star_cooldown": { "$ref": "common.schema.json#/$defs/byStars", "description": "Секунд после получения N-й звезды (6×N), пока прогресс розыска вообще не начисляется" },
     "star_pickup_cooldown": { "type": "number", "minimum": 0, "description": "Секунд после подобранной звезды снятия розыска, пока прогресс розыска не начисляется (накопленное до следующей звезды сбрасывается)" },
+    "disguise_max_stars": { "type": "integer", "minimum": 0, "description": "Переоделся при стольких звёздах или меньше — розыск снимается целиком (0 — переодевание не помогает)" },
     "lose_star_after_s": { "$ref": "common.schema.json#/$defs/byStars", "description": "Сколько секунд силовики не должны видеть игрока, чтобы снять одну звезду (при 0…max звёздах)" },
     "seen_distance": { "type": "number", "exclusiveMinimum": 0, "description": "Силовик ближе этого (px до масштаба K) — игрок на виду, звёзды не спадают" },
     "gain_div_by_stars": { "$ref": "common.schema.json#/$defs/byStars", "description": "Делитель прироста розыска при 0…max звёздах: чем больше, тем медленнее копится следующая звезда" },
@@ -138,7 +139,17 @@
         "jeep": { "$ref": "common.schema.json#/$defs/id", "description": "Отряд (и машина) военного джипа" },
         "jeep_chance": { "$ref": "common.schema.json#/$defs/chance", "description": "Шанс за полсекунды, что у части выедет джип" },
         "jeep_max": { "type": "integer", "minimum": 0, "description": "Больше стольких джипов рядом не бывает" },
-        "jeep_near": { "type": "number", "minimum": 0, "description": "Джипы появляются, только когда игрок ближе этого к части (px)" }
+        "jeep_near": { "type": "number", "minimum": 0, "description": "Джипы появляются, только когда игрок ближе этого к части (px)" },
+        "officer": {
+          "type": "object", "description": "Офицер в фуражке — один из солдат части (нет поля — офицера нет)",
+          "required": ["health", "weapon", "shirt"],
+          "properties": {
+            "health": { "type": "number", "exclusiveMinimum": 0 },
+            "weapon": { "$ref": "common.schema.json#/$defs/id", "description": "Оружие из weapons.json" },
+            "shirt": { "$ref": "common.schema.json#/$defs/color" }
+          },
+          "additionalProperties": false
+        }
       },
       "additionalProperties": false
     },

@@ -24,11 +24,13 @@ function basePoint(b,minD,maxD,r){
 // кучка солдат: стоят по кругу лицом друг к другу
 function spawnSoldierGroup(b,n){
   const g=basePoint(b,520,1300,26);if(!g)return;
-  const U0=UNITS.army,a0=R()*2*PI;
+  const U0=UNITS.army,a0=R()*2*PI,O=MBASE.officer;
+  let need=O&&!peds.some(p=>p.officer&&!p.dead);     // офицер в фуражке — один на всех, первым в кучке
   for(let i=0;i<n;i++){const a=a0+i/n*2*PI+(R()-.5)*.5,r=12+R()*5,x=g.x+Math.cos(a)*r,y=g.y+Math.sin(a)*r;
     if(solidCircle(x,y,7))continue;
     const p=Object.assign(mkPed(x,y),{cop:true,soldier:true,unit:'army',car:null,hp:U0.hp,shirt:U0.shirt,gun:U0.gun,cd:COP.react+R()*.6,aim:false,flash:0,det:0,da:0,
       base:b,home:{x:g.x,y:g.y},spot:{x,y},tgt:null,idle:2+R()*9,fight:false,cool:0,walkT:0});
+    if(need){Object.assign(p,{officer:true,hp:O.hp,gun:O.gun,shirt:O.shirt});need=false;}   // ведёт себя как солдат
     p.a=Math.atan2(g.y-y,g.x-x);p.step=0;peds.push(p);}
 }
 // подняли тревогу: в бой все солдаты рядом

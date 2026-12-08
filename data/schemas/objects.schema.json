@@ -50,6 +50,20 @@
       "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
       "additionalProperties": { "$ref": "#/$defs/asset" }
     },
+    "atelier": {
+      "type": "object",
+      "description": "Ателье (js/stores.js): обычный дом карты с props.service=atelier и точкой двери props.door_x, door_y (метры карты) — на стене стеклянная дверь и полосатый козырёк с надписью hud.atelier_sign, интерьера нет",
+      "required": ["door_m", "door_height", "glass", "frame", "canopy", "light"],
+      "properties": {
+        "door_m": { "type": "number", "exclusiveMinimum": 0, "description": "Ширина двери, м" },
+        "door_height": { "type": "number", "exclusiveMinimum": 0, "description": "Высота двери и козырька в тех же долях, что высота домов (дом в 10 этажей — 1.4)" },
+        "glass": { "$ref": "common.schema.json#/$defs/color" },
+        "frame": { "$ref": "common.schema.json#/$defs/color" },
+        "canopy": { "type": "object", "required": ["color", "stripe", "width_m", "depth_m"], "properties": { "color": { "$ref": "common.schema.json#/$defs/color" }, "stripe": { "$ref": "common.schema.json#/$defs/color" }, "width_m": { "type": "number", "exclusiveMinimum": 0 }, "depth_m": { "type": "number", "exclusiveMinimum": 0 } }, "additionalProperties": false },
+        "light": { "type": "object", "required": ["color", "radius_m"], "description": "Лампа у входа ночью", "properties": { "color": { "$ref": "common.schema.json#/$defs/color" }, "radius_m": { "type": "number", "exclusiveMinimum": 0 } }, "additionalProperties": false }
+      },
+      "additionalProperties": false
+    },
     "stores": {
       "type": "object",
       "description": "Магазины с интерьером (js/stores.js, tools/stores.py): здание карты с props.service=store — полое, с дверью, полом и крышей, которая тает, когда игрок внутри. Расстановку стеллажей и касс (ассеты категории «Магазин») пишет tools/stores.py fill по этим правилам. Метры — метры карты",

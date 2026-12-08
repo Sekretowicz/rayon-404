@@ -6,7 +6,7 @@
 //   /?dev=1&play=1&at=2859,1675&clock=12&stars=2&car=sport&mission=example&cutscene=example_pan&pause=1
 //   at — метры карты, place — id места (hospital, police, metro…), clock — часы, stars — розыск, car — тип машины,
 //   mission / cutscene — сразу запустить, pause=1 — остановить симуляцию (шаг — dbg.step(n)), seed=N — один и тот же случай каждый раз
-//   (seed читает boot.js: подменяет Math.random до загрузки игры).
+//   (seed читает core.js: зерно случая мира R(); звук и рисование берут свой FR()).
 'use strict';
 const dbg={paused:false,stepN:0,events:[],errors:[],fps:0,max:400};
 const dbgM=v=>Math.round(v/PXM*10)/10;                 // px мира → метры карты
@@ -70,6 +70,7 @@ Object.assign(dbg,{
       if(!storyStart(id,true))return{id,ok:false,why:'не запустилась (нет миссии?)'};
       while(STORY.main&&sim<maxS){
         const task=STORY.main,st=task.wait&&task.steps[task.i-1],key=st&&Object.keys(st)[0];
+        if(key==='goto'&&st[key].car){const c=(STORY.tags.get(st[key].car)||[])[0];if(c&&player.car!==c){player.x=c.x;player.y=c.y;boardCar(c);}}
         if(key==='goto'||(STORY.obj&&STORY.obj.loc&&!CUT.on)){const p=storyLoc(STORY.obj.loc);if(p&&Math.hypot(p.x-player.x,p.y-player.y)>8*PXM){const c=player.car;if(c){c.x=p.x;c.y=p.y;c.vx=c.vy=0;}player.x=p.x;player.y=p.y;}}
         if(key==='wait_flag')storyFlag(st[key]);
         if(key==='wait_stars'){wanted=0;calm=0;}
@@ -91,6 +92,51 @@ Object.assign(dbg,{
       dt=keep;const errs=dbg.errors.slice(e0);
       res.push({id:'cutscene '+id,ok:!STORY.cut&&!errs.length,sim_s:+sim.toFixed(1),why:STORY.cut?'не закончилась':errs.join('; ')});if(STORY.cut)cutEnd();}
     return JSON.stringify({ok:res.every(r=>r.ok),bad:res.filter(r=>!r.ok),all:res});},
+  // проверка «симуляция не зависит от вывода»: открыть /?seed=7&simtest=1 (главный цикл не запускается), вызвать dbg.sim(3600,'headless'),
+  // перезагрузить (можно с другим размером окна), вызвать dbg.sim(3600,'full') — отпечатки мира каждые 100 шагов должны совпасть.
+  // 'headless' — только simStep(), без камеры, звука, эффектов и рисования; 'full' — всё как в игре. Область видимости в обоих одна
+  worldHash(){let h=2166136261;const add=v=>{h=Math.imul(h^(Math.round(v*1000)|0),16777619)>>>0;};
+    add(RNG.s);add(player.x);add(player.y);add(player.a);add(player.hp);add(money);add(wanted);add(cars.length);add(peds.length);
+    for(const g in player.weapons){add(player.weapons[g].clip);add(player.weapons[g].ammo);}if(player.car){add(player.car.vx);add(player.car.vy);add(player.car.siren?1:0);}
+    for(const c of cars){add(c.x);add(c.y);add(c.a);add(c.hp);}for(const p of peds){add(p.x);add(p.y);add(p.hp);}
+    return h.toString(16);},
+  sim(n=1200,mode='headless'){
+    const full=mode==='full';
+    if(state==='menu')document.getElementById('play').click();
+    devStars(3);dt=1/60;OUT.on=full;SIMVIEW.lock=true;const out=[];
+    for(let i=1;i<=n;i++){
+      Object.assign(SIMVIEW,{x:player.x,y:player.y,hw:640,hh:400,rw:640,rh:400});
+      if(full){update();updEngines(true);updBeepers(true);updSkids(true);updHorn(true);updMetroSound(true);updEdge(true);draw();}
+      else simStep();
+      if(i%100===0)out.push(dbg.worldHash());}
+    OUT.on=true;SIMVIEW.lock=false;
+    return JSON.stringify({mode,hashes:out,cars:cars.length,peds:peds.length,errors:dbg.errors});},
+  // проверка «мир зависит только от команд»: на /?dev=1&seed=7&simtest=1 вызвать dbg.record() (игра по сценарию с настоящими
+  // нажатиями, команды и отпечатки уходят в window.name), перезагрузить страницу и вызвать dbg.replay() — повтор без камеры,
+  // звука и устройств обязан дать те же отпечатки
+  recordSetup(){if(state==='menu')document.getElementById('play').click();dt=1/60;giveWeapon('pistol',200);giveWeapon('rifle',300);devSpawn('police');DEV.god=true;},
+  record(n=2400){
+    dbg.recordSetup();
+    const key=(code,down)=>dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code,bubbles:true}));
+    const ptr=(type,x,y,button=0)=>(type==='pointerup'?window:cv).dispatchEvent(new PointerEvent(type,{clientX:x,clientY:y,button,pointerType:'mouse',pointerId:1,bubbles:true}));
+    const plan={10:['KeyW',1],200:['KeyA',1],260:['KeyA',0],300:['ShiftLeft',1],302:['ShiftLeft',0],420:['KeyD',1],480:['KeyD',0],600:['Space',1],640:['Space',0],
+      700:['KeyW',0],710:['KeyS',1],900:['KeyS',0],960:['KeyF',1],962:['KeyF',0],1050:['KeyW',1],1150:['KeyD',1],1250:['KeyD',0],1300:['KeyW',0],
+      1310:['KeyQ',1],1312:['KeyQ',0],1320:['Digit2',1],1322:['Digit2',0],1470:['Digit4',1],1472:['Digit4',0],1700:['KeyA',1],1800:['KeyA',0],1900:['Digit1',1],1902:['Digit1',0],1950:['Space',1],1952:['Space',0],2100:['KeyF',1],2102:['KeyF',0]};
+    CMDREC=[];const hashes=[];
+    for(let i=1;i<=n;i++){
+      if(plan[i])key(...plan[i]);
+      if(i===1350||i===1600)ptr('pointermove',VW*.8,VH*.3,-1);
+      if(i===1360||i===1500)ptr('pointerdown',VW*.8,VH*.3);
+      if(i===1440||i===1580)ptr('pointerup',VW*.8,VH*.3);
+      update();if(i%100===0)hashes.push(dbg.worldHash());}
+    const log=CMDREC;CMDREC=null;window.name=JSON.stringify({log,hashes});
+    return JSON.stringify({steps:log.length,acts:log.flatMap(r=>r[1].acts.map(a=>a[0])),hashes,player:[Math.round(player.x),Math.round(player.y)],ammo:player.weapons,stars:stars(),errors:dbg.errors});},
+  replay(){
+    const rec=JSON.parse(window.name);dbg.recordSetup();OUT.on=false;const hashes=[];let i=0;
+    for(const[step,c]of rec.log){cmdApply(c,!!step);if(!step)continue;simStep();if(++i%100===0)hashes.push(dbg.worldHash());}
+    OUT.on=true;
+    const bad=rec.hashes.findIndex((h,j)=>h!==hashes[j]);
+    return JSON.stringify({same:bad<0&&hashes.length===rec.hashes.length,checked:hashes.length,firstDiffStep:bad<0?null:(bad+1)*100,errors:dbg.errors});},
   perf(n=120){
     const keep=dt;dt=1/60;let u=0,d=0;
     for(let i=0;i<n;i++){let a=performance.now();update();u+=performance.now()-a;a=performance.now();draw();d+=performance.now()-a;}

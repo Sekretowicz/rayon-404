@@ -3,17 +3,22 @@
 'use strict';
 // ---------- БОЛЬШАЯ КАРТА (M / тап по миникарте) ----------
 // пока открыта — игра на паузе. Колесо/щипок — масштаб, тяни — двигать, клик/тап — метка маршрута (повторный клик по ней — убрать)
-const BM={open:false,x:0,y:0,z:0,ov:null,ovS:0,labels:null,ptrs:new Map(),pinch:null,drag:null};
+const BM={open:false,x:0,y:0,z:0,ov:null,ovS:0,ovQ:null,ovT:null,labels:null,ptrs:new Map(),pinch:null,drag:null};
 const BMX=CM?MW:W,BMY=CM?MH:W;                     // область, которую показывает карта
 let waypoint=null;
 function bmFit(){return Math.max(1e-4,Math.min((VW-24)/BMX,(VH-96)/BMY));}
 function bmMaxZ(){return Math.max(bmFit()*4,.6);}  // карта векторная (тайлы перерисовываются под масштаб) — можно приближать до улиц
 function bmClamp(){BM.z=clamp(BM.z,bmFit()*.9,bmMaxZ());BM.x=clamp(BM.x,0,BMX);BM.y=clamp(BM.y,0,BMY);}
-function buildOverview(){                          // один раз, при первом открытии: подробная картинка всего города
+// Подложка всего города собирается порциями (OV×OV кусков, по несколько за кадр от игрока наружу): целиком за раз
+// на большой карте это больше секунды заморозки. Пока кусок не готов, на его месте фон; детальные тайлы ложатся поверх.
+const OV=8,OV_MS=8;
+function buildOverview(){                          // при первом открытии: холст и очередь кусков (рисует overviewStep)
   const S=isCoarse()?2048:4096,c=document.createElement('canvas');c.width=c.height=S;
-  const g=c.getContext('2d'),s=S/W;g.fillStyle='#22331f';g.fillRect(0,0,S,S);g.scale(s,s);drawStatic(g);
-  g.lineWidth=1/s;for(const b of buildings){if(b.gone)continue;g.beginPath();b.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=b.roof;g.fill();g.strokeStyle=b.edge;g.stroke();}
-  BM.ov=c;BM.ovS=s;
+  const g=c.getContext('2d');g.fillStyle='#22331f';g.fillRect(0,0,S,S);
+  BM.ov=c;BM.ovS=S/W;
+  const ws=W/OV,q=[];for(let j=0;j<OV;j++)for(let i=0;i<OV;i++)if(i*ws<BMX&&j*ws<BMY)q.push([i,j]);
+  const d=([i,j])=>Math.hypot((i+.5)*ws-player.x,(j+.5)*ws-player.y);
+  BM.ovQ=q.sort((a,b)=>d(b)-d(a));                   // берём с конца: сначала ближние
   // подписи улиц: каждый участок делится на куски не длиннее BM_LABEL_SPAN, в середине каждого — подпись.
   // Сначала идут средние подписи участков (rank 0), потом остальные — чтобы длинные улицы не вытесняли короткие.
   const L=[];
@@ -22,6 +27,17 @@ function buildOverview(){                          // один раз, при п
     for(let i=0;i<n;i++){const p=pointAt(e,(i+.5)*e.len/n);let a=Math.atan2(p[3],p[2]);if(a>PI/2)a-=PI;if(a<-PI/2)a+=PI;
       L.push({name:e.name,x:p[0],y:p[1],a,len:e.len,rank:Math.abs(i-mid)<1?0:1});}}
   BM.labels=L.sort((a,b)=>a.rank-b.rank||b.len-a.len);
+}
+function overviewStep(){                           // дорисовать куски подложки, не дольше OV_MS за кадр
+  if(!BM.ovQ||!BM.ovQ.length)return;
+  const t0=performance.now(),px=BM.ov.width/OV,s=BM.ovS,tc=BM.ovT||(BM.ovT=document.createElement('canvas'));
+  if(tc.width!==px+2)tc.width=tc.height=px+2;const g=tc.getContext('2d');
+  do{const[i,j]=BM.ovQ.pop(),ws=W/OV,x0=i*ws-1/s,y0=j*ws-1/s,x1=(i+1)*ws+1/s,y1=(j+1)*ws+1/s;
+    g.setTransform(1,0,0,1,0,0);g.fillStyle='#22331f';g.fillRect(0,0,tc.width,tc.height);
+    g.setTransform(s,0,0,s,1-i*px,1-j*px);drawStatic(g,x0,y0,x1,y1);g.lineWidth=1/s;
+    for(const b of bldIn(x0,y0,x1,y1)){if(b.gone)continue;g.beginPath();b.pts.forEach((p,n)=>n?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=b.roof;g.fill();g.strokeStyle=b.edge;g.stroke();}
+    BM.ov.getContext('2d').drawImage(tc,1,1,px,px,i*px,j*px,px,px);
+  }while(BM.ovQ.length&&performance.now()-t0<OV_MS);
 }
 const BM_LABEL_SPAN=400,BM_LABEL_GAP=280;          // подпись — на каждые 400 м улицы; одинаковые названия — не ближе 280 px на экране
 // тайл большой карты: дороги, рельеф и плоские крыши домов в масштабе lv
@@ -32,7 +48,7 @@ function bmTile(lv,tx,ty){
   const x0=tx*ws-2/lv,y0=ty*ws-2/lv,x1=(tx+1)*ws+2/lv,y1=(ty+1)*ws+2/lv;
   g.setTransform(lv,0,0,lv,1-tx*ws*lv,1-ty*ws*lv);drawStatic(g,x0,y0,x1,y1);
   g.lineWidth=1.2/lv;g.lineJoin='round';
-  for(const b of buildings){if(b.gone||b.cx+b.rad<x0||b.cx-b.rad>x1||b.cy+b.rad<y0||b.cy-b.rad>y1)continue;
+  for(const b of bldIn(x0,y0,x1,y1)){if(b.gone)continue;
     g.beginPath();b.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=b.roof;g.fill();g.strokeStyle=b.edge;g.stroke();}
   const tv={c,used:bmClock};BMT.set(lv+':'+tx+':'+ty,tv);
   const tmax=Math.max(48,2*Math.ceil(cv.width/TPX+2)*Math.ceil(cv.height/TPX+2));
@@ -53,11 +69,11 @@ const bmCloseRect=()=>({x:VW-56,y:12,w:44,h:44});
 const bmTaxiRect=()=>({x:VW-56-8-168,y:12,w:168,h:44});   // кнопка «ВЫЗВАТЬ ТАКСИ» левее кнопки закрытия (missions/ride.js)
 function bmTap(sx,sy){
   const r=bmCloseRect();if(sx>=r.x&&sx<=r.x+r.w&&sy>=r.y&&sy<=r.y+r.h){closeBigMap();return;}
-  const o=bmTaxiRect();if(sx>=o.x&&sx<=o.x+o.w&&sy>=o.y&&sy<=o.y+o.h){rideOrder();return;}
+  const o=bmTaxiRect();if(sx>=o.x&&sx<=o.x+o.w&&sy>=o.y&&sy<=o.y+o.h){cmdDo('order');return;}
   const[wx,wy]=bmToWorld(sx,sy);if(wx<0||wy<0||wx>BMX||wy>BMY)return;
   if(DEV.on&&DEV.tpClick&&state==='play'){const q=nearest(wx,wy);closeBigMap();teleportTo(q.x,q.y);return;}   // режим разработчика: телепорт по клику
-  if(waypoint&&Math.hypot((waypoint.x-wx)*BM.z,(waypoint.y-wy)*BM.z)<22){waypoint=null;return;}
-  const q=nearest(wx,wy);waypoint={x:q.x,y:q.y};                 // метка прилипает к ближайшей дороге
+  if(waypoint&&Math.hypot((waypoint.x-wx)*BM.z,(waypoint.y-wy)*BM.z)<22){cmdDo('mark',null);return;}
+  const q=nearest(wx,wy);cmdDo('mark',{x:q.x,y:q.y});                 // метка прилипает к ближайшей дороге
 }
 function bmPointerDown(e){BM.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(BM.ptrs.size===2){const[a,b]=[...BM.ptrs.values()];BM.drag=null;BM.pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:BM.z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};}
@@ -80,7 +96,9 @@ const BM_KINDS={                                   // вид: [цвет, зна�
   depot:['#b36bff','📦','burglar.depot_pin'],store:['#ffb43a','🏪','burglar.store_pin'],van:['#6dff8a','🚐','burglar.van_pin'],
   taxi:['#ffd23a','🚕','map.taxi_cab'],patient:['#ff5a7a','🩹','map.k_patient'],fire:['#ff8a1a','🔥','map.k_fire'],
   enemy:['#ff3a3a','☠️','map.bandits'],mission:['#ff9f1c','❗','map.k_mission'],race:['#e8e8e8','🏁','map.k_race'],
-  waypoint:['#c45cff','📍','map.waypoint'],mafia:['#ff9f1c','🎲','map.k_mafia']};
+  waypoint:['#c45cff','📍','map.waypoint'],mafia:['#ff9f1c','🎲','map.k_mafia'],fight:['#ff5a4a','🥊','map.fightclub'],
+  atelier:['#c78bff','👔','map.atelier'],
+  target:['#4cc9f0','🎯','map.k_target'],car:['#6dff8a','🚘','map.k_car']};
 const BM_ICON_KIND={'🎲':'mafia'};                 // значок start.icon миссии → вид метки (и строка легенды)
 const BM_EMOJI='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",system-ui';
 const bmUsed=new Set();                            // какие виды меток есть на карте в этом кадре — только они попадают в легенду
@@ -108,6 +126,7 @@ function drawBigMap(){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='rgba(8,10,12,.92)';ctx.fillRect(0,0,VW,VH);
   const z=BM.z,ox=VW/2-BM.x*z,oy=VH/2-BM.y*z;
   ctx.save();ctx.beginPath();ctx.rect(ox,oy,BMX*z,BMY*z);ctx.clip();
+  overviewStep();
   ctx.imageSmoothingEnabled=true;ctx.drawImage(BM.ov,0,0,BM.ov.width,BM.ov.height,ox,oy,W*z,W*z);   // мгновенная подложка, пока тайлы не готовы
   // векторные тайлы под текущий масштаб: каждый уровень рисуется из исходных путей, поэтому чётко при любом увеличении
   const lv=Math.pow(2,clamp(Math.ceil(Math.log2(z*DPR)-.15),-9,3)),ws=TPX/lv;bmClock++;let budget=2;
@@ -118,7 +137,7 @@ function drawBigMap(){
   // номера домов: при сильном приближении, только если номер помещается в контур дома
   {ctx.font='700 10px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.fillStyle='#fff6d8';
     const x0=BM.x-VW/2/z-UM(60),x1=BM.x+VW/2/z+UM(60),y0=BM.y-VH/2/z-UM(60),y1=BM.y+VH/2/z+UM(60);
-    for(const b of buildings){if(!b.num||b.cx<x0||b.cx>x1||b.cy<y0||b.cy>y1)continue;
+    for(const b of bldIn(x0,y0,x1,y1)){if(!b.num||b.cx<x0||b.cx>x1||b.cy<y0||b.cy>y1)continue;
       if(2*Math.min(b.hw,b.hh)*z<13)continue;const tw=ctx.measureText(b.num).width+4;if(2*Math.max(b.hw,b.hh)*z<tw)continue;
       const sx=ox+b.cx*z,sy=oy+b.cy*z;ctx.strokeText(b.num,sx,sy);ctx.fillText(b.num,sx,sy);}}
   // подписи улиц: только те, что помещаются и не налезают друг на друга
@@ -141,9 +160,14 @@ function drawBigMap(){
   if(SHOPS.length)for(const S of SHOPS){const p=pinOnBuilding(S.apron[0],S.apron[1]);bmPin(p.x,p.y,'repaint');}else{const p=pinOnBuilding(GARAGE.x,GARAGE.y);bmPin(p.x,p.y,'repaint');}
   {const rt=rideTarget();if(rt)bmPin(rt.x,rt.y,'taxi');}
   for(const S of DEPOTS){const p=pinOnBuilding(S.apron[0],S.apron[1]);bmPin(p.x,p.y,'depot');}
+  {const p=atelierPin();if(p)bmPin(p.x,p.y,'atelier');}   // гардероб в ателье (stores.js)
+  {const p=fightPin();if(p)bmPin(p.x,p.y,'fight');}   // бойцовский клуб (fights.js)
   for(const p of shiftMapPins())bmPin(p.x,p.y,p.kind);   // метки смен в машинах (missions/registry.js)
   for(const m of STORY.marks)if(m.icon)bmPin(m.x,m.y,BM_ICON_KIND[m.icon]||'mission');   // точки запуска миссий: значок start.icon → вид метки (BM_ICON_KIND), иначе общий «Задание»
   for(const g of raceMarks())bmPin(g.x,g.y,'race');   // гонки (missions/race.js)
+  // куда ехать по заданию — поверх значков мест: цель шага сюжета, цели смен без своей метки (больница, склад), засада и своя машина
+  {const own=shiftMapPins();for(const g of shiftTargets())if(!own.some(p=>Math.hypot(p.x-g.x,p.y-g.y)<1))bmPin(g.x,g.y,'target');}
+  for(const m of STORY.marks)if(m.goal)bmPin(m.x,m.y,'target');else if(m.noRing)bmPin(m.x,m.y,'enemy');else if(m.back)bmPin(m.x,m.y,'car');
   if(waypoint)bmPin(waypoint.x,waypoint.y,'waypoint');
   for(const rb of roadblocks)if(!rb.done){ctx.fillStyle=(time*4|0)%2?'#ff3a3a':'#ffd23a';ctx.fillRect(ox+rb.x*z-5,oy+rb.y*z-5,10,10);}
   {const px=ox+player.x*z,py=oy+player.y*z,a=player.car?player.car.a:player.a;   // игрок — стрелка по направлению

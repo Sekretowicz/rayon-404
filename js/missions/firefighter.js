@@ -22,10 +22,10 @@ function ffLevel(){
     if(!c)continue;
     const moving=L>=FFJ.movingL&&R()<FFJ.moving;
     c.ffBurn=true;c.routeOk=true;
-    if(!moving){c.vx=c.vy=0;c.driver=null;c.pax=[];          // встала посреди дороги; кто был внутри — выскочил горящим
+    if(!moving){const inside=carPeople(c);c.vx=c.vy=0;c.driver=null;carFill(c,[]);   // встала посреди дороги; кто был внутри — выскочил горящим
       if(L>=FFJ.victimsL){const k=Math.round(FFJ.victims[0]+R()*(FFJ.victims[1]-FFJ.victims[0]));
         for(let j=0;j<k;j++){const a=R()*2*PI,x=c.x+Math.cos(a)*(c.spec.w/2+10),y=c.y+Math.sin(a)*(c.spec.w/2+10);if(solidCircle(x,y,7))continue;
-          const p=mkPed(x,y);Object.assign(p,{ffVictim:true,ax:c.x,ay:c.y,flee:1,fx:c.x,fy:c.y});peds.push(p);peds_.push(p);}}}
+          const p=inside[j]||mkPed(x,y);Object.assign(p,{x,y,ffVictim:true,ax:c.x,ay:c.y,flee:1,fx:c.x,fy:c.y});peds.push(p);peds_.push(p);}}}
     list.push(c);
   }
   if(!list.length){ffj.retry=1;return;}
@@ -45,13 +45,13 @@ function ffFail(msg){ffEnd(msg+ffDone(),'#ff6b6b');}
 function toggleFF(){                                 // Tab / кнопка ПОЖАРНЫЙ
   if(state!=='play')return;
   if(ffj){ffEnd(t('firefighter.over')+ffDone(),'#ccc');return;}
-  if(!isFireTruck(player.car)){toast(t('firefighter.only_truck'),'#ccc',1.4);return;}
+  if(!isFireTruck(drivenCar())){toast(t('firefighter.only_truck'),'#ccc',1.4);return;}
   ffHinted=player.car;
   ffj={L:1,car:player.car,retry:.8,back:FFJ.back,cars:[],peds:[],T:0,left:0,total:0};
   toast(t('firefighter.started'),'#ffae5a',2.2);
 }
 function updFF(){
-  const c=player.car;
+  const c=drivenCar();
   if(!ffj){if(isFireTruck(c)&&ffHinted!==c){ffHinted=c;toast(t(isCoarse()?'firefighter.hint_touch':'firefighter.hint_keys'),'#ffae5a',3);}
     if(!c)ffHinted=null;return;}
   const F=ffj.car;
@@ -63,14 +63,14 @@ function updFF(){
     if(b.dead||!cars.includes(b)){ffFail(t('firefighter.car_exploded'));return;}
     if(b.burnT<0){b.ffBurn=false;b.vx*=.3;b.vy*=.3;}}                 // потушили; ехавшая — тормозит
   for(const p of ffj.peds){if(!p.ffVictim)continue;
-    if(!(p.burn>0)){p.ffVictim=false;p.flee=2;p.fx=F.x;p.fy=F.y;continue;}   // окатили — спасён, отбегает от машины
+    if(!(p.burn>0)){p.ffVictim=false;p.noFreeze=true;p.flee=2;p.fx=F.x;p.fy=F.y;continue;}   // окатили — спасён, отбегает от машины
     if(Math.hypot(p.x-p.ax,p.y-p.ay)>70){p.flee=1;p.fx=2*p.x-p.ax;p.fy=2*p.y-p.ay;}}   // мечется у своей машины, далеко не убегает
   const left=ffCars().length+ffVictims().length;
   if(left<ffj.left&&left>0)toast(t('firefighter.put_out',{n:left}),'#9ecbff',1.6);
   ffj.left=left;
   if(left===0){const rew=levelReward(ffj.L);money+=rew;addFloat(F.x,F.y-20,'+$'+rew,'#6dff8a');
     toast(t('firefighter.level_done',{level:ffj.L,n:rew}),'#6dff8a',3.2);
-    ffj.retry=shiftLevelDone('firefighter',ffj.L)?8:3.5;   // выдали награду — больше времени прочитать надпись
+    ffj.retry=shiftLevelDone('firefighter',ffj.L)?11:3.5;   // выдали награду — больше времени прочитать надписи (их две)
     ffj.L++;ffj.cars=[];ffj.peds=[];return;}
   if(ffj.T<=0)ffFail(t('firefighter.timeout'));
 }
@@ -91,7 +91,7 @@ function ffHud(){
 }
 function ffHint(){
   if(ffj)return player.car!==ffj.car?'ff_return':ffj.retry>0?'ff_wait':ffVictims().length&&!ffCars().length?'ff_victims':'ff_spray';
-  return isFireTruck(player.car)?(isCoarse()?'ff_touch':'ff_keys'):'';
+  return isFireTruck(drivenCar())?(isCoarse()?'ff_touch':'ff_keys'):'';
 }
 // над горящими — оранжевый указатель (после света: виден и ночью)
 function drawFFPointers(){
@@ -101,5 +101,5 @@ function drawFFPointers(){
 registerShift({id:'firefighter',car:isFireTruck,color:'rgba(220,100,20,.7)',
   active:()=>!!ffj,toggle:toggleFF,stop:ffEnd,tick:updFF,hud:ffHud,label:()=>t('buttons.firefighter'),
   hint:ffHint,targets:ffTargets,pointers:drawFFPointers,
-  mapPins:()=>{const f=ffTargets().find(g=>g.car);return f?[{x:f.x,y:f.y,kind:'fire'}]:[];},
+  mapPins:()=>ffTargets().map(g=>({x:g.x,y:g.y,kind:'fire'})),returnCar:()=>ffj.car,
   victimDied:p=>{if(p.ffVictim&&ffj&&ffj.peds.includes(p))ffFail(t('firefighter.victim_died'));}});   // горящий из вызова погиб — провал

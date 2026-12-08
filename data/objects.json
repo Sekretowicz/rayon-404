@@ -1273,6 +1273,7 @@
       "icon": "🥊",
       "colors": {"apron": "#23262e", "skirt": "#7a1c1c", "canvas": "#d7d1bf", "logo": "#7a1c1c", "rope1": "#c0262c", "rope2": "#eeeeee", "post": "#9aa0a8", "pad_r": "#b3202c", "pad_b": "#23498f", "pad_w": "#e4e4e4"},
       "shadow": true,
+      "collider": {"shape": "box", "size_m": [7.4, 7.4]},
       "light": {"at_m": [[-2.6, -2.6], [2.6, -2.6], [-2.6, 2.6], [2.6, 2.6]], "radius_m": 7.5, "color": "#fff1cf", "intensity": 0.42},
       "draw": [
         {"rect": [0.0, 0.0, 7.4, 7.4], "fill": "$apron", "r": 0.1},
@@ -2674,6 +2675,14 @@
       "medium": { "max_area_m2": 900, "checkouts": 3, "produce": 2, "freezers": 1, "storeroom": true, "deli": false },
       "large": { "max_area_m2": 100000, "checkouts": 5, "produce": 3, "freezers": 2, "storeroom": true, "deli": true }
     }
+  },
+  "atelier": {
+    "door_m": 2.0,
+    "door_height": 0.25,
+    "glass": "#bfe3f2",
+    "frame": "#4a3560",
+    "canopy": { "color": "#6c3d91", "stripe": "#f6f3ec", "width_m": 4.4, "depth_m": 1.5 },
+    "light": { "color": "#fff1d0", "radius_m": 9 }
   },
   "scatter": {
     "seed": 404,

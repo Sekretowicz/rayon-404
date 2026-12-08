@@ -171,6 +171,7 @@ function hellMobTick(m,H,P){
   const T=HELLC.mobs[m.type],play=state==='play';
   m.flash=Math.max(0,m.flash-dt);m.stun=Math.max(0,m.stun-dt);m.cd=Math.max(0,m.cd-dt);m.mcd=Math.max(0,m.mcd-dt);m.swing=Math.max(0,m.swing-dt);
   m.bounce=Math.max(0,m.bounce-dt);m.chargeCd=Math.max(0,m.chargeCd-dt);m.sideT=Math.max(0,m.sideT-dt);if(m.sideT<=0)m.side=0;
+  if(m.frozen>0)return;                             // замёрз (freeze.js): не ходит и не бьёт
   const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||1,ta=Math.atan2(dy,dx);
   m.losT-=dt;if(m.losT<=0){m.losT=.1+R()*.08;m.los=play&&hellLos(m,P);m.dir=m.los&&hellLine(m,P);}
   if(!m.awake){if(play&&(m.hurt||(d<T.sight&&m.los)))hellWake(m);
@@ -421,7 +422,7 @@ function hellGlow(x,y,r,col,a){ctx.globalCompositeOperation='lighter';const gr=c
 function drawHell(){
   const H=HELLK;lvFrame++;
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0a0303';ctx.fillRect(0,0,cv.width,cv.height);
-  const z=cam.z,shx=(R()-.5)*shake,shy=(R()-.5)*shake;
+  const z=cam.z,shx=(FR()-.5)*shake,shy=(FR()-.5)*shake;
   ctx.setTransform(DPR*z,0,0,DPR*z,DPR*(VW/2-cam.x*z+shx),DPR*(VH/2-cam.y*z+shy));
   const L=cam.x-VW/2/z-60,Rr=cam.x+VW/2/z+60,Tp=cam.y-VH/2/z-60,B=cam.y+VH/2/z+60,c=H.cell;
   ctx.imageSmoothingEnabled=false;ctx.drawImage(H.bake,H.ox,H.oy);ctx.imageSmoothingEnabled=true;
@@ -451,8 +452,8 @@ function drawHell(){
   if(H.orb){const o=H.orb,by=Math.sin(o.t*3)*3;hellGlow(o.x,o.y+by,40,'120,180,255',.8);ctx.fillStyle='#d8ecff';ctx.beginPath();ctx.arc(o.x,o.y+by,8,0,7);ctx.fill();ctx.strokeStyle='#4a8aff';ctx.lineWidth=2;ctx.stroke();}
   // враги: наземные, игрок, летающие
   for(const m of H.mobs)if(!m.fly&&m.x>L&&m.x<Rr&&m.y>Tp&&m.y<B)hellDrawMob(m);
-  if(state!=='menu'&&state!=='dead')drawPed(player,'#f4f4f4','#c68642',true);
-  else if(state==='dead')drawPed({x:player.x,y:player.y,a:player.a,dead:true},'#f4f4f4','#c68642');
+  if(state!=='menu'&&state!=='dead')drawPed(player,PLAYER_LOOK.shirt,PLAYER_LOOK.skin,true);
+  else if(state==='dead')drawPed({x:player.x,y:player.y,a:player.a,dead:true},PLAYER_LOOK.shirt,PLAYER_LOOK.skin);
   for(const m of H.mobs)if(m.fly&&m.x>L&&m.x<Rr&&m.y>Tp&&m.y<B)hellDrawMob(m);
   drawTracers(false);
   // шары

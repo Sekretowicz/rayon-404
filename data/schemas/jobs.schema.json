@@ -158,7 +158,7 @@
           "type": "object", "description": "Что получает игрок; op — вид награды (REWARD_OPS в js/missions/registry.js)",
           "required": ["op"],
           "properties": {
-            "op": { "enum": ["max_hp", "max_armor", "fireproof", "unlock_car", "akimbo"], "description": "max_hp / max_armor — новый максимум здоровья / брони value (и сразу полные); fireproof — игрок не горит; unlock_car — машина car появляется в трафике; akimbo — пистолет «по-македонски» (числа — burglar › akimbo)" },
+            "op": { "enum": ["max_hp", "max_armor", "fireproof", "nitrogen", "unlock_car", "akimbo"], "description": "max_hp / max_armor — новый максимум здоровья / брони value (и сразу полные); fireproof — игрок не горит; nitrogen — пожарная машина игрока стреляет жидким азотом (vehicles.json › water_cannon › nitrogen); unlock_car — машина car появляется в трафике; akimbo — пистолет «по-македонски» (числа — burglar › akimbo)" },
             "value": { "type": "number", "minimum": 100, "description": "Для max_hp и max_armor: новый максимум (было 100)" },
             "car": { "type": "string", "description": "Для unlock_car: машина из vehicles.json (она же должна быть в traffic.json › civilian_cars)" }
           },

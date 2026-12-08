@@ -13,7 +13,6 @@
       <b>G</b> — car guide (on a phone — the «CARS» button on the big map).<br/>
       <b>Map:</b> <b>M</b> or tap the minimap. Click the map to set a waypoint.<br/>
       <b>Developer mode</b> (turn it on below): <b>`</b> or the <b>DEV</b> button at the top — god mode, wanted level, weapons, cars, teleport.<br/><br/>
-      🟩 Bring cars to the green marker for cash.<br/>
       🚕 Get into a yellow <b>taxi</b> and press <b>Tab</b> (on a phone — the <b>TAXI</b> button) to start a shift: pick up people waving at you and drive them to the address. Fast and without crashes — bigger tips.<br/>
       🚓 Steal a <b>police</b> car and press <b>Tab</b> (the <b>PATROL</b> button): bandits flee in a car — ram it until they jump out, then finish them. Each level adds one more bandit, and the reward grows: $50, $150, $300, $500…<br/>
       🔫 There is a <b>pistol</b> near the hospital. Shooting: <b>LMB</b> — towards the cursor, <b>Space</b> or the <b>FIRE</b> button — with auto-aim. <b>1</b>–<b>4</b>, <b>Q</b> — switch weapon (on a phone — the grey button above <b>FIRE</b> or tap the weapon under the minimap), <b>R</b> — reload. The <b>assault rifle</b> (carried by SWAT, FBI, army and mafia) keeps firing while you hold the button. Gunshots scare people and call the cops. The <b>shotgun</b> fires a fan of six pellets: deadly up close, almost harmless far away. Every police car has one, and a SWAT van has body armor; both are parked at the police station.<br/>
@@ -42,6 +41,12 @@
     <s id="ai_test_note">traffic, overtaking, chases — AITEST scenarios</s>
     <s id="mansion">Mafia mansion</s>
     <s id="mansion_note">Poliany 57 · interior preview</s>
+    <s id="samara">Samara</s>
+    <s id="samara_note">City centre · Volga embankment · OpenStreetMap</s>
+    <s id="samara_city">Samara (city)</s>
+    <s id="samara_city_note">city core along the Volga · 53 km² · OpenStreetMap</s>
+    <s id="collection">Rare car lot</s>
+    <s id="collection_note">everything you won't meet in traffic</s>
   </maps>
 
   <buttons>
@@ -90,6 +95,11 @@
     <s id="suv">SUV</s>
     <s id="muscle">Muscle car</s>
     <s id="hell_limo">Hell Limo</s>
+    <s id="bison">Bison</s>
+    <s id="jefferson">Jefferson</s>
+    <s id="yamamoto">Yamamoto</s>
+    <s id="monarch">Monarch</s>
+    <s id="quasar">Quasar</s>
   </cars>
 
   <car_roles>
@@ -120,6 +130,11 @@
     <s id="suv">Civilian · black and tinted</s>
     <s id="muscle">Civilian · supercharged V8</s>
     <s id="hell_limo">Reward · plasma turret</s>
+    <s id="bison">Collectible · muscle car</s>
+    <s id="jefferson">Collectible · land yacht</s>
+    <s id="yamamoto">Collectible · Japanese classic</s>
+    <s id="monarch">Collectible · British stiff upper lip</s>
+    <s id="quasar">Collectible · jet-age cruiser</s>
   </car_roles>
 
   <car_blurbs>
@@ -150,6 +165,11 @@
     <s id="suv">Like the FBI one, minus the FBI. Tinted windows, no warrant.</s>
     <s id="muscle">The hood won't shut over the blower, but the neighbours wake up on their own.</s>
     <s id="hell_limo">A reward for gutting a Cyberdemon or beating hell: waits by the Buninskaya Alley station. The cabin is warm, thanks to the flames.</s>
+    <s id="bison">Drinks fuel like a small town. Never learned to corner, but it sounds like freedom.</s>
+    <s id="jefferson">Parks in two districts at once. The trunk holds everything you don't ask about.</s>
+    <s id="yamamoto">The spoiler adds ten horsepower. The seller said so, and why would he lie.</s>
+    <s id="monarch">Leaks oil with royal dignity. Not a fault, a tradition.</s>
+    <s id="quasar">The fins are for stability in orbit. Nobody has made it to orbit yet.</s>
   </car_blurbs>
 
   <weapons>
@@ -161,6 +181,10 @@
     <s id="sshotgun">double-barrel</s>
     <s id="hamon">holy ham</s>
     <s id="plasma">plasma gun</s>
+    <s id="chaingun">Chaingun</s>
+    <s id="bazooka">Bazooka</s>
+    <s id="flamethrower">Flamethrower</s>
+    <s id="freezer">Freezer</s>
   </weapons>
 
   <gangs>
@@ -244,6 +268,8 @@
     <s id="cop_threw_out">The cop threw you out of the car — you're busted</s>
     <s id="gang_threw_out">The gangster threw you out of the car!</s>
     <s id="ambulance_heal">The ambulance patched you up: full health</s>
+    <s id="car_frozen">The car is frozen</s>
+    <s id="disguised">New clothes — the cops lost you</s>
   </toast>
 
   <taxi>
@@ -326,7 +352,6 @@
     <s id="taxi_keys">Tab — start a taxi shift</s>
     <s id="taxi_ride">Drive the passenger to the yellow arrow</s>
     <s id="taxi_pickup">Drive up to the client and stop</s>
-    <s id="find_car">Find a car and steal it (yellow ones are taxis)</s>
     <s id="patrol_heli">Shoot up the bandits' cars — they'll bail, finish them</s>
     <s id="para_return">Get back in the ambulance</s>
     <s id="para_wait">New call coming…</s>
@@ -381,6 +406,7 @@
     <s id="gear_neutral">N</s>
     <s id="gear_manual">M{g}</s>
     <s id="store_sign">GROCERY</s>
+    <s id="atelier_sign">ATELIER</s>
   </hud>
 
   <!-- developer mode (js/dev.js) -->
@@ -428,6 +454,12 @@
     <s id="story_skip">Skip</s>
     <s id="hell_won">Hell cleared</s>
     <s id="hell_go">To hell</s>
+    <s id="shifts">Shift rewards</s>
+    <s id="shift_paramedic">Ambulance</s>
+    <s id="shift_firefighter">Firefighter</s>
+    <s id="shift_patrol">Patrol</s>
+    <s id="shift_taxi">Taxi</s>
+    <s id="shift_burglar">Burglar</s>
   </dev>
 
   <map>
@@ -452,6 +484,10 @@
     <s id="k_mission">Mission</s>
     <s id="k_race">Race</s>
     <s id="k_mafia">Mafia</s>
+    <s id="fightclub">Fight club</s>
+    <s id="atelier">Atelier</s>
+    <s id="k_target">Mission target</s>
+    <s id="k_car">Your car</s>
   </map>
 
   <garage>
@@ -594,6 +630,7 @@
     <s id="status">burning: {n}</s>
     <s id="waiting">waiting for a call…</s>
     <s id="return">back to the truck: {n} s</s>
+    <s id="perk_nitro">Also: your fire trucks now shoot liquid nitrogen!</s>
   </firefighter>
   <metro>
     <s id="line_butovo">Butovskaya line</s>
@@ -725,6 +762,65 @@
     <s id="mafia_t_w4">Kid, I like you. Come see me next time — I'll have something more interesting.</s>
     <s id="mafia_t_w5">I'll be sure to drop by.</s>
     <s id="mafia_t_w6">Sedoy, show our guest out.</s>
+    <s id="suit_mafia">The tailor dresses you in the family suit</s>
+    <s id="summit_title">The Summit</s>
+    <s id="summit_1">The Don said he would have something more interesting. Time to drop by.</s>
+    <s id="summit_goto_don">Go to the Don's study</s>
+    <s id="summit_i1">Ah, come in. The bosses are holding a sit-down at 24 Admiral Lazarev Street.</s>
+    <s id="summit_i2">I want you to escort me there.</s>
+    <s id="summit_i3">No problem, Don.</s>
+    <s id="summit_i4">Hmm, that outfit of yours won't do. Go see my tailor, let him dress you like a human being!</s>
+    <s id="summit_i5">And where do I find your tailor?</s>
+    <s id="summit_i6">The atelier at 38 Yuzhnobutovskaya Street. Tell him I sent you.</s>
+    <s id="summit_goto_atelier">Go to the atelier at 38 Yuzhnobutovskaya and walk up to the door</s>
+    <s id="summit_t1">The Don sent you? Come, come. Oh dear, who on earth dressed you…</s>
+    <s id="summit_t2">I did. Make me something decent.</s>
+    <s id="summit_t3">Stand still. Shoulders back… like so.</s>
+    <s id="summit_t4">A count! The very image of a count! The suit fits like a glove.</s>
+    <s id="summit_t5">Now that's more like it. Thanks, maestro.</s>
+    <s id="summit_goto_home">Return to the mansion at 57 Polyany</s>
+    <s id="summit_2">Now that's a different story! Take the wheel. Drive with style, but not a scratch.</s>
+    <s id="summit_goto_wheel">Get behind the wheel of the limousine</s>
+    <s id="summit_goto_rest">Drive the Don to the restaurant at 24 Admiral Lazarev</s>
+    <s id="summit_fail_limo">The Don's limousine was destroyed</s>
+    <s id="summit_card">The Admiral restaurant. The sit-down</s>
+    <s id="summit_m1">So, we're all here. Butovo is small, and plenty of people want it.</s>
+    <s id="summit_m2">The Skulls have lost all fear. They push into our yards and listen to no one.</s>
+    <s id="summit_m3">My boy has already explained who runs things here. Very clearly.</s>
+    <s id="summit_m4">Explained? Careful they don't come back for the rest of the lesson.</s>
+    <s id="summit_m5">Let them. Here is my offer: we split the streets as before, and we handle the Skulls together.</s>
+    <s id="summit_m6">Sensible. It's a deal.</s>
+    <s id="summit_m7">Then we are done, gentlemen.</s>
+    <s id="summit_r1">Take care, Don. A fine evening.</s>
+    <s id="summit_r2">Stay healthy, Kuzmich.</s>
+    <s id="summit_r3">The Skulls say hello! Take them all out!</s>
+    <s id="summit_r4">Ambush! Take this and cover the Don!</s>
+    <s id="summit_obj">Protect the Don: take out all the Skulls</s>
+    <s id="summit_bar">THE DON'S HEALTH</s>
+    <s id="summit_fail_don">The Don is dead</s>
+    <s id="summit_3">All down? Then get me out of here before more show up!</s>
+    <s id="summit_goto_back">Drive the Don back to the mansion</s>
+    <s id="summit_e1">You saved my life today. I don't forget such things.</s>
+    <s id="summit_e2">Here. Don't be modest, you've earned it.</s>
+    <s id="summit_e3">Thank you, Don. Just doing my job.</s>
+    <s id="summit_e4">From today you're family, Count.</s>
+    <s id="summit_win">The Don is home safe: +${n}</s>
+    <s id="who_tailor">Tailor</s>
+    <s id="who_kuzmich">Kuzmich</s>
+    <s id="who_professor">The Professor</s>
+    <s id="who_skull">The Skulls</s>
+    <s id="summit_r5">Count me out! I was never here!</s>
+    <s id="summit_4">The Professor was gone before anyone else… Curious.</s>
+    <s id="atelier_card">👔 Family suit now at the atelier</s>
+    <s id="atelier_cut">Drop by any time, Count. I have your measurements on file.</s>
+    <s id="atelier_title">The atelier on Yuzhnobutovskaya</s>
+    <s id="atelier_suit_on">The suit still fits like a glove, Count. Care to change?</s>
+    <s id="atelier_suit_off">Count, what is that you are wearing? Your suit is pressed and waiting.</s>
+    <s id="atelier_c_suit">Put on the family suit</s>
+    <s id="atelier_c_plain">Put on my own clothes</s>
+    <s id="atelier_c_bye">See you, maestro</s>
+    <s id="car_marker">CAR</s>
+    <s id="get_in_car">Get back in the car</s>
   </story>
   <burglar>
     <s id="depot_sign">WAREHOUSE</s>
@@ -797,6 +893,7 @@
     <s id="kick1">Who the hell are you?! Get out!</s>
     <s id="kick2">Hey, where did you come from?! Out of my car!</s>
     <s id="kick3">I didn't invite you! Get lost!</s>
+    <s id="full">No free seats in this car</s>
   </ride>
 
   <hell>
@@ -1115,4 +1212,101 @@
     <s id="ladder_title">Hands: strongest on top</s>
     <s id="ladder_you">you</s>
   </poker>
+
+  <fight>
+    <s id="f_bull">The Bull</s>
+    <s id="f_prof">The Professor</s>
+    <s id="f_shark">Shark</s>
+    <s id="f_monolith">Monolith</s>
+    <s id="f_fly">Fly</s>
+    <s id="f_sledge">Sledge</s>
+    <s id="f_gypsy">Gypsy</s>
+    <s id="f_doc">Doc</s>
+    <s id="f_viking">Viking</s>
+    <s id="f_kid">The Kid</s>
+    <s id="f_tractor">Tractor</s>
+    <s id="f_ghost">Ghost</s>
+    <s id="hint_power_hi">hits like a sledgehammer</s>
+    <s id="hint_power_lo">hits like a kitten</s>
+    <s id="hint_speed_hi">lightning-fast hands</s>
+    <s id="hint_speed_lo">slow on his feet</s>
+    <s id="hint_chin_hi">granite chin</s>
+    <s id="hint_chin_lo">glass jaw</s>
+    <s id="hint_stamina_hi">never gasses out</s>
+    <s id="hint_stamina_lo">runs out of steam by round two</s>
+    <s id="hint_skill_hi">technical: rarely misses and guards well</s>
+    <s id="hint_skill_lo">swings wildly, hardly guards</s>
+    <s id="hint_aggr_hi">charges straight in</s>
+    <s id="hint_aggr_lo">cautious, keeps his distance</s>
+    <s id="hint_none">nothing really stands out</s>
+    <s id="evening">🥊 Fights are starting at Knockdown! Place your bets at the cashier.</s>
+    <s id="evening_end">The fight night at Knockdown is over. Collect any winnings at the cashier.</s>
+    <s id="closed">Bets are closed! The fighters enter the ring</s>
+    <s id="round">Round {r} of {n}</s>
+    <s id="rest">Break</s>
+    <s id="kd">Knockdown! {who} is down</s>
+    <s id="kd_float">KNOCKDOWN!</s>
+    <s id="rise">{who} is back on his feet!</s>
+    <s id="res_dec">{who} wins on points</s>
+    <s id="res_ko">Knockout! {who} wins</s>
+    <s id="res_tko">Stoppage: {who} wins</s>
+    <s id="hud_bet">Bout {no}/{n} · betting closes in {sec}s</s>
+    <s id="hud_live">Bout {no}/{n} · round {r}/{rn}</s>
+    <s id="hud_result">Bout {no}/{n} · result</s>
+    <s id="hud_gap">Next bout soon</s>
+    <s id="hud_ticket">Your bet: ${amt} on {who} (×{odds})</s>
+    <s id="won_toast">You won! Collect ${n} at the club cashier</s>
+    <s id="lost_toast">Bet lost: −${n}</s>
+    <s id="claimed">Winnings collected: +${n}</s>
+    <s id="status_night">The card is on right now: bout {no} of {n}.</s>
+    <s id="status_idle">Tonight's fights start at {open_h}:00.</s>
+    <s id="status_done">Tonight's card is over — come back tomorrow, doors at {open_h}:00.</s>
+    <s id="host_name">Mikhalych</s>
+    <s id="host_title">Club manager</s>
+    <s id="cashier_name">Cashier</s>
+    <s id="cashier_title">Betting window</s>
+    <s id="c_closed">The window is closed. Fights run every evening from {open_h}:00 — {n} bouts, three rounds each. Come back: I take bets until the fighters enter the ring.</s>
+    <s id="c_open">Bout {no} of {n}. Red corner — {a}, record {ra}, odds ×{oa}. Blue corner — {b}, record {rb}, odds ×{ob}. I take bets until the bell.</s>
+    <s id="c_live">The bell's gone, bets are closed. Watch the fight — winnings are paid right here.</s>
+    <s id="c_wait">We're setting up the next bout. Come back in a minute — the window opens soon.</s>
+    <s id="c_done">That's it for tonight. Back tomorrow from {open_h}:00. Winnings, if you have any, I'll pay out right away.</s>
+    <s id="c_bet_a">Bet on {a} (×{oa})</s>
+    <s id="c_bet_b">Bet on {b} (×{ob})</s>
+    <s id="c_ticket_q">My bet</s>
+    <s id="c_claim">Collect winnings (${win})</s>
+    <s id="c_rules">How does it work?</s>
+    <s id="c_bye">Alright, bye</s>
+    <s id="c_back">Back</s>
+    <s id="c_howmuch_a">A bet on {a}, odds ×{oa}. How much?</s>
+    <s id="c_howmuch_b">A bet on {b}, odds ×{ob}. How much?</s>
+    <s id="c_chip1">${chip1}</s>
+    <s id="c_chip2">${chip2}</s>
+    <s id="c_chip3">${chip3}</s>
+    <s id="c_chip4">${chip4}</s>
+    <s id="c_chip5">${chip5}</s>
+    <s id="c_placed">Taken: ${amt} on {who} at ×{odds}. If he wins, you collect ${pay}. Keep your ticket safe.</s>
+    <s id="c_late">Too late — the bell's gone, bets are closed.</s>
+    <s id="c_dup">One bet per bout. Don't be greedy.</s>
+    <s id="c_poor">You don't have that much. Pick a smaller sum.</s>
+    <s id="c_ticket">Your bet: ${amt} on {who} at ×{odds}. If he wins you get ${pay}.</s>
+    <s id="c_paid">Here you go, ${paid}. No need to count — it's all square.</s>
+    <s id="c_nothing">We don't owe you anything.</s>
+    <s id="c_rules_text">Pick a fighter and a sum — you get a ticket. If he wins you get the stake times the odds. We set odds by records, but fists decide in the ring. Fight over — come here and collect: tickets don't expire.</s>
+    <s id="h_greet">Welcome to Knockdown. I keep order here, and everything else. Ask away.</s>
+    <s id="h_greet_again">You again. What do you want to know?</s>
+    <s id="h_how">How does this place work?</s>
+    <s id="h_when">When are the fights?</s>
+    <s id="h_tonight">Who's fighting tonight?</s>
+    <s id="h_top">Who's the best in the club?</s>
+    <s id="h_tip">Tell me who to bet on</s>
+    <s id="h_tip_again">What did you recommend again?</s>
+    <s id="h_how_text">From {open_h}:00 every evening — {n} bouts, three rounds each. First the cashier takes bets, then the bell, and the fighters enter the ring. Stay off the platform — ropes, bouncers, not for you. Won a bet? Collect at the cashier. As for who hits how — watch, or ask me.</s>
+    <s id="h_when_text">{status} The clock says {clock} right now.</s>
+    <s id="h_tonight_text">Tonight: {a} versus {b}. {a}: {ha}. {b}: {hb}.</s>
+    <s id="h_top_text">Best records right now: {top}. But a record is one thing and fists are another. Watch the fights and you'll work it out.</s>
+    <s id="h_tip_offer">I can whisper who I'd bet on. It costs ${price}. I'm no oracle, but I've got a sharp eye.</s>
+    <s id="h_tip_pay">Pay ${price}</s>
+    <s id="h_tip_text">I'd back {pick}. No guarantees, though — even I miss sometimes.</s>
+    <s id="h_tip_poor">No cash, no advice. Come back with ${price}.</s>
+  </fight>
 </locale>

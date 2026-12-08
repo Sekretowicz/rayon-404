@@ -53,10 +53,10 @@ const POK15=15**5;
 const pokCat=s=>Math.floor(s/POK15);
 const pokCatName=s=>t('poker.'+'h'+(pokCat(s)===8&&Math.floor(s/15**4)%15===14?9:pokCat(s)));
 // ---------- раздача и торги ----------
-function pokShuffle(){const d=pkDeck(false);for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]];}return d;}
+function pokShuffle(){const d=pkDeck(false);for(let i=d.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[d[i],d[j]]=[d[j],d[i]];}return d;}
 function pokPut(p,amt){amt=Math.max(0,Math.min(amt,p.chips));p.chips-=amt;p.bet+=amt;p.total+=amt;if(p.chips<=0)p.allin=true;return amt;}
 function pokNextCan(from){const P=POK.players;for(let k=1;k<=P.length;k++){const j=(from+k)%P.length;if(pokCan(P[j]))return j;}return -1;}
-function pokThink(){const[a,b]=pokD().timing.think_s;POK.t=a+Math.random()*(b-a);}
+function pokThink(){const[a,b]=pokD().timing.think_s;POK.t=a+R()*(b-a);}
 const pokMinTo=p=>Math.min(p.bet+p.chips,POK.cur+POK.minRaise);
 const pokMaxTo=p=>p.bet+p.chips;
 const pokCanRaise=p=>!p.acted&&p.chips>POK.cur-p.bet&&POK.players.some(q=>q!==p&&pokCan(q));
@@ -161,7 +161,7 @@ function pokStrength(p){
   return Math.min(1,s);}
 function pokAiAct(i){
   const D=pokD(),P=POK.players,p=P[i],o=p.prof,S=POK.stake,toCall=Math.min(POK.cur-p.bet,p.chips),pot=pokPot();
-  const s=pokStrength(p)+(Math.random()-.5)*2*D.ai.noise,odds=toCall/((pot+toCall)||1);
+  const s=pokStrength(p)+(R()-.5)*2*D.ai.noise,odds=toCall/((pot+toCall)||1);
   const enter=.2+o.tight*.22,thr=POK.stage===0?enter+.5*toCall/(p.chips+p.bet):clamp(odds+o.tight*.15-.02,.12,.85);
   const can=pokCanRaise(p),strong=s>.78-o.aggr*.28;
   let act='call',to=0;
@@ -169,8 +169,8 @@ function pokAiAct(i){
     let x=POK.stage===0?Math.max(POK.cur,S.big)*(POK.cur>S.big?2.2:3):POK.cur+Math.max(POK.minRaise,f*(pot+toCall));
     x=Math.round(x/S.small)*S.small;x=Math.max(pokMinTo(p),Math.min(pokMaxTo(p),x));
     return x>=p.bet+p.chips*.6?pokMaxTo(p):x;};
-  if(can&&strong&&Math.random()<.55+o.aggr*.4){act='raise';to=size(s>.9?1:s>.7?.7:.5);}
-  else if(can&&toCall===0&&s<thr&&Math.random()<o.bluff){act='raise';to=size(.5);}
+  if(can&&strong&&R()<.55+o.aggr*.4){act='raise';to=size(s>.9?1:s>.7?.7:.5);}
+  else if(can&&toCall===0&&s<thr&&R()<o.bluff){act='raise';to=size(.5);}
   else if(toCall>0&&s<thr)act='fold';
   pokAct(i,act,to);}
 // ---------- вход и выход ----------
@@ -229,27 +229,27 @@ addEventListener('keydown',e=>{if(!POK.on)return;const c=e.code,k=POK.phase;
     else if(c==='ArrowDown'||c==='KeyS')POK.hs+=40;else if(c==='ArrowUp'||c==='KeyW')POK.hs-=40;
     else if(c==='Tab'||c==='ArrowLeft'||c==='ArrowRight'){POK.hpage=1-POK.hpage;POK.hs=0;}
     e.preventDefault();e.stopImmediatePropagation();return;}
-  if(c==='Escape')pokerClose();
+  if(c==='Escape')cmdDo('pokClose');
   else if(c==='KeyH'||c==='Slash')POK.help=true;
-  else if(c==='KeyL'&&!e.repeat)pokPress('ladder');
-  else if(c==='KeyI'&&!e.repeat)pokPress('coach');
+  else if(c==='KeyL'&&!e.repeat)cmdDo('pok','ladder');
+  else if(c==='KeyI'&&!e.repeat)cmdDo('pok','coach');
   else if(e.repeat&&c!=='ArrowUp'&&c!=='ArrowDown'){}
-  else if(c==='KeyF')pokPress('fold');
-  else if(c==='KeyC'||c==='Space'){if(k==='result')pokPress('next');else pokPress('call');}
-  else if(c==='Enter'||c==='NumpadEnter'){if(k==='result')pokPress('next');}
-  else if(c==='KeyR')pokPress('raise');
-  else if(c==='ArrowUp'||c==='KeyW'||c==='ArrowRight'||c==='KeyD')pokStep(1);
-  else if(c==='ArrowDown'||c==='KeyS'||c==='ArrowLeft'||c==='KeyA')pokStep(-1);
+  else if(c==='KeyF')cmdDo('pok','fold');
+  else if(c==='KeyC'||c==='Space')cmdDo('pok',k==='result'?'next':'call');
+  else if(c==='Enter'||c==='NumpadEnter'){if(k==='result')cmdDo('pok','next');}
+  else if(c==='KeyR')cmdDo('pok','raise');
+  else if(c==='ArrowUp'||c==='KeyW'||c==='ArrowRight'||c==='KeyD')cmdDo('pokStep',1);
+  else if(c==='ArrowDown'||c==='KeyS'||c==='ArrowLeft'||c==='KeyA')cmdDo('pokStep',-1);
   e.preventDefault();e.stopImmediatePropagation();},true);
 addEventListener('keyup',e=>{if(!POK.on)return;e.preventDefault();e.stopImmediatePropagation();},true);
 const pokPt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*VW/r.width,(e.clientY-r.top)*VH/r.height];};
 const pokHit=(q,x,y)=>q&&x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h;
 function pokSlide(x){const q=POK.L.slider,me=POK.players[0];if(!q||!me)return;
   const lo=pokMinTo(me),hi=pokMaxTo(me),f=clamp((x-q.x)/q.w,0,1),S=POK.stake.small;
-  POK.raiseTo=f>=.995?hi:clamp(Math.round((lo+(hi-lo)*f)/S)*S,lo,hi);}
+  cmdDo('pokRaise',f>=.995?hi:clamp(Math.round((lo+(hi-lo)*f)/S)*S,lo,hi));}
 addEventListener('pointerdown',e=>{if(!POK.on)return;e.preventDefault();e.stopImmediatePropagation();
   const[x,y]=pokPt(e);
-  for(const b of POK.L.btns)if(b.en!==false&&pokHit(b,x,y)){pokPress(b.id);return;}
+  for(const b of POK.L.btns)if(b.en!==false&&pokHit(b,x,y)){cmdDo('pok',b.id);return;}
   if(POK.help){POK.hdrag=[y,POK.hs];return;}
   if(POK.phase==='bet'&&POK.turn===0&&pokHit(POK.L.slider&&{x:POK.L.slider.x-10,y:POK.L.slider.y-12,w:POK.L.slider.w+20,h:POK.L.slider.h+24},x,y)){POK.drag=true;pokSlide(x);}},true);
 addEventListener('pointermove',e=>{if(!POK.on)return;if(POK.help&&POK.hdrag){POK.hs=POK.hdrag[1]-(pokPt(e)[1]-POK.hdrag[0]);return;}if(POK.drag)pokSlide(pokPt(e)[0]);},true);
@@ -405,7 +405,7 @@ function pokEquity(me){
   if(POK.eqKey===key)return POK.eq;
   const used=new Set(me.hole.concat(B).map(pokKey)),rest=pkDeck(false).filter(c=>!used.has(pokKey(c))),need=2*opp+5-B.length,N=160;let win=0;
   for(let s=0;s<N;s++){
-    for(let i=0;i<need;i++){const j=i+Math.floor(Math.random()*(rest.length-i)),x=rest[i];rest[i]=rest[j];rest[j]=x;}
+    for(let i=0;i<need;i++){const j=i+Math.floor(FR()*(rest.length-i)),x=rest[i];rest[i]=rest[j];rest[j]=x;}
     const bd=B.concat(rest.slice(2*opp,need)),mine=pokBest(me.hole.concat(bd));let top=-1;
     for(let o=0;o<opp;o++)top=Math.max(top,pokBest([rest[2*o],rest[2*o+1]].concat(bd)));
     win+=mine>top?1:mine===top?.5:0;}

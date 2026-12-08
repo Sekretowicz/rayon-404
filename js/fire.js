@@ -20,7 +20,8 @@ function fireFromExplosion(c,byPl){
 function ignite(o,byPl){
   if(o===player){if(player.swim||player.car||player.fireproof||player.up)return;   // наверху (мост, платформа) огонь внизу не достаёт
 if(!(player.burn>0))toast(t('toast.on_fire'),'#ff8a3a',2.4);player.burn=FIRE.burn;return;}
-  if(o.dead||o.up)return;o.burn=FIRE.burn;o.burnBy=o.burnBy||byPl;
+  if(o.dead||o.up)return;if(o.frozen>0){thaw(o);return;}   // огонь только растапливает лёд (freeze.js)
+  o.burn=FIRE.burn;o.burnBy=o.burnBy||byPl;
 }
 function douse(o){if(o.burn>0){o.burn=0;puff(o.x,o.y,'#e6edf2',6,2,.8,6);}}
 // капля воды упала на землю: гасит очаг под собой (вода «летит дугой», поэтому — только где падает)

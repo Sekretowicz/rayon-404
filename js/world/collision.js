@@ -112,8 +112,8 @@ function chunk(i,j){const c=CHUNKS.get(ckey(i,j))||buildChunk(i,j);c.used=chTick
 // Раз в несколько шагов достраиваем один кусок целиком: сначала видимые в кадре (с запасом), потом вокруг игрока и впереди по ходу (~1,5 с).
 function chunkWarm(px,py,vx,vy){
   if(!CM||chTick%4)return;
-  const hx=VW/2/cam.z+500,hy=VH/2/cam.z+500;
-  for(const[x0,y0,x1,y1]of[[cam.x-hx,cam.y-hy,cam.x+hx,cam.y+hy],[px-CSP,py-CSP,px+CSP,py+CSP],[px+vx*90-CSP,py+vy*90-CSP,px+vx*90+CSP,py+vy*90+CSP]])
+  const hx=SIMVIEW.hw+500,hy=SIMVIEW.hh+500;
+  for(const[x0,y0,x1,y1]of[[SIMVIEW.x-hx,SIMVIEW.y-hy,SIMVIEW.x+hx,SIMVIEW.y+hy],[px-CSP,py-CSP,px+CSP,py+CSP],[px+vx*90-CSP,py+vy*90-CSP,px+vx*90+CSP,py+vy*90+CSP]])
     for(let i=Math.max(0,(x0/CSP)|0);i<=Math.min(NCH-1,(x1/CSP)|0);i++)for(let j=Math.max(0,(y0/CSP)|0);j<=Math.min(NCH-1,(y1/CSP)|0);j++){
       const c=CHUNKS.get(ckey(i,j));if(c&&c.tg)continue;
       treeCells(c||chunk(i,j));return;}}

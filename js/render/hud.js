@@ -13,7 +13,7 @@ function drawHUD(){
   {const rt=rideTarget();if(rt)edgeArrow(rt.x,rt.y,'#ffd23a');}   // вызванное такси (missions/ride.js)
   const gn=garageNear(player.x,player.y);if(stars()>0)edgeArrow(gn.x,gn.y,'#3d8bff');   // к ближайшей мастерской
   for(const g of shiftTargets().slice(0,5))edgeArrow(g.x,g.y,g.col);   // цели смены в машине (missions/registry.js)
-  for(const m of STORY.marks)edgeArrow(m.x,m.y,m.col);   // цель сюжетного шага и точки запуска миссий (story.js)
+  for(const m of STORY.marks)if(!m.place)edgeArrow(m.x,m.y,m.col);   // цель сюжетного шага и своя машина (story.js); place — обычное место, без стрелки
   ctx.textAlign='left';ctx.font='900 26px system-ui';
   outlined('$'+String(money).padStart(7,'0'),14,38,'#5fe37a');
   ctx.font='900 24px system-ui';
@@ -41,10 +41,14 @@ function drawHUD(){
   ctx.globalAlpha=.9;ctx.drawImage(mm,sx0,sy0,vw,vw,mx,my,MM,MM);ctx.globalAlpha=1;ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.strokeRect(mx,my,MM,MM);
   // pin — прижать к краю миникарты, если цель за её пределами
   const dot=(x,y,c,r,pin)=>{let px=((x-mmOrg.x)*mmSc-sx0)*k,py=((y-mmOrg.y)*mmSc-sy0)*k;if(px<0||py<0||px>MM||py>MM){if(!pin)return;px=clamp(px,3,MM-3);py=clamp(py,3,MM-3);}ctx.fillStyle=c;ctx.beginPath();ctx.arc(mx+px,my+py,r,0,7);ctx.fill();};
-  for(const m of STORY.marks)if(!m.icon)dot(m.x,m.y,m.col,4,true);
-  for(const m of STORY.marks)if(m.icon){const px=((m.x-mmOrg.x)*mmSc-sx0)*k,py=((m.y-mmOrg.y)*mmSc-sy0)*k;   // значок миссии (start.icon): эмодзи на тёмной подложке, у края — прижат
-    const X=mx+clamp(px,10,MM-10),Y=my+clamp(py,10,MM-10);ctx.fillStyle='rgba(20,20,20,.85)';ctx.strokeStyle=m.col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y,9,0,7);ctx.fill();ctx.stroke();
-    ctx.font='12px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(m.icon,X,Y+1);ctx.textBaseline='alphabetic';}
+  // значок на тёмной подложке; pin — цель задания: за краем миникарты прижимается к нему, обычное место видно только в её пределах
+  const mmIcon=(x,y,icon,col,pin)=>{const px=((x-mmOrg.x)*mmSc-sx0)*k,py=((y-mmOrg.y)*mmSc-sy0)*k;if(!pin&&(px<0||py<0||px>MM||py>MM))return;
+    const X=mx+clamp(px,10,MM-10),Y=my+clamp(py,10,MM-10);ctx.fillStyle='rgba(20,20,20,.85)';ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y,9,0,7);ctx.fill();ctx.stroke();
+    ctx.font='12px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(icon,X,Y+1);ctx.textBaseline='alphabetic';};
+  for(const m of STORY.marks)if(!m.icon)dot(m.x,m.y,m.col,4,!m.place);
+  for(const m of STORY.marks)if(m.icon)mmIcon(m.x,m.y,m.icon,m.col,!m.place);   // значок миссии (start.icon)
+  {const p=atelierPin();if(p)mmIcon(p.x,p.y,'👔','#c78bff');}                    // ателье: гардероб открыт (stores.js)
+  {const p=fightPin();if(p)mmIcon(p.x,p.y,'🥊',FGT.eve?'#ffd23a':'#ff5a4a');}    // бойцовский клуб (fights.js)
   for(const h of HOSPITALS)dot(h.ax??h.x,h.ay??h.y,'#ff5a5a',2.5);   // больницы — красные точки
   for(const g of shiftTargets())dot(g.x,g.y,g.col,g.car===false?3:4,true);   // цели смен в машинах (missions/registry.js)
   if(waypoint)dot(waypoint.x,waypoint.y,'#c45cff',4,true);
@@ -61,7 +65,7 @@ function drawHUD(){
     if(akimboOn(player.gun)){ctx.textAlign='left';ctx.font='900 14px system-ui';outlined('×2',mx+34,y-2,'#ffd23a',3);}   // награда грабителя: два пистолета
     if(player.rl>0){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(mx,y+8,MM,6);ctx.fillStyle='#ffd23a';ctx.fillRect(mx+1,y+9,(MM-2)*(1-player.rl/wp.reload),4);}}
   ctx.textAlign='center';ctx.font='bold 14px system-ui';
-  const mh=metroHint(),jh=mh||shiftHint(),hk=jh?jh:!player.car?'find_car':'',hint=hk?t('hints.'+hk):'';
+  const mh=metroHint(),jh=mh||shiftHint(),hk=jh?jh:'',hint=hk?t('hints.'+hk):'';
   drawMetroHud();                                   // табло метро: следующая станция / куда поезд (metro.js)
   if(state==='play'&&!HELLK&&(stars()===0||mh))outlined(hint,VW/2,VH-(matchMedia('(pointer:coarse)').matches?200:26),'#e6e6e6',3);
   drawBurgHud();                                    // взлом сигнализации (missions/burglar.js)
@@ -86,7 +90,7 @@ function updButtons(){
   {const own=Object.keys(player.weapons).length>0,hc=!!heliCar(),d=own&&!player.car||hc?'block':'none',ids=ownedGuns(),lg=hc?t('buttons.rockets'):WEAPONS[ids[(ids.indexOf(player.gun)+1)%ids.length]].label.toLocaleUpperCase();   // на кнопке — какое оружие возьмём; в вертолёте — ракеты
     if(bGun.style.display!==d)bGun.style.display=d;if(bGun.textContent!==lg)bGun.textContent=lg;}
   {const cur=state==='play'&&((player.gun!=='fist'||mouse.alt)&&!player.car||hoseCar()||tankCar())?'crosshair':'';if(cv.style.cursor!==cur)cv.style.cursor=cur;}
-  {const lt=player.car?shiftButton(player.car):null,d=lt?'block':'none';   // одна кнопка на все смены в машинах; пешком её нет
+  {const dc=drivenCar(),lt=dc?shiftButton(dc):null,d=lt?'block':'none';   // одна кнопка на все смены в машинах; пешком её нет
     if(bJob.style.display!==d)bJob.style.display=d;
-    if(lt&&bJob.textContent!==lt){bJob.textContent=lt;bJob.style.whiteSpace='pre-line';bJob.style.background=(shiftCurrent()||shiftForCar(player.car)).color;}}
+    if(lt&&bJob.textContent!==lt){bJob.textContent=lt;bJob.style.whiteSpace='pre-line';bJob.style.background=(shiftCurrent()||shiftForCar(dc)).color;}}
 }

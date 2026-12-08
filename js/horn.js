@@ -6,7 +6,7 @@
 //  - Служебная машина (`vehicles.json › emergency`: полиция, скорая, пожарная): короткое нажатие Shift (короче `hold_s`) включает / выключает
 //    сирену с мигалками (`c.siren` — по нему рисуются мигалки в render/vehicles.js и света в render/light.js), Shift зажатый дольше — гудок.
 //  - `c.sirenUser` — сирену включил игрок: выйдя из машины, он её гасит (задания парамедика и пожарного ставят `c.siren` сами — missions/paramedic.js, water.js).
-//  - Сирену слышно у каждой машины с `c.siren` (и у едущей на вызов пожарной): голосов немного (`engine_sound › siren › voices`), ближайшие.
+//  - Сирену слышно у каждой машины с `c.siren` (и у едущей на вызов пожарной): голосов немного (`engine_sound › siren › voices`), ближайшие. У замёрзшей машины сирена молчит.
 // Звук идёт через общую шину моторов (`engBus()` из engine.js): на паузе и в меню всё глохнет само.
 'use strict';
 const HORN_KEYS=['ShiftLeft','ShiftRight','KeyH'];   // клавиши гудка / сирены — действуют одинаково
@@ -15,12 +15,12 @@ const SIREN_V=[];                                    // голоса сирен:
 
 // гудеть и включать сирену можно только за рулём, на ходу игры
 function hornCar(){
-  const c=player.car;
+  const c=drivenCar();
   return state==='play'&&c&&!c.dead&&!c.sink&&!c.spec.heli&&!GR.open&&!BM.open&&!SC.open&&!storyLocked()?c:null;
 }
 function toggleSiren(c){
   c.sirenUser=!c.sirenUser;c.siren=c.sirenUser;
-  if(c.siren&&c.sph==null)c.sph=Math.random();     // у каждой сирены своя фаза напева
+  if(c.siren&&c.sph==null)c.sph=FR();     // у каждой сирены своя фаза напева
 }
 addEventListener('keydown',e=>{
   if(!HORN_KEYS.includes(e.code)||e.repeat||HORN.down)return;
@@ -30,7 +30,7 @@ addEventListener('keyup',e=>{
   if(e.code!==HORN.key)return;
   const c=hornCar();
   // служебная машина: короткое нажатие — сирена
-  if(HORN.down&&c&&c.spec.emergency&&performance.now()/1000-HORN.at<ENGSND.horn.hold)toggleSiren(c);
+  if(HORN.down&&c&&c.spec.emergency&&performance.now()/1000-HORN.at<ENGSND.horn.hold)cmdDo('siren');
   HORN.down=false;
 });
 addEventListener('blur',()=>{HORN.down=false;});
@@ -75,7 +75,7 @@ function sirenHz(S,t){
 }
 function updSirens(on){
   const SS=ENGSND.siren,now=AC.currentTime,R2=SS.range*SS.range,cand=[];
-  if(on)for(const c of cars){if(c.dead||!c.spec.emergency||!(c.siren||(c.police&&copLights(c))))continue;   // полиция воет там же, где горят мигалки (погоня, блокпост, сцена)
+  if(on)for(const c of cars){if(c.dead||c.frozen>0||!c.spec.emergency||!(c.siren||(c.police&&copLights(c))))continue;   // полиция воет там же, где горят мигалки (погоня, блокпост, сцена); замёрзшая молчит, пока не оттает (freeze.js)
     const d2=(c.x-player.x)**2+(c.y-player.y)**2;if(c===player.car||d2<R2)cand.push([c===player.car?-1:d2,c]);}
   cand.sort((a,b)=>a[0]-b[0]);
   const want=new Set(cand.slice(0,SS.voices).map(x=>x[1]));
@@ -84,7 +84,7 @@ function updSirens(on){
     let v=SIREN_V.find(v=>!v.car);if(!v){if(SIREN_V.length>=SS.voices)continue;v=sirenVoice();SIREN_V.push(v);}
     v.car=c;}
   for(const v of SIREN_V){if(!v.car)continue;const c=v.car,mine=c===player.car,S=SS[c.spec.emergency];
-    if(c.sph==null)c.sph=Math.random();
+    if(c.sph==null)c.sph=FR();
     const hz=sirenHz(S,time+c.sph*S.per),jump=S.kind==='two_tone';
     v.osc.frequency.setTargetAtTime(hz,now,jump?.006:.03);
     const dist=mine?1:clamp(1-Math.hypot(c.x-player.x,c.y-player.y)/SS.range,0,1)**1.5;
@@ -92,11 +92,16 @@ function updSirens(on){
     if(v.pan.pan)v.pan.pan.setTargetAtTime(mine?0:clamp((c.x-player.x)/(SS.range*.6),-.8,.8),now,.05);}
 }
 
+// шаг мира (update.js): вышел из машины — мигалки гаснут
+let sirenCar=null;
+function sirenStep(){
+  const c=state==='play'?player.car:null,o=sirenCar;
+  if(o&&o!==c&&o.sirenUser){o.sirenUser=false;o.siren=false;}
+  sirenCar=c;
+}
 // каждый кадр, после моторов (updEngines): on — как там
 function updHorn(on){
   const c=state==='play'?player.car:null;
-  if(HORN.lastCar&&HORN.lastCar!==c){const o=HORN.lastCar;if(o.sirenUser){o.sirenUser=false;o.siren=false;}HORN.down=false;}   // вышел — мигалки гаснут
-  HORN.lastCar=c;
   if(!AC)return;
   on=on&&state!=='menu'&&!document.hidden;
   const h=hornCar(),H=ENGSND.horn;

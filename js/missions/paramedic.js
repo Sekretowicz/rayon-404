@@ -28,15 +28,15 @@ function paraLevel(){
   toast(t('paramedic.level_start',{level:L,patients:t('paramedic.patients',{n:list.length})}),'#ff8a9a',3);
 }
 // пострадавший выходит у задней двери (сдали в больницу или смена сорвалась)
-function paraUnload(c,look,i,flee){
-  const ca=Math.cos(c.a),sa=Math.sin(c.a),x=c.x-ca*(c.spec.w/2+8)+(-sa)*(i-1)*9,y=c.y-sa*(c.spec.w/2+8)+ca*(i-1)*9;
-  const p=mkPed(solidCircle(x,y,7)?c.x-ca*(c.spec.w/2+8):x,solidCircle(x,y,7)?c.y-sa*(c.spec.w/2+8):y);p.shirt=look.shirt;p.skin=look.skin;if(look.hair)p.hair=look.hair;
-  if(flee){p.flee=3;p.fx=c.x;p.fy=c.y;}peds.push(p);return p;
+function paraUnload(c,p,i,flee){
+  const k=c.people.indexOf(p);if(k<0)return;          // сгорел вместе со скорой
+  const ca=Math.cos(c.a),sa=Math.sin(c.a),bx=c.x-ca*(c.spec.w/2+8),by=c.y-sa*(c.spec.w/2+8),x=bx-sa*(i-1)*9,y=by+ca*(i-1)*9,wall=solidCircle(x,y,7);
+  carOut(c,k,wall?bx:x,wall?by:y);if(flee){p.flee=3;p.fx=c.x;p.fy=c.y;}
 }
 function paraEnd(msg,col){
   if(!para)return;
   for(const p of para.wait||[])if(!p.dead){p.patient=false;p.walk=false;p.e=-1;}     // кто ждал — встаёт и уходит сам
-  (para.aboard||[]).forEach((o,i)=>paraUnload(para.car,o,i,true));
+  (para.aboard||[]).forEach((p,i)=>paraUnload(para.car,p,i,true));
   para.car.siren=para.car.sirenUser=false;para=null;
   if(msg){toast(msg,col||'#ccc',2.6);saveAuto('job');}   // смена окончена — автосохранение (save.js)
 }
@@ -44,7 +44,7 @@ function paraFail(msg){paraEnd(msg+paraDone(),'#ff6b6b');}
 function togglePara(){                               // Tab / кнопка ПАРАМЕДИК
   if(state!=='play')return;
   if(para){paraEnd(t('paramedic.over')+paraDone(),'#ccc');return;}
-  if(!isAmbulance(player.car)){toast(t('paramedic.only_ambulance'),'#ccc',1.4);return;}
+  if(!isAmbulance(drivenCar())){toast(t('paramedic.only_ambulance'),'#ccc',1.4);return;}
   paraHinted=player.car;
   para={L:1,car:player.car,retry:.8,back:PARA.back,wait:[],aboard:[],need:0,saved:0,paid:0,T:0};
   toast(t('paramedic.started'),'#ff8a9a',2.2);
@@ -52,7 +52,7 @@ function togglePara(){                               // Tab / кнопка ПА�
 // пострадавший идёт к задним дверям; пока скорая не рядом — лежит (ходьбу двигает updPara)
 function updPatient(p,k){p.up=false;}
 function updPara(){
-  const c=player.car;
+  const c=drivenCar();
   if(!para){if(isAmbulance(c)&&paraHinted!==c){paraHinted=c;toast(t(isCoarse()?'paramedic.hint_touch':'paramedic.hint_keys'),'#ff8a9a',3);}
     if(!c)paraHinted=null;return;}
   const A=para.car;
@@ -83,8 +83,8 @@ function updPara(){
   if(para.aboard.length&&sp<1.2){const h=nearestHospital(A.x,A.y);if(Math.hypot(h.x-A.x,h.y-A.y)<PARA.hosp)paraDeliver(A);}
 }
 function paraBoard(p){
-  const i=peds.indexOf(p);if(i>=0)peds.splice(i,1);
-  kickRear(para.car);para.wait=para.wait.filter(q=>q!==p);para.aboard.push({shirt:p.shirt,skin:p.skin,hair:p.hair});
+  p.patient=false;p.walk=false;p.rider=true;pedBoard(para.car,p,1);
+  kickRear(para.car);para.wait=para.wait.filter(q=>q!==p);para.aboard.push(p);
   const h=nearestHospital(p.x,p.y),add=PARA.bonus+Math.hypot(h.x-p.x,h.y-p.y)*PARA.perM;para.T+=add;
   toast(t('paramedic.boarded',{n:para.aboard.length,cap:PARA.cap,s:Math.round(add)}),'#ff8a9a',2);
 }
@@ -92,7 +92,7 @@ function paraDeliver(A){
   const n=para.aboard.length,done=para.saved+n>=para.need,
     pay=done?levelReward(para.L)-para.paid:Math.round(levelReward(para.L)*n/para.need);   // награда уровня делится по доставленным; остаток — с последним
   para.paid+=pay;
-  kickRear(A,BOARD.rearStay*1.5);para.aboard.forEach((o,i)=>{const p=paraUnload(A,o,i,false);p.flee=0;});para.aboard=[];
+  kickRear(A,BOARD.rearStay*1.5);para.aboard.forEach((p,i)=>paraUnload(A,p,i,false));para.aboard=[];
   para.saved+=n;money+=pay;addFloat(A.x,A.y-20,'+$'+pay,'#6dff8a');
   if(para.saved<para.need){toast(t('paramedic.delivered',{n:pay,left:para.need-para.saved}),'#9fe39f',2.4);return;}
   toast(t('paramedic.level_done',{level:para.L,n:levelReward(para.L)}),'#6dff8a',3.2);
@@ -115,7 +115,7 @@ function paraHud(){
 }
 function paraHint(){
   if(para)return player.car!==para.car?'para_return':para.retry>0?'para_wait':para.aboard.length>=PARA.cap||para.aboard.length&&!para.wait.length?'para_hospital':para.aboard.length?'para_more':'para_pickup';
-  return isAmbulance(player.car)?(isCoarse()?'para_touch':'para_keys'):'';
+  return isAmbulance(drivenCar())?(isCoarse()?'para_touch':'para_keys'):'';
 }
 // пострадавший лежит на тротуаре (не путать с трупом: без крови, рядом аптечный крест)
 function drawPatient(p){
@@ -148,5 +148,5 @@ function hospitalCars(force){
 registerShift({id:'paramedic',car:isAmbulance,color:'rgba(200,40,50,.65)',
   active:()=>!!para,toggle:togglePara,stop:paraEnd,tick:updPara,hud:paraHud,label:()=>t('buttons.paramedic'),
   hint:paraHint,targets:paraTargets,pointers:drawParaPointers,spawnCars:hospitalCars,
-  mapPins:()=>paraTargets().filter(g=>!g.hosp).map(g=>({x:g.x,y:g.y,kind:'patient'})),
+  mapPins:()=>paraTargets().filter(g=>!g.hosp).map(g=>({x:g.x,y:g.y,kind:'patient'})),returnCar:()=>para.car,
   victimDied:p=>{if(p.patient&&para&&para.wait.includes(p))paraFail(t('paramedic.patient_died'));}});

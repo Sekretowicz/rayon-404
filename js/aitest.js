@@ -20,7 +20,7 @@ function atCar(T,type,mx,my,heading,o={}){
   c.e=e.id;c.dir=dir;c.ln=ln;c.atTag=o.tag||type;
   if(!o.park){if(o.straight)c.fixTurn=true;buildCarPath(c,st+36,false);c.routeOk=true;if(o.cm!==undefined)aiSt(c).cm=o.cm;else aiSt(c);
     const sp=o.speed??Math.min(2.1*aiSt(c).cm,c.spec.max*.9);c.vx=Math.cos(c.a)*sp;c.vy=Math.sin(c.a)*sp;}
-  if(o.noThink)c.driver='ai';
+  if(o.noThink)carSetAI(c);
   cars.push(c);(o.subj===false?T.extra:T.subj).push(c);return c;
 }
 // человек, идущий по прямой из (x0,y0) со скоростью v px/кадр в сторону (x1,y1) (метры карты)

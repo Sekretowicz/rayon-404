@@ -25,7 +25,13 @@ function resTick(real,live){
 }
 
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const R=Math.random;
+// Два независимых генератора случайных чисел, чтобы вывод не влиял на мир:
+//   R()  — мир (симуляция): зависит только от зерна RNG.seed и порядка шагов; ?seed=N в адресе задаёт зерно;
+//   FR() — вывод: звук, рисование, частицы, тряска камеры. В коде мира FR() не звать, в выводе не звать R().
+const RNG={seed:0,s:0};
+{const sd=new URLSearchParams(location.search).get('seed');RNG.seed=RNG.s=(sd!==null?parseInt(sd)||0:Math.random()*4294967296)>>>0;}
+function R(){RNG.s=(RNG.s+0x6D2B79F5)>>>0;let z=RNG.s;z=Math.imul(z^z>>>15,z|1);z^=z+Math.imul(z^z>>>7,z|61);return((z^z>>>14)>>>0)/4294967296;}
+const FR=Math.random;
 const PI=Math.PI;
 // люди рисуются в этом масштабе от исходных размеров (плечи 16 px → ~9 px ≈ 0,9 м при 1 м = 10 px):
 // так двое влезают на переднее сиденье машины шириной 1,9 м. Хитбоксы пуль и наезда не уменьшены — ради играбельности

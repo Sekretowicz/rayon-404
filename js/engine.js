@@ -24,7 +24,7 @@ const ENG_RATTLE={};           // петли вспышек по типу маш
 function engBus(){
   if(ENG_BUS)return ENG_BUS;
   ENG_BUS=AC.createGain();ENG_BUS.gain.value=0;ENG_BUS.connect(AC.destination);
-  if(!NOISE){const m=AC.sampleRate|0;NOISE=AC.createBuffer(1,m,AC.sampleRate);const d=NOISE.getChannelData(0);for(let i=0;i<m;i++)d[i]=Math.random()*2-1;}
+  if(!NOISE){const m=AC.sampleRate|0;NOISE=AC.createBuffer(1,m,AC.sampleRate);const d=NOISE.getChannelData(0);for(let i=0;i<m;i++)d[i]=FR()*2-1;}
   return ENG_BUS;
 }
 // петля вспышек для двигателя e: ENG_REF вспышек в секунду, 16 оборотов коленвала (целое число — петля без шва)
@@ -32,16 +32,16 @@ const ENG_REF=60;
 function engRattle(id,e){
   if(ENG_RATTLE[id])return ENG_RATTLE[id];
   const sr=AC.sampleRate,P=Math.max(16,e.cyl*8),per=sr/ENG_REF,n=Math.round(P*per),buf=AC.createBuffer(1,n,sr),d=buf.getChannelData(0);
-  const g=e.growl||0,dz=e.diesel||0,r=Math.min(.8,e.rough+g*.9+dz*.2),cyl=[];for(let i=0;i<e.cyl;i++)cyl.push(1-r*.55*Math.random());   // цилиндры немного разные: «хромающий» ритм
+  const g=e.growl||0,dz=e.diesel||0,r=Math.min(.8,e.rough+g*.9+dz*.2),cyl=[];for(let i=0;i<e.cyl;i++)cyl.push(1-r*.55*FR());   // цилиндры немного разные: «хромающий» ритм
   const clack=.15+r*.9+g*.25+dz*1.6;                                                        // щелчок: у дизеля громкий
   let prev=0;
   for(let p=0;p<P;p++){
-    let amp=cyl[p%e.cyl]*(1-r*.4*Math.random());
-    if(Math.random()<r*.05)amp*=.25;                                                  // пропуск зажигания
-    if(dz&&Math.random()<dz*.12)amp*=1.5;                                             // дизель: время от времени «жирная» вспышка
-    const t0=Math.round((p+(Math.random()-.5)*(r*.25+dz*.3))*per),len=Math.round(per*1.6);
-    const ring=2.1+Math.random()*.3,ck=clack*(.6+.8*Math.random());
-    for(let i=0;i<len;i++){const x=i/per,j=(t0+i+n)%n,nz=Math.random()*2-1;
+    let amp=cyl[p%e.cyl]*(1-r*.4*FR());
+    if(FR()<r*.05)amp*=.25;                                                  // пропуск зажигания
+    if(dz&&FR()<dz*.12)amp*=1.5;                                             // дизель: время от времени «жирная» вспышка
+    const t0=Math.round((p+(FR()-.5)*(r*.25+dz*.3))*per),len=Math.round(per*1.6);
+    const ring=2.1+FR()*.3,ck=clack*(.6+.8*FR());
+    for(let i=0;i<len;i++){const x=i/per,j=(t0+i+n)%n,nz=FR()*2-1;
       d[j]+=amp*(Math.exp(-x*(3.2+dz*2.5))*Math.sin(2*Math.PI*ring*x)                 // толчок газов (у дизеля короче и резче)
         +ck*Math.exp(-x*(22+dz*18))*(dz?nz-prev:nz));prev=nz;}}                       // щелчок (у дизеля — сухой, «звонкий»: разность шума)
   let m=0;for(let i=0;i<n;i++)m=Math.max(m,Math.abs(d[i]));for(let i=0;i<n;i++)d[i]/=m;
@@ -68,14 +68,14 @@ function engVoice(){
   v.noise.connect(v.bp);v.bp.connect(v.nG);v.nG.connect(v.amp);
   v.lfo.connect(v.lfoG);v.lfoG.connect(v.amp.gain);
   v.amp.connect(v.pan);v.pan.connect(engBus());
-  for(const o of[v.sub,v.lfo])o.start(now);v.noise.start(now,R()*.9);
+  for(const o of[v.sub,v.lfo])o.start(now);v.noise.start(now,FR()*.9);
   return v;
 }
 // закрепить голос за машиной: своя петля вспышек по типу машины
 function engSetCar(v,c){
   v.car=c;const id=Object.keys(SPECS).find(k=>SPECS[k]===c.spec)||'?',buf=engRattle(id,c.spec.engine);
   if(!v.src||v.src.buffer!==buf){if(v.src){try{v.src.stop();}catch(_){}v.src.disconnect();}
-    v.src=AC.createBufferSource();v.src.buffer=buf;v.src.loop=true;v.src.connect(v.oscG);v.src.start(AC.currentTime,Math.random()*buf.duration);}
+    v.src=AC.createBufferSource();v.src.buffer=buf;v.src.loop=true;v.src.connect(v.oscG);v.src.start(AC.currentTime,FR()*buf.duration);}
 }
 // обороты машины c (об/мин) и нагрузка 0…1 — из физики (ptDrive); s — доля максимальной скорости (лязг гусениц)
 function engState(c){
@@ -90,9 +90,9 @@ function updEngines(on){
   if(!on)return;
   // кто звучит: своя машина и ближайшие машины с водителем (припаркованные молчат)
   const R2=ENGSND.range*ENGSND.range,cand=[];
-  for(const c of cars){if(c.dead||c.spec.heli||(!c.driver&&c!==player.car))continue;   // у вертолёта свой звук винта (heli.js)
-    if(player.car&&c!==player.car)continue;                                             // в своей машине слышен только свой мотор
-    const d2=(c.x-player.x)**2+(c.y-player.y)**2;if(c===player.car||d2<R2)cand.push([c===player.car?-1:d2,c]);}
+  for(const c of cars){if(c.dead||c.spec.heli||!c.driver)continue;   // у вертолёта свой звук винта (heli.js)
+    if(player.car&&c!==player.car&&!c.script)continue;                                             // в своей машине слышен только свой мотор
+    const d2=c.script?0:(c.x-player.x)**2+(c.y-player.y)**2;if(c===player.car||d2<R2)cand.push([c===player.car?-1:d2,c]);}
   cand.sort((a,b)=>a[0]-b[0]);
   const want=new Set(cand.slice(0,ENGSND.voices).map(x=>x[1]));
   for(const v of ENG_V)if(v.car&&!want.has(v.car))v.car=null;
@@ -101,7 +101,7 @@ function updEngines(on){
     engSetCar(v,c);v.rpm=engState(c).rpm;v.amp.gain.cancelScheduledValues(now);v.amp.gain.setValueAtTime(0,now);}
   for(const v of ENG_V){
     if(!v.car){v.amp.gain.setTargetAtTime(0,now,.05);v.lfoG.gain.setTargetAtTime(0,now,.05);continue;}
-    const c=v.car,e=c.spec.engine,st=engState(c),mine=c===player.car;
+    const c=v.car,e=c.spec.engine,st=engState(c),mine=c===player.car||!!c.script;   // показную машину кат-сцены слышно как свою
     v.rpm+=(st.rpm-v.rpm)*Math.min(1,dt*(st.rpm>v.rpm?12:9));   // сглаживание поверх физики: переключение — быстрый, но не мгновенный спад
     const f=v.rpm/60*e.cyl/2,crank=v.rpm/60;
     const dist=mine?1:clamp(1-Math.hypot(c.x-player.x,c.y-player.y)/ENGSND.range,0,1)**1.5*ENGSND.traffic;
@@ -138,7 +138,7 @@ function updBeepers(on){
   if(!AC||!on||state==='menu'||document.hidden){if(AC)for(const v of BEEP_V)if(v.car)beepStop(v,AC.currentTime);return;}
   const b=ENGSND.beep,now=AC.currentTime,R2=b.range*b.range,back=.3*DATA_PXM/60,cand=[];   // назад быстрее 0.3 м/с — «покатилась»
   for(const c of cars){if(!c.spec.beep)continue;
-    const run=!c.dead&&(c.driver||c===player.car)&&c.gear<0;
+    const run=!c.dead&&c.driver&&c.gear<0;
     c.beeping=run&&(c.beeping||fwdOf(c)<-back);if(!c.beeping)continue;
     const d2=(c.x-player.x)**2+(c.y-player.y)**2;if(c===player.car||d2<R2)cand.push([c===player.car?-1:d2,c]);}
   cand.sort((a,b)=>a[0]-b[0]);
@@ -152,6 +152,45 @@ function updBeepers(on){
     const dist=mine?1:clamp(1-Math.hypot(c.x-player.x,c.y-player.y)/b.range,0,1)**1.5;
     v.amp.gain.setTargetAtTime(b.vol*dist,now,.03);
     if(v.pan.pan)v.pan.pan.setTargetAtTime(mine?0:clamp((c.x-player.x)/(b.range*.6),-.8,.8),now,.05);}
+}
+// Визг шин при торможении (vehicles.json › braking › squeal): силу c.screech считает carPhysics. Звук — два дрожащих
+// «пилящих» тона резины и немного узкополосного шума; чем быстрее едем, тем громче и выше.
+const SKID_V=[];               // голоса: {car, noise, osc, osc2, lfo, bp, tone, amp, pan}
+function skidVoice(){
+  const v={car:null},now=AC.currentTime,hz=BRAKING.hz;
+  v.noise=AC.createBufferSource();v.noise.buffer=NOISE;v.noise.loop=true;
+  v.bp=AC.createBiquadFilter();v.bp.type='bandpass';v.bp.Q.value=14;v.bp.frequency.value=hz;
+  v.nG=AC.createGain();v.nG.gain.value=2.5;           // узкий фильтр съедает почти весь шум — возвращаем громкость
+  v.osc=AC.createOscillator();v.osc.type='sawtooth';v.osc.frequency.value=hz;v.osc2=AC.createOscillator();v.osc2.type='sawtooth';v.osc2.frequency.value=hz*1.48;
+  v.tone=AC.createBiquadFilter();v.tone.type='bandpass';v.tone.Q.value=1.1;v.tone.frequency.value=hz*2;v.oG=AC.createGain();v.oG.gain.value=.7;
+  v.lfo=AC.createOscillator();v.lfo.frequency.value=23+FR()*9;v.lfoG=AC.createGain();v.lfoG.gain.value=hz*.025;
+  v.amp=AC.createGain();v.amp.gain.value=0;v.pan=AC.createStereoPanner?AC.createStereoPanner():AC.createGain();
+  v.noise.connect(v.bp);v.bp.connect(v.nG);v.nG.connect(v.amp);v.osc.connect(v.tone);v.osc2.connect(v.tone);v.tone.connect(v.oG);v.oG.connect(v.amp);
+  v.lfo.connect(v.lfoG);v.lfoG.connect(v.osc.frequency);v.lfoG.connect(v.osc2.frequency);v.lfoG.connect(v.bp.frequency);
+  v.amp.connect(v.pan);v.pan.connect(engBus());
+  v.osc.start(now);v.osc2.start(now);v.lfo.start(now);v.noise.start(now,FR()*.9);
+  return v;
+}
+// каждый кадр, после моторов (updEngines): on — как там
+function updSkids(on){
+  if(!AC)return;
+  const now=AC.currentTime,B=BRAKING,cand=[];
+  if(on&&state!=='menu'&&!document.hidden)for(const c of cars){if(!(c.screech>0)||c.dead)continue;
+    const d=c===player.car?0:Math.hypot(c.x-player.x,c.y-player.y);if(d<B.range)cand.push([c===player.car?-1:d,c]);}
+  cand.sort((a,b)=>a[0]-b[0]);
+  const want=new Set(cand.slice(0,B.voices).map(x=>x[1]));
+  for(const v of SKID_V)if(v.car&&!want.has(v.car))v.car=null;
+  for(const c of want)if(!SKID_V.some(v=>v.car===c)){
+    let v=SKID_V.find(v=>!v.car);if(!v){if(SKID_V.length>=B.voices)continue;engBus();v=skidVoice();SKID_V.push(v);}
+    v.car=c;}
+  for(const v of SKID_V){
+    const c=v.car;if(!c){v.amp.gain.setTargetAtTime(0,now,.05);continue;}
+    const mine=c===player.car,dist=mine?1:clamp(1-Math.hypot(c.x-player.x,c.y-player.y)/B.range,0,1)**1.5;
+    const f=B.hz*(.85+.25*c.screech);
+    v.osc.frequency.setTargetAtTime(f,now,.05);v.osc2.frequency.setTargetAtTime(f*1.48,now,.05);v.tone.frequency.setTargetAtTime(f*2,now,.05);v.bp.frequency.setTargetAtTime(f,now,.05);
+    v.amp.gain.setTargetAtTime(B.vol*c.screech*dist,now,.015);
+    if(v.pan.pan)v.pan.pan.setTargetAtTime(mine?0:clamp((c.x-player.x)/(B.range*.6),-.8,.8),now,.05);
+  }
 }
 // браузер разрешает звук только после действия игрока: на первом нажатии создаём AudioContext (audio() в weapons.js)
 for(const ev of['keydown','pointerdown'])addEventListener(ev,()=>{try{audio();}catch(_){}},{once:true,capture:true});

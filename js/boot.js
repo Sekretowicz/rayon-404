@@ -1,8 +1,9 @@
 // «Район 404» — загрузчик: данные (data/*.json), языки (locales/*.xml), затем файлы игры по порядку.
 // Модуль: может ждать загрузки (await) до старта игры.
 'use strict';
-// ?seed=N — один и тот же случай каждый раз (для отладки и проверок): Math.random подменяется до загрузки игры (core.js берёт его в R)
-{const sd=new URLSearchParams(location.search).get('seed');if(sd!==null){let a=(parseInt(sd)||0)>>>0;Math.random=()=>{a=(a+0x6D2B79F5)>>>0;let z=a;z=Math.imul(z^z>>>15,z|1);z^=z+Math.imul(z^z>>>7,z|61);return((z^z>>>14)>>>0)/4294967296;};}}
+// ?seed=N — зерно случая мира, читает core.js (RNG, R()).
+// ?simtest=1 — проверка симуляции (dbg.sim): чистый старт, сохранения игрока не читаются и не перезаписываются
+if(/[?&]simtest=1/.test(location.search)){Storage.prototype.getItem=()=>null;Storage.prototype.setItem=Storage.prototype.removeItem=()=>{};}
 // ---------- ЗАГРУЗКА ФАЙЛОВ ----------
 // Все файлы берутся через fetch с cache:'no-cache': браузер держит копию, но каждый раз спрашивает сервер, не изменился ли файл
 // (ответ «304 — не изменился» почти бесплатный). Так после правки сразу видна новая версия, а без правки ничего не качается заново.
@@ -23,6 +24,7 @@ const GAME_FILES=[
   'world/paths.js',
   'data.js',
   'state.js',
+  'occupants.js',
   'vehicles.js',
   'carai.js',
   'peds.js',
@@ -45,9 +47,12 @@ const GAME_FILES=[
   'dialog.js',
   'billiards.js',
   'poker.js',
+  'fights.js',
   'hell.js',
   'bfg.js',
   'plasma.js',
+  'heavy.js',
+  'freeze.js',
   'missions/registry.js',
   'missions/taxi.js',
   'missions/ride.js',
@@ -60,8 +65,10 @@ const GAME_FILES=[
   'gangs.js',
   'metroscenes.js',
   'story.js',
+  'missions/escort.js',
   'population.js',
   'input.js',
+  'cmd.js',
   'update.js',
   'render/vehicles.js',
   'render/world.js',
@@ -83,6 +90,7 @@ const GAME_FILES=[
   'dev.js',
   'debug.js',
   'aitest.js',
+  'output.js',
   'main.js'
 ];
 const GAME_SRC=new Map(GAME_FILES.map(f=>[f,fetchText('js/'+f)]));
@@ -93,7 +101,7 @@ function dataFail(msg){const d=document.createElement('pre');d.style.cssText='po
 const DATA=await(async()=>{
   const req={vehicles:['palettes','vehicles'],weapons:['weapons'],law:['max_stars','star_cooldown','lose_star_after_s','seen_distance','gain_div_by_stars','witness','roadkill','cops_vs_gangs','beat','cars_by_stars','foot_cap_by_stars','dispatch','default_unit','shooter','units'],
     factions:['gangs','bandits'],peds:['health','speed_scale','shirts','skins','temper','talk'],traffic:['civilian_cars','street_gangs'],pickups:['medkit','armor','ammo_box','star'],
-    fire:['fires','burning','swimming','dispatch'],daytime:['day_minutes','start_hour','ambient','lights_on_below','lights'],camera:['presets','zoom_limits','mouse_move','auto_zoom'],jobs:['paramedic','firefighter','burglar'],metro:['lines','viaduct','train','ride','sound','lights'],objects:['format','version','objects'],levels:['join_m','ramp_entry_m','edge_sight_m','ramp_speed_mps'],edge:['fade_m','max_alpha','text_at','volume','ease_s'],story:['missions','cutscenes'],cyberdemon:['hp','radius_m','speed_mps','turn_rad_s','reward','stomp','spawn','fire','rocket'],hell:['cell_m','mobs','map','reward'],dialogs:['ui','npcs','shops'],mansion:['style','maps'],billiards:['table','ball','physics','input','ai','cue','colors'],poker:['table','stakes','timing','opponents','ai','colors'],races:['rules','races']};
+    fire:['fires','burning','swimming','dispatch'],daytime:['day_minutes','start_hour','ambient','lights_on_below','lights'],camera:['presets','zoom_limits','mouse_move','auto_zoom'],jobs:['paramedic','firefighter','burglar'],metro:['lines','viaduct','train','ride','sound','lights'],objects:['format','version','objects'],levels:['join_m','ramp_entry_m','edge_sight_m','ramp_speed_mps'],edge:['fade_m','max_alpha','text_at','volume','ease_s'],story:['missions','cutscenes'],cyberdemon:['hp','radius_m','speed_mps','turn_rad_s','reward','stomp','spawn','fire','rocket'],hell:['cell_m','mobs','map','reward'],dialogs:['ui','npcs','shops'],mansion:['style','maps'],billiards:['table','ball','physics','input','ai','cue','colors'],poker:['table','stakes','timing','opponents','ai','colors'],races:['rules','races'],fights:['schedule','timing','bets','ring','combat','fighters']};
   const out={},err=[];
   await Promise.all(Object.keys(req).map(async n=>{
     try{const r=await fetch('data/'+n+'.json',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);out[n]=await r.json();

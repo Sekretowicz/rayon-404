@@ -2,15 +2,16 @@
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 'use strict';
 // ---------- ПАССАЖИР И ЗАКАЗ ТАКСИ (числа — data/jobs.json › ride) ----------
-// Пассажирское место: игрок в чужой машине (player.car = c, c.pass = true), а за рулём остаётся водитель-ИИ (c.driver = 'ai'):
+// Пассажирское место: игрок в машине не за рулём (player.car = c, c.pass = true); водитель-ИИ, если он есть, остаётся:
 // управление игрока отключено (input.js › controlPlayer), машину ведёт updAI, выйти — F (toggleCar в player.js).
 // Заказ такси: метка на большой карте (M) → кнопка / G — выезжает такси (`taxi`), едет к игроку (c.goal = {ride, pick}), ждёт, игрок садится
 // (F или G рядом), такси везёт к метке (c.goal = {ride}), на месте — расчёт.
-// Любую другую машину с водителем тоже можно остановить жестом: G рядом — сесть пассажиром, она едет куда ехала; такси с меткой — к метке.
+// В любую другую машину тоже можно подсесть: G рядом. С водителем она едет куда ехала (такси с меткой — к метке), пустая стоит.
 // RIDE — {car, st:'come'|'wait'|'drive', dest, t}; null, пока такси не вызвано и поездки нет
 let RIDE=null;
 const rideOn=()=>!!player.car&&!!player.car.pass;                       // игрок сейчас пассажир
-const rideFree=c=>c&&!c.dead&&!c.sink&&!(c.burnT>0)&&c.driver==='ai'&&!c.pass&&!c.jacked&&!c.police&&!c.bandit&&!c.hostile&&!c.scene&&!c.rb&&!c.story&&!c.spec.heli&&!c.spec.cannon&&!c.spec.tracks&&!c.spec.water&&!c.gm;
+// пассажиром можно в любую машину — с водителем или пустую; нельзя только в разбитую, горящую, тонущую, летящую и ту, куда уже кто-то лезет
+const rideFree=c=>c&&!c.dead&&!c.sink&&!(c.burnT>0)&&!c.pass&&!c.jacked&&!heliAir(c);
 // вызвать такси к себе и везти к метке
 function rideOrder(){
   if(state!=='play'||storyLocked())return;
@@ -24,7 +25,7 @@ function rideOrder(){
   const near=p=>{const e=EDGES[p.e];return Math.min(D.d[e.a],D.d[e.b])<RIDEC.spawn[1]*2.2;};
   const c=spawnCar(RIDEC.spawn[0],RIDEC.spawn[1],false,'taxi',null,near)||spawnCar(RIDEC.spawn[0]*.5,RIDEC.spawn[1]*1.6,false,'taxi',null,near);
   if(!c){toast(t('ride.no_cab'),'#ccc',1.8);return;}
-  c.goal=g;c.routeOk=false;c.ordered=true;
+  c.goal=g;c.routeOk=false;c.ordered=true;carFill(c,[c.people[0]]);   // по вызову приезжает без попутчиков
   RIDE={car:c,st:'come',dest:{x:waypoint.x,y:waypoint.y},t:0};
   if(BM.open)closeBigMap();
   toast(t('ride.called'),'#ffe27a',2.6);
@@ -34,24 +35,27 @@ function rideCancel(msg){
   if(c&&!c.pass){c.goal=null;c.routeOk=false;c.ordered=false;}
   RIDE=null;if(msg)toast(t('ride.cancelled'),'#ccc',1.6);
 }
-// сесть пассажиром в c (на правое переднее место); dest — куда везти (метка) или null — едем как едем
+// сесть пассажиром в c (на свободное место, переднее — первым); dest — куда везти (метка) или null — едем как едем
 // игрок подбегает к двери, открывает и ныряет на место — та же анимация, что при посадке за руль (player.js › jackTick, JACK.pax)
 function rideSit(c,dest){
-  if(stars()>RIDEC.maxStars){toast(t('ride.refuse'),'#ffb27a',1.8);return false;}
+  const drv=c.driver==='ai';                                    // пустой машине отказывать и выкидывать некому
+  if(drv&&stars()>RIDEC.maxStars){toast(t('ride.refuse'),'#ffb27a',1.8);return false;}
+  if(carFreeSeat(c,1)<0){toast(t('ride.full'),'#ffb27a',1.6);return false;}
   if(RIDE&&RIDE.car!==c)rideCancel(false);
-  const kick=!c.ordered&&Math.hypot(c.vx,c.vy)>RIDEC.kickV;       // сел на ходу к постороннему — водитель выкинет
+  const kick=drv&&!c.ordered&&Math.hypot(c.vx,c.vy)>RIDEC.kickV;       // сел на ходу к постороннему — водитель выкинет
   if(!hasDoor(c)){rideSeat(c,dest,kick);return true;}
-  const free=[-1,1].filter(s=>{const[x,y]=doorPt(c,s,BOARD.stand);return !solidCircle(x,y,5);});
+  const free=[-c.spec.wheelS,c.spec.wheelS].filter(s=>{const[x,y]=doorPt(c,s,BOARD.stand);return !solidCircle(x,y,5);});
   if(!free.length){toast(t('toast.cant_exit'),'#ccc',1);return false;}
   const s=free[0],[dx,dy]=doorPt(c,s,BOARD.stand);c.doorS=s;
-  JACK={c,s,ph:'reach',t:0,x0:player.x,y0:player.y,T:clamp(Math.hypot(dx-player.x,dy-player.y)/BOARD.reachSpeed,.05,BOARD.reach),pax:true,dest,kick};
+  JACK={c,s,ph:'reach',t:0,x0:player.x,y0:player.y,T:clamp(Math.hypot(dx-player.x,dy-player.y)/BOARD.reachSpeed,.05,BOARD.reach),pax:true,drv,dest,kick};
   return true;
 }
 function rideSeat(c,dest,kick){
-  player.car=c;c.pass=true;c.routeOk=false;carName=c.spec.name;carNameT=2.2;c.kickT=kick?RIDEC.kickT:0;
+  c.plSeat=carFreeSeat(c,1);player.car=c;c.pass=true;c.routeOk=false;carName=c.spec.name;carNameT=2.2;c.kickT=kick?RIDEC.kickT:0;
   player.x=c.x;player.y=c.y;
   if(dest){c.goal={x:dest.x,y:dest.y,ride:true};RIDE={car:c,st:'drive',dest:{x:dest.x,y:dest.y},t:0,x0:c.x,y0:c.y};toast(t('ride.seated_dest'),'#ffe27a',2.6);}
   else{RIDE=null;toast(t(kick?'ride.seated_stranger':'ride.seated'),'#ccc',2.4);}
+  if(c.frozen>0)toast(t('toast.car_frozen'),'#bfeaff',2.5);
 }
 // F на пешем игроке: подсесть в вызванное такси, которое уже ждёт
 function rideBoard(){
@@ -59,7 +63,7 @@ function rideBoard(){
   const c=RIDE.car;if(Math.hypot(c.x-player.x,c.y-player.y)>RIDEC.sit+c.spec.w/2+30)return false;
   return rideSit(c,RIDE.dest),true;
 }
-// G пешком: остановить ближайшую машину с водителем и сесть пассажиром; true — клавиша занята (иначе G открывает справочник машин)
+// G пешком: подсесть пассажиром в ближайшую машину; true — клавиша занята (иначе G открывает справочник машин)
 function rideHail(){
   if(state!=='play'||storyLocked()||player.car||METRO_P||JACK||player.lie||player.z>0)return false;
   if(burgBusy&&burgBusy()||RACE)return false;
@@ -67,20 +71,15 @@ function rideHail(){
   let best=null,bd=RIDEC.sit+30;
   for(const c of cars){if(!rideFree(c))continue;const d=Math.hypot(c.x-player.x,c.y-player.y)-c.spec.w/2;if(d<bd){bd=d;best=c;}}
   if(!best)return false;
-  return rideSit(best,isTaxiCar(best)&&waypoint?waypoint:null)||true;
+  return rideSit(best,best.driver==='ai'&&isTaxiCar(best)&&waypoint?waypoint:null)||true;
 }
-// клавиша G (input.js): на большой карте с меткой — заказ такси, пешком рядом с машиной — сесть пассажиром
-function rideKeyG(){
-  if(BM.open){if(state!=='play'||!waypoint)return false;rideOrder();return true;}
-  return rideHail();
-}
-// выйти из пассажирского места (F; или выкинули — fling): сбоку от машины, правая дверь первой
+// выйти из пассажирского места (F; или выкинули — fling): сбоку от машины, пассажирская дверь (напротив руля) первой
 function rideLeave(fling){
   const c=player.car;if(!c||!c.pass)return false;
   const sp=Math.hypot(c.vx,c.vy);
   if(!fling&&sp>RIDEC.exitV){toast(t('ride.no_exit'),'#ccc',1.2);return true;}
-  const ca=Math.cos(c.a),sa=Math.sin(c.a);let x=c.x,y=c.y,side=-1,ok=false;
-  for(const s of[-1,1]){const ex=c.x+sa*(c.spec.h/2+12)*s,ey=c.y-ca*(c.spec.h/2+12)*s;if(!solidCircle(ex,ey,7)){x=ex;y=ey;side=s;ok=true;break;}}
+  const ca=Math.cos(c.a),sa=Math.sin(c.a);let x=c.x,y=c.y,side=-c.spec.wheelS,ok=false;
+  for(const s of[-c.spec.wheelS,c.spec.wheelS]){const ex=c.x+sa*(c.spec.h/2+12)*s,ey=c.y-ca*(c.spec.h/2+12)*s;if(!solidCircle(ex,ey,7)){x=ex;y=ey;side=s;ok=true;break;}}
   if(!ok){toast(t('toast.cant_exit'),'#ccc',1);return true;}
   c.pass=false;player.car=null;player.x=x;player.y=y;player.a=c.a;c.door=1;c.doorS=side;
   if(c.goal&&c.goal.ride){c.goal=null;c.routeOk=false;}c.ordered=false;

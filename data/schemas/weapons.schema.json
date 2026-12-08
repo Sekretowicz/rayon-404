@@ -80,6 +80,63 @@
                 },
                 "additionalProperties": false
               },
+              "spin": {
+                "type": "object", "description": "Раскрутка стволов (чейнган): пока зажата гашетка, стрельба идёт очередями-фазами (stages), потом полным темпом; отпустил — начатая очередь доделывается и фазы идут вниз, затем стволы плавно останавливаются (js/heavy.js)",
+                "required": ["stages", "full_shots_per_s", "spin_down_mult"],
+                "properties": {
+                  "stages": {
+                    "type": "array", "minItems": 1, "description": "Фазы разгона по порядку: очередь из shots выстрелов со скоростью shots_per_s; отпустили — начатая очередь доделывается, потом фазы идут вниз",
+                    "items": { "type": "object", "required": ["shots", "shots_per_s"], "properties": { "shots": { "type": "integer", "minimum": 1 }, "shots_per_s": { "type": "number", "exclusiveMinimum": 0 } }, "additionalProperties": false }
+                  },
+                  "full_shots_per_s": { "type": "number", "exclusiveMinimum": 0, "description": "Темп после последней ступени (полная раскрутка), выстрелов в секунду" },
+                  "spin_down_mult": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость торможения стволов после последнего выстрела (и при принудительной остановке — пустой магазин, перезарядка), 1 — как идёт разгон по времени" }
+                },
+                "additionalProperties": false
+              },
+              "rocket": {
+                "type": "object", "description": "Базука: вместо пули — ракета; рвётся о препятствие, цель или на дальности, взрыв — как у снаряда танка (js/heavy.js)",
+                "required": ["speed_mps", "range_m", "radius_m", "blast_radius_m", "blast_car_damage", "blast_player_damage", "blast_push", "blast_mob_damage"],
+                "properties": {
+                  "speed_mps": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость ракеты, м/с" },
+                  "range_m": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько метров летит ракета, потом рвётся" },
+                  "radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Радиус ракеты (вид), м" },
+                  "blast_radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Радиус взрыва, м" },
+                  "blast_car_damage": { "type": "number", "minimum": 0, "description": "Урон машинам в центре взрыва" },
+                  "blast_player_damage": { "type": "number", "minimum": 0, "description": "Урон игроку пешком в центре взрыва" },
+                  "blast_push": { "type": "number", "minimum": 0, "description": "Отброс машин взрывом" },
+                  "blast_mob_damage": { "type": "number", "minimum": 0, "description": "Урон врагам ада в центре взрыва" }
+                },
+                "additionalProperties": false
+              },
+              "flame": {
+                "type": "object", "description": "Огнемёт: вместо пули — струя огня; жжёт людей и машины на пути (damage / car_damage за каждый сгусток), поджигает людей и оставляет язычки пламени (js/heavy.js)",
+                "required": ["speed_mps", "range_m", "radius_m", "ignite_chance", "floor_fire_chance"],
+                "properties": {
+                  "speed_mps": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость огненного сгустка, м/с" },
+                  "range_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальность струи, м" },
+                  "radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Радиус поражения сгустка, м" },
+                  "ignite_chance": { "type": "number", "minimum": 0, "maximum": 1, "description": "Шанс поджечь человека за каждое попадание сгустка" },
+                  "floor_fire_chance": { "type": "number", "minimum": 0, "maximum": 1, "description": "Шанс, что сгусток, угасая на стене, оставит очаг огня на земле (не больше 8 очагов сразу)" }
+                },
+                "additionalProperties": false
+              },
+              "freeze": {
+                "type": "object", "description": "Фриз: вместо пули — струя холода; копит у цели «озноб», на единице замораживает; замороженный человек разбивается от любого урона; гасит огонь (js/freeze.js)",
+                "required": ["speed_mps", "range_m", "radius_m", "ped_chill", "car_chill", "mob_chill", "chill_decay_per_s", "ped_freeze_s", "car_freeze_s", "mob_freeze_s"],
+                "properties": {
+                  "speed_mps": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость сгустка холода, м/с" },
+                  "range_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальность струи, м" },
+                  "radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Радиус поражения сгустка, м" },
+                  "ped_chill": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Озноб человеку за одно попадание сгустка (1 — замёрз)" },
+                  "car_chill": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Озноб машине за одно попадание" },
+                  "mob_chill": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Озноб врагу ада за одно попадание (боссы и кибердемон не мёрзнут)" },
+                  "chill_decay_per_s": { "type": "number", "minimum": 0, "description": "Сколько озноба сходит за секунду без попаданий" },
+                  "ped_freeze_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд человек стоит ледяной статуей" },
+                  "car_freeze_s": { "type": "number", "exclusiveMinimum": 0, "description": "…машина" },
+                  "mob_freeze_s": { "type": "number", "exclusiveMinimum": 0, "description": "…враг ада" }
+                },
+                "additionalProperties": false
+              },
               "npc": {
                 "type": "object", "description": "Как этим стреляют противники: очередями (burst и pause_mult) или одиночными (только damage_mult)",
                 "required": ["damage_mult"],

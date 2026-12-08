@@ -22,6 +22,26 @@
       },
       "additionalProperties": false
     },
+    "braking": {
+      "type": "object", "description": "Торможение: стоп-сигналы и визг шин (js/vehicles.js, js/engine.js)",
+      "required": ["light_hold_s", "player_power", "squeal"],
+      "properties": {
+        "light_hold_s": { "type": "number", "minimum": 0, "description": "Сколько стоп-сигналы горят после отпускания тормоза, с" },
+        "player_power": { "type": "number", "exclusiveMinimum": 0, "description": "Доля handling.brake у тормоза машины игрока: меньше 1 — длиннее тормозной путь. ИИ тормозит в полную силу" },
+        "squeal": {
+          "type": "object", "description": "Визг шин при торможении на скорости",
+          "required": ["min_kmh", "full_kmh", "hz", "volume", "voices", "range_m"],
+          "properties": {
+            "min_kmh": { "type": "number", "exclusiveMinimum": 0, "description": "Ниже этой скорости шины не визжат" },
+            "full_kmh": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость, с которой визг в полную силу" },
+            "hz": { "type": "number", "exclusiveMinimum": 0, "description": "Высота визга, Гц" },
+            "volume": { "type": "number", "minimum": 0 },
+            "voices": { "type": "integer", "minimum": 1, "description": "Сколько машин визжат одновременно" },
+            "range_m": { "type": "number", "exclusiveMinimum": 0, "description": "С какого расстояния слышно" }
+          }
+        }
+      }
+    },
     "engine_sound": {
       "type": "object", "description": "Звук моторов (js/engine.js): пешком слышны ближайшие машины с водителем, в своей машине — только её мотор",
       "required": ["voices", "range_m", "volume", "traffic_volume"],
@@ -234,6 +254,7 @@
         "seats": { "type": "integer", "minimum": 1, "description": "Мест вместе с водителем. Больше в машину не сядет: экипаж отряда (law.json › units), банды (factions.json › gangs › crew), бандиты патруля, пассажиры в трафике (traffic.json › passengers)" },
         "steal_bonus": { "type": "number", "description": "Доплата за угон этой машины" },
         "rear_doors": { "type": "boolean", "description": "Задние распашные двери (фургон, скорая): при погрузке пострадавшего или ящика створки распахиваются" },
+        "right_hand_drive": { "type": "boolean", "description": "Руль справа: водитель садится, выходит и вылетает через правую дверь, пассажир — через левую" },
         "door": {
           "type": "object", "additionalProperties": false, "description": "Дверь водителя, если не такая, как у легковой (по умолчанию — доли длины из peds.json › board)",
           "properties": {
@@ -368,7 +389,8 @@
             "turn_speed": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость поворота ствола, рад/с" },
             "car_push": { "type": "number", "minimum": 0, "description": "Как сильно струя толкает машину (делится на массу), px/кадр² при попадании всей струи" },
             "ped_push": { "type": "number", "minimum": 0, "description": "На сколько px сносит человека за одну каплю" },
-            "extinguish_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд лить на горящую машину, чтобы потушить" }
+            "extinguish_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд лить на горящую машину, чтобы потушить" },
+            "nitrogen": { "type": "object", "description": "Жидкий азот — награда пожарного (jobs.json › rewards, op nitrogen): озноб за одну каплю (на 1 цель замерзает); сроки заморозки — weapons.json › freezer › freeze", "required": ["ped_chill", "car_chill"], "properties": { "ped_chill": { "type": "number", "exclusiveMinimum": 0 }, "car_chill": { "type": "number", "exclusiveMinimum": 0 } }, "additionalProperties": false }
           },
           "additionalProperties": false
         },

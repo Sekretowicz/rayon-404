@@ -56,19 +56,19 @@ function bilSfxOut(vol){audio();const o=AC.createGain();o.gain.value=vol;o.conne
 const bilK=v=>Math.min(1,v/bilD().physics.max_shot_mps);
 function sfxBilCue(k){try{const t0=AC.currentTime+.003,o=bilSfxOut(.35+k*.5);   // кий по битку: сухой «тык» и короткий стук
   noiseHit(t0,.03,'highpass',3000,3000,.8,.7,o);
-  toneHit(t0,.05,'triangle',900+R()*100,380,.5,o);
+  toneHit(t0,.05,'triangle',900+FR()*100,380,.5,o);
   toneHit(t0,.04,'sine',180,90,.35,o);}catch(_){}}
-function sfxBilBall(k){try{audio();const t0=AC.currentTime+.003,o=bilSfxOut(.12+k*.7),f=2400+R()*500;   // шар о шар: звонкий «клак»
+function sfxBilBall(k){try{audio();const t0=AC.currentTime+.003,o=bilSfxOut(.12+k*.7),f=2400+FR()*500;   // шар о шар: звонкий «клак»
   noiseHit(t0,.012,'highpass',4500,4500,.8,.8,o);
   toneHit(t0,.07,'sine',f,f*.82,.45,o);
   toneHit(t0,.035,'triangle',f*1.9,f*1.5,.14,o);}catch(_){}}
 function sfxBilRail(k){try{audio();const t0=AC.currentTime+.003,o=bilSfxOut(.1+k*.6);   // шар о борт: глухой войлочный «туп»
-  toneHit(t0,.09,'sine',150+R()*30,70,.8,o);
+  toneHit(t0,.09,'sine',150+FR()*30,70,.8,o);
   noiseHit(t0,.06,'lowpass',900,300,.7,.35,o);}catch(_){}}
 function sfxBilPocket(k){try{audio();const t0=AC.currentTime+.003,o=bilSfxOut(.3+k*.4);   // шар в лузу: стук о кожу и дробный перекат по желобу
   toneHit(t0,.1,'sine',200,90,.7,o);
   noiseHit(t0,.05,'lowpass',1400,400,.8,.4,o);
-  for(let i=0;i<4;i++)toneHit(t0+.12+i*(.07+i*.02),.04,'triangle',1500-i*120+R()*80,900,.12*(1-i*.2),o);}catch(_){}}
+  for(let i=0;i<4;i++)toneHit(t0+.12+i*(.07+i*.02),.04,'triangle',1500-i*120+FR()*80,900,.12*(1-i*.2),o);}catch(_){}}
 function bilStep(h){
   const D=bilD(),P=D.physics,r=D.ball.r_m,W=D.table.play_w_m,H=D.table.play_h_m,B=BIL.balls,pk=bilPockets();
   for(const b of B){if(b.in)continue;
@@ -132,7 +132,7 @@ function bilSettle(){
   if(J.foul){BIL.phase='place';BIL.placeOk=bilPlaceOk(c.x,c.y);BIL.msg=t(J.foul)+' · '+t('bil.hand',{who:bilWho(BIL.turn)});BIL.msgT=4;}
   else BIL.phase='aim';}
 // ---------- соперник (ИИ) ----------
-const bilGauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2831853*Math.random());
+const bilGauss=()=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(6.2831853*R());
 // удары-кандидаты текущего игрока, лучшие по геометрии первыми: для каждого своего шара и каждой лузы — прицел в «призрак» битка за шаром
 // (если биток доходит туда без помех, шар доходит до лузы без помех, срез не тоньше max_cut_deg) с тремя силами; плюс прямые удары по каждому шару
 function bilAiCands(){
@@ -181,7 +181,7 @@ function bilAiEvalOne(){
   if(!ai.best||sc>ai.best.sc)ai.best={...cd,sc};}
 // выбранный удар с человеческой ошибкой: прицел и сила чуть «плывут», сильнее на мощных ударах
 function bilAiFinish(){
-  const A=bilD().ai,ai=BIL.ai,b=ai.best||{aim:Math.random()*6.2832,power:.5};
+  const A=bilD().ai,ai=BIL.ai,b=ai.best||{aim:R()*6.2832,power:.5};
   ai.tgt={aim:b.aim+bilGauss()*A.aim_noise_deg*Math.PI/180*(1+b.power),power:Math.max(.1,Math.min(1,b.power*(1+bilGauss()*A.power_noise)))};
   ai.st='turn';ai.hold=0;}
 // куда поставить биток «в руках»: сетка точек, берём ту, откуда лучший по геометрии удар (и больше вариантов)
@@ -198,7 +198,7 @@ function bilAiTick(h){
     return;}
   if(ai.st==='idle')bilAiStart();
   if(ai.st==='think'){
-    const t0=performance.now();while(ai.i<ai.cands.length&&performance.now()-t0<A.eval_budget_ms)bilAiEvalOne();
+    for(let n=0;n<A.evals_per_step&&ai.i<ai.cands.length;n++)bilAiEvalOne();
     if(ai.i>=ai.cands.length&&ai.t>=A.think_s)bilAiFinish();}
   else if(ai.st==='turn'){
     const d=((ai.tgt.aim-BIL.aim+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI,st=A.aim_rate_rad_s*h;
@@ -236,32 +236,32 @@ function billiardsTick(){
     if(!bilMoving())bilSettle();}}
 // ---------- ввод: пока окно открыто, всё остальное молчит ----------
 addEventListener('keydown',e=>{if(!BIL.on)return;const c=e.code;
-  if(c==='Escape')billiardsClose();
-  else if(c==='KeyR'&&!e.repeat)bilReset();
-  else if(c==='ArrowLeft'||c==='KeyA')BIL.k.l=true;
-  else if(c==='ArrowRight'||c==='KeyD')BIL.k.r=true;
-  else if(c==='ArrowUp'||c==='KeyW')BIL.k.u=true;
-  else if(c==='ArrowDown'||c==='KeyS')BIL.k.d=true;
-  else if((c==='Enter'||c==='NumpadEnter'||c==='Space')&&!e.repeat&&BIL.phase==='place'&&BIL.turn===0)bilPlaceConfirm();
-  else if(c==='Space'&&!e.repeat&&BIL.phase==='aim'&&BIL.turn===0){BIL.charging=true;BIL.power=0;}
+  if(c==='Escape')cmdDo('bilClose');
+  else if(c==='KeyR'&&!e.repeat)cmdDo('bilReset');
+  else if(c==='ArrowLeft'||c==='KeyA')BILK.l=true;
+  else if(c==='ArrowRight'||c==='KeyD')BILK.r=true;
+  else if(c==='ArrowUp'||c==='KeyW')BILK.u=true;
+  else if(c==='ArrowDown'||c==='KeyS')BILK.d=true;
+  else if((c==='Enter'||c==='NumpadEnter'||c==='Space')&&!e.repeat&&BIL.phase==='place'&&BIL.turn===0)cmdDo('bilConfirm');
+  else if(c==='Space'&&!e.repeat&&BIL.phase==='aim'&&BIL.turn===0)cmdDo('bilCharge');
   e.preventDefault();e.stopImmediatePropagation();},true);
 addEventListener('keyup',e=>{if(!BIL.on)return;const c=e.code;
-  if(c==='ArrowLeft'||c==='KeyA')BIL.k.l=false;
-  else if(c==='ArrowRight'||c==='KeyD')BIL.k.r=false;
-  else if(c==='ArrowUp'||c==='KeyW')BIL.k.u=false;
-  else if(c==='ArrowDown'||c==='KeyS')BIL.k.d=false;
-  else if(c==='Space'&&BIL.charging)bilShoot();
+  if(c==='ArrowLeft'||c==='KeyA')BILK.l=false;
+  else if(c==='ArrowRight'||c==='KeyD')BILK.r=false;
+  else if(c==='ArrowUp'||c==='KeyW')BILK.u=false;
+  else if(c==='ArrowDown'||c==='KeyS')BILK.d=false;
+  else if(c==='Space')cmdDo('bilRelease');
   e.preventDefault();e.stopImmediatePropagation();},true);
 const bilPt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*VW/r.width,(e.clientY-r.top)*VH/r.height];};
 const bilIn=(q,x,y,p=0)=>q&&x>=q.x-p&&x<=q.x+q.w+p&&y>=q.y-p&&y<=q.y+q.h+p;
 function bilAimTo(x,y){const L=BIL.L,c=BIL.cue;if(!L.s||BIL.phase!=='aim'||BIL.turn!==0||c.in)return;
-  const dx=x-(L.ox+c.x*L.s),dy=y-(L.oy+c.y*L.s);if(Math.hypot(dx,dy)>4)BIL.aim=Math.atan2(dy,dx);}
-function bilPowerTo(y){const q=BIL.L.bar;if(q)BIL.power=Math.max(0,Math.min(1,1-(y-q.y)/q.h));}
-const bilScreenTo=(x,y)=>{const L=BIL.L;if(L.s&&BIL.turn===0)bilPlaceTo((x-L.ox)/L.s,(y-L.oy)/L.s);};
+  const dx=x-(L.ox+c.x*L.s),dy=y-(L.oy+c.y*L.s);if(Math.hypot(dx,dy)>4)cmdDo('bilAim',Math.atan2(dy,dx));}
+function bilPowerTo(y){const q=BIL.L.bar;if(q)cmdDo('bilPower',Math.max(0,Math.min(1,1-(y-q.y)/q.h)));}
+const bilScreenTo=(x,y)=>{const L=BIL.L;if(L.s&&BIL.turn===0)cmdDo('bilPlace',(x-L.ox)/L.s,(y-L.oy)/L.s);};
 addEventListener('pointerdown',e=>{if(!BIL.on)return;e.preventDefault();e.stopImmediatePropagation();
   const[x,y]=bilPt(e),L=BIL.L;
-  if(bilIn(L.close,x,y)){billiardsClose();return;}
-  if(bilIn(L.reset,x,y)){bilReset();return;}
+  if(bilIn(L.close,x,y)){cmdDo('bilClose');return;}
+  if(bilIn(L.reset,x,y)){cmdDo('bilReset');return;}
   if(BIL.turn!==0)return;                                                            // ходит соперник — стол не трогаем
   if(BIL.phase==='place'){bilScreenTo(x,y);BIL.drag='place';return;}                // палец / мышь: поставить, отпустить — подтвердить
   if(BIL.phase!=='aim')return;
@@ -272,7 +272,7 @@ addEventListener('pointermove',e=>{if(!BIL.on)return;const[x,y]=bilPt(e);
   else if(BIL.phase==='place'){if(BIL.drag==='place'||e.pointerType==='mouse')bilScreenTo(x,y);}
   else if(BIL.phase==='aim'&&(e.pointerType==='mouse'||e.buttons))bilAimTo(x,y);},true);
 addEventListener('pointerup',e=>{if(!BIL.on||!BIL.drag)return;const d=BIL.drag;BIL.drag=false;
-  if(d==='power')bilShoot();else if(d==='place')bilPlaceConfirm();},true);
+  if(d==='power')cmdDo('bilShoot');else if(d==='place')cmdDo('bilConfirm');},true);
 // ---------- рисование ----------
 // подсказка над столом, пока игрок рядом (в мировых координатах; из draw() в render/world.js)
 function drawBilliardsHint(){

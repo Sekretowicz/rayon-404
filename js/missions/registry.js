@@ -19,6 +19,7 @@
 //   hint?()      → ключ подсказки внизу экрана (hints.*) или ''
 //   targets?()   → цели [{x,y,col,label,pin,car,marker}]: стрелки у края экрана; marker — ещё и круг-метка в мире
 //   mapPins?()   → метки большой карты [{x,y,kind}]
+//   returnCar?() → машина, к которой надо вернуться, чтобы смена продолжалась (или null): на ней метка и надпись
 //   pointers?()  рисует указатели над целями в мире
 //   drawWorld?() рисует в мире по земле (контур дома назначения)
 //   overlay?()   дорисовывает HUD (адрес такси)
@@ -31,6 +32,14 @@
 // новый вид миссии добавляет своё условие сюда, а не в каждую проверку. RACE, STORY, METRO_P, JACK — глобальные из других файлов (читаются при вызове).
 const activityBusy=()=>!!(STORY.main||STORY.cut||RACE||shiftCurrent()||METRO_P||JACK||player.lie);
 const SHIFTS=[];
+// Машина задания, из которой игрок вышел: сюжетный шаг с машиной, гонка или смена. null — возвращаться не нужно.
+// По ней storyMarksUpdate (story.js) ставит метку, а drawStoryHud пишет «вернитесь в машину»
+function missionCar(){
+  if(state!=='play'||CUT.on||HELLK)return null;
+  const cur=shiftCurrent();
+  const c=STORY.obj&&STORY.obj.need?STORY.obj.need():RACE?(raceCarOk(player.car)?null:RACE.car):cur&&cur.returnCar?cur.returnCar():null;
+  return c&&c!==player.car&&!c.dead&&cars.includes(c)?c:null;
+}
 function registerShift(d){
   for(const k of['id','car','active','toggle','stop','tick','hud','label','color'])if(!d||d[k]==null)throw new Error('registerShift: у смены '+(d&&d.id)+' нет «'+k+'»');
   if(SHIFTS.some(s=>s.id===d.id))throw new Error('registerShift: смена «'+d.id+'» уже есть');
@@ -49,7 +58,7 @@ const shiftSpawnCars=force=>shiftEach('spawnCars',force);
 const shiftVictimDied=p=>shiftEach('victimDied',p);
 function shiftHint(){for(const d of SHIFTS){const h=d.hint?d.hint():'';if(h)return h;}return '';}
 // Tab / кнопка: идущая смена — закончить, иначе начать ту, что подходит машине игрока; false — машина ничего не запускает
-function shiftToggle(){const d=shiftCurrent()||shiftForCar(player.car);if(d)d.toggle();return !!d;}
+function shiftToggle(){const d=shiftCurrent()||shiftForCar(drivenCar());if(d)d.toggle();return !!d;}
 // подпись кнопки: идёт смена — «СТОП + название», сидишь в подходящей машине — название, иначе null
 function shiftButton(c){
   const cur=shiftCurrent();if(cur)return t('buttons.stop')+'\n'+cur.label();
@@ -66,6 +75,7 @@ const REWARD_OPS={
   max_hp:e=>{if(player.maxHp>=e.value)return null;player.maxHp=e.value;player.hp=player.maxHp;return{n:e.value};},               // максимум здоровья, и сразу полное
   max_armor:e=>{if(player.maxArmor>=e.value)return null;player.maxArmor=e.value;player.armor=player.maxArmor;return{n:e.value};},   // максимум брони, и сразу полная
   fireproof:()=>{if(player.fireproof)return null;player.fireproof=true;player.burn=0;return{};},                                    // огонь не страшен
+  nitrogen:()=>{if(player.nitro)return null;player.nitro=true;return{};},                                                           // пожарная машина игрока льёт жидкий азот (water.js)
   unlock_car:(e,r)=>{civWeights=null;shake=Math.max(shake,4);return{n:r.at,car:SPECS[e.car].name};},                                // машина появляется в трафике (taxi.js › carUnlocked)
   heal:()=>{if(player.hp>=player.maxHp)return null;player.hp=player.maxHp;return{};},                                                // здоровье до максимума (посадка в скорую)
   armor:e=>{if(player.armor>=e.value)return null;player.armor=e.value;return{};},                                                    // броня поднимается до value (машина спецназа)

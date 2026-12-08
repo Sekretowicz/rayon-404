@@ -10,7 +10,7 @@
 // Сбросить всё — `saveClear(true)` в консоли.
 'use strict';
 const SAVE_KEY='r404save',SLOTS_KEY='r404slots',SAVE_EVERY=5,SAVE_SLOTS=3,AUTO_GAP=15;   // AUTO_GAP — не чаще раза в столько секунд (поездки такси идут подряд)
-const SAVE_PROGRESS=['r404story','r404dlg','r404hell','r404hellVisits','r404taxiRides','r404burgCrates'];   // ключи прогресса, живущие у своих систем (story.js, dialog.js, hell.js, missions/taxi.js)
+const SAVE_PROGRESS=['r404story','r404dlg','r404hell','r404hellVisits','r404taxiRides','r404burgCrates','r404fights'];   // ключи прогресса, живущие у своих систем (story.js, dialog.js, hell.js, missions/taxi.js)
 let saveOff=false;                                  // «Новая игра» (pause.js): после сброса страница перезагружается и ничего не должна дописать
 let saveAutoAt=-1e9;
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(_){}return null;};
@@ -20,7 +20,7 @@ function saveClear(all){ls(SAVE_KEY,null);if(all)ls(SLOTS_KEY,null);}   // all �
 function saveSnap(){
   if(saveOff||state!=='play'||HELLK||player.hp<=0)return null;
   const w={};for(const id in player.weapons){const g=player.weapons[id];w[id]=[g.clip|0,WEAPONS[id].ammoType?0:g.ammo|0];}   // [магазин, свой запас]; общий запас (ammoType) — в pool
-  const s={v:1,ts:Date.now(),money:Math.round(money+pokerStack()),hp:player.hp,maxHp:player.maxHp,armor:player.armor,maxArmor:player.maxArmor,fireproof:!!player.fireproof,
+  const s={v:1,ts:Date.now(),money:Math.round(money+pokerStack()),hp:player.hp,maxHp:player.maxHp,armor:player.armor,maxArmor:player.maxArmor,fireproof:!!player.fireproof,nitro:!!player.nitro,
     weapons:w,pool:{...(player.pool||{})},gun:player.gun,clock:CLOCK.h,map:window.MAP_ID,prog:{}};
   for(const k of SAVE_PROGRESS){const v=ls(k);if(v!=null)s.prog[k]=v;}
   if(window.MAP_ID!=='random')s.pos={x:Math.round(player.x),y:Math.round(player.y)};   // на случайной карте место не сохраняется: город каждый раз другой
@@ -62,7 +62,7 @@ function savedSpot(){const s=saveRead();return s&&s.pos&&s.map===window.MAP_ID?s
   const s=saveRead();if(!s)return;
   money=s.money|0;
   player.maxHp=s.maxHp||player.maxHp;player.hp=Math.min(s.hp||player.maxHp,player.maxHp);
-  player.maxArmor=s.maxArmor||player.maxArmor;player.armor=Math.min(s.armor||0,player.maxArmor);player.fireproof=!!s.fireproof;
+  player.maxArmor=s.maxArmor||player.maxArmor;player.armor=Math.min(s.armor||0,player.maxArmor);player.fireproof=!!s.fireproof;player.nitro=!!(s.nitro??s.fireproof);
   for(const id in s.weapons)if(WEAPONS[id]&&id!=='fist')player.weapons[id]=newGun(id);
   Object.assign(player.pool||(player.pool={}),s.pool||{});   // общий запас патронов — после создания стволов (newGun обнуляет ячейку)
   for(const id in s.weapons){const g=player.weapons[id],[clip,ammo]=[].concat(s.weapons[id]);if(!g)continue;g.clip=clip|0;if(!WEAPONS[id].ammoType)g.ammo=ammo|0;}

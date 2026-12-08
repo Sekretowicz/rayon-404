@@ -54,7 +54,7 @@ const DMG_KINDS={};
 for(const[k,v]of Object.entries(DATA.vehicles.damage_kinds||{})){DMG_KINDS[k]={soak:v.mass_soak};nums(DMG_KINDS[k],['soak'],'vehicles.json › damage_kinds › '+k);}
 for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{},w='vehicles.json › '+id;
   const s=SPECS[id]={name:t('cars.'+id),role:t('car_roles.'+id),blurb:t('car_blurbs.'+id),w:Math.round(v.length_m*DATA_PXM),h:Math.round(v.width_m*DATA_PXM),acc:h.accel,brake:h.brake,
-    max:v.max_speed_kmh/3.6*DATA_PXM/60,turn:h.turn,hp:v.health,seats:v.seats,mass:v.mass_kg/DATA_KG,grip:h.grip,coast:h.coast,steer:h.steer??1,tracks:!!h.tracks,dmgMul:{...v.damage_taken},beep:!!v.reverse_beep,horn:v.horn||'car',emergency:v.emergency||null,colors:paintsOf(v.colors,w+' › colors'),bonus:v.steal_bonus||0,rear:!!v.rear_doors,doorX:v.door&&v.door.front_m!=null?v.door.front_m*DATA_PXM:null,doorL:v.door&&v.door.length_m!=null?v.door.length_m*DATA_PXM:null};
+    max:v.max_speed_kmh/3.6*DATA_PXM/60,turn:h.turn,hp:v.health,seats:v.seats,mass:v.mass_kg/DATA_KG,grip:h.grip,coast:h.coast,steer:h.steer??1,tracks:!!h.tracks,dmgMul:{...v.damage_taken},beep:!!v.reverse_beep,horn:v.horn||'car',emergency:v.emergency||null,colors:paintsOf(v.colors,w+' › colors'),bonus:v.steal_bonus||0,rear:!!v.rear_doors,wheelS:v.right_hand_drive?-1:1,doorX:v.door&&v.door.front_m!=null?v.door.front_m*DATA_PXM:null,doorL:v.door&&v.door.length_m!=null?v.door.length_m*DATA_PXM:null};
   nums(s,['w','h','brake','max','turn','hp','seats','mass','grip','steer'],w);
   // такси (смена на Tab), непробиваемые шины, неон под днищем ([r,g,b] — для света ночью), в трафике только после N пассажиров (unlock)
   for(const k of Object.keys(s.dmgMul))dcheck(k==='*'||k in DMG_KINDS,w+' › damage_taken: нет вида урона «'+k+'» (damage_kinds)');
@@ -76,7 +76,8 @@ for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{}
   if(v.heli)nums(s,['acc','coast'],w+' › handling');else ptGearbox(s,s.engine,v);
   const wc=v.water_cannon;   // лафетный ствол пожарной машины: метры → px, градусы → рад
   if(wc){s.water={range:wc.range_m*DATA_PXM,min:wc.min_range_m*DATA_PXM,arc:wc.arc_deg*PI/180,turn:wc.turn_speed,carPush:wc.car_push,pedPush:wc.ped_push,ext:wc.extinguish_s};
-    nums(s.water,Object.keys(s.water),w+' › water_cannon');}
+    nums(s.water,Object.keys(s.water),w+' › water_cannon');
+    const n=wc.nitrogen;if(n){s.water.nitro={ped:n.ped_chill,car:n.car_chill};nums(s.water.nitro,['ped','car'],w+' › water_cannon › nitrogen');}}
   const cn=v.cannon;   // пушка танка (стреляет только игрок): метры → px, м/с → px/кадр
   if(cn){s.cannon={range:cn.range_m*DATA_PXM,min:cn.min_range_m*DATA_PXM,reload:cn.reload_s,speed:cn.shell_speed_mps*DATA_PXM/60,radius:cn.blast_radius_m*DATA_PXM,
       carDmg:cn.car_damage,mobDmg:cn.mob_damage??cn.car_damage*.6,plDmg:cn.player_damage,push:cn.push,turn:cn.turret_speed,plasma:cn.kind==='plasma',mount:(cn.mount_m??-.5)*DATA_PXM,barrel:(cn.barrel_m??4)*DATA_PXM};
@@ -190,6 +191,9 @@ const LVL=(()=>{const L=DATA.levels,o={join:L.join_m,entry:L.ramp_entry_m*DATA_P
 const EDGE=(()=>{const E=DATA.edge,o={fade:E.fade_m*PXM,alpha:E.max_alpha,textAt:E.text_at,vol:E.volume,ease:E.ease_s};
   nums(o,Object.keys(o),'edge.json');return o;})();
 const OVERKILL=DATA.vehicles.instant_explode_overkill??.5;   // ниже −OVERKILL×макс. прочности машина взрывается сразу, без горения
+const BRAKING=(()=>{const b=DATA.vehicles.braking||{},q=b.squeal||{},v=x=>x/3.6*DATA_PXM/60;   // стоп-сигналы и визг шин
+  const o={hold:b.light_hold_s??.2,power:b.player_power??1,min:v(q.min_kmh??45),full:v(q.full_kmh??110),hz:q.hz??1250,vol:q.volume??.9,voices:q.voices??3,range:(q.range_m??60)*DATA_PXM};
+  nums(o,Object.keys(o),'vehicles.json › braking');return o;})();
 const ENGSND=(()=>{const e=DATA.vehicles.engine_sound||{},o={voices:e.voices??4,range:(e.range_m??70)*DATA_PXM,vol:e.volume??.35,traffic:e.traffic_volume??.45};   // звук моторов
   nums(o,Object.keys(o),'vehicles.json › engine_sound');
   const b=e.reverse_beep||{};o.beep={hz:b.hz??1150,on:b.on_s??.45,off:b.off_s??.45,vol:b.volume??.5,voices:b.voices??3,range:(b.range_m??60)*DATA_PXM};   // «пик-пик» задним ходом
@@ -213,6 +217,7 @@ const LAW=DATA.law,MAXSTARS=LAW.max_stars,MINOR_MAX=LAW.minor_max_stars;
 dcheck(LAW.star_pickup_cooldown>=0,'law.json › star_pickup_cooldown: число секунд ≥ 0');
 dcheck(Number.isInteger(MINOR_MAX)&&MINOR_MAX>=0&&MINOR_MAX<=MAXSTARS,'law.json › minor_max_stars: целое от 0 до max_stars');
 for(const k of['star_cooldown','lose_star_after_s','cars_by_stars','foot_cap_by_stars'])dcheck(Array.isArray(LAW[k])&&LAW[k].length>MAXSTARS,'law.json › '+k+': нужно '+(MAXSTARS+1)+' чисел (от 0 до '+MAXSTARS+' звёзд)');
+dcheck(Number.isInteger(LAW.disguise_max_stars)&&LAW.disguise_max_stars>=0,'law.json › disguise_max_stars: целое ≥ 0');
 const UNITS={};
 for(const[id,u]of Object.entries(LAW.units)){const w='law.json › units › '+id;dcheck(SPECS[id],w+': нет машины «'+id+'» в vehicles.json');
   UNITS[id]={hp:u.health,crew:u.crew_by_stars||u.crew,cab:u.cab||0,shirt:u.shirt,gun:u.weapon||'pistol',look:u.look||id,   // look — чья форма на бойцах (у джипа — армейская)
@@ -271,8 +276,16 @@ for(const[id,g]of Object.entries(DATA.weapons.weapons)){
     bfg:g.bfg?(b=>({speed:b.ball_speed_mps*DATA_PXM/60,range:b.ball_range_m*DATA_PXM,rad:b.ball_radius_m*DATA_PXM,blastR:b.blast_radius_m*DATA_PXM,blastCar:b.blast_car_damage,blastPl:b.blast_player_damage,push:b.blast_push,
       delay:b.ray_delay_s,rayR:b.ray_radius_m*DATA_PXM,rayRange:b.ray_range_m*DATA_PXM,rayDmg:b.ray_damage,rayCar:b.ray_car_damage,rayCyber:b.ray_cyber_damage}))(g.bfg):null,   // BFG (bfg.js): шар и лучи, метры → px, скорость — px/кадр
     plasma:g.plasma?(b=>({speed:b.bolt_speed_mps*DATA_PXM/60,rad:b.bolt_radius_m*DATA_PXM,splashR:b.splash_radius_m*DATA_PXM,splashDmg:b.splash_damage_mult,splashCar:b.splash_car_mult}))(g.plasma):null,   // плазмомёт (plasma.js): метры → px, скорость — px/кадр
+    spin:g.spin?{stages:g.spin.stages.map(x=>({n:x.shots,rate:x.shots_per_s})),full:g.spin.full_shots_per_s,down:g.spin.spin_down_mult}:null,   // раскрутка стволов (heavy.js): ступени [до скольки секунд раскрутки, выстрелов в секунду]
+    rocket:g.rocket?(b=>({speed:b.speed_mps*DATA_PXM/60,range:b.range_m*DATA_PXM,rad:b.radius_m*DATA_PXM,blastR:b.blast_radius_m*DATA_PXM,blastCar:b.blast_car_damage,blastPl:b.blast_player_damage,push:b.blast_push,blastMob:b.blast_mob_damage}))(g.rocket):null,   // базука (heavy.js): метры → px, скорость — px/кадр
+    flame:g.flame?(b=>({speed:b.speed_mps*DATA_PXM/60,range:b.range_m*DATA_PXM,rad:b.radius_m*DATA_PXM,chance:b.ignite_chance,floor:b.floor_fire_chance}))(g.flame):null,   // огнемёт (heavy.js)
+    freeze:g.freeze?(b=>({speed:b.speed_mps*DATA_PXM/60,range:b.range_m*DATA_PXM,rad:b.radius_m*DATA_PXM,ped:b.ped_chill,car:b.car_chill,mob:b.mob_chill,decay:b.chill_decay_per_s,pedS:b.ped_freeze_s,carS:b.car_freeze_s,mobS:b.mob_freeze_s}))(g.freeze):null,   // фриз (freeze.js)
     npc:g.npc?{dmg:g.npc.damage_mult,burst:g.npc.burst||null,pause:g.npc.pause_mult||1}:null};
   if(g.plasma)nums(WEAPONS[id].plasma,Object.keys(WEAPONS[id].plasma),'weapons.json › '+id+' › plasma');
+  if(g.spin)nums(WEAPONS[id].spin,['full','down'],'weapons.json › '+id+' › spin');
+  if(g.rocket)nums(WEAPONS[id].rocket,Object.keys(WEAPONS[id].rocket),'weapons.json › '+id+' › rocket');
+  if(g.flame)nums(WEAPONS[id].flame,Object.keys(WEAPONS[id].flame),'weapons.json › '+id+' › flame');
+  if(g.freeze)nums(WEAPONS[id].freeze,Object.keys(WEAPONS[id].freeze),'weapons.json › '+id+' › freeze');
   if(g.bfg)nums(WEAPONS[id].bfg,Object.keys(WEAPONS[id].bfg),'weapons.json › '+id+' › bfg');
   if(!g.melee)nums(WEAPONS[id],['dmg','carDmg','rate','clip','reload','range','spread','noise','start'],'weapons.json › '+id);}
 dcheck(WEAPONS[BURG.ak.gun]&&!WEAPONS[BURG.ak.gun].melee,'jobs.json › burglar › akimbo: нет оружия «'+BURG.ak.gun+'»');
@@ -295,7 +308,10 @@ const MBASE=(()=>{const b=LAW.military_base;if(!b)return null;const w='law.json 
   const g=b.group_size;dcheck(Array.isArray(g)&&g.length===2&&g.every(Number.isInteger)&&g[0]>=1&&g[0]<=g[1],w+' › group_size: нужно [от, до], от ≥ 1');
   dcheck(UNITS[b.jeep],w+' › jeep: нет отряда «'+b.jeep+'»');
   const o={soldiers:b.soldiers,group:Array.isArray(g)?g:[2,3],alert:U(b.alert_radius),leash:U(b.leash),jeep:b.jeep,jeepChance:b.jeep_chance,jeepMax:b.jeep_max,jeepNear:b.jeep_near};
-  nums(o,['soldiers','alert','leash','jeepChance','jeepMax','jeepNear'],w);return o;})();
+  nums(o,['soldiers','alert','leash','jeepChance','jeepMax','jeepNear'],w);
+  const f=b.officer;o.officer=f?{hp:f.health,gun:f.weapon,shirt:f.shirt}:null;
+  if(f)dcheck(isGun(f.weapon),w+' › officer › weapon: нет огнестрельного оружия «'+f.weapon+'»');
+  return o;})();
 const STATION_TYPES=LAW.parked_at_station||[];
 for(const id of STATION_TYPES)dcheck(UNITS[id],'law.json › parked_at_station: нет отряда «'+id+'»');
 // ---------- БАНДЫ ----------

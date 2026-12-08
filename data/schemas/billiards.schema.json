@@ -61,12 +61,12 @@
     "ai": {
       "description": "Соперник (место 2): планирует удар перебором кандидатов с пробным прогоном физики, потом целится с небольшой ошибкой",
       "type": "object",
-      "required": ["think_s", "place_delay_s", "eval_budget_ms", "max_cands", "sim_step_s", "sim_max_steps", "max_cut_deg", "powers", "aim_rate_rad_s", "charge_hold_s", "aim_noise_deg", "power_noise", "score"],
+      "required": ["think_s", "place_delay_s", "evals_per_step", "max_cands", "sim_step_s", "sim_max_steps", "max_cut_deg", "powers", "aim_rate_rad_s", "charge_hold_s", "aim_noise_deg", "power_noise", "score"],
       "additionalProperties": false,
       "properties": {
         "think_s": { "$ref": "#/$defs/pos", "description": "Сколько «думает» перед ударом, с (не меньше)" },
         "place_delay_s": { "$ref": "#/$defs/pos", "description": "Пауза перед тем, как поставить биток в руках" },
-        "eval_budget_ms": { "$ref": "#/$defs/pos", "description": "Сколько миллисекунд за кадр тратит на пробные удары" },
+        "evals_per_step": { "$ref": "#/$defs/pos", "description": "Сколько пробных ударов соперник считает за один шаг игры (не по времени: исход не должен зависеть от скорости устройства)" },
         "max_cands": { "type": "integer", "minimum": 1, "description": "Сколько лучших по геометрии ударов проверять пробным прогоном" },
         "sim_step_s": { "$ref": "#/$defs/pos", "description": "Шаг физики в пробном прогоне (грубее боевого — быстрее)" },
         "sim_max_steps": { "type": "integer", "minimum": 1, "description": "Предел шагов пробного прогона" },

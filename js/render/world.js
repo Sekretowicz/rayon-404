@@ -2,15 +2,18 @@
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 'use strict';
 function drawPed(p,shirt,skin,isPlayer){
+  if(p.shattered)return;                             // разбит фризом — тела нет (freeze.js)
   ctx.save();ctx.translate(p.x,p.y);ctx.scale(PED_S,PED_S);
   if(p.dead||p.lie){   // lie — выкинутый из машины водитель кувыркается и лежит (peds.js)
 ctx.rotate(p.a+1.2);ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,0,10,5.5,0,0,7);ctx.fill();ctx.fillStyle=skin;ctx.beginPath();ctx.arc(9,0,4,0,7);ctx.fill();ctx.restore();return;}
   ctx.rotate(p.a);
-  const sw=Math.sin(p.step)*4,lk=p.unit&&UNITS[p.unit]?UNITS[p.unit].look:p.unit;   // lk — чья форма (у бойцов джипа — армейская)
+  const sw=Math.sin(p.step)*4,lk=p.officer?'officer':p.unit&&UNITS[p.unit]?UNITS[p.unit].look:p.unit;   // lk — чья форма (у бойцов джипа — армейская)
   ctx.fillStyle='#222';ctx.beginPath();ctx.ellipse(sw,-3.5,3.2,2,0,0,7);ctx.ellipse(-sw,3.5,3.2,2,0,0,7);ctx.fill();
   {const[sx,sy]=shadowOff(DATA_PXM*1.75,p.a,2),d=Math.hypot(sx,sy)/PED_S;   // тень от солнца: вытянута от ног в сторону от него
     ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(sx/PED_S/2,sy/PED_S/2,6+d/2,6.5,Math.atan2(sy,sx),0,7);ctx.fill();}
   ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,0,5,8,0,0,7);ctx.fill();
+  const own=isPlayer?PLAYER_LOOK:p;                  // костюм и шляпа (story.json › looks)
+  if(own.stripe){ctx.fillStyle=own.stripe;for(const y of[-6.6,-5,4.5,6.1])ctx.fillRect(-2.8,y,5.6,.5);}   // полоски костюма на плечах
   if(lk==='swat'){ctx.fillStyle='#111317';ctx.fillRect(-3.5,-6,7,12);ctx.fillStyle='#3a3f47';ctx.fillRect(-3,-5,1.5,10);}   // бронежилет
   if(lk==='fbi'){ctx.fillStyle='#f2c21b';ctx.fillRect(-4.6,-3.5,1.6,7);}                                     // жёлтое FBI на спине
   if(lk==='army'){ctx.fillStyle='#3a4623';ctx.beginPath();ctx.arc(-2,-4,1.8,0,7);ctx.arc(1.5,4.5,1.6,0,7);ctx.arc(-1,2,1.2,0,7);ctx.fill();   // камуфляж
@@ -18,7 +21,7 @@ ctx.rotate(p.a+1.2);ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,0,10,5.5,0
   if(isPlayer?player.gun==='fist'&&!player.crate&&(p.punch>0||p.guard>0):!p.aim&&(p.gest>.02||p.fight>0||p.punch>0))drawPedArms(p,shirt,skin);   // машет руками в разговоре, кулаки в драке (у игрока — те же кулаки: стойка после удара и выброс руки)
   if(isPlayer&&player.crate)drawCarriedCrate(shirt,skin);   // ящик в обеих руках (missions/burglar.js)
   else if(isPlayer?player.gun!=='fist':p.aim){           // ствол в вытянутой правой руке
-    const gid=isPlayer?player.gun:p.gun,fx=gid==='bfg'?34:gid==='shotgun'||gid==='sshotgun'?28:gid==='rifle'||gid==='plasma'?27:21;   // автомат и дробовик — у плеча, обеими руками
+    const gid=isPlayer?player.gun:p.gun,fx=gid==='bfg'?34:gid==='bazooka'?33:gid==='chaingun'?30:gid==='flamethrower'||gid==='freezer'?28:gid==='shotgun'||gid==='sshotgun'?28:gid==='rifle'||gid==='plasma'?27:21;   // автомат и дробовик — у плеча, обеими руками
     if(gid==='hamon'){const sw=isPlayer&&player.punch>0?Math.sin((1-player.punch/.22)*PI)*1.3:0;   // свиная нога в правой руке: замах вперёд-вниз
       ctx.save();ctx.translate(9,2.4);ctx.rotate(-.7+sw);ctx.fillStyle='#e8dcc0';ctx.fillRect(-1,-1,9,2);ctx.beginPath();ctx.arc(8,-1.6,1.7,0,7);ctx.arc(8,1.6,1.7,0,7);ctx.fill();
       ctx.fillStyle='#c9776a';ctx.beginPath();ctx.ellipse(13,0,7.5,5,0,0,7);ctx.fill();ctx.strokeStyle='#f0c9b8';ctx.lineWidth=1.3;ctx.beginPath();ctx.ellipse(13,0,7.5,5,0,.4,PI*1.6);ctx.stroke();
@@ -32,6 +35,18 @@ ctx.rotate(p.a+1.2);ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,0,10,5.5,0
     else if(gid==='bfg'){ctx.fillStyle='#2b3a2e';ctx.fillRect(-1,.4,8,4.4);ctx.fillStyle='#1d1d21';ctx.fillRect(6,.8,24,3.6);   // приклад-короб, ствол
       ctx.fillStyle='#39ff7a';ctx.globalAlpha=.55+.3*Math.sin(time*9);ctx.fillRect(9,1.6,14,1.6);ctx.globalAlpha=1;ctx.fillStyle='#46604a';ctx.fillRect(26,-.4,6,5.6);   // светящийся канал, раструб
       ctx.fillStyle=skin;ctx.beginPath();ctx.arc(7,4.8,2.6,0,7);ctx.arc(19,.6,2.4,0,7);ctx.fill();}
+    else if(gid==='bazooka'){ctx.fillStyle='#4a5a3a';ctx.fillRect(-4,.4,34,4.4);ctx.fillStyle='#2a2e22';ctx.fillRect(-6,-.4,4,6);ctx.fillRect(27,-.2,6,5.6);   // труба на плече, казённик, раструб
+      ctx.fillStyle='#ffb02e';ctx.globalAlpha=.6+.3*Math.sin(time*7);ctx.fillRect(28,1.2,4,2.4);ctx.globalAlpha=1;ctx.fillStyle='#1d1d21';ctx.fillRect(12,-1.4,3,2);   // ракета в стволе, прицел
+      ctx.fillStyle=skin;ctx.beginPath();ctx.arc(8,5,2.6,0,7);ctx.arc(19,.4,2.4,0,7);ctx.fill();}
+    else if(gid==='flamethrower'){ctx.fillStyle='#7a2a1c';ctx.beginPath();ctx.arc(-3,2.6,4.6,0,7);ctx.fill();ctx.fillStyle='#2a2a2e';ctx.fillRect(2,1.6,20,2.2);ctx.fillRect(21,.8,6,3.8);   // баллон за спиной, шланг-ствол, сопло
+      ctx.fillStyle='#ff9a2a';ctx.globalAlpha=.5+.4*Math.sin(time*14);ctx.beginPath();ctx.arc(28.5,2.7,1.5,0,7);ctx.fill();ctx.globalAlpha=1;   // дежурный огонёк
+      ctx.fillStyle=skin;ctx.beginPath();ctx.arc(7,3.6,2.6,0,7);ctx.arc(16,1.8,2.4,0,7);ctx.fill();}
+    else if(gid==='freezer'){ctx.fillStyle='#2f6f9e';ctx.beginPath();ctx.arc(-3,2.6,4.6,0,7);ctx.fill();ctx.fillStyle='#c4d2dc';ctx.fillRect(2,1.6,20,2.2);ctx.fillStyle='#7fa8c4';ctx.fillRect(21,.8,6,3.8);   // баллон с хладагентом, трубка, сопло
+      ctx.fillStyle='#dff6ff';ctx.globalAlpha=.5+.4*Math.sin(time*8);ctx.beginPath();ctx.arc(28.5,2.7,1.5,0,7);ctx.fill();ctx.globalAlpha=1;   // иней на сопле
+      ctx.fillStyle=skin;ctx.beginPath();ctx.arc(7,3.6,2.6,0,7);ctx.arc(16,1.8,2.4,0,7);ctx.fill();}
+    else if(gid==='chaingun'){ctx.fillStyle='#3b3f46';ctx.fillRect(-1,.2,10,5);ctx.fillStyle='#1d1d21';ctx.fillRect(8,.5,22,1.2);ctx.fillRect(8,2.2,22,1.2);ctx.fillRect(8,3.9,22,1.2);   // кожух, три ствола
+      ctx.fillStyle='#555a63';ctx.fillRect(17,.2,2,5);ctx.fillRect(27,.2,2,5);ctx.fillStyle='#c9a33a';ctx.fillRect(0,-1.6,7,1.8);   // хомуты, лента
+      ctx.fillStyle=skin;ctx.beginPath();ctx.arc(7,5.4,2.6,0,7);ctx.arc(14,.6,2.4,0,7);ctx.fill();}
     else if(gid==='plasma'){ctx.fillStyle='#2a3340';ctx.fillRect(-1,.6,9,3.8);ctx.fillStyle='#1d1d21';ctx.fillRect(6,1,16,3.2);ctx.fillStyle='#3b4b5e';ctx.fillRect(18,.2,7,4.6);   // приклад, корпус, излучатель
       ctx.fillStyle='#4fd8ff';ctx.globalAlpha=.55+.3*Math.sin(time*9);ctx.fillRect(8,1.8,9,1.4);ctx.fillRect(24,1.2,2,2.4);ctx.globalAlpha=1;   // светящийся бак и дуло
       ctx.fillStyle=skin;ctx.beginPath();ctx.arc(7,3.6,2.6,0,7);ctx.arc(16,1.4,2.4,0,7);ctx.fill();}
@@ -40,24 +55,33 @@ ctx.rotate(p.a+1.2);ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,0,10,5.5,0
     else{ctx.fillStyle=skin;ctx.beginPath();ctx.arc(9,2.4,2.8,0,7);ctx.fill();ctx.fillStyle='#1d1d21';ctx.fillRect(9,.8,9,3.2);
       if(isPlayer&&akimboOn(gid)){ctx.fillStyle=skin;ctx.beginPath();ctx.arc(9,-2.4,2.8,0,7);ctx.fill();ctx.fillStyle='#1d1d21';ctx.fillRect(9,-4,9,3.2);}}   // награда грабителя: второй пистолет в левой руке
     if(p.flash>0){const fy=isPlayer&&akimboOn(gid)&&player.akHand?-2.4:2.4;   // по-македонски вспышка то справа, то слева
-      ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.arc(fx,fy,4.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(fx-1,fy,2,0,7);ctx.fill();}}
+      ctx.fillStyle=gid==='freezer'?'#bfeaff':'#ffe27a';ctx.beginPath();ctx.arc(fx,fy,4.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(fx-1,fy,2,0,7);ctx.fill();}}
   if(!isPlayer&&p.chat&&!p.speak)ctx.translate(Math.max(0,Math.sin(time*4.4+p.step*3))*.9,0);   // слушатель кивает
   ctx.fillStyle=skin;ctx.beginPath();ctx.arc(1,0,4.3,0,7);ctx.fill();
-  {const hr=isPlayer?PLAYER_LOOK.hair:p.hair;if(hr&&!p.uni&&lk!=='swat'&&lk!=='army'&&lk!=='fbi'){ctx.fillStyle=hr;ctx.beginPath();ctx.arc(-.5,0,4.4,PI*.5,PI*1.5);ctx.fill();}}   // причёска — как у сидящих в открытой машине (drawRider); под формой — свой головной убор
-  if(p.uni){ctx.fillStyle='#14204a';ctx.beginPath();ctx.arc(0,0,4.6,0,7);ctx.fill();ctx.fillRect(2.5,-3.5,3,7);   // фуражка с козырьком
+  {const hr=isPlayer?PLAYER_LOOK.hair:p.hair;if(hr&&!p.uni&&lk!=='officer'&&lk!=='swat'&&lk!=='army'&&lk!=='fbi'){ctx.fillStyle=hr;ctx.beginPath();ctx.arc(-.5,0,4.4,PI*.5,PI*1.5);ctx.fill();}}   // причёска — как у сидящих в открытой машине (drawRider); под формой — свой головной убор
+  if(p.uni||lk==='officer'){const off=lk==='officer';ctx.fillStyle=off?'#3f4d22':'#14204a';ctx.beginPath();ctx.arc(0,0,off?5:4.6,0,7);ctx.fill();   // фуражка с козырьком: у копа синяя, у офицера зелёная
+    ctx.fillStyle=off?'#17190f':'#14204a';ctx.fillRect(2.5,-3.5,3,7);
+    if(off){ctx.strokeStyle='#a3262a';ctx.lineWidth=.9;ctx.beginPath();ctx.arc(0,0,3.4,0,7);ctx.stroke();}   // красный околыш
     ctx.fillStyle='#e3c04a';ctx.fillRect(-.6,-1,1.6,2);}
   if(lk==='swat'){ctx.fillStyle='#16181c';ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();ctx.fillStyle='#4a5a70';ctx.fillRect(2.6,-3,1.6,6);}   // шлем с забралом
   if(lk==='fbi'){ctx.fillStyle='#2b2118';ctx.beginPath();ctx.arc(-.5,0,4.2,PI*.5,PI*1.5);ctx.fill();ctx.fillStyle='#0c0c0e';ctx.fillRect(3.3,-3,1.6,6);}   // причёска и тёмные очки
   if(lk==='army'){ctx.fillStyle='#4f5d33';ctx.beginPath();ctx.arc(0,0,5.2,0,7);ctx.fill();ctx.fillStyle='#3a4623';ctx.beginPath();ctx.arc(-.6,-.6,3,0,7);ctx.fill();}   // каска
-  if(p.gang&&p.fac==='mafia'){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(1.5,1.5,5.8,0,7);ctx.fill();   // шляпа-федора: широкие поля, тулья с лентой
-    ctx.fillStyle='#5a534a';ctx.beginPath();ctx.arc(.5,0,5.6,0,7);ctx.fill();
-    ctx.fillStyle='#8a1c24';ctx.beginPath();ctx.arc(.5,0,3.7,0,7);ctx.fill();
-    ctx.fillStyle='#4a443c';ctx.beginPath();ctx.ellipse(.5,0,3,2.8,0,0,7);ctx.fill();
-    ctx.fillStyle='#2e2a25';ctx.fillRect(-.6,-.35,2.4,.7);}   // залом на тулье
+  const hat=own.fedora||(p.gang&&p.fac==='mafia'?MAFIA_FEDORA:null);
+  if(hat)drawFedora(hat);
   else if(p.gang){ctx.fillStyle=GANG.band;ctx.beginPath();ctx.arc(-.3,0,4.6,PI*.45,PI*1.55);ctx.fill();   // фиолетовая бандана, узел на затылке
     ctx.fillRect(-6.6,-1,2.6,2);}
   if(!isPlayer&&p.speak&&p.gest>.6)drawTalkBubble(p);
   ctx.restore();
+}
+// шляпа-федора (вид сверху): широкие поля, тулья с лентой; edge — окантовка полей. top и crease без значения — оттенки col
+const MAFIA_FEDORA={col:'#5a534a',band:'#8a1c24',top:'#4a443c',crease:'#2e2a25'};
+function drawFedora(h){
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(1.5,1.5,5.8,0,7);ctx.fill();
+  ctx.fillStyle=h.col;ctx.beginPath();ctx.arc(.5,0,5.6,0,7);ctx.fill();
+  if(h.edge){ctx.strokeStyle=h.edge;ctx.lineWidth=.9;ctx.beginPath();ctx.arc(.5,0,5.2,0,7);ctx.stroke();}
+  ctx.fillStyle=h.band;ctx.beginPath();ctx.arc(.5,0,3.7,0,7);ctx.fill();
+  ctx.fillStyle=h.top||shade(h.col,-.07);ctx.beginPath();ctx.ellipse(.5,0,3,2.8,0,0,7);ctx.fill();
+  ctx.fillStyle=h.crease||shade(h.col,-.3);ctx.fillRect(-.6,-.35,2.4,.7);   // залом на тулье
 }
 // руки (вид сверху, лицо к +x, правая рука — +y): в разговоре — машет обеими не в такт, у слушателя чуть шевелятся;
 // в драке — кулаки перед лицом, удар (p.punch) выбрасывает правый вперёд
@@ -140,13 +164,14 @@ function drawStatic(g,x0=0,y0=0,x1=W,y1=W){
 }
 // тайлы TPX×TPX экранных пикселей; уровень детализации lv — степень двойки под текущий масштаб
 const TPX=512,TMAX=56,tiles=new Map(),tilePool=[];let tClock=0;
+let tNeed=0;                                       // сколько тайлов покрывают экран в этом кадре (drawMap)
 function makeTile(lv,tx,ty){
   // холсты выгруженных тайлов переиспользуются: создавать и бросать по мегабайту на тайл дорого для видеопамяти
   const ws=TPX/lv;let c=tilePool.pop();if(!c){c=document.createElement('canvas');c.width=c.height=TPX+2;}const g=c.getContext('2d');
   g.setTransform(1,0,0,1,0,0);g.fillStyle='#22331f';g.fillRect(0,0,TPX+2,TPX+2);
   g.setTransform(lv,0,0,lv,1-tx*ws*lv,1-ty*ws*lv);drawStatic(g,tx*ws-2/lv,ty*ws-2/lv,(tx+1)*ws+2/lv,(ty+1)*ws+2/lv);
   const tv={c,used:tClock};tiles.set(lv+':'+tx+':'+ty,tv);
-  const tmax=Math.max(TMAX,2*Math.ceil(cv.width/TPX+2)*Math.ceil(cv.height/TPX+2)); // не меньше двух экранов
+  const tmax=Math.max(TMAX,Math.ceil(tNeed*1.6)); // с запасом больше видимого: иначе кэш вытесняет нужное и пересобирает тайлы каждый кадр
   if(tiles.size>tmax){let ok=null,ou=1e18;for(const[k,v]of tiles)if(v.used<ou&&v!==tv){ou=v.used;ok=k;}tilePool.push(tiles.get(ok).c);tiles.delete(ok);}
   return tv;
 }
@@ -155,6 +180,7 @@ function drawMap(L,Rr,Tp,B){
   const lv=Math.pow(2,clamp(Math.ceil(Math.log2(cam.z*DPR)-.15),-3,3)),ws=TPX/lv;
   let budget=tClock<4?999:3;                         // новых тайлов за кадр; остальные пока из грубого уровня
   const tx0=Math.max(0,Math.floor(L/ws)),tx1=Math.min(Math.ceil(W/ws)-1,Math.floor(Rr/ws)),ty0=Math.max(0,Math.floor(Tp/ws)),ty1=Math.min(Math.ceil(W/ws)-1,Math.floor(B/ws));
+  tNeed=Math.max(0,tx1-tx0+1)*Math.max(0,ty1-ty0+1);
   for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){
     let tv=tiles.get(lv+':'+tx+':'+ty);
     if(!tv&&budget>0){budget--;tv=makeTile(lv,tx,ty);}
@@ -177,6 +203,7 @@ function drawMap(L,Rr,Tp,B){
   ctx.fillStyle='rgba(220,240,255,.7)';for(let i=0;i<6;i++){const a=i/6*2*PI+time*.6,r=UM(14+Math.sin(time*3+i)*4);ctx.beginPath();ctx.arc(C.x+Math.cos(a)*r,C.y+Math.sin(a)*r,UM(3),0,7);ctx.fill();}
   ctx.fillStyle='#c9ced1';ctx.beginPath();ctx.arc(C.x,C.y,UM(8),0,7);ctx.fill();
 }
+const VISB=[];                                     // дома вокруг экрана — один массив на все кадры
 const TVBUF=[];                                    // деревья на экране (реальная карта) — один массив на все кадры
 // трассеры пуль: hi — выстрелы на высоте (рисуются поверх всего), иначе с земли (до эстакады метро и домов)
 function drawTracers(hi){ctx.lineCap='round';
@@ -189,7 +216,7 @@ function draw(){
     drawStoryHud();drawDialog();drawBilliards();drawPoker();return;}
   lvFrame++;                                        // люди на высоте рисуются по одному разу за кадр (world/levels.js)
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#22331f';ctx.fillRect(0,0,cv.width,cv.height);
-  const z=cam.z,shx=(R()-.5)*shake,shy=(R()-.5)*shake;
+  const z=cam.z,shx=(FR()-.5)*shake,shy=(FR()-.5)*shake;
   ctx.setTransform(DPR*z,0,0,DPR*z,DPR*(VW/2-cam.x*z+shx),DPR*(VH/2-cam.y*z+shy));
   const L=cam.x-VW/2/z-80,Rr=cam.x+VW/2/z+80,Tp=cam.y-VH/2/z-80,B=cam.y+VH/2/z+80;
   drawMap(L,Rr,Tp,B);
@@ -207,7 +234,7 @@ function draw(){
   if(waypoint)drawMarker(waypoint.x,waypoint.y,'#c45cff',t('hud.marker_waypoint'));
   if(!SHOPS.length)drawMarker(GARAGE.x,GARAGE.y,'#3d8bff',t('hud.marker_repaint'));   // у мастерской — свои стрелки и вывеска
   for(const g of shiftTargets())if(g.marker)drawMarker(g.x,g.y,g.col,g.label);   // круги-метки целей смен: клиент и адрес такси, больница
-  for(const m of STORY.marks)drawMarker(m.x,m.y,m.col,m.label);   // сюжет: цель шага и точки запуска миссий (story.js)
+  for(const m of STORY.marks)if(!m.noRing)drawMarker(m.x,m.y,m.col,m.label);   // сюжет: цель шага и точки запуска миссий (story.js); noRing — только стрелка и миникарта
   for(const h of HOSPITALS)if(h.x>L&&h.x<Rr&&h.y>Tp&&h.y<B){   // у входа каждой больницы — табличка с крестом на тротуаре
     ctx.fillStyle='#1d5fa8';rr(h.x-9,h.y-9,18,18,3);ctx.fill();ctx.fillStyle='#fff';rr(h.x-7,h.y-7,14,14,2);ctx.fill();
     ctx.fillStyle='#d8262f';ctx.fillRect(h.x-5,h.y-1.7,10,3.4);ctx.fillRect(h.x-1.7,h.y-5,3.4,10);}
@@ -229,13 +256,14 @@ function draw(){
   drawBurgCrates();                                 // ящики у входа магазина (missions/burglar.js)
   for(const p of peds)if(p.dead&&!(p.z>0))drawPed(p,p.shirt,p.skin);
   drawHeliPad(L,Rr,Tp,B);
-  for(const c of cars)if(c.x>L-40&&c.x<Rr+40&&c.y>Tp-40&&c.y<B+40&&!heliAloft(c)){if(jackIn(c))drawPed(player,'#f4f4f4','#c68642',true);(c.sink?drawSinkingCar(c):drawCar(c));}   // садящегося игрока — под кузов (player.js); взлетевший вертолёт — позже, поверх домов
+  for(const c of cars)if(c.x>L-40&&c.x<Rr+40&&c.y>Tp-40&&c.y<B+40&&!heliAloft(c)){if(jackIn(c))drawPed(player,PLAYER_LOOK.shirt,PLAYER_LOOK.skin,true);(c.sink?drawSinkingCar(c):drawCar(c));}   // садящегося игрока — под кузов (player.js); взлетевший вертолёт — позже, поверх домов
   drawFootBridges(L,Rr,Tp,B);                       // пешеходные мосты — над машинами, под людьми
   for(const p of peds)if(!p.dead&&!(p.z>0)&&p.x>L&&p.x<Rr&&p.y>Tp&&p.y<B){   // кто выше земли — позже, на своём уровне
     if(p.patient&&!p.walk){drawPatient(p);continue;}drawPed(p,p.shirt,p.skin);
     if(p.fare&&!(taxi&&taxi.walk)){const a=p.a-PI/2,w=Math.sin(time*9)*3;ctx.fillStyle=p.skin;ctx.beginPath();ctx.arc(p.x+Math.cos(p.a)*4+Math.cos(a)*(9+w),p.y+Math.sin(p.a)*4+Math.sin(a)*(9+w),3,0,7);ctx.fill();}}  // клиент машет рукой
-  if(!player.car&&!jackIn()&&!metroHidden()&&!(player.z>0)&&state!=='menu'&&!(state==='dead'))drawPed(player,'#f4f4f4','#c68642',true);
-  if(state==='dead'&&!player.car)drawPed({x:player.x,y:player.y,a:player.a,dead:true},'#f4f4f4','#c68642');
+  if(!player.car&&!jackIn()&&!metroHidden()&&!(player.z>0)&&state!=='menu'&&!(state==='dead'))drawPed(player,PLAYER_LOOK.shirt,PLAYER_LOOK.skin,true);
+  if(state==='dead'&&!player.car)drawPed({x:player.x,y:player.y,a:player.a,dead:true},PLAYER_LOOK.shirt,PLAYER_LOOK.skin);
+  drawFightClub(L,Rr,Tp,B);                         // собеседники и бойцы бойцовского клуба — под перилами ринга (fights.js)
   drawCyber(L,Rr,Tp,B);                             // кибердемон (cyberdemon.js) — над людьми и машинами
   drawObjectsUp(L,Rr,Tp,B);                         // объекты карты: стойки и головы фонарей — над людьми и машинами
   // деревья (их список нужен и теням)
@@ -261,6 +289,7 @@ function draw(){
     ctx.beginPath();for(let i=0,n=P.length;i<n;i++){let a=P[i],c2=P[(i+1)%n];if((c2[0]-a[0])*oy-(c2[1]-a[1])*ox<0){const tv=a;a=c2;c2=tv;} // все полосы одной ориентации — иначе nonzero даст дыры
       ctx.moveTo(a[0],a[1]);ctx.lineTo(c2[0],c2[1]);ctx.lineTo(c2[0]+ox,c2[1]+oy);ctx.lineTo(a[0]+ox,a[1]+oy);ctx.closePath();}
     ctx.fill('nonzero');
+    if(b.atelier)drawAtelierEntrance(b);            // вход в ателье: под крышей, на стене (stores.js)
     if(b.poly){                                       // крыша по настоящему контуру: заливка + кант внутрь
       ctx.save();ctx.translate(b.cx+ox,b.cy+oy);ctx.fillStyle=b.roof;ctx.fill(b.path);ctx.clip(b.path);
       ctx.strokeStyle=b.edge;ctx.lineWidth=10;ctx.lineJoin='round';ctx.stroke(b.path);ctx.restore();if(b.hosp!==undefined)hospRoof(b,ox,oy);return;}
@@ -270,16 +299,17 @@ function draw(){
     if(b.hw>22&&b.hh>18){const ax=-b.hw+8+b.ac*(b.hw*2-38);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(ax,-b.hh+9,22,16);ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(ax+2,-b.hh+11,18,4);}
     ctx.restore();if(b.hosp!==undefined)hospRoof(b,ox,oy);
   };
-  for(const b of buildings)if(b.underMetro&&!b.gone)drawBld(b);
+  const BV=bldIn(L-200,Tp-200,Rr+200,B+200,VISB);   // только дома из чанков вокруг экрана (world/buildings.js)
+  for(const b of BV)if(b.underMetro&&!b.gone)drawBld(b);
   drawTracers(false);                               // трассеры выстрелов с земли — под эстакадой и домами
   drawMetro(L,Rr,Tp,B);                             // эстакада метро с поездами (metro.js) — над людьми и деревьями
   drawLevelPeds(0,1e9);                             // люди на высоте, которых ещё не нарисовал хозяин их настила (world/levels.js)
-  for(const b of buildings)if((b.sint||b.mint)&&!b.underMetro&&!b.gone)drawBld(b);   // магазины с интерьером — низкие, раньше домов: стена соседнего высокого дома ложится поверх их крыши
-  for(const b of buildings)if(!b.sint&&!b.mint&&!b.underMetro&&!b.gone)drawBld(b);   // gone — убранные постройки (навес перед входом в метро)
+  for(const b of BV)if((b.sint||b.mint)&&!b.underMetro&&!b.gone)drawBld(b);   // магазины с интерьером — низкие, раньше домов: стена соседнего высокого дома ложится поверх их крыши
+  for(const b of BV)if(!b.sint&&!b.mint&&!b.underMetro&&!b.gone)drawBld(b);   // gone — убранные постройки (навес перед входом в метро)
   shiftDrawWorld();                                  // дом назначения такси и т. п. (missions/registry.js)
   for(const p of parts){if(p.x<L||p.x>Rr||p.y<Tp||p.y>B)continue;const a=clamp(p.life/p.ml,0,1);ctx.globalAlpha=a;ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1.6-a*.6),0,7);ctx.fill();}
   ctx.globalAlpha=1;
-  drawFires();drawWater();drawShells();drawBfg();drawPlasma();drawCyberRockets();drawHelisAloft(L,Rr,Tp,B);
+  drawFires();drawWater();drawShells();drawBfg();drawPlasma();drawHeavy();drawFreeze();drawCyberRockets();drawHelisAloft(L,Rr,Tp,B);
   drawLighting();                                   // время суток: всё выше (и вертолёт в воздухе) затемняется одним слоем, ниже (указатели, трассеры, цифры, HUD) — нет
   drawObjectsGlow(L,Rr,Tp,B);                       // горящие плафоны фонарей — поверх затемнения
   shiftPointers();drawFFPointers();drawBurgPointers();drawBilliardsHint();drawPokerHint();   // подсказка «F — сыграть» у стола (billiards.js)
@@ -290,6 +320,7 @@ function draw(){
   drawCyberBar();                                    // полоса здоровья кибердемона (cyberdemon.js)
   drawEdge();                                        // край мира: череп и «404» за пределами карты (edge.js)
   drawHUD();
+  drawFightHud();                                    // табло боя и ставки у ринга (fights.js)
   drawDialog();                                      // окно диалога и магазина (dialog.js)
   drawBilliards();                                   // окно бильярда (billiards.js)
   drawPoker();                                       // окно покера (poker.js)

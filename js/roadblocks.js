@@ -14,7 +14,7 @@ function rbCandidates(){                              // проспекты и �
   return rbEdges;
 }
 // точка за краем экрана (m — запас в px мира)
-function offScreen(x,y,m=60){const z=cam.z||1;return Math.abs(x-cam.x)>VW/2/z+m||Math.abs(y-cam.y)>VH/2/z+m;}
+function offScreen(x,y,m=60){return Math.abs(x-SIMVIEW.x)>SIMVIEW.hw+m||Math.abs(y-SIMVIEW.y)>SIMVIEW.hh+m;}
 // где поставить: точка на проспекте впереди по курсу, ближе всего к линии движения
 function rbPlace(){
   const c=player.car,sp=Math.hypot(c.vx,c.vy),hx=c.vx/sp,hy=c.vy/sp,[d0,d1]=RBLK.dist,mid=(d0+d1)/2;
@@ -46,14 +46,13 @@ function spawnRoadblock(){
     const cx=x+nx*o+tx*alt*(spec.h*.55),cy=y+ny*o+ty*alt*(spec.h*.55),a=base+alt*.3;
     const c=makeCar(type,cx,cy,a,null);if(carHits(c,cx,cy,a))continue;
     c.rb=rb;c.copsOut=true;cars.push(c);
-    const u=UNITS[type]||UNITS.police,M=Math.min(RBLK.crewMax,n*RBLK.crew),k=Math.min(RBLK.crew,crewOf(c),Math.floor((i+1)*M/n)-Math.floor(i*M/n));   // бойцы — поровну по машинам, всего не больше crewMax
+    const u=UNITS[type]||UNITS.police,M=Math.min(RBLK.crewMax,n*RBLK.crew),k=Math.min(RBLK.crew,lawSeats(type,c.spec),Math.floor((i+1)*M/n)-Math.floor(i*M/n));   // бойцы — поровну по машинам, всего не больше crewMax
     for(let j=0;j<k;j++){                                // бойцы — перед машиной, лицом к игроку: открывают огонь сразу
       const bx=cx+tx*side*(spec.w*.5+12)+nx*(j-(k-1)/2)*16,by=cy+ty*side*(spec.w*.5+12)+ny*(j-(k-1)/2)*16;
       if(solidCircle(bx,by,7))continue;
       const pd=mkPed(bx,by);Object.assign(pd,{cop:true,unit:type,uni:type==='police',car:c,hp:u.hp,shirt:u.shirt,gun:u.gun,cd:COP.react+R()*.6,aim:false,flash:0,det:0,da:0,
         rb,post:{x:bx,y:by}});
       pd.a=Math.atan2(player.y-by,player.x-bx);peds.push(pd);}
-    c.troops=c.cab=0;                                  // машины блокпоста пустые: весь экипаж снаружи (у армии — и кузов)
   }
   if(!cars.some(c=>c.rb===rb))return false;
   if(stars()>=RBLK.spikes){const s=side*(spec.w*.5+UM(36));rb.spikes={x:x+tx*s,y:y+ty*s,len:hw};}   // шипы — перед машинами, со стороны игрока

@@ -25,7 +25,7 @@ function updShop(){
     S.gate=clamp(S.gate+(S.job?2:-2)*dt,0,1);
     if(S.job)busy=S;}
   if(busy){shopWork(busy);return;}                   // машина игрока одна — пока идёт покраска, другие мастерские не нужны
-  const c=player.car;
+  const c=drivenCar();
   if(!c||c.dead||state!=='play')return;
   const S=SHOPS.find(q=>inShop(q,c.x,c.y,-q.wt-UM(40)));   // мастерская, у которой машина (внутри или у ворот)
   if(!S){c.sprayed=false;c.shopHint=false;return;}

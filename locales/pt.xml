@@ -14,7 +14,7 @@
       <b>Mapa:</b>
       <b>M</b> ou toque no minimapa. Clique no mapa para marcar um ponto de rota.<br />
       <b>Modo desenvolvedor</b> (ative abaixo): <b>`</b> ou o botão <b>DEV</b> no topo: imortalidade, nível de procurado, armas, carros, teletransporte.<br />
-      <br /> 🟩 Leve carros até a marca verde para ganhar dinheiro.<br /> 🚕 Entre em um <b>táxi</b> amarelo e aperte <b>Tab</b> (no celular, o botão <b>TÁXI</b>) para começar o turno: pegue as pessoas que acenam para você e leve-as ao endereço. Rápido e sem batidas, gorjeta maior.<br /> 🚓 Roube um carro de <b>polícia</b> e aperte <b>Tab</b> (botão <b>PATRULHA</b>): os bandidos fogem de carro; bata até eles pularem e acabe com eles. Cada nível traz mais um bandido e a recompensa cresce: US$ 50, 150, 300, 500…<br /> 🔫 Perto do hospital há uma <b>pistola</b>. Atirar: <b>botão esq.</b>: em direção ao cursor, <b>Espaço</b> ou o botão <b>ATIRAR</b>: com mira automática. <b>1</b>–<b>4</b>, <b>Q</b>: trocar de arma (no celular, o botão cinza acima de <b>ATIRAR</b> ou toque na arma sob o minimapa), <b>R</b>: recarregar. O <b>fuzil de assalto</b> (usado pela SWAT, pelo FBI, pelo exército e pela máfia) continua atirando enquanto você segura o botão. Tiros assustam as pessoas e chamam a polícia. A <b>espingarda</b> dispara um leque de seis chumbos: mortal de perto, quase inofensiva de longe. Todo carro de polícia tem uma, e a van da SWAT tem colete à prova de balas; ambos ficam estacionados na delegacia.<br /> ⭐ Apronte e a polícia vem. Se você estiver a pé e eles estiverem perto, descem e correm para te prender; a partir de ⭐⭐ eles <b>atiram para matar</b>, a menos que você guarde a arma e eles estejam perto: aí voltam a te prender. Despiste-os ou entre na 🟦 <b>oficina de pintura</b> (US$ 100).<br /> 🪖 Com ⭐⭐⭐⭐⭐⭐ às vezes aparece um <b>tanque</b>: só o fogo pode feri-lo, ele atropela e esmaga, mas nunca atira. Roube-o: a torre segue o cursor, o <b>botão esq.</b> dispara o canhão (<b>Espaço</b> ou <b>ATIRAR</b>: com mira automática).<br />
+      <br /> 🚕 Entre em um <b>táxi</b> amarelo e aperte <b>Tab</b> (no celular, o botão <b>TÁXI</b>) para começar o turno: pegue as pessoas que acenam para você e leve-as ao endereço. Rápido e sem batidas, gorjeta maior.<br /> 🚓 Roube um carro de <b>polícia</b> e aperte <b>Tab</b> (botão <b>PATRULHA</b>): os bandidos fogem de carro; bata até eles pularem e acabe com eles. Cada nível traz mais um bandido e a recompensa cresce: US$ 50, 150, 300, 500…<br /> 🔫 Perto do hospital há uma <b>pistola</b>. Atirar: <b>botão esq.</b>: em direção ao cursor, <b>Espaço</b> ou o botão <b>ATIRAR</b>: com mira automática. <b>1</b>–<b>4</b>, <b>Q</b>: trocar de arma (no celular, o botão cinza acima de <b>ATIRAR</b> ou toque na arma sob o minimapa), <b>R</b>: recarregar. O <b>fuzil de assalto</b> (usado pela SWAT, pelo FBI, pelo exército e pela máfia) continua atirando enquanto você segura o botão. Tiros assustam as pessoas e chamam a polícia. A <b>espingarda</b> dispara um leque de seis chumbos: mortal de perto, quase inofensiva de longe. Todo carro de polícia tem uma, e a van da SWAT tem colete à prova de balas; ambos ficam estacionados na delegacia.<br /> ⭐ Apronte e a polícia vem. Se você estiver a pé e eles estiverem perto, descem e correm para te prender; a partir de ⭐⭐ eles <b>atiram para matar</b>, a menos que você guarde a arma e eles estejam perto: aí voltam a te prender. Despiste-os ou entre na 🟦 <b>oficina de pintura</b> (US$ 100).<br /> 🪖 Com ⭐⭐⭐⭐⭐⭐ às vezes aparece um <b>tanque</b>: só o fogo pode feri-lo, ele atropela e esmaga, mas nunca atira. Roube-o: a torre segue o cursor, o <b>botão esq.</b> dispara o canhão (<b>Espaço</b> ou <b>ATIRAR</b>: com mira automática).<br />
       <b>Preso</b> se, com ⭐–⭐⭐, um policial te alcançar sem arma na mão, ou se o seu carro parar e um policial a pé chegar até ele. Com arma na mão, ou a pé com ⭐⭐⭐+, eles não prendem: atiram.</s>
     <s id="map">Mapa</s>
     <s id="credit">Mapa: © colaboradores do OpenStreetMap, ODbL</s>
@@ -36,6 +36,8 @@
     <s id="ai_test_note">trânsito, ultrapassagens, perseguições — cenários do AITEST</s>
     <s id="mansion">Mansão da máfia</s>
     <s id="mansion_note">Poliany 57 · visualização do interior</s>
+    <s id="collection">Estacionamento de raridades</s>
+    <s id="collection_note">tudo o que não se vê no trânsito</s>
   </maps>
   <buttons>
     <s id="enter">ENTRAR</s>
@@ -82,6 +84,11 @@
     <s id="suv">SUV</s>
     <s id="muscle">Muscle car</s>
     <s id="hell_limo">Limusine infernal</s>
+    <s id="bison">Bison</s>
+    <s id="jefferson">Jefferson</s>
+    <s id="yamamoto">Yamamoto</s>
+    <s id="monarch">Monarch</s>
+    <s id="quasar">Quasar</s>
   </cars>
   <car_roles>
     <s id="sedan">Trânsito civil</s>
@@ -111,6 +118,11 @@
     <s id="suv">Civil · preto e com vidros escuros</s>
     <s id="muscle">Civil · V8 com compressor</s>
     <s id="hell_limo">Recompensa · torre de plasma</s>
+    <s id="bison">De coleção · muscle car</s>
+    <s id="jefferson">De coleção · iate de estrada</s>
+    <s id="yamamoto">De coleção · clássico japonês</s>
+    <s id="monarch">De coleção · fleuma britânica</s>
+    <s id="quasar">De coleção · cruzador da era do jato</s>
   </car_roles>
   <car_blurbs>
     <s id="sedan">Para quem não tem nada a provar. Nem nada a gastar.</s>
@@ -140,6 +152,11 @@
     <s id="suv">Como o do FBI, só que sem o FBI. Vidros escuros, sem mandado.</s>
     <s id="muscle">O capô não fecha por causa do compressor, mas os vizinhos acordam sozinhos.</s>
     <s id="hell_limo">Recompensa por estripar um Ciberdemônio ou vencer o inferno: espera na estação Buninskaya Alleya. A cabine é quentinha, graças às chamas.</s>
+    <s id="bison">Bebe como uma cidade pequena. Nunca aprendeu a fazer curva, mas ronca como a liberdade.</s>
+    <s id="jefferson">Estaciona em dois bairros ao mesmo tempo. No porta-malas cabe tudo sobre o que não se pergunta.</s>
+    <s id="yamamoto">O aerofólio soma dez cavalos. Foi o vendedor que disse, e por que ele mentiria.</s>
+    <s id="monarch">Vaza óleo com dignidade real. Não é defeito, é tradição.</s>
+    <s id="quasar">As barbatanas são para estabilidade em órbita. Ninguém chegou à órbita ainda.</s>
   </car_blurbs>
   <weapons>
     <s id="fist">punho</s>
@@ -150,6 +167,10 @@
     <s id="sshotgun">espingarda de cano duplo</s>
     <s id="hamon">presunto sagrado</s>
     <s id="plasma">pistola de plasma</s>
+    <s id="chaingun">metralhadora rotativa</s>
+    <s id="bazooka">bazuca</s>
+    <s id="flamethrower">lança-chamas</s>
+    <s id="freezer">Congelador</s>
   </weapons>
   <gangs>
     <s id="skull">As Caveiras</s>
@@ -313,7 +334,6 @@
     <s id="taxi_keys">Tab: começar turno de táxi</s>
     <s id="taxi_ride">Leve o passageiro até a seta amarela</s>
     <s id="taxi_pickup">Chegue perto do cliente e pare</s>
-    <s id="find_car">Ache um carro e roube (os amarelos são táxis)</s>
     <s id="patrol_heli">Metralhe os carros dos bandidos: eles vão pular, acabe com eles</s>
     <s id="para_return">Volte para a ambulância</s>
     <s id="para_wait">Vem aí um novo chamado…</s>
@@ -367,6 +387,7 @@
     <s id="gear_neutral">N</s>
     <s id="gear_manual">M{g}</s>
     <s id="store_sign">MERCEARIA</s>
+    <s id="atelier_sign">ATELIÊ</s>
   </hud>
   <!-- developer mode (js/dev.js) -->
   <dev>
@@ -582,6 +603,7 @@
     <s id="status">em chamas: {n}</s>
     <s id="waiting">aguardando um chamado…</s>
     <s id="return">volte ao caminhão: {n} s</s>
+    <s id="perk_nitro">E mais: seus caminhões de bombeiros agora disparam nitrogênio líquido!</s>
   </firefighter>
   <metro>
     <s id="line_butovo">Linha Butovskaya</s>

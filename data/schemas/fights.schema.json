@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gorodok.local/data/schemas/fights.schema.json",
+  "title": "Договорные бои в бойцовском клубе «Нокдаун»: расписание, тайминги, ставки, ринг, боевая модель и пул бойцов (data/fights.json, код — js/fights.js)",
+  "type": "object",
+  "required": ["schedule", "timing", "bets", "ring", "combat", "fighters"],
+  "additionalProperties": false,
+  "$defs": {
+    "pos": { "type": "number", "exclusiveMinimum": 0 },
+    "num": { "type": "number", "minimum": 0 },
+    "stat": { "type": "integer", "minimum": 1, "maximum": 10 }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "schedule": {
+      "type": "object", "required": ["open_h", "start_window_h", "bouts", "hud_range_m"], "additionalProperties": false,
+      "properties": {
+        "open_h": { "type": "number", "minimum": 0, "maximum": 24, "description": "Во сколько (игровые часы) начинается вечер боёв" },
+        "start_window_h": { "$ref": "#/$defs/pos", "description": "Сколько игровых часов после open_h вечер ещё может начаться (позже — карточки на сегодня нет)" },
+        "bouts": { "type": "integer", "minimum": 1, "description": "Поединков за вечер" },
+        "hud_range_m": { "$ref": "#/$defs/pos", "description": "С какого расстояния до ринга показывается табло боя на экране, м" }
+      }
+    },
+    "timing": {
+      "type": "object", "required": ["first_bet_s", "bet_s", "walk_s", "rounds", "round_s", "rest_s", "count_s", "result_s", "gap_s"], "additionalProperties": false,
+      "description": "Реальные секунды (игровой час — минута): окно ставок первого боя и следующих, выход бойцов, число и длина раундов, перерыв, счёт над упавшим, показ итога, пауза до следующего боя",
+      "properties": {
+        "first_bet_s": { "$ref": "#/$defs/pos" }, "bet_s": { "$ref": "#/$defs/pos" }, "walk_s": { "$ref": "#/$defs/pos" },
+        "rounds": { "type": "integer", "minimum": 1 }, "round_s": { "$ref": "#/$defs/pos" }, "rest_s": { "$ref": "#/$defs/num" },
+        "count_s": { "$ref": "#/$defs/pos" }, "result_s": { "$ref": "#/$defs/pos" }, "gap_s": { "$ref": "#/$defs/num" }
+      }
+    },
+    "bets": {
+      "type": "object", "required": ["chips", "margin", "form_power", "min_odds", "max_odds", "odds_step", "tip_price", "tip_accuracy", "keep_tickets"], "additionalProperties": false,
+      "properties": {
+        "chips": { "type": "array", "minItems": 1, "maxItems": 6, "items": { "type": "integer", "minimum": 1 }, "description": "Суммы ставок в окне кассы, $ (по возрастанию)" },
+        "margin": { "type": "number", "minimum": 0, "maximum": 0.5, "description": "Доля букмекера: на неё занижены коэффициенты" },
+        "form_power": { "$ref": "#/$defs/pos", "description": "Как резко рекорд бойца влияет на коэффициент: p = форма^степень / сумма" },
+        "min_odds": { "$ref": "#/$defs/pos" }, "max_odds": { "$ref": "#/$defs/pos" }, "odds_step": { "$ref": "#/$defs/pos", "description": "Округление коэффициента" },
+        "tip_price": { "$ref": "#/$defs/num", "description": "Цена совета распорядителя, на кого ставить" },
+        "tip_accuracy": { "type": "number", "minimum": 0, "maximum": 1, "description": "Как часто распорядитель советует того, кто сильнее по скрытым параметрам" },
+        "keep_tickets": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "ring": {
+      "type": "object", "required": ["half_m", "red", "blue", "enter_m"], "additionalProperties": false,
+      "description": "Размеры в метрах карты от центра ринга (оси ринга: +x вправо, +y вниз при повороте 0)",
+      "properties": {
+        "half_m": { "$ref": "#/$defs/pos", "description": "Половина рабочей площадки: дальше бойцы не заходят" },
+        "red": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" }, "description": "Красный угол" },
+        "blue": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" }, "description": "Синий угол" },
+        "enter_m": { "$ref": "#/$defs/pos", "description": "Откуда бойцы выходят на ринг: на таком расстоянии от центра по оси x (красный слева, синий справа)" }
+      }
+    },
+    "combat": {
+      "type": "object", "additionalProperties": { "type": "number" },
+      "required": ["reach_px", "body_px", "speed_px_s", "hp_base", "hp_per_chin", "punch_gap_s", "hit_base", "dmg_base", "max_kd", "revive", "hint_hi", "hint_lo"],
+      "description": "Боевая модель: дистанция удара и скорость в px, здоровье = hp_base + hp_per_chin·стойкость, пауза между ударами punch_gap_s делится на (0,6 + скорость·punch_gain), шанс попасть hit_base + разница мастерства·hit_per_skill, блок, урон dmg_base·(0,5 + сила·dmg_per_power), усталость, нокдаун (счёт, подъём, не больше max_kd), hint_hi / hint_lo — пороги параметров для подсказок распорядителя"
+    },
+    "fighters": {
+      "type": "array", "minItems": 4,
+      "description": "Пул бойцов. Параметры 1…10 скрыты от игрока: видны рекорд [победы, поражения, из них нокаутом] и по ним коэффициент; на ринге и в подсказках — как бьёт",
+      "items": {
+        "type": "object", "required": ["id", "name", "stats", "record", "look"], "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "common.schema.json#/$defs/id" },
+          "name": { "type": "string", "description": "Ключ перевода: как зовут бойца (кличка)" },
+          "stats": {
+            "type": "object", "required": ["power", "speed", "chin", "stamina", "skill", "aggr"], "additionalProperties": false,
+            "description": "power — сила удара, speed — темп и скорость, chin — стойкость (здоровье и подъём после нокдауна), stamina — выносливость, skill — мастерство (точность и защита), aggr — напор (лезет вперёд или держит дистанцию)",
+            "properties": { "power": { "$ref": "#/$defs/stat" }, "speed": { "$ref": "#/$defs/stat" }, "chin": { "$ref": "#/$defs/stat" }, "stamina": { "$ref": "#/$defs/stat" }, "skill": { "$ref": "#/$defs/stat" }, "aggr": { "$ref": "#/$defs/stat" } }
+          },
+          "record": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "integer", "minimum": 0 }, "description": "Стартовый рекорд: победы, поражения, побед нокаутом" },
+          "look": {
+            "type": "object", "required": ["trunks", "skin", "hair"], "additionalProperties": false,
+            "properties": { "trunks": { "type": "string" }, "skin": { "type": "string" }, "hair": { "type": "string" } }
+          }
+        }
+      }
+    }
+  }
+}

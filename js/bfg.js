@@ -66,7 +66,7 @@ function drawBfg(){
     g.addColorStop(0,'rgba(235,255,240,.95)');g.addColorStop(.3,'rgba(80,255,140,.7)');g.addColorStop(1,'rgba(20,200,90,0)');
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,r*2.6,0,7);ctx.fill();
     ctx.strokeStyle='rgba(160,255,190,.8)';ctx.lineWidth=1.2;                         // трескучие дужки вокруг шара
-    for(let i=0;i<3;i++){const a=R()*7,a2=a+.5+R()*.8;ctx.beginPath();ctx.arc(s.x,s.y,r*(1.1+R()*.9),a,a2);ctx.stroke();}
+    for(let i=0;i<3;i++){const a=FR()*7,a2=a+.5+FR()*.8;ctx.beginPath();ctx.arc(s.x,s.y,r*(1.1+FR()*.9),a,a2);ctx.stroke();}
     addLight(s.x,s.y,B.rad*14,[80,255,140],.9);}
   for(const s of bfgStrikes){const f=1-s.t/B.delay,r=B.blastR*(1.1-f*.6);                  // заряд: сжимающееся кольцо на месте взрыва
     ctx.strokeStyle=`rgba(90,255,150,${.25+f*.5})`;ctx.lineWidth=2+f*3;ctx.beginPath();ctx.arc(s.x,s.y,r,0,7);ctx.stroke();
@@ -106,7 +106,7 @@ function sfxBfgBoom(vol=1){   // взрыв шара: гулкий удар, з�
 function sfxBfgZap(vol=1){    // лучи: резкий электрический треск и низкий гул
   try{audio();const t0=AC.currentTime+.005,out=crunchOut(vol);
     noiseHit(t0,.45,'highpass',2500,6000,.9,1,out);
-    for(let i=0;i<7;i++)noiseHit(t0+R()*.35,.04+R()*.05,'bandpass',3000+R()*4000,2000,8,.5,out);
+    for(let i=0;i<7;i++)noiseHit(t0+FR()*.35,.04+FR()*.05,'bandpass',3000+FR()*4000,2000,8,.5,out);
     toneHit(t0,.6,'sawtooth',180,50,.5,out);
   }catch(_){}
 }

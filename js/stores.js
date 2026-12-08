@@ -92,17 +92,50 @@ function drawStoreBuilding(b){
   if(S.roofA>.5){ctx.globalAlpha=clamp((S.roofA-.5)/.5,0,1)*.9;   // вентиляция на крыше
     ctx.rotate(b.a);ctx.fillStyle='rgba(0,0,0,.16)';ctx.fillRect(-b.hw*.3,-b.hh*.2,Math.min(b.hw*.4,40),Math.min(b.hh*.3,22));ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(-b.hw*.3+2,-b.hh*.2+2,Math.min(b.hw*.4,40)-4,4);ctx.globalAlpha=1;}
   ctx.restore();
-  // козырёк над входом: полосатый, с вывеской, чуть ниже крыши
-  {const C=STCFG.canopy,w=C.width_m*DATA_PXM,dp=C.depth_m*DATA_PXM,k2=kk*.55,cx=D[0]+S.nx*dp/2,cy=D[1]+S.ny*dp/2;
-    ctx.save();ctx.translate(cx+(cx-cam.x)*k2,cy+(cy-cam.y)*k2);ctx.rotate(Math.atan2(S.ty,S.tx));
-    ctx.fillStyle=C.color;ctx.fillRect(-w/2,-dp/2,w,dp);ctx.fillStyle=C.stripe;
-    for(let i=0;i<8;i+=2)ctx.fillRect(-w/2+i*w/8,-dp/2,w/8,dp);
-    ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1.5;ctx.strokeRect(-w/2,-dp/2,w,dp);
-    ctx.font='bold '+Math.min(dp*.7,9)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.save();                                       // надпись не вверх ногами
-    if(S.tx<0||(Math.abs(S.tx)<.01&&S.ty<0))ctx.rotate(PI);ctx.fillStyle='rgba(0,0,0,.55)';const st=t('hud.store_sign'),tw=ctx.measureText(st).width+8;ctx.fillRect(-tw/2,-dp*.3,tw,dp*.6);ctx.fillStyle='#fff';ctx.fillText(st,0,1);ctx.restore();
-    ctx.restore();}
+  drawCanopy(STCFG.canopy,D,S.tx,S.ty,S.nx,S.ny,kk*.55,t('hud.store_sign'));
 }
+// козырёк над входом: полосатый, с вывеской; D — дверь, (tx,ty) — вдоль стены, (nx,ny) — наружу, k — высота (сдвиг от камеры)
+function drawCanopy(C,D,tx,ty,nx,ny,k,sign){
+  const w=C.width_m*DATA_PXM,dp=C.depth_m*DATA_PXM,cx=D[0]+nx*dp/2,cy=D[1]+ny*dp/2;
+  ctx.save();ctx.translate(cx+(cx-cam.x)*k,cy+(cy-cam.y)*k);ctx.rotate(Math.atan2(ty,tx));
+  ctx.fillStyle=C.color;ctx.fillRect(-w/2,-dp/2,w,dp);ctx.fillStyle=C.stripe;
+  for(let i=0;i<8;i+=2)ctx.fillRect(-w/2+i*w/8,-dp/2,w/8,dp);
+  ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1.5;ctx.strokeRect(-w/2,-dp/2,w,dp);
+  ctx.font='bold '+Math.min(dp*.7,9)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+  if(tx<0||(Math.abs(tx)<.01&&ty<0))ctx.rotate(PI);     // надпись не вверх ногами
+  ctx.fillStyle='rgba(0,0,0,.55)';const tw=ctx.measureText(sign).width+8;ctx.fillRect(-tw/2,-dp*.3,tw,dp*.6);ctx.fillStyle='#fff';ctx.fillText(sign,0,1);
+  ctx.restore();
+}
+
+// ---------- ателье: вход в обычном доме (props.service=atelier), без интерьера ----------
+// дверь — на ближайшей к props.door_x/door_y стене; рисуется между стенами и крышей дома (render/world.js › drawBld)
+const ATCFG=DATA.objects.atelier||null;
+const ATELIERS=[];
+if(ATCFG){
+  nums(ATCFG,['door_m','door_height'],'objects.json › atelier');
+  for(const b of buildings){
+    if(b.service!=='atelier'||!b.adoor)continue;
+    const P=b.pts,n=P.length,d=b.adoor;
+    let e=null,bd=1e18;
+    for(let i=0;i<n;i++){const s={x1:P[i][0],y1:P[i][1],x2:P[(i+1)%n][0],y2:P[(i+1)%n][1],m:0},dd=segD(d[0],d[1],s);if(dd<bd){bd=dd;e=s;}}
+    const el=Math.hypot(e.x2-e.x1,e.y2-e.y1)||1,tx=(e.x2-e.x1)/el,ty=(e.y2-e.y1)/el,u=clamp((d[0]-e.x1)*tx+(d[1]-e.y1)*ty,0,el),D=[e.x1+tx*u,e.y1+ty*u];
+    let nx=ty,ny=-tx;if(inPoly(P,D[0]+nx*4,D[1]+ny*4)){nx=-nx;ny=-ny;}
+    b.atelier={b,door:D,tx,ty,nx,ny};ATELIERS.push(b.atelier);
+  }
+}
+function drawAtelierEntrance(b){
+  const A=b.atelier,D=A.door,half=ATCFG.door_m*DATA_PXM/2,k=.075*ATCFG.door_height;
+  // стеклянная дверь на стене: две створки от земли до козырька (видна, когда стена повёрнута к камере)
+  if((D[0]-cam.x)*A.nx+(D[1]-cam.y)*A.ny<0){
+    ctx.fillStyle=ATCFG.glass;ctx.strokeStyle=ATCFG.frame;ctx.lineWidth=1.5;
+    for(const sg of[-1,1]){const p=[D[0]+A.tx*sg*half,D[1]+A.ty*sg*half];
+      ctx.beginPath();ctx.moveTo(D[0],D[1]);ctx.lineTo(p[0],p[1]);ctx.lineTo(p[0]+(p[0]-cam.x)*k,p[1]+(p[1]-cam.y)*k);ctx.lineTo(D[0]+(D[0]-cam.x)*k,D[1]+(D[1]-cam.y)*k);ctx.closePath();ctx.fill();ctx.stroke();}
+  }
+  drawCanopy(ATCFG.canopy,D,A.tx,A.ty,A.nx,A.ny,k,t('hud.atelier_sign'));
+}
+LIGHT_SOURCES.push(()=>{if(!ATCFG)return;const L=ATCFG.light;
+  for(const A of ATELIERS)addLight(A.door[0]+A.nx*DATA_PXM*2.2,A.door[1]+A.ny*DATA_PXM*2.2,L.radius_m*DATA_PXM,hexRGB(L.color),.9);});
+
 // ночью: светильники под прозрачной крышей и лампа у входа
 LIGHT_SOURCES.push(()=>{if(!STCFG)return;const L=STCFG.light;
   for(const S of STORES){const D=S.door;addLight(D[0]+S.nx*DATA_PXM*2.2,D[1]+S.ny*DATA_PXM*2.2,L.door_radius_m*DATA_PXM,hexRGB(L.color),.9);
@@ -134,3 +167,19 @@ function drawStoreDark(){
   if(fl){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=F.glow_a;stampLight(ctx,fl,m,1,lightSprite(hexRGB(F.color),true,fl.spread));}   // тёплое свечение луча
   ctx.restore();
 }
+
+// ---------- ателье как гардероб ----------
+// Открывается, когда выдан костюм (story.json › outfits): у двери (метка atelier.door) стоит портной — F, переодеться
+// в костюм семьи или обратно (диалог data/dialogs.json › atelier_tailor). Значок 👔 — на миникарте и большой карте.
+const atelierOpen=()=>storyWorn().length>0;
+const atelierIsPlain=()=>!!DLGS.flags['atelier_tailor.plain'];
+function atelierSuit(){delete DLGS.flags['atelier_tailor.plain'];dlgSave();storyDress();disguise();}
+function atelierPlain(){DLGS.flags['atelier_tailor.plain']=1;dlgSave();storyUndress();disguise();}
+dialogCondDef('suit',v=>!atelierIsPlain()===!!v);
+function atelierTick(){
+  const i=DNPCS.findIndex(n=>n.id==='atelier_tailor'),want=!HELLK&&!CUT.on&&atelierOpen();
+  if(!want){if(i>=0&&!DLG.on)DNPCS.splice(i,1);return;}
+  if(i>=0)return;
+  const m=storyPointObj('atelier.door');if(m)dialogPlace('atelier_tailor',m.x,m.y,-PI/2);
+}
+function atelierPin(){const A=ATELIERS[0];return A&&atelierOpen()?buildingAnchor(A.b):null;}

@@ -496,7 +496,7 @@ function drawMetroWelcome(u){ctx.setTransform(DPR,0,0,DPR,0,0);
   dialogDrawSkull({x:0,y:0,gest:u>.8&&u<2.2?1:0});ctx.restore();
   ctx.globalAlpha=Math.min(1,Math.max(0,(u-.7)/.6));ctx.textAlign='center';ctx.font='900 '+Math.round(Math.min(VW*.07,VH*.09))+'px system-ui';
   outlined(t('hell.welcome'),VW/2,VH*.9,'#f2e6c4',5);ctx.globalAlpha=1;}
-function drawMetroScream(){const P=METRO_P;if(!P||!P.scream)return;const u=P.scream,rnd=Math.random;
+function drawMetroScream(){const P=METRO_P;if(!P||!P.scream)return;const u=P.scream,rnd=FR;
   if(P.welcome){drawMetroWelcome(u);return;}
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=(u*14|0)%2?'#000':'#2a0000';ctx.fillRect(0,0,VW,VH);
   const R=Math.min(VW,VH)*.46*(.55+.6*Math.min(1,u/.18)),x=VW/2+(rnd()-.5)*R*.16,y=VH/2+(rnd()-.5)*R*.16;
@@ -505,7 +505,7 @@ function drawMetroScream(){const P=METRO_P;if(!P||!P.scream)return;const u=P.scr
   ctx.fillStyle=v;ctx.fillRect(0,0,VW,VH);                                                          // красная виньетка
   ctx.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<14;i++)ctx.fillRect(0,rnd()*VH,VW,1+rnd()*3);}   // рябь
 // череп скримера (и края мира, edge.js) с центром x, y и «радиусом» R; u — сколько секунд он на экране: мигание глаз, кровь из глазниц
-function drawSkull(x,y,R,u){const rnd=Math.random;
+function drawSkull(x,y,R,u){const rnd=FR;
   ctx.save();ctx.translate(x,y);ctx.rotate((rnd()-.5)*.08);ctx.scale(1+(rnd()-.5)*.06,1+(rnd()-.5)*.06);
   const bone=ctx.createRadialGradient(0,-R*.45,R*.05,0,0,R*1.15);bone.addColorStop(0,'#f6efdc');bone.addColorStop(.6,'#c9bb98');bone.addColorStop(1,'#6d5f45');
   ctx.fillStyle=bone;ctx.beginPath();                                                              // свод, скулы, узкая вытянутая челюсть
@@ -535,7 +535,7 @@ function metroHint(){if(!MLINE||state!=='play')return'';const c=isCoarse()?'_tou
 function drawMetroHud(){
   if(metroFlash>0){ctx.fillStyle=`rgba(0,0,0,${Math.min(1,metroFlash*1.4)})`;ctx.fillRect(0,0,VW,VH);metroFlash=Math.max(0,metroFlash-dt*2.2);}
   if(state!=='play')return;const P=METRO_P,d=metroDeck();let txt='';if(!P&&!d)return;
-  if(P&&P.doom){const a=Math.min(.94,P.doom/METRO.ride.ghost*.94)*(P.doom>METRO.ride.ghost*.35&&Math.random()<.25?.55:1);   // свет мигает и гаснет
+  if(P&&P.doom){const a=Math.min(.94,P.doom/METRO.ride.ghost*.94)*(P.doom>METRO.ride.ghost*.35&&FR()<.25?.55:1);   // свет мигает и гаснет
     ctx.fillStyle=`rgba(0,0,0,${a})`;ctx.fillRect(0,0,VW,VH);return;}
   if(P){const tr=P.tr,cur=tr.stops[tr.k-1],nx=tr.stops.slice(tr.k).find(o=>o.dwell);
     txt=tr.wait>0&&cur&&cur.dwell?t('metro.at',{st:t('metro.'+MLINE.st[cur.st].id)}):nx?t('metro.next',{st:t('metro.'+MLINE.st[nx.st].id)}):'';}
@@ -833,7 +833,7 @@ let METRO_BUS=null;const METRO_V=[];
 function metroVoice(){const v={tr:null,ld:0};
   v.out=AC.createGain();v.out.gain.value=0;v.pan=AC.createStereoPanner?AC.createStereoPanner():AC.createGain();v.out.connect(v.pan);v.pan.connect(METRO_BUS);
   v.rum=AC.createBufferSource();v.rum.buffer=NOISE;v.rum.loop=true;v.lp=AC.createBiquadFilter();v.lp.type='lowpass';v.lp.Q.value=.7;
-  v.rumG=AC.createGain();v.rumG.gain.value=0;v.rum.connect(v.lp);v.lp.connect(v.rumG);v.rumG.connect(v.out);v.rum.start(0,Math.random());
+  v.rumG=AC.createGain();v.rumG.gain.value=0;v.rum.connect(v.lp);v.lp.connect(v.rumG);v.rumG.connect(v.out);v.rum.start(0,FR());
   v.osc=AC.createOscillator();v.osc.type='sawtooth';v.bp=AC.createBiquadFilter();v.bp.type='bandpass';v.bp.Q.value=6;
   v.oscG=AC.createGain();v.oscG.gain.value=0;v.osc.connect(v.bp);v.bp.connect(v.oscG);v.oscG.connect(v.out);v.osc.start();
   return v;}

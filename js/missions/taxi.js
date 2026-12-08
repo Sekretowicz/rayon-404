@@ -31,29 +31,31 @@ function taxiSpawnClient(){
 function taxiNext(delay){taxi.stage='pickup';taxi.ped=null;taxi.walk=false;taxi.retry=delay;taxi.car.busy=false;}
 function taxiEnd(msg,col){
   if(!taxi)return;
+  if(taxi.stage==='ride')taxiDropPed(taxi.car,false);   // смену прервали с пассажиром — он выходит
   if(taxi.ped&&!taxi.ped.dead){taxi.ped.fare=false;taxi.ped.e=-1;}
   taxi.car.busy=false;taxi=null;
   if(msg)toast(msg,col||'#ccc',2);
 }
-function taxiDropPed(c,flee){                        // пассажир вылезает рядом с машиной
-  const ca=Math.cos(c.a),sa=Math.sin(c.a);
-  for(const sd of[1,-1]){const x=c.x-sa*(c.spec.h/2+10)*sd,y=c.y+ca*(c.spec.h/2+10)*sd;if(solidCircle(x,y,7))continue;
-    const p=mkPed(x,y);p.shirt=taxi.shirt;p.skin=taxi.skin;if(flee){p.flee=4;p.fx=c.x;p.fy=c.y;}peds.push(p);return;}
+function taxiDropPed(c,flee){                        // пассажир вылезает рядом с машиной; его там уже нет (вышел, сгорел) — ничего
+  const k=c.people.indexOf(taxi.rider);if(k<0)return;
+  const ca=Math.cos(c.a),sa=Math.sin(c.a);let x=c.x,y=c.y;
+  for(const sd of[c.spec.wheelS,-c.spec.wheelS]){const qx=c.x-sa*(c.spec.h/2+10)*sd,qy=c.y+ca*(c.spec.h/2+10)*sd;if(!solidCircle(qx,qy,7)){x=qx;y=qy;break;}}
+  const p=carOut(c,k,x,y);if(flee){p.flee=4;p.fx=c.x;p.fy=c.y;}
 }
 function taxiFail(msg){
   if(taxi.stage==='ride')taxiDropPed(taxi.car,true);
   taxiStreak=0;toast(msg,'#ff6b6b',2.6);taxiNext(3);
 }
 function taxiBoard(c){
-  const p=taxi.ped,i=peds.indexOf(p);if(i>=0)peds.splice(i,1);
-  taxi.shirt=p.shirt;taxi.skin=p.skin;
+  const p=taxi.ped;
   let d=taxiAddress(c,CM?3000:1100,CM?9000:2800)||taxiAddress(c,CM?1500:600,CM?15000:4000),street='',bld=null;
   if(d){bld=d.b;street=d.b.addr;}
   else{const r=CM?spawnRoadPos(3000,9000)||spawnRoadPos(1500,15000):spawnRoadPos(1100,2800)||spawnRoadPos(600,4000);
-    if(!r){toast(t('taxi.client_changed_mind'),'#ccc');taxiNext(2);return;}
+    if(!r){toast(t('taxi.client_changed_mind'),'#ccc');p.fare=false;p.e=-1;taxiNext(2);return;}
     d=sidewalkNear(r.x,r.y);street=EDGES[nearest(d.x,d.y).e].name||'';}
   const L=Math.hypot(d.x-c.x,d.y-c.y);
   Object.assign(taxi,{stage:'ride',ped:null,walk:false,dx:d.x,dy:d.y,street,bld,dist:L,t:0,T:Math.round(L/TAXI_V+(CM?22:14)),comfort:100,hp:c.hp});
+  p.fare=false;p.rider=true;taxi.rider=p;pedBoard(c,p,c.spec.seats>2?2:1);   // садится назад
   c.busy=true;
   toast(t('taxi.quote',{text:pickOne(TAXI_TALK)}),'#ffe27a',3);
 }
@@ -76,7 +78,7 @@ function taxiPay(c){
 let taxiHinted=null;
 function toggleTaxi(){                               // Tab / кнопка ТАКСИ: начать или закончить смену
   if(state!=='play')return;
-  const c=player.car;
+  const c=drivenCar();
   if(taxi){
     if(taxi.stage==='ride'){toast(t('taxi.deliver_first'),'#ffb27a',1.6);return;}
     taxiEnd(t('taxi.shift_over')+(taxiStreak?' · '+t('taxi.rides_in_row',{n:taxiStreak}):''),'#ccc');taxiStreak=0;return;
@@ -86,7 +88,7 @@ function toggleTaxi(){                               // Tab / кнопка ТА�
   taxi={car:c};taxiNext(.6);toast(t('taxi.shift_started'),'#ffe27a',2.4);
 }
 function updTaxi(){
-  const c=player.car;
+  const c=drivenCar();
   if(!taxi){if(isTaxiCar(c)&&!c.dead&&!c.pass&&taxiHinted!==c){taxiHinted=c;toast(t(isCoarse()?'taxi.hint_touch':'taxi.hint_keys'),'#ffe27a',3);}
     if(!c)taxiHinted=null;return;}
   if(c!==taxi.car||c.dead||c.burnT>0){                // вышел, сгорел или сдал машину
@@ -131,7 +133,7 @@ function taxiOverlay(){                              // адрес: строка
 }
 function taxiHint(){
   if(taxi)return taxi.retry>0?'':taxi.stage==='ride'?'taxi_ride':'taxi_pickup';
-  return isTaxiCar(player.car)?(isCoarse()?'taxi_touch':'taxi_keys'):'';
+  return isTaxiCar(drivenCar())?(isCoarse()?'taxi_touch':'taxi_keys'):'';
 }
 function taxiTarget(){                               // куда ехать: клиент или адрес назначения
   if(!taxi||taxi.retry>0)return null;

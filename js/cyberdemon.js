@@ -278,7 +278,7 @@ function drawCyber(L,Rr,Tp,B){
   const[ox,oy]=shadowOff(c.r*1.5,0,3);
   ctx.save();ctx.globalAlpha=.3*pt;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(c.x+ox,c.y+oy,c.r*1.2,c.r*1.05,c.a,0,7);ctx.fill();ctx.restore();
   ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);
-  if(c.dying>0){ctx.translate((R()-.5)*3,(R()-.5)*3);}
+  if(c.dying>0){ctx.translate((FR()-.5)*3,(FR()-.5)*3);}
   ctx.globalAlpha=pt;cyberBody(c,u);
   if(c.flash>0||c.dying>0){ctx.globalAlpha=c.dying>0?.25+.2*Math.sin(time*30):c.flash/.12*.4;ctx.fillStyle=c.dying>0?'#ff6a1c':'#fff';
     ctx.beginPath();ctx.ellipse(0,0,c.r*.9,c.r*1.05,0,0,7);ctx.fill();}
@@ -291,7 +291,7 @@ function drawCyberRockets(){
     ctx.fillStyle='rgba(255,170,70,.4)';ctx.fillRect(-18,-1.8,18,3.6);
     ctx.fillStyle='#d8d2c4';ctx.fillRect(-6,-2,11,4);ctx.fillStyle='#c4321d';ctx.beginPath();ctx.moveTo(5,-2);ctx.lineTo(10,0);ctx.lineTo(5,2);ctx.fill();
     ctx.fillStyle='#3a3d44';ctx.fillRect(-7,-3,3,6);
-    ctx.fillStyle='rgba(255,230,140,.95)';ctx.beginPath();ctx.arc(-8,0,3+Math.random()*1.5,0,7);ctx.fill();ctx.restore();
+    ctx.fillStyle='rgba(255,230,140,.95)';ctx.beginPath();ctx.arc(-8,0,3+FR()*1.5,0,7);ctx.fill();ctx.restore();
     addLight(r.x,r.y,70,[255,150,60],.7);}
 }
 // полоса здоровья босса вверху экрана: имя, расстояние до него и сколько осталось

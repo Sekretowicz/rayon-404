@@ -25,9 +25,9 @@ const metroRiding=()=>!!METRO_P&&METRO_P.mode==='ride'&&trains.includes(METRO_P.
 function sceneZoom(){const auto=!camManual();
   return Math.max(cam.z||1,clamp(Math.min(VW,VH)/520,.62,1.25)*zoomMul*camPreset()*(auto?CAMERA.metroRide:1));}
 // насколько далеко в сторону от оси видно из вагона (px)
-const sceneReach=()=>Math.min(SCN.maxOff,SCN.view*Math.min(VW,VH)/2/sceneZoom());
+const sceneReach=()=>Math.min(SCN.maxOff,SCN.view*Math.min(SIMVIEW.rw,SIMVIEW.rh));
 // полдиагонали экрана при масштабе поездки (px)
-const sceneHalfDiag=()=>Math.hypot(VW,VH)/2/sceneZoom();
+const sceneHalfDiag=()=>Math.hypot(SIMVIEW.rw,SIMVIEW.rh);
 // полуширина эстакады в точке оси s: под ней сцены не видно
 const sceneDeckHw=s=>metroHt(s)+METRO.trainW/2+METRO.edge;
 
@@ -156,8 +156,8 @@ function sceneLine(sc,e,s,type,n,crew,fx,fy,mk,driverless){
 // кордон: силовики поперёк улицы, напротив — машины банды; перестрелка из-за машин
 function stageCordon(sp,K){const sc=sceneNew('cordon',sp),e=sp.e,f=R()<.5?1:-1,sL=sp.s-f*K.gap/2,sG=sp.s+f*K.gap/2,[lx,ly]=pointAt(e,sL),[gx,gy]=pointAt(e,sG);
   sceneClear(sp.x,sp.y,K.gap+e.hw*2);
-  sceneLine(sc,e,sL,K.law,K.law_cars,K.law_crew,gx,gy,(x,y,c,post)=>sceneCop(sc,K.law,x,y,c,post),c=>{c.copsOut=true;c.troops=c.cab=0;c.sceneLights=true;});
-  sceneLine(sc,e,sG,FAC[K.gang].car,K.gang_cars,K.gang_crew,lx,ly,(x,y,c,post)=>sceneGang(sc,K.gang,x,y,post),c=>{c.crew=0;c.pax=[];});
+  sceneLine(sc,e,sL,K.law,K.law_cars,K.law_crew,gx,gy,(x,y,c,post)=>sceneCop(sc,K.law,x,y,c,post),c=>{c.copsOut=true;c.sceneLights=true;});
+  sceneLine(sc,e,sG,FAC[K.gang].car,K.gang_cars,K.gang_crew,lx,ly,(x,y,c,post)=>sceneGang(sc,K.gang,x,y,post));
   return sc;}
 // разборка: две банды кучками посреди улицы, сходятся и стреляют
 function stageGangwar(sp,K){const sc=sceneNew('gangwar',sp),e=sp.e,[A,B]=R()<.5?K.gangs:[K.gangs[1],K.gangs[0]];
@@ -190,8 +190,8 @@ function stageChase(trk,K,hx,hy,name){
     const c=sceneCar(sc,type,trk[j][0],trk[j][1],a,'ai');if(!c)return null;
     Object.assign(c,{sceneCar:true,track:trk,ti:Math.min(j+1,trk.length-1),runX:hx,runY:hy});const v=Math.min(c.spec.max*.7,4.5);c.vx=Math.cos(a)*v;c.vy=Math.sin(a)*v;return c;};
   const run=put(K.runner,ix[0]);if(!run){sc.done=true;return false;}
-  Object.assign(run,{runner:true,sceneFac:K.gang,sceneCrew:K.crew,pax:[]});
-  for(const j of ix.slice(1)){const c=put(K.law,j);if(c){c.hunt=run;c.sceneLights=true;}}
+  Object.assign(run,{runner:true,sceneFac:K.gang});carFill(run,Array.from({length:K.crew},()=>mkGang(run.x,run.y,true,K.gang)));
+  for(const j of ix.slice(1)){const c=put(K.law,j);if(c){c.hunt=run;c.sceneLights=true;carFill(c,Array.from({length:Math.min(c.spec.seats,2)},()=>lawPerson(K.law)));}}
   sc.news={a:SPECS[K.runner].name};return true;}
 // шаг по треку (updAI, режим 'scene'): [x, y, скорость] — точка впереди; трек кончился — дальше по улицам (c.track = null)
 function sceneTrackStep(c){const T=c.track,D=j=>Math.hypot(T[j][0]-c.x,T[j][1]-c.y);
@@ -212,11 +212,11 @@ function sceneChaseTick(sc){
   run.slowT=sp<.8&&near?(run.slowT||0)+dt:0;
   if(!run.caught&&(run.dead||run.burnT>0||run.slowT>1.2)){run.caught=true;run.sceneCar=false;
     if(!run.dead){const ca=Math.cos(run.a),sa=Math.sin(run.a);run.driver=null;run.vx*=.4;run.vy*=.4;
-      for(let i=0;i<run.sceneCrew;i++){const sd=i%2?1:-1,x=run.x-sa*(run.spec.h/2+10)*sd-ca*i*8,y=run.y+ca*(run.spec.h/2+10)*sd-sa*i*8;
-        if(!solidCircle(x,y,6))sceneGang(sc,run.sceneFac,x,y,null);}}}
+      for(let i=0;i<run.people.length;i++){const sd=i%2?1:-1,x=run.x-sa*(run.spec.h/2+10)*sd-ca*i*8,y=run.y+ca*(run.spec.h/2+10)*sd-sa*i*8;
+        if(solidCircle(x,y,6))continue;const p=carOut(run,i,x,y);if(p){p.angry=true;p.cd=FAC[run.sceneFac].st.react+R()*.8;sceneTag(sc,p,run.sceneFac,null);}}}}
   if(run.caught)for(const c of sc.cars){if(c.hunt!==run||c.dead||c.copsOut)continue;
     if(Math.hypot(c.x-run.x,c.y-run.y)<170&&Math.hypot(c.vx,c.vy)<1.2){const n0=peds.length;c.sceneCar=false;c.hunt=null;
-      deployCops(c,Math.min(c.spec.seats,2));for(const p of peds.slice(n0))sceneTag(sc,p,'law',null);}}}
+      deployCops(c,crewOf(c));for(const p of peds.slice(n0))sceneTag(sc,p,'law',null);}}}
 
 // военная колонна: машины vehicles (джипы, грузовики, танк) по улице, пересекающей линию, — с одной стороны за кадром на другую;
 // скорость подобрана так, чтобы середина колонны была на перекрёстке, когда над ним проходит поезд
@@ -276,7 +276,7 @@ function scenePlanTick(){const P=scenePlan;if(!P)return;
   if(!metroRiding()||METRO_P.tr!==P.tr){scenePlan=null;return;}
   if(P.kind==='chase')return sceneChaseStage(P);
   if(P.kind==='convoy')return sceneConvoyStage(P);
-  const q=metroLocal(cam.x,cam.y),m=(P.kind==='cordon'||P.kind==='gangwar'?P.K.gap/2:0)+100;if(!q)return;   // от центра кадра: камера смотрит вперёд по ходу
+  const q=metroLocal(SIMVIEW.x,SIMVIEW.y),m=(P.kind==='cordon'||P.kind==='gangwar'?P.K.gap/2:0)+100;if(!q)return;   // от центра кадра: камера смотрит вперёд по ходу
   const ahead=(P.sp.ls-q.s)*P.tr.dir;
   if(ahead<0){scenePlan=null;return;}
   if(ahead>sceneHalfDiag()+m+SCN.extra)return;
@@ -304,10 +304,10 @@ function metroScenes(dt){if(!SCN||!MLINE)return;
   sceneLean(dt);}
 // камера в поезде смотрит в окно на ближайшую сцену: вбок на camera_lean её отступа от оси (среднее по живым участникам рядом)
 function sceneLean(dt){let tgt=0;
-  if(metroRiding()){const q=metroLocal(cam.x,cam.y),hd=sceneHalfDiag();let n=0,sv=0;
+  if(metroRiding()){const q=metroLocal(SIMVIEW.x,SIMVIEW.y),hd=sceneHalfDiag();let n=0,sv=0;
     if(q)for(const sc of SCENES)for(const o of[...sc.ppl,...sc.cars]){if(o.dead||!(peds.includes(o)||cars.includes(o)))continue;
       const g=metroLocal(o.x,o.y);if(g&&Math.abs(g.s-q.s)<hd){sv+=g.v;n++;}}
-    if(n){const lim=Math.min(VW,VH)/2/sceneZoom()*.45;tgt=clamp(sv/n*SCN.lean,-lim,lim);}}
+    if(n){const lim=Math.min(SIMVIEW.rw,SIMVIEW.rh)*.45;tgt=clamp(sv/n*SCN.lean,-lim,lim);}}
   sceneLeanV+=(tgt-sceneLeanV)*Math.min(1,dt*1.2);}
 // конец сцены: участники и машины — обычные
 function sceneEnd(sc){sc.done=true;for(const p of sc.ppl)sceneFree(p);

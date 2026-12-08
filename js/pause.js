@@ -41,7 +41,7 @@ document.getElementById('pMenu').onclick=()=>{saveNow();location.reload();};   /
 document.getElementById('pNew').onclick=e=>{const b=e.currentTarget,now=performance.now();
   if(now-PAUSE.newT>4000){PAUSE.newT=now;b.textContent=t('pause.new_confirm');b.classList.add('warn');setTimeout(()=>{b.classList.remove('warn');if(PAUSE.open)b.textContent=t('pause.new_game');},4000);return;}
   saveOff=true;saveClear();
-  try{for(const k of['r404story','r404dlg','r404hell','r404hellVisits','r404taxiRides','r404burgCrates','r404start'])localStorage.removeItem(k);}catch(_){}
+  try{for(const k of['r404story','r404dlg','r404hell','r404hellVisits','r404taxiRides','r404burgCrates','r404fights','r404start'])localStorage.removeItem(k);}catch(_){}
   location.reload();};
 langsRow('pLangs');   // язык меняется на лету (boot.js › setLang)
 I18N.hooks.push(()=>{langsRow('pLangs');pauseRefresh();document.getElementById('pHelpBox').innerHTML=t.html('menu.help');});

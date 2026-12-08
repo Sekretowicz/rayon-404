@@ -43,8 +43,9 @@ dialogFxDef('call',(fn,cx)=>{const f=globalThis[fn];if(typeof f==='function')f(c
 function dialogPlace(id,x,y,a=0){const def=DATA.dialogs.npcs[id];if(!def)return null;
   const n={id,x,y,a,def,step:0,gest:0,punch:0,fight:0,aim:false,dead:false,lie:false,talk:0};DNPCS.push(n);return n;}
 function dialogClear(){DNPCS.length=0;if(DLG.on)dialogClose();}
-function dialogNear(){let best=null,bd=DATA.dialogs.ui.range_m*DATA_PXM;
-  for(const n of DNPCS){const d=Math.hypot(n.x-player.x,n.y-player.y);if(d<bd){bd=d;best=n;}}
+const dlgRange=n=>(n.def.range_m||DATA.dialogs.ui.range_m)*DATA_PXM;   // у собеседника может быть свой радиус разговора (`range_m` в data/dialogs.json)
+function dialogNear(){let best=null,bd=1e9;
+  for(const n of DNPCS){const d=Math.hypot(n.x-player.x,n.y-player.y);if(d<dlgRange(n)&&d<bd){bd=d;best=n;}}
   return best;}
 // F рядом с собеседником (toggleCar): true — разговор начат
 function dialogTalk(){if(DLG.on||player.car||state!=='play')return false;const n=dialogNear();if(!n)return false;return dialogOpen(n.id,n);}
@@ -62,7 +63,7 @@ function dialogGo(id){const node=DLG.def.nodes[id];if(!node){dialogClose();retur
   DLG.shop=node.shop?DATA.dialogs.shops[node.shop]:null;
   dialogRebuild(true);}
 // реплика и список строк (товары, потом ответы); retype — печатать заново
-function dialogRebuild(retype){const cx={npc:DLG.npcId},node=DLG.node,vars={money},items=[];
+function dialogRebuild(retype){const cx={npc:DLG.npcId},node=DLG.node,vars=Object.assign({money},typeof dialogVars==='function'?dialogVars(DLG.npcId):null),items=[];   // dialogVars — живые данные в реплики (fights.js)
   if(DLG.shop)for(const it of DLG.shop.items){if(!dialogCond(it.if,cx))continue;
     const owned=!!(it.give&&WEAPONS[it.give]&&WEAPONS[it.give].melee&&player.weapons[it.give]);
     items.push({buy:it,owned,poor:!owned&&money<it.price,label:t(it.name),desc:it.desc?t(it.desc):'',price:it.price});}
@@ -91,24 +92,24 @@ function dialogChoose(i){if(!DLG.on)return;
 // шаг: печать, собеседник поворачивается к игроку (из update.js)
 function dialogTick(){
   for(const n of DNPCS){const d=Math.hypot(player.x-n.x,player.y-n.y);
-    if(DLG.on&&DLG.npc===n||d<DATA.dialogs.ui.range_m*DATA_PXM*1.6){const ta=Math.atan2(player.y-n.y,player.x-n.x),df=angDiff(ta,n.a);n.a+=clamp(df,-dt*4,dt*4);}
+    if(DLG.on&&DLG.npc===n||d<dlgRange(n)*1.6){const ta=Math.atan2(player.y-n.y,player.x-n.x),df=angDiff(ta,n.a);n.a+=clamp(df,-dt*4,dt*4);}
     n.gest=DLG.on&&DLG.npc===n&&DLG.typed<DLG.full.length?.6:Math.max(0,n.gest-dt*2);}
   if(!DLG.on)return;DLG.time+=dt;
   if(DLG.typed<DLG.full.length)DLG.typed=Math.min(DLG.full.length,DLG.typed+dt*DATA.dialogs.ui.type_cps);
-  if(state!=='play'||player.hp<=0||(DLG.npc&&Math.hypot(DLG.npc.x-player.x,DLG.npc.y-player.y)>DATA.dialogs.ui.range_m*DATA_PXM*2.2))dialogClose();}
+  if(state!=='play'||player.hp<=0||(DLG.npc&&Math.hypot(DLG.npc.x-player.x,DLG.npc.y-player.y)>dlgRange(DLG.npc)*2.2))dialogClose();}
 // ---------- ввод: пока окно открыто, всё остальное молчит ----------
 addEventListener('keydown',e=>{if(!DLG.on)return;
   const c=e.code,n=DLG.items.length;
-  if(c==='Escape')dialogClose();
+  if(c==='Escape')cmdDo('dlgClose');
   else if(c==='ArrowUp'||c==='KeyW'){if(n)DLG.sel=(DLG.sel+n-1)%n;}
   else if(c==='ArrowDown'||c==='KeyS'){if(n)DLG.sel=(DLG.sel+1)%n;}
-  else if(c==='Enter'||c==='NumpadEnter'||c==='Space'||c==='KeyF'){if(!e.repeat)dialogChoose(DLG.sel);}
-  else if(/^(Digit|Numpad)[1-9]$/.test(c)){if(!e.repeat){const i=+c.slice(-1)-1;if(DLG.items[i])dialogChoose(i);}}
+  else if(c==='Enter'||c==='NumpadEnter'||c==='Space'||c==='KeyF'){if(!e.repeat)cmdDo('dlg',DLG.sel);}
+  else if(/^(Digit|Numpad)[1-9]$/.test(c)){if(!e.repeat){const i=+c.slice(-1)-1;if(DLG.items[i])cmdDo('dlg',i);}}
   e.preventDefault();e.stopImmediatePropagation();},true);   // всё прочее молчит, пока говорим
 const dlgHit=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*VW/r.width,y=(e.clientY-r.top)*VH/r.height;
   for(let i=0;i<DLG.rects.length;i++){const q=DLG.rects[i];if(x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h)return i;}return -1;};
 addEventListener('pointerdown',e=>{if(!DLG.on)return;e.preventDefault();e.stopImmediatePropagation();
-  const i=dlgHit(e);if(i>=0){DLG.sel=i;dialogChoose(i);}else if(DLG.typed<DLG.full.length)DLG.typed=DLG.full.length;},true);
+  const i=dlgHit(e);if(i>=0){DLG.sel=i;cmdDo('dlg',i);}else if(DLG.typed<DLG.full.length)cmdDo('dlgType');},true);
 addEventListener('pointermove',e=>{if(!DLG.on)return;const i=dlgHit(e);if(i>=0)DLG.sel=i;},true);
 // ---------- рисование ----------
 // собеседники в мире: человек + головной убор и плащ по look; подсказка «F — поговорить» над ближайшим

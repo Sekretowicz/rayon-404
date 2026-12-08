@@ -4,6 +4,7 @@
   "minor_max_stars": 3,
   "star_cooldown": [0, 6, 12, 18, 24, 30, 36],
   "star_pickup_cooldown": 6,
+  "disguise_max_stars": 2,
   "gain_div_by_stars": [1, 2.2, 3.6, 5, 6.5, 8, 9.5],
   "lose_star_after_s": [0, 14, 18, 24, 30, 36, 42],
   "seen_distance": 420,
@@ -35,7 +36,8 @@
   },
   "military_base": {
     "soldiers": 9, "group_size": [2, 4], "alert_radius": 380, "leash": 900,
-    "jeep": "jeep_army", "jeep_chance": 0.035, "jeep_max": 2, "jeep_near": 1500
+    "jeep": "jeep_army", "jeep_chance": 0.035, "jeep_max": 2, "jeep_near": 1500,
+    "officer": { "health": 100, "weapon": "pistol", "shirt": "#5c6b34" }
   },
   "parked_at_station": ["police", "swat"],
   "units": {

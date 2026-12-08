@@ -19,7 +19,7 @@ function stationCars(force){
 }
 function population(){
   const far=(o,d)=>Math.hypot(o.x-player.x,o.y-player.y)>d;
-  cars=cars.filter(c=>c===player.car||(c.ffBurn&&!c.dead)||c.burgVan||(c.race&&!c.dead)||(c.ordered&&!c.dead)||(c.crew>0&&(c.bandit||c.hostile))||c.rb||c.scene||(c.story&&!c.dead)||(c.goal&&!far(c,FIRE.maxD+1900))||(!c.gone&&!far(c,c.dead?1300:1900))&&!(c.park&&!c.driver&&far(c,parkDespawnR())));   // пожарная на вызове не исчезает по дороге
+  cars=cars.filter(c=>c===player.car||(c.ffBurn&&!c.dead)||c.burgVan||(c.race&&!c.dead)||(c.ordered&&!c.dead)||((c.bandit||c.hostile)&&carArmed(c))||c.rb||c.scene||(c.story&&!c.dead)||(c.goal&&!far(c,FIRE.maxD+1900))||(!c.gone&&!far(c,c.dead?1300:1900))&&!(c.park&&!c.driver&&far(c,parkDespawnR())));   // пожарная на вызове не исчезает по дороге
   peds=peds.filter(p=>p.fare||(p.patient&&!p.dead)||(p.ffVictim&&!p.dead)||(p.rb&&!p.dead)||(p.scene&&!p.dead)||(p.story&&!p.dead)||(p.bandit&&!p.dead)||(!far(p,1500)&&!(p.dead&&p.dt>40)));
   cash=cash.filter(m=>!far(m,1600));
   items=items.filter(it=>it.home||!far(it,1800));
@@ -33,7 +33,7 @@ function population(){
   const RP=PICK.repair;if(vig&&items.filter(it=>it.kind==='repair').length<RP.max_on_map&&R()<RP.spawn_chance){   // во время патруля на дороге иногда лежит чинилка: служебную машину в мастерской не обслужат
     const r=spawnRoadPos(350,1100);if(r)items.push({x:r.x,y:r.y,kind:'repair',n:1});}
   const civ=cars.filter(c=>c.driver==='ai'&&!c.police&&!c.bandit&&!c.gang).length;
-  for(const f of Object.keys(FAC))if(cars.filter(c=>c.gang&&c.crew>0&&(c.fac||'skull')===f).length<(CM?2:1)&&R()<FAC[f].spawnChance)spawnGangCar(f);   // банды иногда выезжают в город
+  for(const f of Object.keys(FAC))if(cars.filter(c=>c.gang&&(c.fac||'skull')===f&&carArmed(c)).length<(CM?2:1)&&R()<FAC[f].spawnChance)spawnGangCar(f);   // банды иногда выезжают в город
   stationCars(false);
   parkedCars(false);                                 // припаркованные машины карты (parked.js)
   hellLimo();                                        // адский лимузин у метро, если ад пройден (hell.js)
@@ -55,7 +55,7 @@ function respawn(pos){
   player.x=pos.x;player.y=pos.y;player.hp=player.maxHp;player.armor=0;wanted=0;starCD=0;calm=0;bustT=0;
   Object.assign(player,{burn:0,swim:false,up:false,punch:0});lvReset(player);METRO_P=null;
   resetWorld();
-  state='play';cam.x=pos.x;cam.y=pos.y;
+  state='play';cam.x=SIMVIEW.x=pos.x;cam.y=SIMVIEW.y=pos.y;
 }
 // больница или участок — мир с чистого листа: ни горящих машин, ни огня, ни снарядов, ни злых банд и солдат
 // из прошлой жизни (иначе машина, подбитая до смерти, взрывается после возрождения и даёт звёзды)

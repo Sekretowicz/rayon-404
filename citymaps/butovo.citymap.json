@@ -173755,7 +173755,10 @@
     "addr_street": "Южнобутовская улица",
     "addr_housenumber": "38",
     "osm_building": "apartments",
-    "footprint_fill": 0.57
+    "footprint_fill": 0.57,
+    "service": "atelier",
+    "door_x": 4167.4,
+    "door_y": 2183.4
    },
    "footprint": [
     {
@@ -304857,904 +304860,6 @@
    }
   },
   {
-   "id": "o_rest_1",
-   "asset": "rest_host_stand",
-   "x": 3926.31,
-   "y": 1521.87,
-   "rot": 270,
-   "props": {}
-  },
-  {
-   "id": "o_rest_2",
-   "asset": "furn_wardrobe",
-   "x": 3928.81,
-   "y": 1517.07,
-   "rot": 270,
-   "props": {}
-  },
-  {
-   "id": "o_rest_3",
-   "asset": "furn_wardrobe",
-   "x": 3928.81,
-   "y": 1519.57,
-   "rot": 270,
-   "props": {}
-  },
-  {
-   "id": "o_rest_4",
-   "asset": "furn_rug_s",
-   "x": 3923.71,
-   "y": 1523.47,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_5",
-   "asset": "furn_plant_big",
-   "x": 3918.71,
-   "y": 1527.67,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_6",
-   "asset": "furn_plant_big",
-   "x": 3928.51,
-   "y": 1527.67,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_7",
-   "asset": "furn_plant",
-   "x": 3918.51,
-   "y": 1515.27,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_8",
-   "asset": "furn_floor_lamp",
-   "x": 3928.41,
-   "y": 1524.67,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_9",
-   "asset": "furn_chandelier",
-   "x": 3923.71,
-   "y": 1521.57,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_10",
-   "asset": "furn_chandelier",
-   "x": 3923.71,
-   "y": 1516.57,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_11",
-   "asset": "furn_statue",
-   "x": 3921.11,
-   "y": 1515.07,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_12",
-   "asset": "furn_bar",
-   "x": 3912.71,
-   "y": 1522.47,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_13",
-   "asset": "furn_sofa",
-   "x": 3909.11,
-   "y": 1516.87,
-   "rot": 90,
-   "props": {}
-  },
-  {
-   "id": "o_rest_14",
-   "asset": "furn_rug_s",
-   "x": 3911.11,
-   "y": 1516.87,
-   "rot": 90,
-   "props": {}
-  },
-  {
-   "id": "o_rest_15",
-   "asset": "furn_coffee_table",
-   "x": 3911.01,
-   "y": 1516.87,
-   "rot": 90,
-   "props": {}
-  },
-  {
-   "id": "o_rest_16",
-   "asset": "furn_armchair",
-   "x": 3913.51,
-   "y": 1515.57,
-   "rot": 270,
-   "props": {}
-  },
-  {
-   "id": "o_rest_17",
-   "asset": "furn_armchair",
-   "x": 3913.51,
-   "y": 1518.17,
-   "rot": 270,
-   "props": {}
-  },
-  {
-   "id": "o_rest_18",
-   "asset": "furn_floor_lamp",
-   "x": 3916.71,
-   "y": 1515.07,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_19",
-   "asset": "furn_plant",
-   "x": 3908.71,
-   "y": 1520.47,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_20",
-   "asset": "furn_chandelier",
-   "x": 3912.21,
-   "y": 1517.07,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_21",
-   "asset": "furn_chandelier",
-   "x": 3912.71,
-   "y": 1522.47,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_22",
-   "asset": "furn_stove",
-   "x": 3930.31,
-   "y": 1516.67,
-   "rot": 90,
-   "props": {}
-  },
-  {
-   "id": "o_rest_23",
-   "asset": "furn_stove",
-   "x": 3930.31,
-   "y": 1517.77,
-   "rot": 90,
-   "props": {}
-  },
-  {
-   "id": "o_rest_24",
-   "asset": "furn_counter",
-   "x": 3930.31,
-   "y": 1520.37,
-   "rot": 90,
-   "props": {}
-  },
-  {
-   "id": "o_rest_25",
-   "asset": "furn_fridge",
-   "x": 3930.31,
-   "y": 1523.07,
-   "rot": 90,
-   "props": {}
-  },
-  {
-   "id": "o_rest_26",
-   "asset": "furn_counter",
-   "x": 3930.31,
-   "y": 1525.47,
-   "rot": 90,
-   "props": {}
-  },
-  {
-   "id": "o_rest_27",
-   "asset": "furn_island",
-   "x": 3935.11,
-   "y": 1521.27,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_28",
-   "asset": "furn_crate",
-   "x": 3937.91,
-   "y": 1516.27,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_29",
-   "asset": "furn_chandelier",
-   "x": 3934.71,
-   "y": 1521.07,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_30",
-   "asset": "furn_counter",
-   "x": 3935.71,
-   "y": 1515.27,
-   "rot": 180,
-   "props": {}
-  },
-  {
-   "id": "o_rest_31",
-   "asset": "rest_table_round",
-   "x": 3915.21,
-   "y": 1500.57,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_32",
-   "asset": "rest_table_round",
-   "x": 3920.71,
-   "y": 1500.57,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_33",
-   "asset": "rest_table_round",
-   "x": 3926.21,
-   "y": 1500.57,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_34",
-   "asset": "rest_table_round",
-   "x": 3931.71,
-   "y": 1500.57,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_35",
-   "asset": "furn_chandelier",
-   "x": 3915.21,
-   "y": 1500.57,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_36",
-   "asset": "furn_chandelier",
-   "x": 3920.71,
-   "y": 1500.57,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_37",
-   "asset": "furn_chandelier",
-   "x": 3926.21,
-   "y": 1500.57,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_38",
-   "asset": "furn_chandelier",
-   "x": 3931.71,
-   "y": 1500.57,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_39",
-   "asset": "rest_table4",
-   "x": 3911.71,
-   "y": 1509.57,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_40",
-   "asset": "rest_table4",
-   "x": 3915.71,
-   "y": 1509.57,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_41",
-   "asset": "rest_table4",
-   "x": 3919.71,
-   "y": 1509.57,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_42",
-   "asset": "rest_table4",
-   "x": 3924.21,
-   "y": 1509.57,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_43",
-   "asset": "rest_table4",
-   "x": 3928.21,
-   "y": 1509.57,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_44",
-   "asset": "rest_table4",
-   "x": 3932.21,
-   "y": 1509.57,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_45",
-   "asset": "rest_table4",
-   "x": 3936.21,
-   "y": 1509.57,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_46",
-   "asset": "rest_booth",
-   "x": 3916.21,
-   "y": 1512.97,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_47",
-   "asset": "rest_booth",
-   "x": 3928.21,
-   "y": 1512.97,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_48",
-   "asset": "furn_plant_big",
-   "x": 3938.31,
-   "y": 1512.87,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_49",
-   "asset": "rest_aquarium",
-   "x": 3920.71,
-   "y": 1495.87,
-   "rot": 180,
-   "props": {}
-  },
-  {
-   "id": "o_rest_50",
-   "asset": "rest_aquarium",
-   "x": 3933.71,
-   "y": 1495.87,
-   "rot": 180,
-   "props": {}
-  },
-  {
-   "id": "o_rest_51",
-   "asset": "furn_wine_rack",
-   "x": 3914.21,
-   "y": 1495.77,
-   "rot": 180,
-   "props": {}
-  },
-  {
-   "id": "o_rest_52",
-   "asset": "furn_chandelier",
-   "x": 3915.71,
-   "y": 1509.57,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_53",
-   "asset": "furn_chandelier",
-   "x": 3924.21,
-   "y": 1509.57,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_54",
-   "asset": "furn_chandelier",
-   "x": 3932.21,
-   "y": 1509.57,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_55",
-   "asset": "furn_floor_lamp",
-   "x": 3910.71,
-   "y": 1512.57,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_56",
-   "asset": "furn_floor_lamp",
-   "x": 3938.21,
-   "y": 1507.07,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_57",
-   "asset": "furn_rug_round",
-   "x": 3930.21,
-   "y": 1488.07,
-   "rot": 0,
-   "props": {
-    "colors.main": "#1f3a2a"
-   }
-  },
-  {
-   "id": "o_rest_58",
-   "asset": "rest_table_vip",
-   "x": 3930.21,
-   "y": 1488.07,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_59",
-   "asset": "furn_chandelier",
-   "x": 3930.21,
-   "y": 1488.07,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_60",
-   "asset": "furn_fireplace",
-   "x": 3934.71,
-   "y": 1494.37,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_61",
-   "asset": "furn_sofa",
-   "x": 3938.61,
-   "y": 1492.27,
-   "rot": 270,
-   "props": {}
-  },
-  {
-   "id": "o_rest_62",
-   "asset": "furn_armchair",
-   "x": 3931.51,
-   "y": 1492.67,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_63",
-   "asset": "furn_sideboard",
-   "x": 3939.11,
-   "y": 1479.57,
-   "rot": 270,
-   "props": {}
-  },
-  {
-   "id": "o_rest_64",
-   "asset": "furn_wine_rack",
-   "x": 3923.21,
-   "y": 1494.17,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_65",
-   "asset": "furn_plant_big",
-   "x": 3914.71,
-   "y": 1493.87,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_66",
-   "asset": "furn_statue",
-   "x": 3918.21,
-   "y": 1492.67,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_67",
-   "asset": "furn_floor_lamp",
-   "x": 3924.91,
-   "y": 1493.07,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_68",
-   "asset": "furn_floor_lamp",
-   "x": 3938.61,
-   "y": 1487.57,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_69",
-   "asset": "furn_floor_lamp",
-   "x": 3935.21,
-   "y": 1479.07,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_70",
-   "asset": "rest_stage",
-   "x": 3965.11,
-   "y": 1487.27,
-   "rot": 270,
-   "props": {}
-  },
-  {
-   "id": "o_rest_71",
-   "asset": "furn_piano",
-   "x": 3965.01,
-   "y": 1489.17,
-   "rot": 270,
-   "props": {}
-  },
-  {
-   "id": "o_rest_72",
-   "asset": "furn_rug_m",
-   "x": 3954.21,
-   "y": 1485.07,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_73",
-   "asset": "furn_table_long",
-   "x": 3954.21,
-   "y": 1485.07,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_74",
-   "asset": "rest_table_round",
-   "x": 3947.21,
-   "y": 1492.07,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_75",
-   "asset": "rest_table_round",
-   "x": 3954.21,
-   "y": 1494.07,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_76",
-   "asset": "rest_table_round",
-   "x": 3960.71,
-   "y": 1494.07,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_77",
-   "asset": "rest_table_round",
-   "x": 3947.21,
-   "y": 1486.07,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_78",
-   "asset": "rest_table_round",
-   "x": 3961.21,
-   "y": 1481.07,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_79",
-   "asset": "furn_chandelier",
-   "x": 3954.21,
-   "y": 1485.07,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_80",
-   "asset": "furn_chandelier",
-   "x": 3947.21,
-   "y": 1492.07,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_81",
-   "asset": "furn_chandelier",
-   "x": 3954.21,
-   "y": 1494.07,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_82",
-   "asset": "furn_chandelier",
-   "x": 3960.71,
-   "y": 1494.07,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_83",
-   "asset": "furn_chandelier",
-   "x": 3961.21,
-   "y": 1481.07,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_84",
-   "asset": "furn_floor_lamp",
-   "x": 3963.31,
-   "y": 1482.27,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_85",
-   "asset": "furn_floor_lamp",
-   "x": 3963.31,
-   "y": 1492.07,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_86",
-   "asset": "furn_plant_big",
-   "x": 3942.11,
-   "y": 1482.57,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_87",
-   "asset": "furn_plant_big",
-   "x": 3965.71,
-   "y": 1494.87,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_88",
-   "asset": "rest_patio_set",
-   "x": 3903.11,
-   "y": 1501.87,
-   "rot": 0,
-   "props": {
-    "colors.umb1": "#b3202c"
-   }
-  },
-  {
-   "id": "o_rest_89",
-   "asset": "rest_patio_set",
-   "x": 3903.11,
-   "y": 1508.47,
-   "rot": 0,
-   "props": {
-    "colors.umb1": "#b3202c"
-   }
-  },
-  {
-   "id": "o_rest_90",
-   "asset": "rest_patio_set",
-   "x": 3898.31,
-   "y": 1505.17,
-   "rot": 0,
-   "props": {
-    "colors.umb1": "#2f6b45"
-   }
-  },
-  {
-   "id": "o_rest_91",
-   "asset": "rest_planter",
-   "x": 3904.81,
-   "y": 1499.17,
-   "rot": 90,
-   "props": {}
-  },
-  {
-   "id": "o_rest_92",
-   "asset": "rest_planter",
-   "x": 3904.81,
-   "y": 1511.07,
-   "rot": 90,
-   "props": {}
-  },
-  {
-   "id": "o_rest_93",
-   "asset": "rest_patio_set",
-   "x": 3911.21,
-   "y": 1529.97,
-   "rot": 0,
-   "props": {
-    "colors.umb1": "#264a85"
-   }
-  },
-  {
-   "id": "o_rest_94",
-   "asset": "rest_patio_set",
-   "x": 3916.11,
-   "y": 1531.07,
-   "rot": 0,
-   "props": {
-    "colors.umb1": "#b3202c"
-   }
-  },
-  {
-   "id": "o_rest_95",
-   "asset": "rest_patio_set",
-   "x": 3930.51,
-   "y": 1531.37,
-   "rot": 0,
-   "props": {
-    "colors.umb1": "#2f6b45"
-   }
-  },
-  {
-   "id": "o_rest_96",
-   "asset": "rest_planter",
-   "x": 3919.31,
-   "y": 1528.67,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_97",
-   "asset": "rest_planter",
-   "x": 3928.01,
-   "y": 1528.67,
-   "rot": 0,
-   "props": {}
-  },
-  {
-   "id": "o_rest_98",
-   "asset": "rest_sign_a",
-   "x": 3925.51,
-   "y": 1529.67,
-   "rot": 200,
-   "props": {}
-  },
-  {
-   "id": "o_rpt_1",
-   "asset": "story_point",
-   "x": 3922.961,
-   "y": 1531.479,
-   "rot": 0,
-   "props": {
-    "story": "rest.gate"
-   }
-  },
-  {
-   "id": "o_rpt_2",
-   "asset": "story_point",
-   "x": 3923.71,
-   "y": 1519.07,
-   "rot": 0,
-   "props": {
-    "story": "rest.hall"
-   }
-  },
-  {
-   "id": "o_rpt_3",
-   "asset": "story_point",
-   "x": 3912.71,
-   "y": 1519.87,
-   "rot": 0,
-   "props": {
-    "story": "rest.bar"
-   }
-  },
-  {
-   "id": "o_rpt_4",
-   "asset": "story_point",
-   "x": 3930.21,
-   "y": 1491.47,
-   "rot": 0,
-   "props": {
-    "story": "rest.vip"
-   }
-  },
-  {
-   "id": "o_rpt_5",
-   "asset": "story_point",
-   "x": 3930.21,
-   "y": 1485.47,
-   "rot": 0,
-   "props": {
-    "story": "rest.vip_boss"
-   }
-  },
-  {
-   "id": "o_rpt_6",
-   "asset": "story_point",
-   "x": 3927.71,
-   "y": 1497.07,
-   "rot": 0,
-   "props": {
-    "story": "rest.vip_door"
-   }
-  },
-  {
-   "id": "o_rpt_7",
-   "asset": "story_point",
-   "x": 3962.51,
-   "y": 1487.27,
-   "rot": 0,
-   "props": {
-    "story": "rest.stage"
-   }
-  },
-  {
-   "id": "o_rpt_8",
-   "asset": "story_point",
-   "x": 3954.21,
-   "y": 1487.67,
-   "rot": 0,
-   "props": {
-    "story": "rest.banquet"
-   }
-  },
-  {
-   "id": "o_rpt_9",
-   "asset": "story_point",
-   "x": 3935.11,
-   "y": 1518.67,
-   "rot": 0,
-   "props": {
-    "story": "rest.kitchen"
-   }
-  },
-  {
-   "id": "o_rpt_10",
-   "asset": "story_point",
-   "x": 3903.11,
-   "y": 1505.17,
-   "rot": 0,
-   "props": {
-    "story": "rest.patio"
-   }
-  },
-  {
    "id": "o_fc_1",
    "asset": "furn_runner",
    "x": 3830.246,
@@ -306786,6 +305891,1014 @@
    "rot": 0,
    "props": {
     "story": "fc.back_door"
+   }
+  },
+  {
+   "id": "o_rest_1",
+   "asset": "rest_host_stand",
+   "x": 3926.31,
+   "y": 1521.87,
+   "rot": 270,
+   "props": {}
+  },
+  {
+   "id": "o_rest_2",
+   "asset": "furn_wardrobe",
+   "x": 3928.81,
+   "y": 1517.07,
+   "rot": 270,
+   "props": {}
+  },
+  {
+   "id": "o_rest_3",
+   "asset": "furn_wardrobe",
+   "x": 3928.81,
+   "y": 1519.57,
+   "rot": 270,
+   "props": {}
+  },
+  {
+   "id": "o_rest_4",
+   "asset": "furn_rug_s",
+   "x": 3923.71,
+   "y": 1523.47,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_5",
+   "asset": "furn_plant_big",
+   "x": 3918.71,
+   "y": 1527.67,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_6",
+   "asset": "furn_plant_big",
+   "x": 3928.51,
+   "y": 1527.67,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_7",
+   "asset": "furn_plant",
+   "x": 3918.51,
+   "y": 1515.27,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_8",
+   "asset": "furn_floor_lamp",
+   "x": 3928.41,
+   "y": 1524.67,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_9",
+   "asset": "furn_chandelier",
+   "x": 3923.71,
+   "y": 1521.57,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_10",
+   "asset": "furn_chandelier",
+   "x": 3923.71,
+   "y": 1516.57,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_11",
+   "asset": "furn_statue",
+   "x": 3921.11,
+   "y": 1515.07,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_12",
+   "asset": "furn_bar",
+   "x": 3912.71,
+   "y": 1522.47,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_13",
+   "asset": "furn_sofa",
+   "x": 3909.11,
+   "y": 1516.87,
+   "rot": 90,
+   "props": {}
+  },
+  {
+   "id": "o_rest_14",
+   "asset": "furn_rug_s",
+   "x": 3911.11,
+   "y": 1516.87,
+   "rot": 90,
+   "props": {}
+  },
+  {
+   "id": "o_rest_15",
+   "asset": "furn_coffee_table",
+   "x": 3911.01,
+   "y": 1516.87,
+   "rot": 90,
+   "props": {}
+  },
+  {
+   "id": "o_rest_16",
+   "asset": "furn_armchair",
+   "x": 3913.51,
+   "y": 1515.57,
+   "rot": 270,
+   "props": {}
+  },
+  {
+   "id": "o_rest_17",
+   "asset": "furn_armchair",
+   "x": 3913.51,
+   "y": 1518.17,
+   "rot": 270,
+   "props": {}
+  },
+  {
+   "id": "o_rest_18",
+   "asset": "furn_floor_lamp",
+   "x": 3916.71,
+   "y": 1515.07,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_19",
+   "asset": "furn_plant",
+   "x": 3908.71,
+   "y": 1520.47,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_20",
+   "asset": "furn_chandelier",
+   "x": 3912.21,
+   "y": 1517.07,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_21",
+   "asset": "furn_chandelier",
+   "x": 3912.71,
+   "y": 1522.47,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_22",
+   "asset": "furn_stove",
+   "x": 3930.31,
+   "y": 1516.67,
+   "rot": 90,
+   "props": {}
+  },
+  {
+   "id": "o_rest_23",
+   "asset": "furn_stove",
+   "x": 3930.31,
+   "y": 1517.77,
+   "rot": 90,
+   "props": {}
+  },
+  {
+   "id": "o_rest_24",
+   "asset": "furn_counter",
+   "x": 3930.31,
+   "y": 1520.37,
+   "rot": 90,
+   "props": {}
+  },
+  {
+   "id": "o_rest_25",
+   "asset": "furn_fridge",
+   "x": 3930.31,
+   "y": 1523.07,
+   "rot": 90,
+   "props": {}
+  },
+  {
+   "id": "o_rest_26",
+   "asset": "furn_counter",
+   "x": 3930.31,
+   "y": 1525.47,
+   "rot": 90,
+   "props": {}
+  },
+  {
+   "id": "o_rest_27",
+   "asset": "furn_island",
+   "x": 3935.11,
+   "y": 1521.27,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_28",
+   "asset": "furn_crate",
+   "x": 3937.91,
+   "y": 1516.27,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_29",
+   "asset": "furn_chandelier",
+   "x": 3934.71,
+   "y": 1521.07,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_30",
+   "asset": "furn_counter",
+   "x": 3935.71,
+   "y": 1515.27,
+   "rot": 180,
+   "props": {}
+  },
+  {
+   "id": "o_rest_31",
+   "asset": "rest_table_round",
+   "x": 3915.21,
+   "y": 1500.57,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_32",
+   "asset": "rest_table_round",
+   "x": 3920.71,
+   "y": 1500.57,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_33",
+   "asset": "rest_table_round",
+   "x": 3926.21,
+   "y": 1500.57,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_34",
+   "asset": "rest_table_round",
+   "x": 3931.71,
+   "y": 1500.57,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_35",
+   "asset": "furn_chandelier",
+   "x": 3915.21,
+   "y": 1500.57,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_36",
+   "asset": "furn_chandelier",
+   "x": 3920.71,
+   "y": 1500.57,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_37",
+   "asset": "furn_chandelier",
+   "x": 3926.21,
+   "y": 1500.57,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_38",
+   "asset": "furn_chandelier",
+   "x": 3931.71,
+   "y": 1500.57,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_39",
+   "asset": "rest_table4",
+   "x": 3911.71,
+   "y": 1509.57,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_40",
+   "asset": "rest_table4",
+   "x": 3915.71,
+   "y": 1509.57,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_41",
+   "asset": "rest_table4",
+   "x": 3919.71,
+   "y": 1509.57,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_42",
+   "asset": "rest_table4",
+   "x": 3924.21,
+   "y": 1509.57,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_43",
+   "asset": "rest_table4",
+   "x": 3928.21,
+   "y": 1509.57,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_44",
+   "asset": "rest_table4",
+   "x": 3932.21,
+   "y": 1509.57,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_45",
+   "asset": "rest_table4",
+   "x": 3936.21,
+   "y": 1509.57,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_46",
+   "asset": "rest_booth",
+   "x": 3916.21,
+   "y": 1512.97,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_47",
+   "asset": "rest_booth",
+   "x": 3928.21,
+   "y": 1512.97,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_48",
+   "asset": "furn_plant_big",
+   "x": 3938.31,
+   "y": 1512.87,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_49",
+   "asset": "rest_aquarium",
+   "x": 3920.71,
+   "y": 1495.87,
+   "rot": 180,
+   "props": {}
+  },
+  {
+   "id": "o_rest_50",
+   "asset": "rest_aquarium",
+   "x": 3933.71,
+   "y": 1495.87,
+   "rot": 180,
+   "props": {}
+  },
+  {
+   "id": "o_rest_51",
+   "asset": "furn_wine_rack",
+   "x": 3914.21,
+   "y": 1495.77,
+   "rot": 180,
+   "props": {}
+  },
+  {
+   "id": "o_rest_52",
+   "asset": "furn_chandelier",
+   "x": 3915.71,
+   "y": 1509.57,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_53",
+   "asset": "furn_chandelier",
+   "x": 3924.21,
+   "y": 1509.57,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_54",
+   "asset": "furn_chandelier",
+   "x": 3932.21,
+   "y": 1509.57,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_55",
+   "asset": "furn_floor_lamp",
+   "x": 3910.71,
+   "y": 1512.57,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_56",
+   "asset": "furn_floor_lamp",
+   "x": 3938.21,
+   "y": 1507.07,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_57",
+   "asset": "furn_rug_round",
+   "x": 3930.21,
+   "y": 1488.07,
+   "rot": 0,
+   "props": {
+    "colors.main": "#1f3a2a"
+   }
+  },
+  {
+   "id": "o_rest_58",
+   "asset": "rest_table_vip",
+   "x": 3930.21,
+   "y": 1488.07,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_59",
+   "asset": "furn_chandelier",
+   "x": 3930.21,
+   "y": 1488.07,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_60",
+   "asset": "furn_fireplace",
+   "x": 3934.71,
+   "y": 1494.37,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_61",
+   "asset": "furn_sofa",
+   "x": 3938.61,
+   "y": 1492.27,
+   "rot": 270,
+   "props": {}
+  },
+  {
+   "id": "o_rest_62",
+   "asset": "furn_armchair",
+   "x": 3931.51,
+   "y": 1492.67,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_63",
+   "asset": "furn_sideboard",
+   "x": 3939.11,
+   "y": 1479.57,
+   "rot": 270,
+   "props": {}
+  },
+  {
+   "id": "o_rest_64",
+   "asset": "furn_wine_rack",
+   "x": 3923.21,
+   "y": 1494.17,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_65",
+   "asset": "furn_plant_big",
+   "x": 3914.71,
+   "y": 1493.87,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_66",
+   "asset": "furn_statue",
+   "x": 3918.21,
+   "y": 1492.67,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_67",
+   "asset": "furn_floor_lamp",
+   "x": 3924.91,
+   "y": 1493.07,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_68",
+   "asset": "furn_floor_lamp",
+   "x": 3938.61,
+   "y": 1487.57,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_69",
+   "asset": "furn_floor_lamp",
+   "x": 3935.21,
+   "y": 1479.07,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_70",
+   "asset": "rest_stage",
+   "x": 3965.11,
+   "y": 1487.27,
+   "rot": 270,
+   "props": {}
+  },
+  {
+   "id": "o_rest_71",
+   "asset": "furn_piano",
+   "x": 3965.01,
+   "y": 1489.17,
+   "rot": 270,
+   "props": {}
+  },
+  {
+   "id": "o_rest_72",
+   "asset": "furn_rug_m",
+   "x": 3954.21,
+   "y": 1485.07,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_73",
+   "asset": "furn_table_long",
+   "x": 3954.21,
+   "y": 1485.07,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_74",
+   "asset": "rest_table_round",
+   "x": 3947.21,
+   "y": 1492.07,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_75",
+   "asset": "rest_table_round",
+   "x": 3954.21,
+   "y": 1494.07,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_76",
+   "asset": "rest_table_round",
+   "x": 3960.71,
+   "y": 1494.07,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_77",
+   "asset": "rest_table_round",
+   "x": 3947.21,
+   "y": 1486.07,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_78",
+   "asset": "rest_table_round",
+   "x": 3961.21,
+   "y": 1481.07,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_79",
+   "asset": "furn_chandelier",
+   "x": 3954.21,
+   "y": 1485.07,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_80",
+   "asset": "furn_chandelier",
+   "x": 3947.21,
+   "y": 1492.07,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_81",
+   "asset": "furn_chandelier",
+   "x": 3954.21,
+   "y": 1494.07,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_82",
+   "asset": "furn_chandelier",
+   "x": 3960.71,
+   "y": 1494.07,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_83",
+   "asset": "furn_chandelier",
+   "x": 3961.21,
+   "y": 1481.07,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_84",
+   "asset": "furn_floor_lamp",
+   "x": 3963.31,
+   "y": 1482.27,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_85",
+   "asset": "furn_floor_lamp",
+   "x": 3963.31,
+   "y": 1492.07,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_86",
+   "asset": "furn_plant_big",
+   "x": 3942.11,
+   "y": 1482.57,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_87",
+   "asset": "furn_plant_big",
+   "x": 3965.71,
+   "y": 1494.87,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_88",
+   "asset": "rest_patio_set",
+   "x": 3903.11,
+   "y": 1501.87,
+   "rot": 0,
+   "props": {
+    "colors.umb1": "#b3202c"
+   }
+  },
+  {
+   "id": "o_rest_89",
+   "asset": "rest_patio_set",
+   "x": 3903.11,
+   "y": 1508.47,
+   "rot": 0,
+   "props": {
+    "colors.umb1": "#b3202c"
+   }
+  },
+  {
+   "id": "o_rest_90",
+   "asset": "rest_patio_set",
+   "x": 3898.31,
+   "y": 1505.17,
+   "rot": 0,
+   "props": {
+    "colors.umb1": "#2f6b45"
+   }
+  },
+  {
+   "id": "o_rest_91",
+   "asset": "rest_planter",
+   "x": 3904.81,
+   "y": 1499.17,
+   "rot": 90,
+   "props": {}
+  },
+  {
+   "id": "o_rest_92",
+   "asset": "rest_planter",
+   "x": 3904.81,
+   "y": 1511.07,
+   "rot": 90,
+   "props": {}
+  },
+  {
+   "id": "o_rest_93",
+   "asset": "rest_patio_set",
+   "x": 3911.21,
+   "y": 1529.97,
+   "rot": 0,
+   "props": {
+    "colors.umb1": "#264a85"
+   }
+  },
+  {
+   "id": "o_rest_94",
+   "asset": "rest_patio_set",
+   "x": 3916.11,
+   "y": 1531.07,
+   "rot": 0,
+   "props": {
+    "colors.umb1": "#b3202c"
+   }
+  },
+  {
+   "id": "o_rest_95",
+   "asset": "rest_patio_set",
+   "x": 3930.51,
+   "y": 1531.37,
+   "rot": 0,
+   "props": {
+    "colors.umb1": "#2f6b45"
+   }
+  },
+  {
+   "id": "o_rest_96",
+   "asset": "rest_planter",
+   "x": 3919.31,
+   "y": 1528.67,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_97",
+   "asset": "rest_planter",
+   "x": 3928.01,
+   "y": 1528.67,
+   "rot": 0,
+   "props": {}
+  },
+  {
+   "id": "o_rest_98",
+   "asset": "rest_sign_a",
+   "x": 3925.51,
+   "y": 1529.67,
+   "rot": 200,
+   "props": {}
+  },
+  {
+   "id": "o_rpt_1",
+   "asset": "story_point",
+   "x": 3922.961,
+   "y": 1531.479,
+   "rot": 0,
+   "props": {
+    "story": "rest.gate"
+   }
+  },
+  {
+   "id": "o_rpt_2",
+   "asset": "story_point",
+   "x": 3923.71,
+   "y": 1519.07,
+   "rot": 0,
+   "props": {
+    "story": "rest.hall"
+   }
+  },
+  {
+   "id": "o_rpt_3",
+   "asset": "story_point",
+   "x": 3912.71,
+   "y": 1519.87,
+   "rot": 0,
+   "props": {
+    "story": "rest.bar"
+   }
+  },
+  {
+   "id": "o_rpt_4",
+   "asset": "story_point",
+   "x": 3930.21,
+   "y": 1491.47,
+   "rot": 0,
+   "props": {
+    "story": "rest.vip"
+   }
+  },
+  {
+   "id": "o_rpt_5",
+   "asset": "story_point",
+   "x": 3930.21,
+   "y": 1485.47,
+   "rot": 0,
+   "props": {
+    "story": "rest.vip_boss"
+   }
+  },
+  {
+   "id": "o_rpt_6",
+   "asset": "story_point",
+   "x": 3927.71,
+   "y": 1497.07,
+   "rot": 0,
+   "props": {
+    "story": "rest.vip_door"
+   }
+  },
+  {
+   "id": "o_rpt_7",
+   "asset": "story_point",
+   "x": 3962.51,
+   "y": 1487.27,
+   "rot": 0,
+   "props": {
+    "story": "rest.stage"
+   }
+  },
+  {
+   "id": "o_rpt_8",
+   "asset": "story_point",
+   "x": 3954.21,
+   "y": 1487.67,
+   "rot": 0,
+   "props": {
+    "story": "rest.banquet"
+   }
+  },
+  {
+   "id": "o_rpt_9",
+   "asset": "story_point",
+   "x": 3935.11,
+   "y": 1518.67,
+   "rot": 0,
+   "props": {
+    "story": "rest.kitchen"
+   }
+  },
+  {
+   "id": "o_rpt_10",
+   "asset": "story_point",
+   "x": 3903.11,
+   "y": 1505.17,
+   "rot": 0,
+   "props": {
+    "story": "rest.patio"
+   }
+  },
+  {
+   "id": "o_smt_1",
+   "asset": "story_point",
+   "x": 4167.0,
+   "y": 2180.8,
+   "rot": 0,
+   "props": {
+    "story": "atelier.door"
+   }
+  },
+  {
+   "id": "o_smt_2",
+   "asset": "story_point",
+   "x": 4659,
+   "y": 1156,
+   "rot": 0,
+   "props": {
+    "story": "mafia.limo"
+   }
+  },
+  {
+   "id": "o_smt_3",
+   "asset": "story_point",
+   "x": 3926,
+   "y": 1546,
+   "rot": 0,
+   "props": {
+    "story": "rest.park"
+   }
+  },
+  {
+   "id": "o_smt_4",
+   "asset": "story_point",
+   "x": 3990,
+   "y": 1569,
+   "rot": 0,
+   "props": {
+    "story": "rest.raid_e_from"
+   }
+  },
+  {
+   "id": "o_smt_5",
+   "asset": "story_point",
+   "x": 3950,
+   "y": 1550,
+   "rot": 0,
+   "props": {
+    "story": "rest.raid_e_to"
+   }
+  },
+  {
+   "id": "o_smt_6",
+   "asset": "story_point",
+   "x": 3862,
+   "y": 1550,
+   "rot": 0,
+   "props": {
+    "story": "rest.raid_w_from"
+   }
+  },
+  {
+   "id": "o_smt_7",
+   "asset": "story_point",
+   "x": 3897,
+   "y": 1548,
+   "rot": 0,
+   "props": {
+    "story": "rest.raid_w_to"
+   }
+  },
+  {
+   "id": "o_smt_8",
+   "asset": "story_point",
+   "x": 3995,
+   "y": 1563,
+   "rot": 0,
+   "props": {
+    "story": "rest.raid_s_from"
+   }
+  },
+  {
+   "id": "o_smt_9",
+   "asset": "story_point",
+   "x": 3952,
+   "y": 1536,
+   "rot": 0,
+   "props": {
+    "story": "rest.raid_s_to"
+   }
+  },
+  {
+   "id": "o_smt_10",
+   "asset": "story_point",
+   "x": 3912,
+   "y": 1538,
+   "rot": 0,
+   "props": {
+    "story": "rest.getaway"
+   }
+  },
+  {
+   "id": "o_smt_11",
+   "asset": "story_point",
+   "x": 3830,
+   "y": 1546,
+   "rot": 0,
+   "props": {
+    "story": "rest.getaway_to"
    }
   }
  ]

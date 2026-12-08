@@ -53,7 +53,7 @@ function raceSlot(rt,d,i){
   return{x:q.x,y:q.y,a:headS(e,dir,st),e:n.e,dir,ln};
 }
 // гражданский трафик: водитель-ИИ без службы, банды, цели и сюжета (его убираем на время гонки)
-const raceCivil=c=>c!==player.car&&c.driver==='ai'&&!c.police&&!c.bandit&&!c.hostile&&!c.gang&&!c.goal&&!c.story&&!c.scene&&!c.rb&&!c.ordered&&!c.burgVan&&!c.race&&!c.station&&!c.pass&&!c.crew;
+const raceCivil=c=>c!==player.car&&c.driver==='ai'&&!c.police&&!c.bandit&&!c.hostile&&!c.gang&&!c.goal&&!c.story&&!c.scene&&!c.rb&&!c.ordered&&!c.burgVan&&!c.race&&!c.station&&!c.pass&&!carArmed(c);
 // ---------- ход гонки ----------
 function raceStart(d){
   RACE={d,rt:raceRoute(d),ph:'goto',t:0,rs:[],foot:0,off:0,time:0,cd:0,firstFin:null,cps:null,noTraffic:false,pe:null};
@@ -112,6 +112,7 @@ function updRace(){
   if(!RACE){raceIdle();return;}
   if(HELLK||player.hp<=0){raceEnd(null);return;}
   const{d,rt}=RACE,pc=player.car;
+  if(raceCarOk(pc))RACE.car=pc;                      // к ней вернуться, если вышел (missions/registry.js › missionCar)
   if(RACE.ph==='goto'){
     if(!raceCarOk(pc)){RACE.foot+=dt;if(RACE.foot>RACEC.footT){raceEnd(t('race.abandoned'),'#ff6b6b');return;}}else RACE.foot=0;
     const sp=routeAt(rt,d.startAt);
@@ -159,7 +160,7 @@ function raceIdle(){
 // STORY.marks (story.js): круг в мире, стрелка у края экрана и точка на миникарте; на большой карте — raceMarks() в ui/bigmap.js
 function raceMarks(){
   const out=[];
-  if(!RACE){if(raceFree()&&stars()===0)for(const d of raceAvail()){const e=raceEntryPt(d);out.push({x:e.x,y:e.y,col:'#ffd23a',label:t('race.entry_label')});}return out;}
+  if(!RACE){if(raceFree()&&stars()===0)for(const d of raceAvail()){const e=raceEntryPt(d);out.push({x:e.x,y:e.y,col:'#ffd23a',label:t('race.entry_label'),place:true});}return out;}
   const{d,rt}=RACE;
   if(RACE.ph==='goto'){const p=routeAt(rt,d.startAt);out.push({x:p.x,y:p.y,col:'#4cc9f0',label:t('race.start')});}
   else if(RACE.ph==='go'){const p=routeAt(rt,rt.L-RACEC.finR);out.push({x:p.x,y:p.y,col:'#ff4d4d',label:t('race.finish')});}

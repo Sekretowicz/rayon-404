@@ -70,7 +70,8 @@ function renderShadows(C){
   const col=`rgb(${DAYTIME.sun.col.join(',')})`;g.fillStyle=col;g.strokeStyle=col;
   // дома: прямоугольник слоя, расширенный против солнца на самую длинную тень
   g.beginPath();
-  for(const b of buildings){if(!b.pts||b.gone)continue;const H=bldHeight(b),ox=SUN.x*H,oy=SUN.y*H,r=b.rad;
+  const far=(C.hmax||0)*Math.hypot(SUN.x,SUN.y);   // самая длинная тень: из чанков берём и дома за краем слоя
+  for(const b of bldIn(L-far,Tp-far,Rr+far,B+far)){if(!b.pts||b.gone)continue;const H=bldHeight(b),ox=SUN.x*H,oy=SUN.y*H,r=b.rad;
     if(Math.max(b.cx,b.cx+ox)+r<L||Math.min(b.cx,b.cx+ox)-r>Rr||Math.max(b.cy,b.cy+oy)+r<Tp||Math.min(b.cy,b.cy+oy)-r>B)continue;
     sweepPoly(g,b.pts,ox,oy);}
   g.fill('nonzero');
@@ -112,7 +113,7 @@ function carNightLights(c){
    const H=DAYTIME.head,T=DAYTIME.tail,yl=Math.max(2,h/2-3);
     for(const s of[-1,1]){const[fx,fy]=at(w/2-1,s*yl),[bx,by]=at(-w/2,s*yl);
       addLight(fx,fy,H.r,H.col,.85,c.a,H.spread);
-      addLight(bx,by,T.r*(isReversing(c)?1.5:1),T.col,isReversing(c)?1:.75);}}
+      const lit=isReversing(c)||isBraking(c);addLight(bx,by,T.r*(lit?1.5:1),T.col,lit?1:.75);}}
   const S=DAYTIME.siren.r;
   if(c.type==='fire'&&c.siren){const f=(time*9|0)%2===0;addLight(c.x,c.y,S,f?SIREN_RED:SIREN_WHITE,f?1:.7);}
   else if(c.type==='ambulance'&&c.siren){const f=(time*8|0)%2===0,[x1,y1]=at(0,-h/3),[x2,y2]=at(0,h/3);addLight(x1,y1,S*.85,SIREN_BLUE,f?1:.3);addLight(x2,y2,S*.85,SIREN_BLUE,f?.3:1);}

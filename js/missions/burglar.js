@@ -46,7 +46,7 @@ const burgFail=msg=>burgEnd(msg,'#ff6b6b');
 function toggleBurg(){                               // Tab / кнопка ГРАБИТЕЛЬ
   if(state!=='play')return;
   if(burg){burgEnd(t('burglar.over'),'#ccc');return;}
-  if(!isBurgVan(player.car)){toast(t('burglar.need_van'),'#ccc',2);return;}
+  if(!isBurgVan(drivenCar())){toast(t('burglar.need_van'),'#ccc',2);return;}
   if(!burgNight()){toast(t('burglar.only_night',{a:BURG.night[0],b:BURG.night[1]}),'#c9a0ff',3);return;}
   burgStart(player.car);
 }
@@ -107,7 +107,7 @@ function burgSell(S){
 function updDepots(){
   for(const S of DEPOTS.concat(IDLEBAYS)){const cfg=S.cfg,fade=dt/cfg.roof_fade_s,inside=inShop(S,player.x,player.y,-S.wt);
     S.roofA=clamp(S.roofA+(inside?-fade:fade),cfg.roof_alpha,1);}
-  const c=player.car;
+  const c=drivenCar();
   if(!c||c.dead||state!=='play')return;
   const S=DEPOTS.find(q=>inShop(q,c.x,c.y,-q.wt-UM(40)));
   if(!S)return;
@@ -117,7 +117,7 @@ function updDepots(){
 // ---------- ход смены ----------
 function updBurg(){
   updDepots();
-  const c=player.car;
+  const c=drivenCar();
   if(!burg){if(isBurgVan(c)&&!c.burgSeen){c.burgSeen=true;toast(t(isCoarse()?'burglar.hint_touch':'burglar.hint_keys'),'#c9a0ff',3.2);}return;}
   const A=burg.car;
   if(A.dead||A.burnT>0||A.sink||!cars.includes(A)){burgFail(t('burglar.van_lost'));return;}
@@ -215,7 +215,7 @@ function burgHint(){
     if(burg.open.length)return'burg_carry';
     return stars()>0?'burg_wanted':'burg_go';
   }
-  return isBurgVan(player.car)?(isCoarse()?'burg_touch':'burg_keys'):'';
+  return isBurgVan(drivenCar())?(isCoarse()?'burg_touch':'burg_keys'):'';
 }
 // метки: фургон (несём ящик), склад (утро, фургон полон или есть товар). Магазины — не метки, а подсветка зданий (burgShopsLeft, drawBurgPointers)
 function burgTargets(){

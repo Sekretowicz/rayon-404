@@ -76,7 +76,7 @@ function scClose(){if(!SC.open)return;SC.open=false;SC.el.style.display='none';c
 // машины создаются с водителем-ИИ, чтобы в открытых были люди; дальше водитель включается переключателем.
 // У машины с вариациями (vehicles.json › variants) — по клетке на каждую
 // у машины с шансом открытого верха (convertible) — ещё одна клетка без крыши
-function scMake(){const mk=(id,v,op)=>{const c=makeCar(id,0,0,0,'ai',v,op);c.siren=true;c.troops=c.troops||0;return c;};
+function scMake(){const mk=(id,v,op)=>{const c=makeCar(id,0,0,0,'ai',v,op);c.siren=true;return c;};
   SC.cars=Object.keys(SPECS).flatMap(id=>{const vs=Object.keys(SPECS[id].variants||{'':0}),l=vs.map(v=>mk(id,v,SPECS[id].convertible?false:null));if(SPECS[id].convertible)l.push(mk(id,vs[0],true));return l;});}
 function scBuild(){
   SC.el=devEl('div',{id:'devsc'});SC.bar=devEl('div',{className:'bar'});SC.wrap=devEl('div',{className:'wrap'});
@@ -159,6 +159,7 @@ function devBuild(){
   devPanel.appendChild(devRow([devB(t('dev.heal'),devHeal),devB(t('dev.weapons'),devWeapons),
     devB('+$1000',()=>{money+=1000;addFloat(player.x,player.y,'+$1000','#6dff8a');}),devB(t('dev.repair'),devRepair)]));
   devPanel.appendChild(devRow([devB(t('dev.hell_won'),()=>{devHellWon();devBuild();},hellClears>0),devB(t('dev.hell_go'),()=>{devHell();devBuild();})]));
+  devShiftRows();                                   // флаги наград смен в машинах (data/jobs.json › rewards)
   devPanel.appendChild(devH(t('dev.time')+' · '+clockText()));
   devPanel.appendChild(devRow([0,5.5,8,12,19,20.5,22].map(h=>devB(String(h|0).padStart(2,'0')+':'+(h%1?'30':'00'),()=>{setClock(h);devBuild();}))));
   devPanel.appendChild(devRow([0,1,10,60,300].map(v=>devB(v?'×'+v:'⏸',()=>{CLOCK.speed=v;devBuild();},CLOCK.speed===v))));
@@ -173,6 +174,34 @@ function devBuild(){
   const tp=PLACES.map(p=>devB(p.name(),()=>devTeleport(p.get(),p.name())));
   tp.push(devB(t('map.waypoint'),()=>waypoint?devTeleport(waypoint,t('map.waypoint')):toast(t('dev.no_waypoint'),'#ccc',2)));
   devPanel.appendChild(devRow(tp));
+}
+// флаги смен в машинах: по кнопке на награду из jobs.json › rewards; подсвечена — награда получена. Клик ставит или снимает флаг.
+// Скорая, пожарный, патруль хранят награду в игроке (maxHp / fireproof, nitro / maxArmor), такси и грабитель — счётчик в localStorage.
+function devShiftDone(r){
+  const e=r.effect;
+  if(e.op==='max_hp')return player.maxHp>=e.value;
+  if(e.op==='max_armor')return player.maxArmor>=e.value;
+  if(e.op==='fireproof')return !!player.fireproof;
+  if(e.op==='nitrogen')return !!player.nitro;
+  if(e.op==='unlock_car')return taxiRides>=r.at;
+  if(e.op==='akimbo')return burgCratesTotal>=r.at;
+  return false;
+}
+const devShiftName=id=>({paramedic:t('dev.shift_paramedic'),firefighter:t('dev.shift_firefighter'),patrol:t('dev.shift_patrol'),taxi:t('dev.shift_taxi'),burglar:t('dev.shift_burglar')})[id]||id;
+function devShiftSet(r,on){
+  const e=r.effect;
+  if(e.op==='max_hp'){player.maxHp=on?e.value:100;player.hp=Math.min(player.hp,player.maxHp);if(on)player.hp=player.maxHp;}
+  else if(e.op==='max_armor'){player.maxArmor=on?e.value:100;player.armor=Math.min(player.armor,player.maxArmor);if(on)player.armor=player.maxArmor;}
+  else if(e.op==='fireproof'){player.fireproof=on;if(on)player.burn=0;}
+  else if(e.op==='nitrogen')player.nitro=on;
+  else if(e.op==='unlock_car'){taxiRides=on?Math.max(taxiRides,r.at):0;try{localStorage.setItem('r404taxiRides',taxiRides);}catch(_){}civWeights=null;}
+  else if(e.op==='akimbo'){burgCratesTotal=on?Math.max(burgCratesTotal,r.at):0;try{localStorage.setItem('r404burgCrates',burgCratesTotal);}catch(_){}}
+  toast(devShiftName(r.mission)+': '+(on?'✓':'✗'),on?'#6dff8a':'#ccc',1.5);
+}
+function devShiftRows(){
+  const rs=REWARDS.filter(r=>r.mission&&['max_hp','max_armor','fireproof','nitrogen','unlock_car','akimbo'].includes(r.effect.op));if(!rs.length)return;
+  devPanel.appendChild(devH(t('dev.shifts')));
+  devPanel.appendChild(devRow(rs.map(r=>{const on=devShiftDone(r);return devB((on?'✓ ':'')+devShiftName(r.mission)+(r.effect.op==='nitrogen'?' N₂':''),()=>{devShiftSet(r,!on);devBuild();},on);})));
 }
 // сюжет: кнопка на каждую миссию (подсвечена идущая; ✓ — пройдена) и кат-сцену; запуск сразу, поверх идущей
 function devStoryRows(){

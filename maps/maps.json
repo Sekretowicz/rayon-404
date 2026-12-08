@@ -2,9 +2,12 @@
   "maps": [
     { "id": "random", "icon": "🎲", "procedural": true },
     { "id": "butovo", "icon": "🏘️" },
+    { "id": "samara", "icon": "🌊" },
+    { "id": "samara_city", "icon": "🏙️" },
     { "id": "garage_test", "icon": "🧪" },
     { "id": "parking_test", "icon": "🅿️" },
     { "id": "ai_test", "icon": "🚦" },
-    { "id": "mansion", "icon": "🏛️" }
+    { "id": "mansion", "icon": "🏛️" },
+    { "id": "collection", "icon": "🏆" }
   ]
 }

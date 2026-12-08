@@ -99,4 +99,4 @@ let lvFrame=0;
 function drawLevelPeds(z0,z1){
   const one=(o,f)=>{if(o.lvDrawn===lvFrame||!(o.z>0)||o.z<z0||o.z>=z1)return;o.lvDrawn=lvFrame;liftCtx(o.z+.3,f);};
   for(const p of peds)one(p,()=>drawPed(p,p.shirt,p.skin));
-  if(!player.car&&!metroHidden()&&state!=='menu'&&state!=='dead')one(player,()=>drawPed(player,'#f4f4f4','#c68642',true));}
+  if(!player.car&&!metroHidden()&&state!=='menu'&&state!=='dead')one(player,()=>drawPed(player,PLAYER_LOOK.shirt,PLAYER_LOOK.skin,true));}

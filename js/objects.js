@@ -119,10 +119,10 @@ function objectsBlast(x,y,r,byPl){
 const OBJ_BROKEN=[];
 function updObjects(){
   if(!OBJ_BROKEN.length)return;
-  const hw=VW/2/cam.z+40,hh=VH/2/cam.z+40;            // половина экрана в мире + запас на тряску камеры
+  const hw=SIMVIEW.hw+40,hh=SIMVIEW.hh+40;            // половина экрана в мире + запас на тряску камеры
   for(let i=OBJ_BROKEN.length-1;i>=0;i--){const o=OBJ_BROKEN[i];
     if(!o.broken){OBJ_BROKEN.splice(i,1);continue;}
-    if(Math.abs(o.x-cam.x)>hw+o.vis||Math.abs(o.y-cam.y)>hh+o.vis){o.broken=false;SHADOW_REV++;o.hp=o.def.brk.hp;OBJ_BROKEN.splice(i,1);}}
+    if(Math.abs(o.x-SIMVIEW.x)>hw+o.vis||Math.abs(o.y-SIMVIEW.y)>hh+o.vis){o.broken=false;SHADOW_REV++;o.hp=o.def.brk.hp;OBJ_BROKEN.splice(i,1);}}
 }
 
 // ---------- СВЕТ ----------

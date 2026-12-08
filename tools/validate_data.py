@@ -23,7 +23,7 @@ except ImportError:
     sys.exit("Нужен пакет jsonschema: python -m pip install jsonschema")
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-FILES = ["vehicles", "weapons", "law", "factions", "peds", "traffic", "pickups", "fire", "daytime", "camera", "jobs", "metro", "objects", "levels", "edge", "cyberdemon", "hell", "story", "dialogs", "mansion", "races", "billiards", "poker"]
+FILES = ["vehicles", "weapons", "law", "factions", "peds", "traffic", "pickups", "fire", "daytime", "camera", "jobs", "metro", "objects", "levels", "edge", "cyberdemon", "hell", "story", "dialogs", "mansion", "races", "billiards", "poker", "fights"]
 
 
 def load_registry(schemas_dir):
@@ -204,6 +204,9 @@ def cross_refs(d):
         gs = mb.get("group_size", [])
         if len(gs) != 2 or gs[0] > gs[1] or gs[0] < 1:
             err.append("law.json › military_base › group_size: нужно [от, до], от ≥ 1")
+        wid = mb.get("officer", {}).get("weapon")
+        if "officer" in mb and wid not in weapons:
+            err.append(f"law.json › military_base › officer › weapon: нет оружия «{wid}»")
     for uid, u in units.items():
         if "look" in u and u["look"] not in units:
             err.append(f"law.json › units › {uid} › look: нет отряда «{u['look']}»")
@@ -268,7 +271,7 @@ def dialog_refs(d):
     return err
 
 
-STORY_KEY_FIELDS = {"say": ("who", "text"), "goto": ("label",), "wait_stars": ("label",), "time_limit": ("fail",), "win": ("text",)}
+STORY_KEY_FIELDS = {"say": ("who", "text"), "goto": ("label",), "wait_stars": ("label",), "time_limit": ("fail",), "win": ("text",), "card": ("text",)}
 
 
 def story_steps(doc):
@@ -311,6 +314,9 @@ def story_keys(doc):
             keys.add(arg[f])
         if name in ("objective", "toast", "fail"):
             keys.add(arg)
+        if name == "protect":
+            keys |= {arg[f] for f in ("fail", "bar") if f in arg}
+    keys |= {o["text"] for o in doc.get("outfits", []) if o.get("text")}
     return keys
 
 
@@ -321,7 +327,13 @@ def story_refs(d):
     gangs, weapons = d["factions"].get("gangs", {}), d["weapons"].get("weapons", {})
     for sid, item in {**{("missions", k): v for k, v in doc["missions"].items()}, **{("cutscenes", k): v for k, v in cuts.items()}}.items() if False else []:
         pass
-    all_spawned = {st[n].get("tag") for k in ("missions", "cutscenes") for it in doc.get(k, {}).values() for st in it["steps"] for n in st if n in ("actor", "spawn_ped", "spawn_car")}   # актёры живут между кат-сценами одной миссии
+    looks = doc.get("looks", {})
+    for i, o in enumerate(doc.get("outfits", []), 1):
+        if o["look"] not in looks:
+            err.append(f"story.json › outfits › {i}: нет образа «{o['look']}» в looks")
+        if o["after"] not in doc["missions"]:
+            err.append(f"story.json › outfits › {i}: after — нет миссии «{o['after']}»")
+    all_spawned = {st[n].get("tag") for k in ("missions", "cutscenes") for it in doc.get(k, {}).values() for st in it["steps"] for n in st if n in ("actor", "spawn_ped", "spawn_car", "drive", "raid")}   # актёры живут между кат-сценами одной миссии
     for kind in ("missions", "cutscenes"):
         for sid, item in doc.get(kind, {}).items():
             if kind == "missions" and item.get("after") and item["after"] not in doc["missions"]:
@@ -340,11 +352,34 @@ def story_refs(d):
                     if arg["type"] not in veh:
                         err.append(f"{where}: нет машины «{arg['type']}» в vehicles.json")
                     spawned.add(arg.get("tag"))
+                elif name == "drive":
+                    if arg["type"] not in veh:
+                        err.append(f"{where}: нет машины «{arg['type']}» в vehicles.json")
+                    spawned.add(arg["tag"])
                 elif name == "actor":
                     if arg.get("gang") and arg["gang"] not in gangs:
                         err.append(f"{where}: нет банды «{arg['gang']}» в factions.json")
+                    if isinstance(arg.get("look"), str) and arg["look"] not in looks:
+                        err.append(f"{where}: нет образа «{arg['look']}» в looks")
                     spawned.add(arg["tag"])
                     used += [(where, l["tag"]) for l in (arg.get("face"),) if isinstance(l, dict) and "tag" in l]
+                elif name == "dress":
+                    if arg not in looks:
+                        err.append(f"{where}: нет образа «{arg}» в looks")
+                elif name in ("board", "alight"):
+                    used += [(where, tg) for tg in [arg["car"], *arg.get("who", [])]]
+                elif name == "protect":
+                    used.append((where, arg["tag"]))
+                    if not arg.get("off") and "fail" not in arg:
+                        err.append(f"{where}: protect без fail")
+                elif name == "combat":
+                    used += [(where, tg) for tg in [*arg.get("allies", []), arg.get("vip"), arg.get("cover")] if tg]
+                elif name == "raid":
+                    if arg["type"] not in veh:
+                        err.append(f"{where}: нет машины «{arg['type']}» в vehicles.json")
+                    if arg["gang"] not in gangs:
+                        err.append(f"{where}: нет банды «{arg['gang']}» в factions.json")
+                    spawned.add(arg["tag"])
                 elif name in ("act", "despawn"):
                     used.append((where, arg["tag"]))
                     used += [(where, arg[k]["tag"]) for k in ("walk", "face") if isinstance(arg.get(k), dict) and "tag" in arg[k]]
@@ -526,6 +561,9 @@ def check_locales(loc_dir, game_dir, docs):
             need |= story_keys(docs["story"])
         if "dialogs" in docs:
             need |= dialog_keys(docs["dialogs"])
+        if "fights" in docs:   # имена бойцов клуба и подсказки о том, как кто бьёт (js/fights.js собирает ключи из кусков)
+            need |= {f["name"] for f in docs["fights"]["fighters"]}
+            need |= {f"fight.hint_{k}_{s}" for k in ("power", "speed", "chin", "stamina", "skill", "aggr") for s in ("hi", "lo")}
         stars = docs["law"].get("max_stars", 0)
         if dkeys.get("wanted.by_stars", ("list", 0))[1] <= stars:
             err.append(f"{dfile}: в <wanted> › by_stars нужно {stars + 1} строк (от 0 до {stars} звёзд)")

@@ -6,7 +6,7 @@ let tracers=[],items=[];                            // items: {x,y,kind:'gun'|'a
 const mouse={x:0,y:0,t:-1e9};                       // курсор (экран) и время последнего движения
 const mouseAim=()=>!isCoarse()&&performance.now()-mouse.t<4000;   // мышь недавно двигалась — целимся ею, иначе автонаведение
 const mouseWorld=()=>[cam.x+(mouse.x-VW/2)/cam.z,cam.y+(mouse.y-VH/2)/cam.z];
-const longGun=id=>id==='rifle'||id==='plasma'||id==='shotgun'||id==='sshotgun'||id==='bfg';      // держат обеими руками, дуло дальше
+const longGun=id=>id==='rifle'||id==='plasma'||id==='shotgun'||id==='sshotgun'||id==='bfg'||id==='bazooka'||id==='flamethrower'||id==='chaingun'||id==='freezer';      // держат обеими руками, дуло дальше
 const bulletWall=(x,y)=>maskAt(x,y)!==2&&solidPt(x,y);   // над водой пули летят
 function rayClear(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/6);for(let i=1;i<n;i++){const tv=i/n;if(bulletWall(x0+(x1-x0)*tv,y0+(y1-y0)*tv))return false;}return true;}
 // ближайшая цель в конусе ±0.5 рад перед игроком, которую видно (не за стеной): угол на неё или null
@@ -16,7 +16,7 @@ function autoAim(a,range){
     const ta=Math.atan2(dy,dx),da=Math.abs(angDiff(ta,a));if(da>.5)return;const s=d*(1+da*4)*(pri||1);
     if(s<bs&&rayClear(player.x,player.y,x,y)){bs=s;best=ta;}};
   let pri=1;
-  for(const p of peds)if(!p.dead&&levelMate(p)){pri=p.bandit||p.angry?.3:p.cop?.4:1;test(p.x,p.y);}   // бандиты и копы — в первую очередь
+  for(const p of peds)if(!p.dead&&!p.ally&&levelMate(p)){pri=p.bandit||p.angry?.3:p.cop?.4:1;test(p.x,p.y);}   // бандиты и копы — в первую очередь
   if(!lvTop(player))for(const c of cars)if(!c.dead&&c.driver==='ai'){pri=c.bandit?.5:1;test(c.x,c.y);}
   if(HELLK){pri=.4;for(const m of HELLK.mobs)if(!m.dead)test(m.x,m.y);}   // враги ада (hell.js)
   return best;
@@ -35,16 +35,16 @@ let burgCratesTotal=0;try{burgCratesTotal=Math.max(0,parseInt(localStorage.getIt
 const akimboOn=id=>id===BURG.ak.gun&&burgCratesTotal>=BURG.ak.crates;
 const clipMax=id=>Math.round(WEAPONS[id].clip*(akimboOn(id)?BURG.ak.ammo:1));   // размер магазина (с наградой — больше)
 function giveWeapon(id,n){
-  if(WEAPONS[id].melee){const h=!!player.weapons[id];player.weapons[id]={clip:0,ammo:0};if(!h){player.gun=id;player.rl=0;}return h;}   // ближнее (свиная нога): без патронов, второй такой же — ничего
+  if(WEAPONS[id].melee){const h=!!player.weapons[id];player.weapons[id]={clip:0,ammo:0};if(!h&&!gunLocked()){player.gun=id;player.rl=0;}return h;}   // ближнее (свиная нога): без патронов, второй такой же — ничего
   const had=!!player.weapons[id],g=player.weapons[id]||(player.weapons[id]=newGun(id));if(akimboOn(id))n=Math.round(n*BURG.ak.ammo);g.ammo+=n;   // две руки — вдвое больше патронов в каждой пачке
-  if(!had){const k=Math.min(clipMax(id),g.ammo);g.clip=k;g.ammo-=k;player.gun=id;player.rl=0;}
+  if(!had){const k=Math.min(clipMax(id),g.ammo);g.clip=k;g.ammo-=k;if(!gunLocked()){player.gun=id;player.rl=0;}}
   return had;
 }
 const GUN_ORDER=Object.keys(WEAPONS).sort((a,b)=>WEAPONS[a].slot-WEAPONS[b].slot);   // по слотам (weapons.json › slot): рукопашное, пистолеты, дробовики, автоматы; внутри слота — как в файле
 const ownedGuns=()=>GUN_ORDER.filter(id=>id==='fist'||player.weapons[id]);
 // to — конкретное оружие; иначе следующее (dir=1) или предыдущее (dir=-1) из имеющихся
 function switchWeapon(to,dir=1){
-  if(state!=='play')return;
+  if(state!=='play'||gunLocked())return;
   const ids=ownedGuns();
   const next=to&&ids.includes(to)?to:ids[((ids.indexOf(player.gun)+dir)%ids.length+ids.length)%ids.length];
   if(next!==player.gun){player.gun=next;player.rl=0;player.cd=Math.max(player.cd,.15);}
@@ -66,19 +66,19 @@ let AC=null,SHOTBUF=null,NOISE=null,CRUNCH=null;
 function audio(){AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC;}
 function sfxShot(vol=1){                            // звук выстрела: короткий шум с затуханием, без файлов
   try{audio();
-    if(!SHOTBUF){const n=AC.sampleRate*.2|0;SHOTBUF=AC.createBuffer(1,n,AC.sampleRate);const d=SHOTBUF.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,5);}
+    if(!SHOTBUF){const n=AC.sampleRate*.2|0;SHOTBUF=AC.createBuffer(1,n,AC.sampleRate);const d=SHOTBUF.getChannelData(0);for(let i=0;i<n;i++)d[i]=(FR()*2-1)*Math.pow(1-i/n,5);}
     const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
-    f.type='lowpass';f.frequency.value=1800+R()*600;g.gain.value=.45*vol;s.buffer=SHOTBUF;s.playbackRate.value=.9+R()*.2;
+    f.type='lowpass';f.frequency.value=1800+FR()*600;g.gain.value=.45*vol;s.buffer=SHOTBUF;s.playbackRate.value=.9+FR()*.2;
     s.connect(f);f.connect(g);g.connect(AC.destination);s.start();}catch(_){}
 }
 // кусок белого шума через фильтр (частота f0 → f1 за dur) с огибающей «мгновенная атака — экспоненциальный спад»
 // loop — зациклить шум: буфер длиной 1 с, без этого звук длиннее ~0.6 с обрывается
 function noiseHit(t0,dur,type,f0,f1,q,peak,dest,loop=false){
-  if(!NOISE){const n=AC.sampleRate|0;NOISE=AC.createBuffer(1,n,AC.sampleRate);const d=NOISE.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;}
+  if(!NOISE){const n=AC.sampleRate|0;NOISE=AC.createBuffer(1,n,AC.sampleRate);const d=NOISE.getChannelData(0);for(let i=0;i<n;i++)d[i]=FR()*2-1;}
   const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NOISE;s.loop=loop;
   f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t0);if(f1!==f0)f.frequency.exponentialRampToValueAtTime(f1,t0+dur);
   g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(peak,t0+.002);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
-  s.connect(f);f.connect(g);g.connect(dest);s.start(t0,R()*.4);s.stop(t0+dur+.02);
+  s.connect(f);f.connect(g);g.connect(dest);s.start(t0,FR()*.4);s.stop(t0+dur+.02);
 }
 // тон с падающей частотой (удар, стук металла)
 function toneHit(t0,dur,type,f0,f1,peak,dest){
@@ -118,8 +118,8 @@ function sfxPump(vol=1,delay=.3){
       noiseHit(tv+slide,.09,'bandpass',pitch,pitch*.97,14,.5,out);// металл звенит
       toneHit(tv+slide,.05,'square',pitch*.12,pitch*.08,.08,out);};// тупой стук
     const tv=AC.currentTime+delay;
-    click(tv,1700+R()*150,.06);                                   // назад
-    click(tv+.17+R()*.03,2300+R()*150,.05);                       // вперёд
+    click(tv,1700+FR()*150,.06);                                   // назад
+    click(tv+.17+FR()*.03,2300+FR()*150,.05);                       // вперёд
   }catch(_){}
 }
 // ---------- ограничитель звуков ----------
@@ -136,19 +136,19 @@ const sfxVol=(x,y,range,minV=.12)=>clamp(1-Math.hypot(x-player.x,y-player.y)/ran
 // удар машины: глухой «бум» кузова, хруст железа, на сильном ударе — звон стекла. k — сила 0…1
 function sfxCrash(vol=1,k=.5){
   try{audio();const t0=AC.currentTime+.005,out=crunchOut(vol*(.45+k*.55));
-    toneHit(t0,.18+k*.15,'sine',110+R()*30,40,1.1,out);                   // удар в кузов
+    toneHit(t0,.18+k*.15,'sine',110+FR()*30,40,1.1,out);                   // удар в кузов
     noiseHit(t0,.12+k*.2,'lowpass',2600,300,.8,1,out);                     // хруст
-    noiseHit(t0,.06+k*.1,'bandpass',900+R()*500,600,3,.7,out);             // мнётся жесть
-    toneHit(t0+.01,.09,'square',260+R()*80,140,.06,out);                   // металлический стук
+    noiseHit(t0,.06+k*.1,'bandpass',900+FR()*500,600,3,.7,out);             // мнётся жесть
+    toneHit(t0+.01,.09,'square',260+FR()*80,140,.06,out);                   // металлический стук
     if(k>.55)for(let i=0;i<4+k*6;i++)                                       // стекло сыплется
-      noiseHit(t0+.03+R()*.25,.05+R()*.06,'bandpass',4500+R()*3500,4000,9,.12+R()*.15,out);
+      noiseHit(t0+.03+FR()*.25,.05+FR()*.06,'bandpass',4500+FR()*3500,4000,9,.12+FR()*.15,out);
   }catch(_){}
 }
 // ---------- рукопашная и сбитые люди ----------
 // взмах кулаком мимо: короткий «вжух» воздуха
 function sfxSwing(vol=1){
   try{audio();const t0=AC.currentTime+.005,out=AC.createGain();out.gain.value=vol;out.connect(AC.destination);
-    noiseHit(t0,.13,'bandpass',600+R()*200,2400+R()*600,1.4,.22,out);
+    noiseHit(t0,.13,'bandpass',600+FR()*200,2400+FR()*600,1.4,.22,out);
   }catch(_){}
 }
 // удар кулаком: what — 'body' (по человеку: шлепок и глухой удар), 'car' (по кузову: гулкая жесть), 'obj' (по столбу: звонкий металл/бетон)
@@ -157,17 +157,17 @@ function sfxPunch(what='body',vol=1){
     noiseHit(t0,.1,'bandpass',700,1600,1,.25,out);                         // взмах перед ударом
     const t1=t0+.035;
     if(what==='body'){
-      noiseHit(t1,.035,'highpass',2600+R()*800,2600,.8,.75,out);          // шлепок по коже
-      toneHit(t1,.14,'sine',150+R()*30,48,1.1,out);                        // глухой удар в тело
+      noiseHit(t1,.035,'highpass',2600+FR()*800,2600,.8,.75,out);          // шлепок по коже
+      toneHit(t1,.14,'sine',150+FR()*30,48,1.1,out);                        // глухой удар в тело
       noiseHit(t1,.09,'lowpass',900,180,.9,.9,out);                        // мясистый «тук»
     }else if(what==='car'){
-      toneHit(t1,.22,'sine',95+R()*20,55,1,out);                           // вмятина: гулкий кузов
-      noiseHit(t1,.14,'bandpass',700+R()*300,420,4,.6,out);                // жесть дрожит
-      toneHit(t1,.12,'triangle',330+R()*60,210,.18,out);
+      toneHit(t1,.22,'sine',95+FR()*20,55,1,out);                           // вмятина: гулкий кузов
+      noiseHit(t1,.14,'bandpass',700+FR()*300,420,4,.6,out);                // жесть дрожит
+      toneHit(t1,.12,'triangle',330+FR()*60,210,.18,out);
       noiseHit(t1,.03,'highpass',3000,3000,.8,.3,out);                     // костяшки по краске
     }else{
-      toneHit(t1,.3,'triangle',520+R()*120,470,.3,out);                    // столб звенит
-      noiseHit(t1,.18,'bandpass',1500+R()*500,1200,10,.35,out);
+      toneHit(t1,.3,'triangle',520+FR()*120,470,.3,out);                    // столб звенит
+      noiseHit(t1,.18,'bandpass',1500+FR()*500,1200,10,.35,out);
       toneHit(t1,.08,'sine',130,60,.7,out);                                // удар
       noiseHit(t1,.04,'highpass',2800,2800,.8,.35,out);
     }
@@ -176,11 +176,11 @@ function sfxPunch(what='body',vol=1){
 // машина сбила человека: глухой удар тела о капот, хруст, тело катится по асфальту; k — сила 0…1
 function sfxPedHit(vol=1,k=.5){
   try{audio();const t0=AC.currentTime+.005,out=crunchOut(vol*(.55+k*.45));
-    toneHit(t0,.2+k*.12,'sine',120+R()*25,38,1.3,out);                    // тело в капот
+    toneHit(t0,.2+k*.12,'sine',120+FR()*25,38,1.3,out);                    // тело в капот
     noiseHit(t0,.1,'lowpass',1400,200,.9,1.1,out);                          // мягкий удар
-    noiseHit(t0,.06,'bandpass',800+R()*300,500,3,.5,out);                  // капот прогнулся
-    if(k>.3)for(let i=0;i<3;i++)noiseHit(t0+.01+R()*.04,.025,'highpass',2200+R()*1500,2200,1.5,.25+k*.2,out);   // хруст
-    const t2=t0+.18+R()*.08;                                                // упал и катится
+    noiseHit(t0,.06,'bandpass',800+FR()*300,500,3,.5,out);                  // капот прогнулся
+    if(k>.3)for(let i=0;i<3;i++)noiseHit(t0+.01+FR()*.04,.025,'highpass',2200+FR()*1500,2200,1.5,.25+k*.2,out);   // хруст
+    const t2=t0+.18+FR()*.08;                                                // упал и катится
     noiseHit(t2,.12,'lowpass',700,150,.8,.55,out);
     toneHit(t2,.1,'sine',90,40,.5,out);
     noiseHit(t2+.12,.25+k*.2,'bandpass',500,250,1.2,.18,out);
@@ -207,9 +207,9 @@ function sfxExplosion(vol=1){
     toneHit(t0,.5,'triangle',110,32,.5,out);
     noiseHit(t0+.35,2.2,'lowpass',700,45,.6,.9,out,true);                  // второй вал: догорает и вспыхивает топливо
     toneHit(t0+.35,1.2,'sine',38,12,.8,out);
-    for(let i=0;i<10;i++){const tv=t0+.12+R()*1.8;                           // обломки падают на асфальт
-      noiseHit(tv,.06+R()*.08,'bandpass',350+R()*900,250,4,.12+R()*.18,out);
-      if(R()<.5)toneHit(tv,.07,'square',160+R()*200,80,.04,out);}
+    for(let i=0;i<10;i++){const tv=t0+.12+FR()*1.8;                           // обломки падают на асфальт
+      noiseHit(tv,.06+FR()*.08,'bandpass',350+FR()*900,250,4,.12+FR()*.18,out);
+      if(FR()<.5)toneHit(tv,.07,'square',160+FR()*200,80,.04,out);}
     noiseHit(t0+.2,5,'lowpass',320,30,.5,.55,out,true);                    // рокот, долгое эхо между домами
   }catch(_){}
 }
@@ -219,8 +219,8 @@ function sfxExplosion(vol=1){
 let bulletSkip=null;   // машина, которую пуля не задевает (стрелок высунулся из её окна — gangs.js › updDriveBy)
 function bulletRay(x0,y0,dx,dy,range,byCop,z=0){
   const hi=z>.5,on=p=>hi?Math.abs((p.z||0)-z)<1:!p.up&&!((p.z||0)>.5);
-  const R2=(range+60)**2,np=peds.filter(p=>!p.dead&&on(p)&&!(byCop&&(byCop==='bandit'?p.bandit:byCop==='gang'?p.gang:byCop.fac?p.gang&&(p.fac||'skull')===byCop.fac:p.cop))&&(p.x-x0)**2+(p.y-y0)**2<R2),nc=hi?[]:cars.filter(c=>c!==bulletSkip&&(c.x-x0)**2+(c.y-y0)**2<R2);
-  const pl=byCop&&!player.car&&on(player)&&!metroHidden()&&state==='play',mn=hi?metroNpcNear(x0,y0,range+60,z):[];   // mn — пассажиры метро на этой высоте
+  const R2=(range+60)**2,np=peds.filter(p=>!p.dead&&on(p)&&!(p.ally&&!byCop)&&!(byCop&&(byCop==='bandit'?p.bandit:byCop==='gang'?p.gang:byCop.fac?p.gang&&(p.fac||'skull')===byCop.fac:p.cop))&&(p.x-x0)**2+(p.y-y0)**2<R2),nc=hi?[]:cars.filter(c=>c!==bulletSkip&&(c.x-x0)**2+(c.y-y0)**2<R2);
+  const pl=byCop&&!byCop.friend&&!player.car&&on(player)&&!metroHidden()&&state==='play',mn=hi?metroNpcNear(x0,y0,range+60,z):[];   // mn — пассажиры метро на этой высоте
   const hm=HELLK&&!hi?HELLK.mobs.filter(m=>!m.dead&&(m.x-x0)**2+(m.y-y0)**2<(range+m.r+60)**2):null;   // враги ада (hell.js): попадание — по кругу тела
   const ob=!hi&&OBJ_HOOK.ray&&OBJ_HOOK.ray(x0,y0,dx,dy,range);   // объект-ассет на пути (фонарь): пуля в него — как в стену, плюс урон (obj)
   const cy=(!byCop||byCop===true)&&!hi&&cyber&&!cyber.dying&&cyber.portalT<=0;   // кибердемон (cyberdemon.js): от выстрелов игрока и силовиков (by===true), не бандитов
@@ -248,6 +248,7 @@ function shotFx(o,x0,y0,x,y,ca,sa){
   if(!own&&!sfxChannel(sg?'npcShotgun':'npcShot',o,vol,sg?.7:((wp&&wp.rate)||.3)+.12))return;
   // двустволка — тот же затвор, но бас ниже и мощнее
   if(sg){sfxShotgun(vol,o.gun==='sshotgun');sfxPump(vol*.9,.32);}
+  else if(o.gun==='chaingun')sfxChaingun(vol);
   else sfxShot(vol);
 }
 // веер дробин (z — высота стрелка): n лучей через step рад вокруг a; для каждого — {x,y,hit,a,k}, k — доля урона (с falloff падает до нуля к range)

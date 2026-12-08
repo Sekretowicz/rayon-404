@@ -10,6 +10,7 @@
   "rewards": [
     { "mission": "paramedic",   "at": 12, "effect": { "op": "max_hp", "value": 150 }, "toast": "paramedic.perk" },
     { "mission": "firefighter", "at": 12, "effect": { "op": "fireproof" }, "toast": "firefighter.perk" },
+    { "mission": "firefighter", "at": 12, "effect": { "op": "nitrogen" }, "toast": "firefighter.perk_nitro", "toast_color": "#bfeaff", "toast_s": 5, "delay_s": 6 },
     { "mission": "patrol",      "at": 12, "effect": { "op": "max_armor", "value": 150 }, "toast": "patrol.perk" },
     { "mission": "taxi",        "at": 50, "effect": { "op": "unlock_car", "car": "taxi_lux" }, "toast": "taxi.unlocked", "toast_color": "#ffd23a", "toast_s": 5, "delay_s": 0 },
     { "mission": "burglar",     "at": 50, "effect": { "op": "akimbo" }, "toast": "burglar.akimbo_reward", "toast_color": "#ffd23a", "toast_s": 6, "delay_s": 0 }

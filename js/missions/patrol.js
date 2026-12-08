@@ -14,21 +14,22 @@ function vigLevel(L){
   for(let i=0;i<nCars;i++){
     const want=Math.floor(L/nCars)+(i<L%nCars?1:0),fits=VIG.vehicles.filter(v=>SPECS[v].seats>=want),type=pickOne(fits.length?fits:VIG.vehicles);   // машина, куда все влезут
     const c=spawnCar(500,900,false,type)||spawnCar(350,1500,false,type);if(!c)continue;
-    Object.assign(c,{bandit:true,pax:[],crew:Math.min(want,c.spec.seats),routeOk:false});c.vx*=1.8;c.vy*=1.8;list.push(c);
+    Object.assign(c,{bandit:true,routeOk:false});carFill(c,Array.from({length:Math.min(want,c.spec.seats)},()=>banditPerson(L)));c.vx*=1.8;c.vy*=1.8;list.push(c);
   }
   if(!list.length){vig.retry=1;return;}
-  const total=list.reduce((s,c)=>s+c.crew,0);
+  const total=list.reduce((s,c)=>s+carArmed(c),0);
   Object.assign(vig,{cars:list,left:total,t:0,T:Math.min(300,90+20*L),retry:0});
   toast(list.length>1?t('patrol.level_start_cars',{level:L,bandits:nBand(total),cars:t('patrol.cars',{n:list.length})}):t('patrol.level_start',{level:L,bandits:nBand(total)}),'#ff8a8a',3);
 }
 function vigBail(b){                                 // бандиты (патруль) или банда выскакивают из машины
-  const ca=Math.cos(b.a),sa=Math.sin(b.a),n=b.crew,spots=[[-sa,ca,b.spec.h/2],[sa,-ca,b.spec.h/2],[-ca,-sa,b.spec.w/2],[ca,sa,b.spec.w/2]],gang=b.gang,fac=b.fac||'skull';
-  b.crew=0;b.bandit=false;b.gang=false;b.hostile=false;b.gm=null;b.driver=null;b.routeOk=false;
+  const ca=Math.cos(b.a),sa=Math.sin(b.a),spots=[[-sa,ca,b.spec.h/2],[sa,-ca,b.spec.h/2],[-ca,-sa,b.spec.w/2],[ca,sa,b.spec.w/2]],gang=b.gang,fac=b.fac||'skull';
+  const seats=b.people.map((p,i)=>p&&(p.gang||p.bandit)?i:-1).filter(i=>i>=0);
+  b.bandit=false;b.gang=false;b.hostile=false;b.gm=null;b.routeOk=false;if(b.driver==='ai')b.driver=null;   // игрока за рулём не трогаем
   if(b.burnT>0)b.coast=true;else{b.vx*=.4;b.vy*=.4;}   // горящая катится дальше по инерции без ручника (update.js), остальные притормаживают
-  for(let i=0;i<n;i++){let x=b.x,y=b.y;
+  seats.forEach((si,i)=>{let x=b.x,y=b.y;
     for(let j=0;j<4;j++){const s=spots[(i+j)%4],r=s[2]+10+(i>>2)*12,qx=b.x+s[0]*r,qy=b.y+s[1]*r;if(!solidCircle(qx,qy,7)){x=qx;y=qy;break;}}
-    const p=gang?mkGang(x,y,true,fac):Object.assign(mkPed(x,y),{bandit:true,gun:banditGun(vig?vig.L:1),hp:VIG.hp,cd:VIG.react+R()*.9,aim:false,flash:0,det:0,da:0});
-    p.a=Math.atan2(player.y-y,player.x-x);peds.push(p);}
+    const p=carOut(b,si,x,y);Object.assign(p,{angry:!!p.gang,cd:(p.gang?FAC[p.fac||'skull'].st:VIG).react+R()*.9,flash:0,det:0,da:0});
+    p.a=Math.atan2(player.y-y,player.x-x);});
   if(gang)toast(t('gang_bail.'+fac),FAC[fac].col,1.8);
   else if(vig)toast(t('patrol.bandits_bail'),'#ff8a3a',1.8);
 }
@@ -48,13 +49,13 @@ function updBandit(p,k){                             // пеший бандит:
 // ---------- смена в реестре (js/missions/registry.js): Tab, цели, ход смены, награды ----------
 function vigTargets(){
   if(!vig||vig.retry>0)return[];
-  const T=[];for(const c of vig.cars)if(c.crew>0&&!c.dead&&cars.includes(c))T.push({x:c.x,y:c.y,car:true,col:'#ff3a3a'});
+  const T=[];for(const c of vig.cars)if(carArmed(c)&&!c.dead&&cars.includes(c))T.push({x:c.x,y:c.y,car:true,col:'#ff3a3a'});
   for(const p of peds)if(p.bandit&&!p.dead)T.push({x:p.x,y:p.y,car:false,col:'#ff3a3a'});
   return T;
 }
 function vigEnd(msg,col){
   if(!vig)return;
-  for(const c of vig.cars)if(c.crew>0){c.crew=0;c.bandit=false;}       // недобитые уезжают как обычный трафик
+  for(const c of vig.cars)if(c.bandit){c.bandit=false;for(const p of carPeople(c))p.bandit=false;}       // недобитые уезжают как обычный трафик
   for(const p of peds)if(p.bandit&&!p.dead){p.bandit=false;p.aim=false;p.e=-1;p.flee=6;p.fx=player.x;p.fy=player.y;}
   vig=null;if(msg){toast(msg,col||'#ccc',2.6);saveAuto('job');}
 }
@@ -67,19 +68,20 @@ function toggleVig(){                                // Tab / кнопка ПА�
   vig={L:1,retry:.8,cars:[],left:0,back:VIG.back};toast(t('patrol.started'),'#7fb4ff',2.2);
 }
 function updVig(){
-  const c=player.car,inCop=isPatrolCar(c);
+  const c=drivenCar(),inCop=isPatrolCar(c);
+  if(vig&&inCop)vig.car=c;
   if(!vig){if(inCop&&vigHinted!==c){vigHinted=c;if(!c.spec.heli)toast(t(isCoarse()?'patrol.hint_touch':'patrol.hint_keys'),'#7fb4ff',3);}
     if(!c)vigHinted=null;return;}
   if(vig.retry>0){                                   // между уровнями нужно сидеть в полицейской машине (или вертолёте)
     if(!inCop){vig.back-=dt;if(vig.back<=0)vigEnd(t('patrol.abandoned')+vigDone(),'#ff6b6b');return;}
     vig.back=VIG.back;vig.retry-=dt;if(vig.retry<=0)vigLevel(vig.L);return;}
   vig.t+=dt;
-  for(const b of vig.cars){if(b.crew<=0||b.dead||!cars.includes(b))continue;
+  for(const b of vig.cars){if(!carArmed(b)||b.dead||!cars.includes(b))continue;
     const d=Math.hypot(b.x-player.x,b.y-player.y),sp=Math.hypot(b.vx,b.vy);
     b.slowT=d<260&&sp<.9?(b.slowT||0)+dt:0;          // зажали
     if(b.burnT>0||b.hp<b.spec.hp*.4||b.slowT>1.2||(!player.car&&d<170&&sp<2.5))vigBail(b);}
   let left=0;                                        // бандиты не пропадают, как бы далеко ни уехали — провал только по времени
-  for(const b of vig.cars)if(b.crew>0&&!b.dead&&cars.includes(b))left+=b.crew;
+  for(const b of vig.cars)if(!b.dead&&cars.includes(b))left+=carArmed(b);
   for(const p of peds)if(p.bandit&&!p.dead)left++;
   if(left<vig.left&&left>0)toast(t('patrol.bandit_down',{n:left}),'#9fe39f',1.8);
   vig.left=left;
@@ -110,4 +112,5 @@ function drawVigPointers(){
 registerShift({id:'patrol',car:isPatrolCar,color:'rgba(40,80,190,.65)',
   active:()=>!!vig,toggle:toggleVig,stop:vigEnd,tick:updVig,hud:vigHud,label:()=>t('buttons.patrol'),
   hint:vigHint,targets:vigTargets,pointers:drawVigPointers,
-  mapPins:()=>vigTargets().filter(v=>v.car).map(v=>({x:v.x,y:v.y,kind:'enemy'}))});
+  mapPins:()=>vigTargets().map(v=>({x:v.x,y:v.y,kind:'enemy'})),
+  returnCar:()=>vig.retry>0&&!isPatrolCar(player.car)?vig.car:null});   // во время уровня пешком воевать можно

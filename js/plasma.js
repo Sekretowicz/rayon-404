@@ -11,6 +11,10 @@ function plasmaLaunch(x0,y0,a){
   plasmaBolts.push({x:x0,y:y0,dx:ca,dy:sa,left:wp.range,t:0,z:player.z||0});
   puff(x0,y0,PLASMA_COL,3,2,.15,3);sfxPlasma(1);
 }
+// по человеку попали: звёзды, тревога банды и военной части (плазма, огнемёт, фриз)
+function pedShotAlarm(hit){
+  if(!hit.bandit&&!(hit.gang&&hit.angry)){addWanted(hit.cop?.6:.25);if(hit.cop)wantedAtLeast(2);}if(hit.gang)gangAlert(hit.x,hit.y,hit.fac);if(hit.soldier)soldierAlarm(hit);
+}
 // урон одной цели: человек, машина, кибердемон или враг ада; a — направление сгустка; first — прямое попадание (даёт звёзды и тревогу)
 function plasmaHurt(hit,dmg,carDmg,x,y,a,first){
   if(hit.cyber){cyberHurt(dmg,x,y);return;}                                   // кибердемон (cyberdemon.js)
@@ -18,7 +22,7 @@ function plasmaHurt(hit,dmg,carDmg,x,y,a,first){
   if(hit.spec){damageCar(hit,carDmg,true,'bullet');puff(x,y,PLASMA_COL,4,3,.2,2);
     if(first){if(hit.police&&(hit.driver==='ai'||hit.copsOut)){addWanted(.4);wantedAtLeast(2);}if(hit.gang)gangAlert(hit.x,hit.y,hit.fac);}return;}
   hit.hp-=dmg;puff(x,y,'#9e1414',5,2.5,.3,3);                                  // человек
-  if(first){if(!hit.bandit&&!(hit.gang&&hit.angry)){addWanted(hit.cop?.6:.25);if(hit.cop)wantedAtLeast(2);}if(hit.gang)gangAlert(hit.x,hit.y,hit.fac);if(hit.soldier)soldierAlarm(hit);}
+  if(first)pedShotAlarm(hit);
   if(hit.hp<=0)killPed(hit,true,Math.cos(a)*2.5,Math.sin(a)*2.5);
   else if(!hit.cop&&!hit.bandit&&!hit.gang){hit.flee=6;hit.fx=player.x;hit.fy=player.y;}
 }
@@ -71,7 +75,7 @@ function drawPlasmaIcon(g,s,col){g.save();g.scale(s,s);
 // ---------- ЗВУК ----------
 function sfxPlasma(vol=1){   // выстрел: короткий «пью» падающего тона и электрический шорох
   try{audio();const t0=AC.currentTime+.003,out=AC.createGain();out.gain.value=.5*vol;out.connect(AC.destination);
-    toneHit(t0,.14,'sawtooth',1500+R()*200,280,.35,out);toneHit(t0,.1,'square',700,180,.08,out);
+    toneHit(t0,.14,'sawtooth',1500+FR()*200,280,.35,out);toneHit(t0,.1,'square',700,180,.08,out);
     noiseHit(t0,.08,'bandpass',3500,2000,3,.25,out);
   }catch(_){}
 }
