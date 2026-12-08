@@ -26,7 +26,7 @@
     "fire":      { "mass_soak": 0 }
   },
   "braking": { "light_hold_s": 0.2, "player_power": 0.18,
-    "squeal": { "min_kmh": 45, "full_kmh": 110, "hz": 1100, "volume": 1.8, "voices": 3, "range_m": 60 } },
+    "squeal": { "min_kmh": 45, "full_kmh": 110, "hz": 1250, "volume": 1.2, "voices": 3, "range_m": 60 } },
   "engine_sound": { "voices": 4, "range_m": 70, "volume": 0.18, "traffic_volume": 0.45,
     "reverse_beep": { "hz": 1150, "on_s": 0.45, "off_s": 0.45, "volume": 0.5, "voices": 3, "range_m": 60 },
     "horn": { "car_hz": [420, 530], "truck_hz": [175, 220], "volume": 0.7, "range_m": 90, "hold_s": 0.22 },

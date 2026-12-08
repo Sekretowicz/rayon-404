@@ -153,22 +153,21 @@ function updBeepers(on){
     v.amp.gain.setTargetAtTime(b.vol*dist,now,.03);
     if(v.pan.pan)v.pan.pan.setTargetAtTime(mine?0:clamp((c.x-player.x)/(b.range*.6),-.8,.8),now,.05);}
 }
-// Визг шин при торможении (vehicles.json › braking › squeal): силу c.screech считает carPhysics. Звук — два дрожащих
-// «пилящих» тона резины и немного узкополосного шума; чем быстрее едем, тем громче и выше.
-const SKID_V=[];               // голоса: {car, noise, osc, osc2, lfo, bp, tone, amp, pan}
+// Визг шин при торможении (vehicles.json › braking › squeal): силу c.screech считает carPhysics. Звук — узкая полоса шума
+// плюс дрожащий тон резины; чем быстрее едем, тем громче и выше.
+const SKID_V=[];               // голоса: {car, noise, osc, lfo, bp, amp, pan}
 function skidVoice(){
   const v={car:null},now=AC.currentTime,hz=BRAKING.hz;
   v.noise=AC.createBufferSource();v.noise.buffer=NOISE;v.noise.loop=true;
   v.bp=AC.createBiquadFilter();v.bp.type='bandpass';v.bp.Q.value=14;v.bp.frequency.value=hz;
-  v.nG=AC.createGain();v.nG.gain.value=2.5;           // узкий фильтр съедает почти весь шум — возвращаем громкость
-  v.osc=AC.createOscillator();v.osc.type='sawtooth';v.osc.frequency.value=hz;v.osc2=AC.createOscillator();v.osc2.type='sawtooth';v.osc2.frequency.value=hz*1.48;
-  v.tone=AC.createBiquadFilter();v.tone.type='bandpass';v.tone.Q.value=1.1;v.tone.frequency.value=hz*2;v.oG=AC.createGain();v.oG.gain.value=.7;
+  v.nG=AC.createGain();v.nG.gain.value=5;             // узкий фильтр съедает почти весь шум — возвращаем громкость
+  v.osc=AC.createOscillator();v.osc.type='triangle';v.osc.frequency.value=hz;v.oG=AC.createGain();v.oG.gain.value=.22;
   v.lfo=AC.createOscillator();v.lfo.frequency.value=23+FR()*9;v.lfoG=AC.createGain();v.lfoG.gain.value=hz*.025;
   v.amp=AC.createGain();v.amp.gain.value=0;v.pan=AC.createStereoPanner?AC.createStereoPanner():AC.createGain();
-  v.noise.connect(v.bp);v.bp.connect(v.nG);v.nG.connect(v.amp);v.osc.connect(v.tone);v.osc2.connect(v.tone);v.tone.connect(v.oG);v.oG.connect(v.amp);
-  v.lfo.connect(v.lfoG);v.lfoG.connect(v.osc.frequency);v.lfoG.connect(v.osc2.frequency);v.lfoG.connect(v.bp.frequency);
+  v.noise.connect(v.bp);v.bp.connect(v.nG);v.nG.connect(v.amp);v.osc.connect(v.oG);v.oG.connect(v.amp);
+  v.lfo.connect(v.lfoG);v.lfoG.connect(v.osc.frequency);v.lfoG.connect(v.bp.frequency);
   v.amp.connect(v.pan);v.pan.connect(engBus());
-  v.osc.start(now);v.osc2.start(now);v.lfo.start(now);v.noise.start(now,FR()*.9);
+  v.osc.start(now);v.lfo.start(now);v.noise.start(now,FR()*.9);
   return v;
 }
 // каждый кадр, после моторов (updEngines): on — как там
@@ -187,8 +186,8 @@ function updSkids(on){
     const c=v.car;if(!c){v.amp.gain.setTargetAtTime(0,now,.05);continue;}
     const mine=c===player.car,dist=mine?1:clamp(1-Math.hypot(c.x-player.x,c.y-player.y)/B.range,0,1)**1.5;
     const f=B.hz*(.85+.25*c.screech);
-    v.osc.frequency.setTargetAtTime(f,now,.05);v.osc2.frequency.setTargetAtTime(f*1.48,now,.05);v.tone.frequency.setTargetAtTime(f*2,now,.05);v.bp.frequency.setTargetAtTime(f,now,.05);
-    v.amp.gain.setTargetAtTime(B.vol*c.screech*dist,now,.015);
+    v.osc.frequency.setTargetAtTime(f,now,.05);v.bp.frequency.setTargetAtTime(f,now,.05);
+    v.amp.gain.setTargetAtTime(B.vol*c.screech*dist,now,.04);
     if(v.pan.pan)v.pan.pan.setTargetAtTime(mine?0:clamp((c.x-player.x)/(B.range*.6),-.8,.8),now,.05);
   }
 }
