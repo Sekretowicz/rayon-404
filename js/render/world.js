@@ -254,7 +254,7 @@ function draw(){
     ctx.restore();}
   drawObjectsGround(L,Rr,Tp,B);                     // объекты карты: тени и всё, что лежит на земле (objects.js)
   drawTreesDown(L,Rr,Tp,B);                         // поваленные и падающие деревья (trees.js)
-  drawBurgCrates();                                 // ящики у входа магазина (missions/burglar.js)
+  drawBurgCrates();drawHeistCrates();                                 // ящики у входа магазина (missions/burglar.js)
   for(const p of peds)if(p.dead&&!(p.z>0))drawPed(p,p.shirt,p.skin);
   drawHeliPad(L,Rr,Tp,B);
   for(const c of cars)if(c.x>L-40&&c.x<Rr+40&&c.y>Tp-40&&c.y<B+40&&!heliAloft(c)){(c.sink?drawSinkingCar(c):drawCar(c));if(c.boarding||jackIn(c))drawBoarders(c);}   // садящиеся — поверх кузова (boarding.js); взлетевший вертолёт — позже, поверх домов

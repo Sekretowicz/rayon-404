@@ -306900,6 +306900,51 @@
    "props": {
     "story": "rest.getaway_to"
    }
+  },
+  {
+   "id": "o_hst_1",
+   "asset": "story_point",
+   "x": 3096,
+   "y": 3688,
+   "props": {
+    "story": "heist.depot"
+   }
+  },
+  {
+   "id": "o_hst_2",
+   "asset": "story_point",
+   "x": 3084,
+   "y": 3668,
+   "props": {
+    "story": "heist.office"
+   }
+  },
+  {
+   "id": "o_hst_3",
+   "asset": "story_point",
+   "x": 3092,
+   "y": 3662,
+   "props": {
+    "story": "heist.jeep"
+   }
+  },
+  {
+   "id": "o_hst_4",
+   "asset": "story_point",
+   "x": 3062,
+   "y": 3593,
+   "props": {
+    "story": "heist.exit"
+   }
+  },
+  {
+   "id": "o_hst_5",
+   "asset": "story_point",
+   "x": 3484,
+   "y": 1034,
+   "props": {
+    "story": "heist.warehouse"
+   }
   }
  ]
 }

@@ -3,7 +3,10 @@
   "version": 1,
   "looks": {
     "don": { "shirt": "#75163f", "hair": "#c9c9c9", "stripe": "#a34a70", "fedora": { "col": "#f2f0ea", "band": "#75163f", "edge": "#75163f" } },
-    "hero_mafia": { "shirt": "#262630", "stripe": "#8f92a0", "fedora": { "col": "#1c1c24", "band": "#8a1c24" } }
+    "hero_mafia": { "shirt": "#262630", "stripe": "#8f92a0", "fedora": { "col": "#1c1c24", "band": "#8a1c24" } },
+    "colonel": { "shirt": "#4b5a2e", "officer": true, "hair": "#9a9a9a" },
+    "ensign": { "shirt": "#5c6b34", "officer": true },
+    "soldier": { "shirt": "#4b5a2e", "unit": "army" }
   },
   "outfits": [
     { "look": "hero_mafia", "after": "mafia_summit", "text": "story.suit_mafia" }
@@ -116,9 +119,85 @@
         { "cutscene": "mafia_summit_atelier" },
         { "win": { "reward": 5000, "text": "story.summit_win" } }
       ]
+    },
+    "mafia_heist": {
+      "title": "story.heist_title",
+      "map": "butovo",
+      "after": "mafia_summit",
+      "start": { "at": { "point": "mafia.gate" }, "r_m": 5, "icon": "🎲" },
+      "steps": [
+        { "say": { "who": "story.who_hero", "text": "story.heist_0" } },
+        { "goto": { "at": { "point": "mafia.don" }, "label": "story.heist_goto_don", "r_m": 5, "in": "foot" } },
+        { "cutscene": "mafia_heist_intro" },
+        { "spawn_car": { "type": "van", "at": { "point": "mafia.limo" }, "tag": "van" } },
+        { "actor": { "at": { "point": "mafia.gate", "dx_m": 3 }, "tag": "goon", "gang": "mafia", "face": "player" } },
+        { "deadline": { "h": 6, "fail": "story.heist_fail_time" } },
+        { "protect": { "tag": "van", "hp": 320, "fail": "story.heist_fail_van" } },
+        { "protect": { "tag": "goon", "fail": "story.heist_fail_goon" } },
+        { "say": { "who": "story.who_goon", "text": "story.heist_van_hi", "by": "goon" } },
+        { "board": { "car": "van", "who": ["goon"] } },
+        { "goto": { "at": { "tag": "van" }, "label": "story.heist_goto_van", "r_m": 12, "car": "van" } },
+        { "gunner": { "car": "van", "tag": "goon" } },
+        { "goto": { "at": { "point": "heist.depot" }, "label": "story.heist_goto_depot", "r_m": 22, "car": "van" } },
+        { "crates": { "at": { "point": "heist.depot", "dy_m": 4 }, "n": 5, "car": "van", "label": "story.heist_load" } },
+        { "goto": { "at": { "point": "heist.exit" }, "label": "story.heist_goto_exit", "r_m": 16, "car": "van" } },
+        { "cutscene": "mafia_heist_ensign" },
+        { "chase": { "car": "jeep", "driver": "soldier", "gunner": "ensign" } },
+        { "goto": { "at": { "point": "heist.warehouse" }, "label": "story.heist_goto_wh", "r_m": 14, "car": "van" } },
+        { "win": { "reward": 6000, "text": "story.heist_win" } }
+      ]
     }
   },
   "cutscenes": {
+    "mafia_heist_intro": {
+      "steps": [
+        { "fade": { "to": 1, "s": 0.4 } },
+        { "actor": { "at": { "point": "mafia.don_seat", "dx_m": -1.4, "dy_m": 0.2 }, "tag": "don", "gang": "mafia", "look": "don", "face": "player" } },
+        { "actor": { "at": { "point": "mafia.don", "dx_m": 3 }, "tag": "colonel", "look": "colonel", "face": "player" } },
+        { "cam": { "at": { "tag": "don" }, "zoom": 3, "s": 0 } },
+        { "fade": { "to": 0, "s": 0.6 } },
+        { "say": { "who": "story.who_don", "text": "story.heist_1", "by": "don" } },
+        { "cam": { "at": { "tag": "colonel" }, "zoom": 3, "s": 1.0 } },
+        { "say": { "who": "story.who_colonel", "text": "story.heist_2", "by": "colonel" } },
+        { "say": { "who": "story.who_colonel", "text": "story.heist_3", "by": "colonel" } },
+        { "cam": { "at": "player", "zoom": 3, "s": 1.0 } },
+        { "say": { "who": "story.who_hero", "text": "story.heist_4" } },
+        { "cam": { "at": { "tag": "colonel" }, "zoom": 3, "s": 0.8 } },
+        { "say": { "who": "story.who_colonel", "text": "story.heist_5", "by": "colonel" } },
+        { "cam": { "at": { "tag": "don" }, "zoom": 3, "s": 0.8 } },
+        { "say": { "who": "story.who_don", "text": "story.heist_6", "by": "don" } },
+        { "say": { "who": "story.who_don", "text": "story.heist_7", "by": "don" } },
+        { "fade": { "to": 1, "s": 0.8 } },
+        { "despawn": { "tag": "don" } },
+        { "despawn": { "tag": "colonel" } },
+        { "set": { "clock": 22 } },
+        { "teleport": { "point": "mafia.gate", "dx_m": 0, "dy_m": 4 } },
+        { "cam": { "at": "player", "zoom": 1, "s": 0 } },
+        { "card": { "text": "story.heist_night", "s": 2.4 } },
+        { "wait": 1.2 },
+        { "fade": { "to": 0, "s": 1.0 } }
+      ]
+    },
+    "mafia_heist_ensign": {
+      "steps": [
+        { "fade": { "to": 1, "s": 0.4 } },
+        { "spawn_car": { "type": "jeep_army", "at": { "point": "heist.jeep" }, "park": false, "deg": 208, "tag": "jeep" } },
+        { "actor": { "at": { "point": "heist.office" }, "tag": "ensign", "look": "ensign", "face": { "point": "heist.depot" } } },
+        { "actor": { "at": { "point": "heist.office", "dx_m": -14, "dy_m": 12 }, "tag": "soldier", "look": "soldier", "face": { "tag": "ensign" } } },
+        { "cam": { "at": { "tag": "ensign" }, "zoom": 3, "s": 0 } },
+        { "fade": { "to": 0, "s": 0.6 } },
+        { "wait": 0.6 },
+        { "say": { "who": "story.who_ensign", "text": "story.heist_e1", "by": "ensign" } },
+        { "act": { "tag": "soldier", "walk": { "tag": "ensign" } } },
+        { "say": { "who": "story.who_sokolov", "text": "story.heist_e2", "by": "soldier" } },
+        { "say": { "who": "story.who_ensign", "text": "story.heist_e3", "by": "ensign" } },
+        { "cam": { "at": { "tag": "jeep" }, "zoom": 2.2, "s": 0.8, "wait": false } },
+        { "board": { "car": "jeep", "who": ["ensign", "soldier"], "run": true } },
+        { "fade": { "to": 1, "s": 0.4 } },
+        { "cam": { "at": "player", "zoom": 1, "s": 0 } },
+        { "fade": { "to": 0, "s": 0.5 } }
+      ]
+    },
     "mafia_summit_intro": {
       "steps": [
         { "fade": { "to": 1, "s": 0.4 } },

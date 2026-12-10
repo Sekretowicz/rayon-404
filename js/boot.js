@@ -67,6 +67,7 @@ const GAME_FILES=[
   'metroscenes.js',
   'story.js',
   'missions/escort.js',
+  'missions/heist.js',
   'population.js',
   'input.js',
   'cmd.js',

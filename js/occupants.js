@@ -11,7 +11,7 @@
 // машина, которой игрок управляет: пассажиром — нет (пушка, смены, гудок и прочее «водительское» — только отсюда)
 const drivenCar=()=>player.car&&!player.car.pass?player.car:null;
 const carPeople=c=>(c.people||[]).filter(Boolean);
-const carArmed=c=>carPeople(c).filter(p=>p.gang||p.bandit).length;   // бандиты и банда внутри
+const carArmed=c=>carPeople(c).filter(p=>p.gang||p.bandit||p.chaser).length;   // бандиты и банда внутри (p.chaser — преследователи налёта на склад, missions/heist.js)
 const carCops=c=>carPeople(c).filter(p=>p.cop).length;
 // сколько силовиков положено машине по штату (law.json › units) при нынешних звёздах — столько садится при появлении
 function lawSeats(type,spec){const u=UNITS[type]||UNITS.police,n=Array.isArray(u.crew)?u.crew[stars()]:u.crew;return Math.min(spec.seats,n+(u.cab||0));}

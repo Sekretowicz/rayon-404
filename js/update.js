@@ -67,7 +67,7 @@ function simStep(){
     else if(c.coast&&Math.hypot(c.vx,c.vy)>.05)hb=false;   // брошенная на ходу катится сама (player.js), остановилась — на ручник
     else{hb=true;c.coast=false;}
     c.thr=thr;   // для звука мотора (engine.js)
-    if(!(c.frozen>0)&&(c.gm||c.hostile||c.bandit))updDriveBy(c);   // стрелок из окна (gangs.js)
+    if(!(c.frozen>0)&&(c.gm||c.hostile||c.bandit||c.heistVan))updDriveBy(c);   // стрелок из окна (gangs.js)
     if(c.spec.rear){const sp=Math.hypot(c.vx||0,c.vy||0);if(sp>1.6||c.dead)c.rearT=0;   // задние двери: открыты, пока грузят (kickRear), едущая машина их захлопывает
       c.rearT=Math.max(0,(c.rearT||0)-dt);c.rear=c.rearT>0?Math.min(1,(c.rear||0)+dt/BOARD.rearOpen):Math.max(0,(c.rear||0)-dt/BOARD.rearClose);}
     if(c.door>0&&!(JACK&&JACK.c===c)){c.door=Math.max(0,c.door-dt/BOARD.close);if(!c.door)c.doorR=0;}   // дверь закрывается сама

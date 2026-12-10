@@ -84,7 +84,7 @@ function storyDress(){
 function storyUndress(){if(!STORY.baseLook)return;for(const k of Object.keys(PLAYER_LOOK))delete PLAYER_LOOK[k];Object.assign(PLAYER_LOOK,STORY.baseLook);}
 function storyEnd(ok,textKey,reward){
   if(!STORY.main)return;
-  const id=STORY.id;STORY.main=null;STORY.obj=null;STORY.limit=null;escortEnd(ok);storyClearActors();STORY.tags.clear();
+  const id=STORY.id;STORY.main=null;STORY.obj=null;STORY.limit=null;escortEnd(ok);heistEnd();storyClearActors();STORY.tags.clear();
   if(reward){money+=reward;addFloat(player.x,player.y-20,'+$'+reward,'#6dff8a');}
   if(ok){const had=storyWorn();STORY.done.add(id);storySave();saveAuto('story');
     const got=storyWorn().find(o=>!had.includes(o));if(got){storyDress();if(got.text)STORY.card={text:got.text,t:4};}}
@@ -251,6 +251,7 @@ function storyTick(){
   if(STORY.card&&(STORY.card.t-=dt)<=0)STORY.card=null;
   atelierTick();                                   // портной у двери ателье (stores.js)
   escRaidTick();                                   // засада подъезжает и в кат-сцене (missions/escort.js)
+  heistTick();                                     // ящики в фургон и срок по часам (missions/heist.js)
   if(STORY.cut&&taskTick(STORY.cut))cutEnd();
   if(STORY.main){
     escortTick();if(!STORY.main){storyMarksUpdate();return;}      // охраняемый погиб (missions/escort.js)
@@ -276,6 +277,7 @@ function storyMarksUpdate(){
       if(!m.start||!storyAvailable(id)||!storyReady(id)||(STORY.done.has(id)&&!m.repeat))continue;
       const p=storyStartPos(id);if(p)out.push({x:p.x,y:p.y,col:'#ff9f1c',label:m.start.icon||'!',icon:m.start.icon,place:true});}
   out.push(...escortMarks());                       // стрелки засады (missions/escort.js)
+  out.push(...heistMarks());                        // ящики налёта на склад (missions/heist.js)
   out.push(...raceMarks());                          // гонки: метка у склада, старт, финиш (missions/race.js)
 }
 
@@ -291,7 +293,7 @@ function drawStoryHud(){
     ctx.font='bold 14px system-ui';
     const p=STORY.obj.loc&&storyLoc(STORY.obj.loc);
     outlined('◆ '+t(STORY.obj.text)+(p?' · '+t('hud.meters',{n:Math.round(Math.hypot(p.x-player.x,p.y-player.y)/PXM)}):''),VW/2,26,'#9fe8ff',3);}
-  if(!CUT.on&&STORY.main)drawEscortHud();          // здоровье охраняемых
+  if(!CUT.on&&STORY.main){drawEscortHud();drawHeistHud();}   // здоровье охраняемых; ящики и срок налёта (missions/heist.js)
   if(!CUT.on&&STORY.limit){const l=Math.max(0,STORY.limit.t);ctx.font='900 18px system-ui';
     outlined((l/60|0)+':'+String(l%60|0).padStart(2,'0'),VW/2,50,l<10&&(time*4|0)%2?'#ff6b6b':'#fff',3);}
   if(STORY.card){const C=STORY.card;                // low — подпись внизу (шаг card), чтобы не закрывать то, что показывают

@@ -821,6 +821,34 @@
     <s id="atelier_c_bye">See you, maestro</s>
     <s id="car_marker">CAR</s>
     <s id="get_in_car">Get back in the car</s>
+    <s id="heist_title">The Audit</s>
+    <s id="who_colonel">Colonel</s>
+    <s id="who_ensign">Warrant Officer</s>
+    <s id="who_sokolov">Sokolov</s>
+    <s id="who_goon">The Don's man</s>
+    <s id="heist_0">The Don wants to see me. Sounds urgent.</s>
+    <s id="heist_goto_don">Go up to the Don's office</s>
+    <s id="heist_1">Come in. Meet the Colonel. A very important and businesslike man.</s>
+    <s id="heist_2">I trade in decommissioned military equipment, you see. Quiet, profitable business. And now, of all times, an audit is coming.</s>
+    <s id="heist_3">Only a burglary can save us from the audit.</s>
+    <s id="heist_4">With a break-in or without?</s>
+    <s id="heist_5">What do you think? With a break-in, naturally!</s>
+    <s id="heist_6">One of my boys will go with you. He'll make sure it goes smoothly.</s>
+    <s id="heist_7">At ten tonight a van will be waiting outside the mansion. By six in the morning, five crates must be at the abandoned warehouse in the industrial zone.</s>
+    <s id="heist_night">10:00 PM</s>
+    <s id="heist_van_hi">Well, boss, let's roll. It's night work. Drive, and if anyone gets on our tail, I've got you covered.</s>
+    <s id="heist_goto_van">Get behind the wheel of the van</s>
+    <s id="heist_goto_depot">Drive to the army depot in the south and enter the grounds</s>
+    <s id="heist_load">Load 5 crates from the depot into the van (F to pick up and drop)</s>
+    <s id="heist_goto_exit">Get away from the depot!</s>
+    <s id="heist_goto_wh">Deliver the cargo to the abandoned warehouse in the industrial zone</s>
+    <s id="heist_e1">They looted it!!! And I'm not in on it! Sokolov, damn it! Mount up!</s>
+    <s id="heist_e2">You called, Comrade Warrant Officer?</s>
+    <s id="heist_e3">Into the jeep! Catch them and get back every last crate!</s>
+    <s id="heist_fail_time">Dawn broke. The audit is at the gates, the cargo is late</s>
+    <s id="heist_fail_van">The van is wrecked — the cargo is lost</s>
+    <s id="heist_fail_goon">The Don's man is dead. The Don won't forgive that</s>
+    <s id="heist_win">Cargo delivered, the audit is toast: +${n}</s>
   </story>
   <burglar>
     <s id="depot_sign">WAREHOUSE</s>
@@ -1309,4 +1337,10 @@
     <s id="h_tip_text">I'd back {pick}. No guarantees, though — even I miss sometimes.</s>
     <s id="h_tip_poor">No cash, no advice. Come back with ${price}.</s>
   </fight>
+
+  <heist>
+    <s id="loaded">Crates in the van: {n} of {m}</s>
+    <s id="count">Crates: {n}/{m}</s>
+    <s id="deadline">Deadline {t} · {h}:{m} left · now {now}</s>
+  </heist>
 </locale>

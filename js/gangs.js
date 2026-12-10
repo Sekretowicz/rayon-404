@@ -71,13 +71,14 @@ function spawnGangCar(fac='skull'){
 // В едущей машине банды (после нападения, c.hostile) и у бандитов патруля (c.bandit) пассажир — второй человек в машине — высовывается
 // из своего (правого) окна и стреляет по игроку с любой стороны, в том числе поверх крыши.
 // Стрелок c.gm — тот самый пассажир из c.people (в peds его нет): стреляет через npcShoot, рисуется поверх кузова (drawGunner)
-const driveByCan=c=>DRIVE_BY.on&&!c.dead&&c.driver==='ai'&&carArmed(c)>=2&&c.burnT<0&&state==='play'&&(c.gang?c.hostile:c.bandit&&DRIVE_BY.bandits);
+const driveByCan=c=>DRIVE_BY.on&&!c.dead&&c.driver==='ai'&&carArmed(c)>=2&&c.burnT<0&&state==='play'&&(c.gang?c.hostile:c.chaser||c.bandit&&DRIVE_BY.bandits);
 function gunnerOf(c){
   if(c.gm)return c.gm;
-  const g=c.people.find((p,i)=>i>0&&p&&(p.gang||p.bandit));if(!g)return null;
+  const g=c.people.find((p,i)=>i>0&&p&&(p.gang||p.bandit||p.chaser));if(!g)return null;
   Object.assign(g,{x:c.x,y:c.y,aim:false,flash:0,cd:(c.gang?FAC[c.fac||'skull'].st:VIG).react});return c.gm=g;}
 function updDriveBy(c){
   const D=DRIVE_BY;
+  if(c.heistVan){heistVanGun(c);return;}                      // свой стрелок в фургоне игрока (missions/heist.js)
   if(!driveByCan(c)){
     if(c.hostile&&c.gang&&!(state==='play'&&carArmed(c)>=2&&!c.dead))c.hostile=false;
     if(c.gm){c.lean=Math.max(0,c.lean-dt/D.lean);if(c.lean<=0)c.gm=null;else placeGunner(c);}return;}
@@ -87,7 +88,7 @@ function updDriveBy(c){
     if(c.slowT>D.stuck){vigBail(c);return;}}
   const g=gunnerOf(c);if(!g)return;g.flash=Math.max(0,g.flash-dt);g.cd-=dt;
   const ca=Math.cos(c.a),sa=Math.sin(c.a),dx=tx-c.x,dy=ty-c.y,ly=-dx*sa+dy*ca,
-    ok=d<Math.min(D.range,S.range)&&d>30&&ly*c.spec.wheelS/d>Math.cos(D.arc)&&levelMate(g)&&rayClear(c.x,c.y,tx,ty);   // игрок в секторе от борта пассажира (на 180° — со всех сторон, и через крышу)
+    ok=d<Math.min(D.range,S.range)&&d>30&&(c.chaser||ly*c.spec.wheelS/d>Math.cos(D.arc))&&levelMate(g)&&rayClear(c.x,c.y,tx,ty);   // игрок в секторе от борта пассажира (на 180° — со всех сторон, и через крышу)
   if(c.lean===undefined)c.lean=0;                             // пассажир сидит напротив руля и всегда высовывается в своё окно
   const want=ok?1:0;
   c.lean=clamp(c.lean+(want?1:-1)*dt/D.lean,0,1);

@@ -56,9 +56,10 @@ const shiftPointers=()=>shiftEach('pointers');
 const shiftDrawWorld=()=>shiftEach('drawWorld');
 const shiftSpawnCars=force=>shiftEach('spawnCars',force);
 const shiftVictimDied=p=>shiftEach('victimDied',p);
-function shiftHint(){for(const d of SHIFTS){const h=d.hint?d.hint():'';if(h)return h;}return '';}
+function shiftHint(){if(STORY.main)return '';for(const d of SHIFTS){const h=d.hint?d.hint():'';if(h)return h;}return '';}
 // Tab / кнопка: идущая смена — закончить, иначе начать ту, что подходит машине игрока; false — машина ничего не запускает
-function shiftToggle(){const d=shiftCurrent()||shiftForCar(drivenCar());if(d)d.toggle();return !!d;}
+function shiftToggle(){if(STORY.main&&!shiftCurrent())return false;   // идёт сюжетная миссия — смену в машине не начать
+  const d=shiftCurrent()||shiftForCar(drivenCar());if(d)d.toggle();return !!d;}
 // подпись кнопки: идёт смена — «СТОП + название», сидишь в подходящей машине — название, иначе null
 function shiftButton(c){
   const cur=shiftCurrent();if(cur)return t('buttons.stop')+'\n'+cur.label();

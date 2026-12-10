@@ -316,6 +316,10 @@ def story_keys(doc):
             keys.add(arg)
         if name == "protect":
             keys |= {arg[f] for f in ("fail", "bar") if f in arg}
+        if name == "crates":
+            keys.add(arg["label"])
+        if name == "deadline" and "fail" in arg:
+            keys.add(arg["fail"])
     keys |= {o["text"] for o in doc.get("outfits", []) if o.get("text")}
     return keys
 
@@ -368,6 +372,10 @@ def story_refs(d):
                         err.append(f"{where}: нет образа «{arg}» в looks")
                 elif name in ("board", "alight"):
                     used += [(where, tg) for tg in [arg["car"], *arg.get("who", [])]]
+                elif name in ("gunner", "chase"):
+                    used += [(where, arg[f]) for f in ("car", "tag", "driver", "gunner") if f in arg]
+                elif name == "crates":
+                    used.append((where, arg["car"]))
                 elif name == "protect":
                     used.append((where, arg["tag"]))
                     if not arg.get("off") and "fail" not in arg:

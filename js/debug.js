@@ -72,6 +72,7 @@ Object.assign(dbg,{
         const task=STORY.main,st=task.wait&&task.steps[task.i-1],key=st&&Object.keys(st)[0];
         if(key==='goto'&&st[key].car){const c=(STORY.tags.get(st[key].car)||[])[0];if(c&&player.car!==c){player.x=c.x;player.y=c.y;boardCar(c);}}
         if(key==='goto'||(STORY.obj&&STORY.obj.loc&&!CUT.on)){const p=storyLoc(STORY.obj.loc);if(p&&Math.hypot(p.x-player.x,p.y-player.y)>8*PXM){const c=player.car;if(c){c.x=p.x;c.y=p.y;c.vx=c.vy=0;}player.x=p.x;player.y=p.y;}}
+        if(key==='crates'&&HEIST.car){HEIST.loaded=HEIST.n;HEIST.crates.length=0;}   // ящики: погружены сразу (missions/heist.js)
         if(key==='wait_flag')storyFlag(st[key]);
         if(key==='wait_stars'){wanted=0;calm=0;}
         if(key==='wait_dead')for(const e of STORY.tags.get(st[key].tag)||[]){e.dead=true;e.hp=0;}

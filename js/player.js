@@ -7,6 +7,7 @@ function toggleCar(){
   if(dialogTalk())return;                            // рядом собеседник: F — заговорить (dialog.js)
   if(billiardsTalk())return;                         // рядом бильярдный стол: F — сыграть (billiards.js)
   if(pokerTalk())return;                             // рядом покерный стол: F — сыграть (poker.js)
+  if(heistF())return;                                // ящик налёта на склад: F — взять или бросить (missions/heist.js)
   if(burgF())return;                                 // ящик: на F подобрать у входа магазина или бросить (missions/burglar.js)
   if(player.crate){toast(t('burglar.no_car'),'#ffb27a',1.4);return;}   // с ящиком в машину не сесть
   if(metroUse())return;                              // у станции метро, на платформе или в поезде — F для метро (metro.js)
