@@ -89,6 +89,7 @@
     <s id="yamamoto">Yamamoto</s>
     <s id="monarch">Monarch</s>
     <s id="quasar">Quasar</s>
+    <s id="jet">Caça</s>
   </cars>
   <car_roles>
     <s id="sedan">Trânsito civil</s>
@@ -123,6 +124,7 @@
     <s id="yamamoto">De coleção · clássico japonês</s>
     <s id="monarch">De coleção · fleuma britânica</s>
     <s id="quasar">De coleção · cruzador da era do jato</s>
+    <s id="jet">Exército · decolagem com corrida · F: pousar · botão esq.: canhão · botão dir.: mísseis</s>
   </car_roles>
   <car_blurbs>
     <s id="sedan">Para quem não tem nada a provar. Nem nada a gastar.</s>
@@ -157,6 +159,7 @@
     <s id="yamamoto">O aerofólio soma dez cavalos. Foi o vendedor que disse, e por que ele mentiria.</s>
     <s id="monarch">Vaza óleo com dignidade real. Não é defeito, é tradição.</s>
     <s id="quasar">As barbatanas são para estabilidade em órbita. Ninguém chegou à órbita ainda.</s>
+    <s id="jet">O som você ouve depois que já foi embora.</s>
   </car_blurbs>
   <weapons>
     <s id="fist">punho</s>
@@ -249,6 +252,10 @@
     <s id="repair_pickup">Kit de reparo: carro como novo</s>
     <s id="cop_threw_out">O policial te tirou do carro: você está preso</s>
     <s id="gang_threw_out">O gângster te tirou do carro!</s>
+    <s id="jet_controls">Caça! Os motores estão ligando… W: acelerador e pós-combustão, S: freio, A/D: curva (ou mouse), decola sozinho na velocidade, botão esq. / Espaço: canhão, botão dir. / X: mísseis, F: pousar</s>
+    <s id="jet_landing">Aproximação… F: arremeter</s>
+    <s id="jet_no_strip">Sem pista à frente! F: arremeter</s>
+    <s id="jet_goaround">Arremetendo</s>
   </toast>
   <taxi>
     <list id="talk">
@@ -388,6 +395,7 @@
     <s id="gear_manual">M{g}</s>
     <s id="store_sign">MERCEARIA</s>
     <s id="atelier_sign">ATELIÊ</s>
+    <s id="jet_speed">{n} km/h</s>
   </hud>
   <!-- developer mode (js/dev.js) -->
   <dev>
@@ -434,6 +442,7 @@
     <s id="story_skip">Pular</s>
     <s id="hell_won">Inferno concluído</s>
     <s id="hell_go">Para o inferno</s>
+    <s id="jet">Caça</s>
   </dev>
   <map>
     <s id="city">Distrito 404</s>

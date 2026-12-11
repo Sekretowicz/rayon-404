@@ -35,6 +35,7 @@ const GAME_FILES=[
   'sink.js',
   'tank.js',
   'heli.js',
+  'jet.js',
   'fire.js',
   'cops.js',
   'player.js',

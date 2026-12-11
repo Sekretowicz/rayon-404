@@ -306,6 +306,20 @@
         "roll": { "accel": 0.8, "max_speed": 0.55, "bank_deg": 22 },
         "rockets": { "ammo": 8, "interval_s": 0.4, "reload_s": 7, "speed_mps": 150, "range_m": 85,
           "blast_radius_m": 4.5, "car_damage": 200, "player_damage": 80, "push": 5 } }
+    },
+    "jet": {
+      "length_m": 17.3, "width_m": 11.4, "mass_kg": 15000, "health": 420, "max_speed_kmh": 640, "seats": 1,
+      "colors": [["#9aa2a9", "#6a727b"], ["#a4aaaf", "#767d83"]], "steal_bonus": 900,
+      "handling": { "accel": 0.045, "brake": 0.1, "turn": 0.034, "grip": 0.96, "coast": 0.999, "steer": 0.2 },
+      "heli": { "spool_up_s": 2.5, "spool_down_s": 5, "climb_s": 2.2, "descend_s": 4.5, "lift_off": 0.3,
+        "shadow_m": 12, "grow": 0.2, "land_search_m": 150,
+        "gun": { "interval_s": 0.05, "range_m": 130, "bullet_speed_mps": 750, "spread_deg": 1,
+          "car_damage": 14, "push": 0.6 },
+        "roll": { "accel": 0.1, "max_speed": 0.1, "bank_deg": 38 },
+        "rockets": { "ammo": 6, "interval_s": 0.5, "reload_s": 9, "speed_mps": 420, "range_m": 160,
+          "blast_radius_m": 4.5, "car_damage": 200, "player_damage": 80, "push": 5 } },
+      "jet": { "takeoff_kmh": 240, "stall_kmh": 200, "cruise_kmh": 340, "land_kmh": 150, "afterburner": 1.7,
+        "crash_damage_per_kmh": 1.1, "strip_m": 260 }
     }
   }
 }

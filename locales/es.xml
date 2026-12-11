@@ -89,6 +89,7 @@
     <s id="yamamoto">Yamamoto</s>
     <s id="monarch">Monarch</s>
     <s id="quasar">Quasar</s>
+    <s id="jet">Caza</s>
   </cars>
   <car_roles>
     <s id="sedan">Tráfico civil</s>
@@ -123,6 +124,7 @@
     <s id="yamamoto">De colección · clásico japonés</s>
     <s id="monarch">De colección · flema británica</s>
     <s id="quasar">De colección · crucero de la era del jet</s>
+    <s id="jet">Ejército · despegue con carrerilla · F: aterrizar · clic izq.: cañón · clic der.: misiles</s>
   </car_roles>
   <car_blurbs>
     <s id="sedan">Para quien no tiene nada que demostrar. Ni nada que gastar.</s>
@@ -157,6 +159,7 @@
     <s id="yamamoto">El alerón suma diez caballos. Lo dijo el vendedor, y para qué iba a mentir.</s>
     <s id="monarch">Pierde aceite con dignidad real. No es una avería, es una tradición.</s>
     <s id="quasar">Las aletas son para la estabilidad en órbita. Nadie ha llegado todavía a la órbita.</s>
+    <s id="jet">El sonido lo oyes cuando ya te has ido.</s>
   </car_blurbs>
   <weapons>
     <s id="fist">puño</s>
@@ -249,6 +252,10 @@
     <s id="repair_pickup">Kit de reparación: coche como nuevo</s>
     <s id="cop_threw_out">El policía te ha sacado del coche: estás detenido</s>
     <s id="gang_threw_out">¡El gánster te ha sacado del coche!</s>
+    <s id="jet_controls">¡Caza! Los motores arrancan… W: acelerador y poscombustión, S: freno, A/D: virar (o ratón), despega solo a velocidad, clic izq. / Espacio: cañón, clic der. / X: misiles, F: aterrizar</s>
+    <s id="jet_landing">Aproximación… F: dar la vuelta</s>
+    <s id="jet_no_strip">¡No hay pista delante! F: dar la vuelta</s>
+    <s id="jet_goaround">Dando la vuelta</s>
   </toast>
   <taxi>
     <list id="talk">
@@ -388,6 +395,7 @@
     <s id="gear_manual">M{g}</s>
     <s id="store_sign">ULTRAMARINOS</s>
     <s id="atelier_sign">SASTRERÍA</s>
+    <s id="jet_speed">{n} km/h</s>
   </hud>
   <!-- developer mode (js/dev.js) -->
   <dev>
@@ -434,6 +442,7 @@
     <s id="story_skip">Saltar</s>
     <s id="hell_won">Infierno superado</s>
     <s id="hell_go">Al infierno</s>
+    <s id="jet">Caza</s>
   </dev>
   <map>
     <s id="city">Distrito 404</s>

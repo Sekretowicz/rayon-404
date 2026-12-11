@@ -100,6 +100,7 @@
     <s id="yamamoto">Yamamoto</s>
     <s id="monarch">Monarch</s>
     <s id="quasar">Quasar</s>
+    <s id="jet">Fighter jet</s>
   </cars>
 
   <car_roles>
@@ -135,6 +136,7 @@
     <s id="yamamoto">Collectible · Japanese classic</s>
     <s id="monarch">Collectible · British stiff upper lip</s>
     <s id="quasar">Collectible · jet-age cruiser</s>
+    <s id="jet">Army · runway takeoff · F — land · LMB — cannon · RMB — missiles</s>
   </car_roles>
 
   <car_blurbs>
@@ -170,6 +172,7 @@
     <s id="yamamoto">The spoiler adds ten horsepower. The seller said so, and why would he lie.</s>
     <s id="monarch">Leaks oil with royal dignity. Not a fault, a tradition.</s>
     <s id="quasar">The fins are for stability in orbit. Nobody has made it to orbit yet.</s>
+    <s id="jet">You hear the sound after you're gone.</s>
   </car_blurbs>
 
   <weapons>
@@ -270,6 +273,10 @@
     <s id="ambulance_heal">The ambulance patched you up: full health</s>
     <s id="car_frozen">The car is frozen</s>
     <s id="disguised">New clothes — the cops lost you</s>
+    <s id="jet_controls">Fighter jet! Engines spooling up… W — throttle &amp; afterburner, S — brake, A/D — bank (or mouse), lifts off on its own at speed, LMB / Space — cannon, RMB / X — missiles, F — land</s>
+    <s id="jet_landing">Landing approach… F — go around</s>
+    <s id="jet_no_strip">No runway ahead! F — go around</s>
+    <s id="jet_goaround">Going around</s>
   </toast>
 
   <taxi>
@@ -407,6 +414,7 @@
     <s id="gear_manual">M{g}</s>
     <s id="store_sign">GROCERY</s>
     <s id="atelier_sign">ATELIER</s>
+    <s id="jet_speed">{n} km/h</s>
   </hud>
 
   <!-- developer mode (js/dev.js) -->
@@ -460,6 +468,7 @@
     <s id="shift_patrol">Patrol</s>
     <s id="shift_taxi">Taxi</s>
     <s id="shift_burglar">Burglar</s>
+    <s id="jet">Fighter jet</s>
   </dev>
 
   <map>

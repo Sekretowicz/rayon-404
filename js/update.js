@@ -72,7 +72,7 @@ function simStep(){
       c.rearT=Math.max(0,(c.rearT||0)-dt);c.rear=c.rearT>0?Math.min(1,(c.rear||0)+dt/BOARD.rearOpen):Math.max(0,(c.rear||0)-dt/BOARD.rearClose);}
     if(c.door>0&&!(JACK&&JACK.c===c)){c.door=Math.max(0,c.door-dt/BOARD.close);if(!c.door)c.doorR=0;}   // дверь закрывается сама
     boardTick(c);                                   // NPC забираются внутрь (boarding.js)
-    if(c.spec.heli)heliPhysics(c,thr,st,k);else carPhysics(c,thr,st,hb,k);   // вертолёт — своя физика (heli.js)
+    if(c.spec.jet)jetPhysics(c,thr,st,k);else if(c.spec.heli)heliPhysics(c,thr,st,k);else carPhysics(c,thr,st,hb,k);   // вертолёт и истребитель — своя физика (heli.js, jet.js)
     if(!c.dead){
       if(c.burnT>0){c.burnT-=dt;
         if(!c.spec.heli&&carArmed(c)&&Math.hypot(c.x-player.x,c.y-player.y)<700)vigBail(c);   // загорелась — экипаж выпрыгивает на ходу, не дожидаясь остановки
@@ -140,7 +140,7 @@ function simStep(){
 function updCamera(){
   const k=dt*60;
   const sp=player.car?Math.hypot(player.car.vx,player.car.vy):0;
-  const look=player.car?18:0;
+  const look=player.car?(jetCar()?9:18):0;   // у истребителя на скорости камера не уходит так далеко вперёд
   const[mx,my]=metroLook();                         // в поезде — вперёд по ходу (metro.js)
   const tx=player.x+(player.car?player.car.vx*look:mx),ty=player.y+(player.car?player.car.vy*look:my);
   cam.x+=(tx-cam.x)*Math.min(1,.12*k);cam.y+=(ty-cam.y)*Math.min(1,.12*k);
