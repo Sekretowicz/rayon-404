@@ -3,7 +3,7 @@
 'use strict';
 // ---------- ИСТРЕБИТЕЛИ ----------
 // Игроку самолёт не достаётся (в него нельзя сесть, player.js). Он нужен для одного: игрок на вертолёте в воздухе довёл розыск до
-// law.json › air_strike › min_stars (6★) и набрал разрушений (air_strike › havoc: убитые и уничтоженные машины от пушки и ракет вертолёта) — в небе над ним появляется звено (squad) и пытается сбить вертолёт.
+// law.json › air_strike › min_stars (6★) и набрал разрушений (air_strike › havoc: убитые и уничтоженные машины от пушки и ракет вертолёта, кроме преступников патруля и их машин) — в небе над ним появляется звено (squad) и пытается сбить вертолёт.
 //  • Самолёт всегда на полной высоте (c.alt=1): heliAir — он ни с чем не сталкивается, снаряды и взрывы его не берут, и он
 //    всегда пролетает НАД вертолётом. Рисуется поверх домов вместе с вертолётами (drawHelisAloft в heli.js).
 //  • ИИ (jetStep): заходит на вертолёт на форсаже; пролетев над ним (цель позади), не разворачивается тут же, а уходит по прямой
@@ -95,13 +95,15 @@ function drawJetMissiles(){
 
 // ---------- РАЗРУШЕНИЯ С ВЕРТОЛЁТА ----------
 // счётчик: убитые люди и уничтоженные машины от пушки и ракет вертолёта игрока (heli.js зовёт jetHavoc); набрал hv.limit — налёт
-const jetHavoc=kind=>{if(AIRS)jetHv+=AIRS.hv[kind]||0;};
+// преступники миссии «виджиланте» (patrol.js: p.bandit) и их машины (c.vigMark) в счёт не идут
+const jetExempt=o=>!!(o&&(o.bandit||o.vigMark));
+const jetHavoc=(kind,o)=>{if(AIRS&&!jetExempt(o))jetHv+=AIRS.hv[kind]||0;};
 // машина стала горящей или разбитой от нашего выстрела: засчитать один раз
-function jetHavocCar(c){if(!c.havoc&&(c.dead||c.burnT>0)){c.havoc=true;jetHavoc('car');}}
+function jetHavocCar(c){if(!c.havoc&&(c.dead||c.burnT>0)){c.havoc=true;jetHavoc('car',c);}}
 // взрыв ракеты вертолёта: сколько людей и машин рядом были целы до него и пострадали после
 function jetBlastHavoc(x,y,r,fn){
   const pe=peds.filter(p=>!p.dead&&Math.hypot(p.x-x,p.y-y)<r*1.3),ca=cars.filter(c=>!c.dead&&!c.havoc&&!heliAir(c)&&Math.hypot(c.x-x,c.y-y)<r+80);
-  fn();for(const p of pe)if(p.dead)jetHavoc('ped');for(const c of ca)jetHavocCar(c);
+  fn();for(const p of pe)if(p.dead)jetHavoc('ped',p);for(const c of ca)jetHavocCar(c);
 }
 // ---------- НАЛЁТ ----------
 // раз в полсекунды (heli.js › updHelis): условия налёта, счёт секунд, вызов звена

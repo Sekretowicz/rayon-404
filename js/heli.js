@@ -163,7 +163,7 @@ function updHeliShots(){
         jetHavocCar(hc);if(hc.police&&(hc.driver==='ai'||hc.copsOut)){addWanted(.15);wantedAtLeast(2);}if(hc.gang)gangAlert(hc.x,hc.y,hc.fac);
         heliHit(s.x,s.y,'#ffe08a');s.done=true;break;}
       const p=peds.find(q=>!q.dead&&!q.up&&(q.x-s.x)**2+(q.y-s.y)**2<49);
-      if(p){killPed(p,true,s.vx*.04,s.vy*.04);if(p.dead)jetHavoc('ped');heliHit(s.x,s.y,'#c22');s.done=true;break;}
+      if(p){killPed(p,true,s.vx*.04,s.vy*.04);if(p.dead)jetHavoc('ped',p);heliHit(s.x,s.y,'#c22');s.done=true;break;}
       if(cyberHitAt(s.x,s.y,G.carDmg*.4)){heliHit(s.x,s.y,"#ffb040");s.done=true;break;}
       if(s.left<=0){heliHit(s.x,s.y,'#d8c9a0');s.done=true;}}}
   heliShots=heliShots.filter(s=>!s.done);
