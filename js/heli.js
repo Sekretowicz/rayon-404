@@ -146,7 +146,7 @@ function updHeliRockets(){
       if(hc&&heliAir(hc))continue;
       const cy=cyber&&!cyber.dying&&cyber.portalT<=0&&(cyber.x-r.x)**2+(cyber.y-r.y)**2<cyber.r*cyber.r*.72;   // ракета рвётся о кибердемона
       if(hc||wall||cy||r.left<=0||peds.some(p=>!p.dead&&!p.up&&(p.x-r.x)**2+(p.y-r.y)**2<64)){
-        blast(wall?r.x-sx:r.x,wall?r.y-sy:r.y,K,true,sfxRocketBoom);r.done=true;}}}
+        jetBlastHavoc(r.x,r.y,K.radius,()=>blast(wall?r.x-sx:r.x,wall?r.y-sy:r.y,K,true,sfxRocketBoom));r.done=true;}}}
   heliRockets=heliRockets.filter(r=>!r.done);
 }
 // снаряд упал / попал: пыль, искры
@@ -160,10 +160,10 @@ function updHeliShots(){
       if(s.left<G.range*.3&&bulletWall(s.x,s.y)){heliHit(s.x-sx,s.y-sy,'#ffcf7a');s.done=true;break;}
       const hc=carAt(s.x,s.y,player.car);
       if(hc&&!heliAir(hc)){damageCar(hc,G.carDmg,true,'bullet');const v=Math.hypot(s.vx,s.vy)||1;hc.vx+=s.vx/v*G.push/hc.spec.mass;hc.vy+=s.vy/v*G.push/hc.spec.mass;
-        if(hc.police&&(hc.driver==='ai'||hc.copsOut)){addWanted(.15);wantedAtLeast(2);}if(hc.gang)gangAlert(hc.x,hc.y,hc.fac);
+        jetHavocCar(hc);if(hc.police&&(hc.driver==='ai'||hc.copsOut)){addWanted(.15);wantedAtLeast(2);}if(hc.gang)gangAlert(hc.x,hc.y,hc.fac);
         heliHit(s.x,s.y,'#ffe08a');s.done=true;break;}
       const p=peds.find(q=>!q.dead&&!q.up&&(q.x-s.x)**2+(q.y-s.y)**2<49);
-      if(p){killPed(p,true,s.vx*.04,s.vy*.04);heliHit(s.x,s.y,'#c22');s.done=true;break;}
+      if(p){killPed(p,true,s.vx*.04,s.vy*.04);if(p.dead)jetHavoc('ped');heliHit(s.x,s.y,'#c22');s.done=true;break;}
       if(cyberHitAt(s.x,s.y,G.carDmg*.4)){heliHit(s.x,s.y,"#ffb040");s.done=true;break;}
       if(s.left<=0){heliHit(s.x,s.y,'#d8c9a0');s.done=true;}}}
   heliShots=heliShots.filter(s=>!s.done);

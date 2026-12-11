@@ -322,8 +322,8 @@ const MBASE=(()=>{const b=LAW.military_base;if(!b)return null;const w='law.json 
 // налёт истребителей (law.json › air_strike): игрок на вертолёте в воздухе и в розыске — самолёты охотятся за вертолётом (js/jet.js)
 const AIRS=(()=>{const b=LAW.air_strike;if(!b)return null;const w='law.json › air_strike',d=b.spawn_distance_m;
   dcheck(Array.isArray(d)&&d.length===2&&d[0]<=d[1],w+' › spawn_distance_m: нужно [от, до]');dcheck(SPECS[b.unit]&&SPECS[b.unit].jet,w+' › unit: нет самолёта «'+b.unit+'» (блок jet в vehicles.json)');
-  const o={stars:b.min_stars,delay:b.delay_s,cool:b.cooldown_s,squad:b.squad,max:b.max_active,spawn:(Array.isArray(d)?d:[450,600]).map(x=>x*DATA_PXM),leave:b.leave_after_s,gone:b.despawn_distance_m*DATA_PXM,unit:b.unit};
-  nums(o,['stars','delay','cool','squad','max','leave','gone'],w);return o;})();
+  const o={stars:b.min_stars,hv:{limit:b.havoc.limit,ped:b.havoc.ped,car:b.havoc.car,decay:b.havoc.decay_per_s},cool:b.cooldown_s,squad:b.squad,max:b.max_active,spawn:(Array.isArray(d)?d:[450,600]).map(x=>x*DATA_PXM),leave:b.leave_after_s,gone:b.despawn_distance_m*DATA_PXM,unit:b.unit};
+  nums(o,['stars','cool','squad','max','leave','gone'],w);nums(o.hv,Object.keys(o.hv),w+' › havoc');return o;})();
 const STATION_TYPES=LAW.parked_at_station||[];
 for(const id of STATION_TYPES)dcheck(UNITS[id],'law.json › parked_at_station: нет отряда «'+id+'»');
 // ---------- БАНДЫ ----------

@@ -3,7 +3,7 @@
 'use strict';
 // ---------- ИСТРЕБИТЕЛИ ----------
 // Игроку самолёт не достаётся (в него нельзя сесть, player.js). Он нужен для одного: игрок на вертолёте в воздухе довёл розыск до
-// law.json › air_strike › min_stars (6★) и продержался delay_s — в небе над ним появляется звено (squad) и пытается сбить вертолёт.
+// law.json › air_strike › min_stars (6★) и набрал разрушений (air_strike › havoc: убитые и уничтоженные машины от пушки и ракет вертолёта) — в небе над ним появляется звено (squad) и пытается сбить вертолёт.
 //  • Самолёт всегда на полной высоте (c.alt=1): heliAir — он ни с чем не сталкивается, снаряды и взрывы его не берут, и он
 //    всегда пролетает НАД вертолётом. Рисуется поверх домов вместе с вертолётами (drawHelisAloft в heli.js).
 //  • ИИ (jetStep): заходит на вертолёт на форсаже; пролетев над ним (цель позади), не разворачивается тут же, а уходит по прямой
@@ -14,7 +14,7 @@
 //    игрока на вертолёте, новых налётов нет; пауза между налётами — cooldown_s.
 // Числа — data/vehicles.json › jet (машина), data/law.json › air_strike (когда и сколько). В режиме разработчика — кнопка «Истребители».
 const JET_PYL={x:-6,y:25};                          // подвески ракет под крыльями (px от центра вдоль самолёта и вбок)
-let jetMsl=[],jetAirT=0,jetCool=0,jetWarnT=0;
+let jetMsl=[],jetHv=0,jetHvWarn=false,jetCool=0,jetWarnT=0;
 const jetLocal=(c,px,py)=>{const sc=1+c.spec.jet.grow,ca=Math.cos(c.a),sa=Math.sin(c.a);return{x:c.x+ca*px*sc-sa*py*sc,y:c.y+sa*px*sc+ca*py*sc};};
 // цель — вертолёт игрока, пока он в воздухе
 const jetTarget=()=>{const c=heliCar();return c&&heliAir(c)?c:null;};
@@ -93,13 +93,25 @@ function drawJetMissiles(){
     addLight(r.x,r.y,46,[255,170,80],.75);ctx.restore();}
 }
 
+// ---------- РАЗРУШЕНИЯ С ВЕРТОЛЁТА ----------
+// счётчик: убитые люди и уничтоженные машины от пушки и ракет вертолёта игрока (heli.js зовёт jetHavoc); набрал hv.limit — налёт
+const jetHavoc=kind=>{if(AIRS)jetHv+=AIRS.hv[kind]||0;};
+// машина стала горящей или разбитой от нашего выстрела: засчитать один раз
+function jetHavocCar(c){if(!c.havoc&&(c.dead||c.burnT>0)){c.havoc=true;jetHavoc('car');}}
+// взрыв ракеты вертолёта: сколько людей и машин рядом были целы до него и пострадали после
+function jetBlastHavoc(x,y,r,fn){
+  const pe=peds.filter(p=>!p.dead&&Math.hypot(p.x-x,p.y-y)<r*1.3),ca=cars.filter(c=>!c.dead&&!c.havoc&&!heliAir(c)&&Math.hypot(c.x-x,c.y-y)<r+80);
+  fn();for(const p of pe)if(p.dead)jetHavoc('ped');for(const c of ca)jetHavocCar(c);
+}
 // ---------- НАЛЁТ ----------
 // раз в полсекунды (heli.js › updHelis): условия налёта, счёт секунд, вызов звена
 function jetDirector(){
   if(!AIRS)return;
   const tg=jetTarget(),active=cars.filter(c=>c.spec.jet&&!c.dead&&!c.leaving&&!c.gone).length,ok=tg&&stars()>=AIRS.stars;
-  jetAirT=ok?jetAirT+.5:0;jetCool=Math.max(0,jetCool-.5);
-  if(ok&&jetAirT>=AIRS.delay&&jetCool<=0&&active<AIRS.max)jetScramble(Math.min(AIRS.squad,AIRS.max-active));
+  jetHv=Math.max(0,jetHv-AIRS.hv.decay*.5);jetCool=Math.max(0,jetCool-.5);
+  if(jetHv<AIRS.hv.limit*.5)jetHvWarn=false;
+  else if(ok&&!jetHvWarn){jetHvWarn=true;toast(t('toast.jets_warn'),'#ffb27a',2.6);}                  // половина счётчика — предупреждение
+  if(ok&&jetHv>=AIRS.hv.limit&&jetCool<=0&&active<AIRS.max)jetScramble(Math.min(AIRS.squad,AIRS.max-active));
 }
 // звено появляется издалека в случайной стороне, летит на игрока; false — не нашлось места внутри карты
 function jetScramble(n,dev){
@@ -109,7 +121,7 @@ function jetScramble(n,dev){
     const a=an+PI,ca=Math.cos(a),sa=Math.sin(a);
     for(let i=0;i<n;i++){const off=(i-(n-1)/2)*150,back=i*90,c=makeCar(AIRS.unit,x-ca*back-sa*off,y-sa*back+ca*off,a,null);
       jetInit(c);c.dev=!!dev;cars.push(c);}
-    jetCool=AIRS.cool;jetAirT=0;toast(t('toast.jets_scrambled'),'#ff8a5a',3);return true;}
+    jetCool=AIRS.cool;jetHv=0;jetHvWarn=false;toast(t('toast.jets_scrambled'),'#ff8a5a',3);return true;}
   return false;
 }
 // dev: звено на игрока, который уже в вертолёте в воздухе (без розыска и ожидания)

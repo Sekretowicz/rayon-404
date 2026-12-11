@@ -130,10 +130,20 @@
     },
     "air_strike": {
       "type": "object", "description": "Налёт истребителей (js/jet.js): игрок на вертолёте в воздухе и в розыске min_stars — через delay_s в небе появляются истребители и пытаются сбить вертолёт; сами с вертолётом не сталкиваются",
-      "required": ["min_stars", "delay_s", "cooldown_s", "squad", "max_active", "spawn_distance_m", "leave_after_s", "despawn_distance_m", "unit"],
+      "required": ["min_stars", "havoc", "cooldown_s", "squad", "max_active", "spawn_distance_m", "leave_after_s", "despawn_distance_m", "unit"],
       "properties": {
         "min_stars": { "type": "integer", "minimum": 1, "description": "С какого розыска (звёзды)" },
-        "delay_s": { "type": "number", "minimum": 0, "description": "Сколько секунд игрок должен продержаться в воздухе на вертолёте с таким розыском" },
+        "havoc": {
+          "type": "object", "description": "Счётчик разрушений с вертолёта: пушка и ракеты игрока; налёт — когда набралось limit. Сам убывает; после налёта обнуляется",
+          "required": ["limit", "ped", "car", "decay_per_s"],
+          "properties": {
+            "limit": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько очков разрушений вызывает истребители (вместе с розыском min_stars и вертолётом в воздухе)" },
+            "ped": { "type": "number", "minimum": 0, "description": "Очков за убитого человека" },
+            "car": { "type": "number", "minimum": 0, "description": "Очков за уничтоженную (взорванную или горящую) машину" },
+            "decay_per_s": { "type": "number", "minimum": 0, "description": "На сколько очков в секунду счётчик остывает" }
+          },
+          "additionalProperties": false
+        },
         "cooldown_s": { "type": "number", "minimum": 0, "description": "Пауза после налёта до следующего, с" },
         "squad": { "type": "integer", "minimum": 1, "description": "Сколько истребителей в одном налёте" },
         "max_active": { "type": "integer", "minimum": 1, "description": "Сколько истребителей в небе одновременно" },

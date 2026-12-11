@@ -39,7 +39,7 @@
     "jeep": "jeep_army", "jeep_chance": 0.035, "jeep_max": 2, "jeep_near": 1500,
     "officer": { "health": 100, "weapon": "pistol", "shirt": "#5c6b34" }
   },
-  "air_strike": { "min_stars": 6, "delay_s": 8, "cooldown_s": 40, "squad": 2, "max_active": 2, "spawn_distance_m": [450, 600],
+  "air_strike": { "min_stars": 6, "havoc": { "limit": 12, "ped": 1, "car": 3, "decay_per_s": 0.08 }, "cooldown_s": 40, "squad": 2, "max_active": 2, "spawn_distance_m": [450, 600],
     "leave_after_s": 10, "despawn_distance_m": 1100, "unit": "jet" },
   "parked_at_station": ["police", "swat"],
   "units": {
