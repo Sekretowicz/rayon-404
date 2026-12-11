@@ -49,7 +49,7 @@ def cross_refs(d):
         if isinstance(v.get("colors"), str) and v["colors"] not in pal:
             err.append(f"vehicles.json › {vid}: нет палитры «{v['colors']}»")
         hd = v.get("handling", {})
-        if "heli" in v:   # вертолёт летает по своей физике (js/heli.js): разгон и сопротивление — в handling
+        if "heli" in v or "jet" in v:   # вертолёт летает по своей физике (js/heli.js): разгон и сопротивление — в handling
             for k in ("accel", "coast"):
                 if k not in hd:
                     err.append(f"vehicles.json › {vid} › handling: у вертолёта нужен «{k}»")

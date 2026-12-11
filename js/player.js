@@ -27,7 +27,7 @@ function toggleCar(){
     toast(t('toast.cant_exit'),'#ccc',1);return;
   }
   let best=null,bd=62;
-  for(const c of cars){if(c.dead||c.sink)continue;const d=Math.hypot(c.x-player.x,c.y-player.y);if(d<bd){bd=d;best=c;}}
+  for(const c of cars){if(c.dead||c.sink||c.spec.jet)continue;const d=Math.hypot(c.x-player.x,c.y-player.y);if(d<bd){bd=d;best=c;}}   // истребители — только небо, не сесть (jet.js)
   if(!best){toast(t('toast.no_car'),'#ccc',1);return;}
   // машину банды угоняют как любую другую: игрок сам выкидывает водителя, остальные выбираются и стреляют (ejectDriver).
   // Тревога — свои рядом злятся; саму угоняемую машину высадка не трогает, пока идёт посадка (patrol.js, vigBail)

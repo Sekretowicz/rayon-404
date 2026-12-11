@@ -381,16 +381,32 @@
           "additionalProperties": false
         },
         "jet": {
-          "type": "object", "description": "Реактивный самолёт (js/jet.js) — поверх блока heli (пушка, ракеты, высота, тень, набор и снижение берутся оттуда; spool_up_s — запуск двигателя, land_search_m и roll.accel / roll.max_speed не используются, roll.bank_deg — крен на виражах). Не висит: взлетает с разбега по земле (W — тяга, S — тормоз, при takeoff_kmh сам задирает нос), в воздухе не медленнее stall_kmh; F — заход на посадку и обратно (уход на второй круг). handling: accel — разгон, brake — колёсные тормоза, turn — рысканье (рад/кадр на виражах), coast — сопротивление качения на земле",
-          "required": ["takeoff_kmh", "stall_kmh", "cruise_kmh", "land_kmh", "afterburner", "crash_damage_per_kmh", "strip_m"],
+          "type": "object", "description": "Боевой самолёт (js/jet.js): игроку не достаётся — при розыске law.json › air_strike поднимаются истребители и охотятся за вертолётом игрока. Всегда в воздухе, ни с чем не сталкивается и пролетает над вертолётом, но его ракеты попадают. handling: accel — разгон, turn — рысканье (рад/кадр: радиус виража = скорость / turn), brake / grip / steer / coast — как у остальных, почти не используются",
+          "required": ["shadow_m", "grow", "cruise_kmh", "burst_kmh", "turn_up_s", "missiles"],
           "properties": {
-            "takeoff_kmh": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость отрыва: при ней и W нос поднимается, самолёт взлетает (км/ч по спидометру)" },
-            "stall_kmh": { "type": "number", "exclusiveMinimum": 0, "description": "Наименьшая скорость в воздухе (ниже — не замедлиться), км/ч" },
-            "cruise_kmh": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость, к которой самолёт сам приходит в воздухе, если не давить на газ и тормоз, км/ч" },
-            "land_kmh": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость захода на посадку: в снижении самолёт замедляется до неё, км/ч" },
-            "afterburner": { "type": "number", "minimum": 1, "description": "Во сколько раз форсаж (W в воздухе) разгоняет сильнее, чем тяга на земле" },
-            "crash_damage_per_kmh": { "type": "number", "minimum": 0, "description": "Урон самолёту при ударе о дом или воду на разбеге и посадке: за каждый км/ч скорости удара" },
-            "strip_m": { "type": "number", "exclusiveMinimum": 0, "description": "Длина свободной полосы земли и асфальта, которая нужна для стоянки у части (разбег + набор высоты), м" }
+            "shadow_m": { "type": "number", "minimum": 0, "description": "Смещение тени от солнца, м (самолёт всегда на полной высоте)" },
+            "grow": { "type": "number", "minimum": 0, "description": "На сколько самолёт крупнее на высоте (0.2 — на 20%)" },
+            "cruise_kmh": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость при поиске цели, км/ч" },
+            "burst_kmh": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость на заходе в атаку (форсаж), км/ч" },
+            "turn_up_s": { "type": "number", "exclusiveMinimum": 0, "description": "За сколько секунд самолёт разгоняется или сбрасывает скорость между cruise_kmh и burst_kmh" },
+            "missiles": {
+              "type": "object", "description": "Ракеты по вертолёту: пуск, когда цель впереди в конусе и в пределах дальности; летят с самонаведением",
+              "required": ["ammo", "reload_s", "interval_s", "fire_range_m", "min_range_m", "fire_cone_deg", "speed_mps", "turn", "life_s", "hit_radius_m", "damage"],
+              "properties": {
+                "ammo": { "type": "integer", "minimum": 1, "description": "Ракет на заход (после пуска всех — перезарядка)" },
+                "reload_s": { "type": "number", "exclusiveMinimum": 0, "description": "Перезарядка после пуска всех ракет, с" },
+                "interval_s": { "type": "number", "exclusiveMinimum": 0, "description": "Пауза между пусками, с" },
+                "fire_range_m": { "type": "number", "exclusiveMinimum": 0, "description": "Дальше этого ракеты не пускает, м" },
+                "min_range_m": { "type": "number", "minimum": 0, "description": "Ближе этого не пускает (уже пролетает над целью), м" },
+                "fire_cone_deg": { "type": "number", "exclusiveMinimum": 0, "description": "Пуск, пока цель в конусе ±этот угол от курса, градусы" },
+                "speed_mps": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость ракеты, м/с" },
+                "turn": { "type": "number", "exclusiveMinimum": 0, "description": "Самонаведение: на сколько радиан за кадр доворачивает к цели" },
+                "life_s": { "type": "number", "exclusiveMinimum": 0, "description": "Сколько секунд летит, потом самоуничтожается, с" },
+                "hit_radius_m": { "type": "number", "exclusiveMinimum": 0, "description": "Попадание, если ракета ближе этого к вертолёту, м" },
+                "damage": { "type": "number", "minimum": 0, "description": "Урон вертолёту за попадание (здоровье вертолёта — vehicles.json › heli › health)" }
+              },
+              "additionalProperties": false
+            }
           },
           "additionalProperties": false
         },

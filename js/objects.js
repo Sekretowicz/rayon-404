@@ -90,7 +90,7 @@ function updObjectContacts(){
       const sp=Math.hypot(c.vx,c.vy),vn=c.vx*nx+c.vy*ny,B=o.def.brk;
       if(B&&B.carV!=null&&!o.broken&&sp>=B.carV/Math.sqrt(c.spec.mass)&&vn>0){   // снесли
         breakObject(o,Math.atan2(c.vy,c.vx),c===player.car);
-        if(!c.spec.jet){c.vx*=B.slow;c.vy*=B.slow;if(B.carDmg)damageCar(c,B.carDmg,false);}   // истребитель на разбеге сносит деревья и фонари, не замедляясь (jet.js)
+        c.vx*=B.slow;c.vy*=B.slow;if(B.carDmg)damageCar(c,B.carDmg,false);
         if(c===player.car)shake=Math.max(shake,3);return;}
       tryMove(c,-nx*(ov+.3),-ny*(ov+.3));               // упёрлись: выталкиваем и гасим скорость «в объект»
       if(vn>0){c.vx-=nx*vn*1.3;c.vy-=ny*vn*1.3;

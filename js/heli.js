@@ -23,8 +23,7 @@ const heliAir=c=>!!c.spec.heli&&(c.alt||0)>=c.spec.heli.liftOff;       // в в�
 const heliAloft=c=>!!c.spec.heli&&(c.alt||0)>0;                         // оторвался от земли: рисуется поверх домов
 const heliCar=()=>{const c=drivenCar();return c&&c.spec.heli&&!c.dead?c:null;};
 const heliScale=c=>1+(c.alt||0)*(c.spec.heli?c.spec.heli.grow:0);
-const heliOx=c=>c.spec.jet?0:HELI_OX;                                    // сдвиг рисунка от центра корпуса (у истребителя рисунок по центру, jet.js)
-const heliZoom=()=>{const c=heliCar();return c?c.spec.jet?jetZoom(c):1-.28*c.alt:1;};       // камера отъезжает с высотой (у истребителя ещё и со скоростью)
+const heliZoom=()=>{const c=heliCar();return c?1-.28*c.alt:1;};       // камера отъезжает с высотой
 
 // запас до эстакады метро (путей, платформ, поездов), px: <0 — точка на ней или ближе, чем занимает корпус; в воздухе её можно пролетать, на земле — нельзя
 function heliMetroGap(x,y){
@@ -53,7 +52,6 @@ function heliFindSpot(c,x,y){
 }
 // F за штурвалом: в воздухе (или уже оторвался) — начать посадку и вернуть true; на земле — false, выходим как из машины
 function heliKey(c){
-  if(c.spec.jet)return jetKey(c);                            // истребитель: F — заход на посадку (jet.js)
   if((c.alt||0)<=0)return false;
   if(c.landing)return true;
   const sp=heliFindSpot(c,c.x+c.vx*30,c.y+c.vy*30)||heliFindSpot(c,c.x,c.y);   // с учётом скорости — чтобы не тормозить назад
@@ -115,8 +113,8 @@ function heliPhysics(c,thr,steer,k){
 
 // ---------- ПУШКА ----------
 // точка рисунка (px от втулки: x — вперёд, y — вправо) в мировых координатах — со сдвигом рисунка и увеличением на высоте
-function heliLocal(c,px,py){const sc=heliScale(c),lx=(px+heliOx(c))*sc,ly=py*sc,ca=Math.cos(c.a),sa=Math.sin(c.a);return{x:c.x+ca*lx-sa*ly,y:c.y+sa*lx+ca*ly};}
-const heliMuzzle=c=>c.spec.jet?heliLocal(c,JET_GUN.x,JET_GUN.y):heliLocal(c,HELI_GUN.x+HELI_GUN.len,0);                      // дуло пушки
+function heliLocal(c,px,py){const sc=heliScale(c),lx=(px+HELI_OX)*sc,ly=py*sc,ca=Math.cos(c.a),sa=Math.sin(c.a);return{x:c.x+ca*lx-sa*ly,y:c.y+sa*lx+ca*ly};}
+const heliMuzzle=c=>heliLocal(c,HELI_GUN.x+HELI_GUN.len,0);                      // дуло пушки
 function heliFire(c){
   const G=c.spec.heli.gun,m=heliMuzzle(c),a=c.a+(R()*2-1)*G.spread;
   heliShots.push({x:m.x,y:m.y,vx:Math.cos(a)*G.speed+c.vx,vy:Math.sin(a)*G.speed+c.vy,left:G.range,G});
@@ -129,7 +127,7 @@ function heliFire(c){
 // пуск: с крыла, которое по очереди (c.rside), — сначала то, где ракет больше
 function heliRocket(c){
   const K=c.spec.heli.rockets;if(c.rk<=0)return;
-  const sd=c.rside=-(c.rside||1),pl=c.spec.jet?JET_PYL:{x:18,y:16},m=heliLocal(c,pl.x,sd*pl.y),ca=Math.cos(c.a),sa=Math.sin(c.a);
+  const sd=c.rside=-(c.rside||1),m=heliLocal(c,18,sd*16),ca=Math.cos(c.a),sa=Math.sin(c.a);
   c.rk--;c.rkT=0;
   heliRockets.push({x:m.x,y:m.y,vx:ca*K.speed*.45+c.vx,vy:sa*K.speed*.45+c.vy,a:c.a,v:K.speed,left:K.range,K,age:0});
   puff(m.x-ca*14,m.y-sa*14,'#d8d2c4',6,2.2,.6,6);puff(m.x,m.y,'#ffb24a',3,2,.1,3);shake=Math.max(shake,2.5);
@@ -209,14 +207,14 @@ function updHelis(){
   const c=state==='play'?heliCar():null;
   if(c&&heliAir(c)&&!c.landing){const G=c.spec.heli.gun;c.gcd=(c.gcd||0)-dt;
     if(CMD.fire||CMD.space){while(c.gcd<=0){c.gcd+=G.rate;heliFire(c);}}else c.gcd=Math.max(0,c.gcd);}
-  for(const h of cars)if(h.spec.heli){const K=h.spec.heli.rockets;           // подвески заряжаются по ракете
+  for(const h of cars)if(h.spec.heli&&h.spec.heli.rockets){const K=h.spec.heli.rockets;           // подвески заряжаются по ракете
     if(h.rk===undefined)h.rk=K.ammo;h.rcd=Math.max(0,(h.rcd||0)-dt);
     if(h.rk<K.ammo){h.rkT=(h.rkT||0)+dt;if(h.rkT>=K.reload/K.ammo){h.rkT=0;h.rk++;}}}
   if(c&&heliAir(c)&&!c.landing&&(CMD.aimBtn||CMD.x||CMD.alt)&&c.rcd<=0){
     if(c.rk>0){c.rcd=c.spec.heli.rockets.rate;heliRocket(c);}
     else if((c.rkEmptyT||0)<time){c.rkEmptyT=time+2;toast(t('toast.heli_rockets_empty'),'#ffb27a',1.6);}}
-  updHeliShots();updHeliRockets();heliSound();jetSound();
-  heliT-=dt;if(heliT<=0){heliT=.5;heliPadLife();jetPadLife();}
+  updHeliShots();updHeliRockets();updJetMissiles();heliSound();jetSound();
+  heliT-=dt;if(heliT<=0){heliT=.5;heliPadLife();jetDirector();}
 }
 
 // ---------- ЗВУК ----------
@@ -423,5 +421,6 @@ function drawHelisAloft(L,Rr,Tp,B){
     ctx.fillStyle='rgba(255,170,70,'+(.6+FR()*.4)+')';ctx.beginPath();ctx.moveTo(-9,-1.6);ctx.lineTo(-16-FR()*6,0);ctx.lineTo(-9,1.6);ctx.fill();   // факел
     ctx.fillStyle='#c4c6b6';ctx.fillRect(-9,-1.2,13,2.4);ctx.fillStyle='#2b2d27';ctx.fillRect(3,-1.2,2.5,2.4);ctx.fillStyle='#8c8f80';ctx.fillRect(-9,-2,2.4,4);
     addLight(r.x,r.y,40,[255,170,80],.7);ctx.restore();}
+  drawJetMissiles();
   for(const c of cars)if(heliAloft(c)&&c.x>L-150&&c.x<Rr+150&&c.y>Tp-150&&c.y<B+150)drawCar(c);
 }

@@ -73,7 +73,7 @@ for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{}
   nums(s.engine,Object.keys(s.engine),w+' › engine');dcheck(s.engine.max>s.engine.idle,w+' › engine: max_rpm должно быть больше idle_rpm');
   s.engine.drive=en?en.drive:'fwd';s.engine.kw=s.engine.hp*.7355;   // л.с. → кВт для расчёта тяги
   dcheck(s.engine.drive in PT.traction,w+' › engine › drive: fwd, rwd, awd или tracks');
-  if(v.heli)nums(s,['acc','coast'],w+' › handling');else ptGearbox(s,s.engine,v);
+  if(v.heli||v.jet)nums(s,['acc','coast'],w+' › handling');else ptGearbox(s,s.engine,v);
   const wc=v.water_cannon;   // лафетный ствол пожарной машины: метры → px, градусы → рад
   if(wc){s.water={range:wc.range_m*DATA_PXM,min:wc.min_range_m*DATA_PXM,arc:wc.arc_deg*PI/180,turn:wc.turn_speed,carPush:wc.car_push,pedPush:wc.ped_push,ext:wc.extinguish_s};
     nums(s.water,Object.keys(s.water),w+' › water_cannon');
@@ -93,10 +93,13 @@ for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{}
     s.heli.rockets={ammo:rk.ammo,rate:rk.interval_s,reload:rk.reload_s,speed:rk.speed_mps*DATA_PXM/60,range:rk.range_m*DATA_PXM,
       radius:rk.blast_radius_m*DATA_PXM,carDmg:rk.car_damage,plDmg:rk.player_damage,push:rk.push};
     nums(s.heli.rockets,Object.keys(s.heli.rockets),w+' › heli › rockets');}
-  const jt=v.jet;   // реактивный самолёт (js/jet.js): км/ч → px/кадр (как max_speed_kmh), метры → px
-  if(jt&&dcheck(hl,w+' › jet: нужен ещё блок heli (пушка, ракеты, высота)')){const kmh=x=>x*DATA_PXM/3.6/60;
-    s.jet={takeoff:kmh(jt.takeoff_kmh),stall:kmh(jt.stall_kmh),cruise:kmh(jt.cruise_kmh),land:kmh(jt.land_kmh),burn:jt.afterburner,crash:jt.crash_damage_per_kmh/kmh(1),strip:jt.strip_m*DATA_PXM};
-    nums(s.jet,Object.keys(s.jet),w+' › jet');}}
+  const jt=v.jet;   // боевой самолёт (js/jet.js): км/ч → px/кадр, метры → px. Блок s.heli — только для общих проверок «в воздухе» (heli.js: heliAir, тень)
+  if(jt){const kmh=x=>x*DATA_PXM/3.6/60,m=jt.missiles||{};
+    s.heli={liftOff:.3,shadow:jt.shadow_m*DATA_PXM,grow:jt.grow};
+    s.jet={cruise:kmh(jt.cruise_kmh),burst:kmh(jt.burst_kmh),ramp:jt.turn_up_s,shadow:jt.shadow_m*DATA_PXM,grow:jt.grow};
+    s.jet.msl={ammo:m.ammo,reload:m.reload_s,rate:m.interval_s,range:m.fire_range_m*DATA_PXM,minRange:m.min_range_m*DATA_PXM,cone:m.fire_cone_deg*PI/180,
+      speed:m.speed_mps*DATA_PXM/60,turn:m.turn,life:m.life_s,hit:m.hit_radius_m*DATA_PXM,dmg:m.damage};
+    nums(s.jet,Object.keys(s.jet).filter(q=>q!=='msl'),w+' › jet');nums(s.jet.msl,Object.keys(s.jet.msl),w+' › jet › missiles');}}
 // огонь: метры → px, проверка обязательных чисел
 const FIRE=(()=>{const F=DATA.fire,w='fire.json',pair=(v,k)=>{dcheck(Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)&&v[0]<=v[1],w+' › '+k+': нужно [от, до]');return Array.isArray(v)?v:[1,1];};
   const f=F.fires,b=F.burning,d=F.dispatch,o={n:pair(f.per_explosion,'fires › per_explosion'),r:pair(f.radius_m,'fires › radius_m').map(x=>x*DATA_PXM),scatter:f.scatter_m*DATA_PXM,
@@ -316,6 +319,11 @@ const MBASE=(()=>{const b=LAW.military_base;if(!b)return null;const w='law.json 
   const f=b.officer;o.officer=f?{hp:f.health,gun:f.weapon,shirt:f.shirt}:null;
   if(f)dcheck(isGun(f.weapon),w+' › officer › weapon: нет огнестрельного оружия «'+f.weapon+'»');
   return o;})();
+// налёт истребителей (law.json › air_strike): игрок на вертолёте в воздухе и в розыске — самолёты охотятся за вертолётом (js/jet.js)
+const AIRS=(()=>{const b=LAW.air_strike;if(!b)return null;const w='law.json › air_strike',d=b.spawn_distance_m;
+  dcheck(Array.isArray(d)&&d.length===2&&d[0]<=d[1],w+' › spawn_distance_m: нужно [от, до]');dcheck(SPECS[b.unit]&&SPECS[b.unit].jet,w+' › unit: нет самолёта «'+b.unit+'» (блок jet в vehicles.json)');
+  const o={stars:b.min_stars,delay:b.delay_s,cool:b.cooldown_s,squad:b.squad,max:b.max_active,spawn:(Array.isArray(d)?d:[450,600]).map(x=>x*DATA_PXM),leave:b.leave_after_s,gone:b.despawn_distance_m*DATA_PXM,unit:b.unit};
+  nums(o,['stars','delay','cool','squad','max','leave','gone'],w);return o;})();
 const STATION_TYPES=LAW.parked_at_station||[];
 for(const id of STATION_TYPES)dcheck(UNITS[id],'law.json › parked_at_station: нет отряда «'+id+'»');
 // ---------- БАНДЫ ----------

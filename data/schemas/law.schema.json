@@ -128,6 +128,22 @@
       },
       "additionalProperties": false
     },
+    "air_strike": {
+      "type": "object", "description": "Налёт истребителей (js/jet.js): игрок на вертолёте в воздухе и в розыске min_stars — через delay_s в небе появляются истребители и пытаются сбить вертолёт; сами с вертолётом не сталкиваются",
+      "required": ["min_stars", "delay_s", "cooldown_s", "squad", "max_active", "spawn_distance_m", "leave_after_s", "despawn_distance_m", "unit"],
+      "properties": {
+        "min_stars": { "type": "integer", "minimum": 1, "description": "С какого розыска (звёзды)" },
+        "delay_s": { "type": "number", "minimum": 0, "description": "Сколько секунд игрок должен продержаться в воздухе на вертолёте с таким розыском" },
+        "cooldown_s": { "type": "number", "minimum": 0, "description": "Пауза после налёта до следующего, с" },
+        "squad": { "type": "integer", "minimum": 1, "description": "Сколько истребителей в одном налёте" },
+        "max_active": { "type": "integer", "minimum": 1, "description": "Сколько истребителей в небе одновременно" },
+        "spawn_distance_m": { "$ref": "common.schema.json#/$defs/pair", "description": "Появляются на таком расстоянии от игрока: от и до, м" },
+        "leave_after_s": { "type": "number", "minimum": 0, "description": "Условия пропали (посадка, розыск снят) — через сколько секунд истребители улетают, с" },
+        "despawn_distance_m": { "type": "number", "exclusiveMinimum": 0, "description": "Улетевший самолёт исчезает дальше этого от игрока, м" },
+        "unit": { "type": "string", "description": "Машина-истребитель (vehicles.json, с блоком jet)" }
+      },
+      "additionalProperties": false
+    },
     "military_base": {
       "type": "object", "description": "Военная часть — район карты с landuse=military (нет такого района или поля — части нет)",
       "required": ["soldiers", "group_size", "alert_radius", "leash", "jeep", "jeep_chance", "jeep_max", "jeep_near"],

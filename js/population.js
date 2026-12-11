@@ -19,7 +19,7 @@ function stationCars(force){
 }
 function population(){
   const far=(o,d)=>Math.hypot(o.x-player.x,o.y-player.y)>d;
-  cars=cars.filter(c=>c===player.car||(c.ffBurn&&!c.dead)||c.burgVan||(c.race&&!c.dead)||(c.ordered&&!c.dead)||((c.bandit||c.hostile)&&carArmed(c))||c.rb||c.scene||(c.story&&!c.dead)||(c.goal&&!far(c,FIRE.maxD+1900))||(!c.gone&&!far(c,c.dead?1300:1900))&&!(c.park&&!c.driver&&far(c,parkDespawnR())));   // пожарная на вызове не исчезает по дороге
+  cars=cars.filter(c=>c===player.car||(c.jetAI&&!c.gone)||(c.ffBurn&&!c.dead)||c.burgVan||(c.race&&!c.dead)||(c.ordered&&!c.dead)||((c.bandit||c.hostile)&&carArmed(c))||c.rb||c.scene||(c.story&&!c.dead)||(c.goal&&!far(c,FIRE.maxD+1900))||(!c.gone&&!far(c,c.dead?1300:1900))&&!(c.park&&!c.driver&&far(c,parkDespawnR())));   // пожарная на вызове не исчезает по дороге
   peds=peds.filter(p=>p.fare||(p.patient&&!p.dead)||(p.ffVictim&&!p.dead)||(p.rb&&!p.dead)||(p.scene&&!p.dead)||(p.story&&!p.dead)||(p.bandit&&!p.dead)||(!far(p,1500)&&!(p.dead&&p.dt>40)));
   cash=cash.filter(m=>!far(m,1600));
   items=items.filter(it=>it.home||!far(it,1800));
