@@ -8,9 +8,9 @@
 'use strict';
 const CMD={up:false,dn:false,lf:false,rt:false,a:false,d:false,al:false,ar:false,q:false,e:false,r:false,x:false,
   space:false,fire:false,aimBtn:false,alt:false,jx:0,jy:0,jm:0,
-  mouse:false,aim:false,wx:0,wy:0,dead:0,view:null,bil:null,acts:[]};
+  mouse:false,aim:false,mx:0,my:0,wx:0,wy:0,dead:0,view:null,bil:null,acts:[]};
 //   up…rt — WASD или стрелки; a, d / al, ar — они же порознь (вертолёт); space — Пробел или кнопка удара; fire / aimBtn — ЛКМ / ПКМ;
-//   alt — кнопка ракет; jx, jy, jm — палец; mouse — управление мышью есть; aim — мышь недавно двигалась; wx, wy — курсор в мире;
+//   alt — кнопка ракет; jx, jy, jm — палец; mouse — управление мышью есть; aim — мышь недавно двигалась; mx, my — курсор на экране (px; сдвинулся — значит, ведут мышью); wx, wy — курсор в мире;
 //   dead — радиус вокруг игрока, где курсор не меняет взгляд; view — что видно на экране (SIMVIEW); bil — клавиши бильярда
 const CMDQ=[];                                        // действия, накопленные с прошлого шага
 let CMDREC=null;                                      // запись команд (dbg.record)
@@ -35,7 +35,7 @@ function cmdSample(){
   return{up:!!(k.KeyW||k.ArrowUp),dn:!!(k.KeyS||k.ArrowDown),lf:!!(k.KeyA||k.ArrowLeft),rt:!!(k.KeyD||k.ArrowRight),
     a:!!k.KeyA,d:!!k.KeyD,al:!!k.ArrowLeft,ar:!!k.ArrowRight,q:!!k.KeyQ,e:!!k.KeyE,r:!!k.KeyR,x:!!k.KeyX,
     space:!!(k.Space||btnAct),fire:!!mouse.down,aimBtn:!!mouse.alt&&!coarse,alt:!!btnAlt,jx,jy,jm,
-    mouse:!coarse&&mouse.t>-1e8,aim:mouseAim(),wx,wy,dead:CAMERA.dead/z,
+    mouse:!coarse&&mouse.t>-1e8,aim:mouseAim(),mx:mouse.x,my:mouse.y,wx,wy,dead:CAMERA.dead/z,
     view:[cam.x,cam.y,VW/2/z,VH/2/z,VW/2/rz,VH/2/rz],bil:{...BILK},acts:CMDQ.splice(0)};
 }
 // отдать команду миру; step=false — мир стоит (открыта большая карта), выполняются только действия

@@ -134,8 +134,11 @@ function jetPhysics(c,thr,steer,k){
     if(ready&&thr>0&&fw>=J.takeoff){c.alt=dt/H.climb;sfxJetLift();}        // скорость отрыва — нос вверх
   }else c.alt=Math.min(1,c.alt+dt/H.climb);
   // руль: на земле — от скорости (носовое колесо), в воздухе — на большой скорости вираж шире
-  const ms=pilot&&CMD.mouse;
-  if(pilot&&ms&&!steer){
+  // нос за курсором — только пока ведёшь мышь: двинул мышью — включилось, нажал A/D или стрелку — выключилось (иначе после отпускания
+  // клавиши самолёт сам доворачивал бы к курсору, и поворот «залипал»)
+  if(c.mpx!==undefined&&(c.mpx!==CMD.mx||c.mpy!==CMD.my))c.mouseSteer=true;   // курсор сдвинулся
+  c.mpx=CMD.mx;c.mpy=CMD.my;if(steer)c.mouseSteer=false;
+  if(pilot&&CMD.mouse&&c.mouseSteer&&!steer){
     const{wx,wy}=CMD,d=angDiff(Math.atan2(wy-c.y,wx-c.x),c.a);
     if(Math.hypot(wx-c.x,wy-c.y)>60)steer=clamp(d*2.5,-1,1);}
   if(!pilot||c.dead)steer=0;
