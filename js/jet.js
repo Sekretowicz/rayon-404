@@ -27,6 +27,7 @@ function jetInit(c){
 }
 function jetStep(c,k){
   const J=c.spec.jet,M=J.msl;
+  if(player.car===c){c.driver=null;player.car=null;}   // сел любым путём (консоль, ?car=) — высаживаем: самолёт ведёт только ИИ
   if(!c.jetAI)jetInit(c);
   if(c.dead){c.alt=Math.max(0,c.alt-dt*.8);c.x+=c.vx*k;c.y+=c.vy*k;return;}
   c.alt=1;c.rpm=1;c.flash=0;

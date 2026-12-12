@@ -21,7 +21,7 @@ const HELI_GUN={x:42,len:18};                      // пушка: где сто�
 let heliShots=[],heliRockets=[],heliPadSpot,heliT=0;
 const heliAir=c=>!!c.spec.heli&&(c.alt||0)>=c.spec.heli.liftOff;       // в воздухе: без столкновений
 const heliAloft=c=>!!c.spec.heli&&(c.alt||0)>0;                         // оторвался от земли: рисуется поверх домов
-const heliCar=()=>{const c=drivenCar();return c&&c.spec.heli&&!c.dead?c:null;};
+const heliCar=()=>{const c=drivenCar();return c&&c.spec.heli&&!c.spec.jet&&!c.dead?c:null;};   // истребитель (jet.js) игроку не достаётся
 const heliScale=c=>1+(c.alt||0)*(c.spec.heli?c.spec.heli.grow:0);
 const heliZoom=()=>{const c=heliCar();return c?1-.28*c.alt:1;};       // камера отъезжает с высотой
 

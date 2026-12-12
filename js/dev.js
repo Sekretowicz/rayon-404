@@ -42,6 +42,7 @@ function devRepair(){
 // машина перед игроком (пешком) или рядом на дороге; DEV.drive — сразу за руль
 function devSpawn(type){
   const sp=SPECS[type];if(!sp)return;
+  if(sp.jet){devJet();return;}                       // истребитель — не машина игрока: звено на вертолёт (jet.js)
   let c=null;
   if(!player.car){const d=sp.w/2+20,x=player.x+Math.cos(player.a)*d,y=player.y+Math.sin(player.a)*d,r=Math.max(sp.w,sp.h)/2;
     if(!solidCircle(x,y,sp.h/2)&&!cars.some(o=>!o.dead&&Math.hypot(o.x-x,o.y-y)<r+carRad(o))){c=makeCar(type,x,y,player.a,null);cars.push(c);}}
