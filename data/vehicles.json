@@ -313,7 +313,12 @@
       "handling": { "accel": 0.06, "brake": 0.1, "turn": 0.026, "grip": 0.96, "coast": 0.999, "steer": 0.2 },
       "jet": { "shadow_m": 14, "grow": 0.2, "cruise_kmh": 520, "burst_kmh": 700, "turn_up_s": 1.2,
         "missiles": { "ammo": 2, "reload_s": 8, "interval_s": 0.45, "fire_range_m": 170, "min_range_m": 30, "fire_cone_deg": 14,
-          "speed_mps": 340, "turn": 0.045, "life_s": 3.4, "hit_radius_m": 6, "damage": 100 } }
+          "speed_mps": 340, "turn": 0.045, "life_s": 3.4, "hit_radius_m": 6, "damage": 100 },
+        "pilot": { "takeoff_kmh": 240, "stall_kmh": 200, "land_kmh": 150, "afterburner": 1.7, "crash_damage_per_kmh": 1.1,
+          "spool_up_s": 2.5, "spool_down_s": 5, "climb_s": 2.2, "descend_s": 4.5, "search_m": 150, "strip_m": 260,
+          "gun": { "interval_s": 0.05, "range_m": 130, "bullet_speed_mps": 750, "spread_deg": 1, "car_damage": 14, "push": 0.6 },
+          "rockets": { "ammo": 6, "interval_s": 0.5, "reload_s": 9, "speed_mps": 420, "range_m": 160,
+            "blast_radius_m": 4.5, "car_damage": 200, "player_damage": 80, "push": 5 } } }
     }
   }
 }

@@ -276,6 +276,10 @@
     <s id="jets_scrambled">Fighter jets scrambled! They're after your helicopter</s>
     <s id="jet_missile">Missile! Break away!</s>
     <s id="jets_warn">Authorities are alarmed by the destruction from the air… fighter jets will scramble soon</s>
+    <s id="jet_controls">Fighter jet! Engines spooling up… W — throttle &amp; afterburner, S — brake, A/D — bank (or mouse), lifts off on its own at speed, LMB / Space — cannon, RMB / X — missiles, F — land</s>
+    <s id="jet_landing">Landing approach… F — go around</s>
+    <s id="jet_no_strip">No runway ahead! F — go around</s>
+    <s id="jet_goaround">Going around</s>
   </toast>
 
   <taxi>
@@ -413,6 +417,7 @@
     <s id="gear_manual">M{g}</s>
     <s id="store_sign">GROCERY</s>
     <s id="atelier_sign">ATELIER</s>
+    <s id="jet_speed">{n} km/h</s>
   </hud>
 
   <!-- developer mode (js/dev.js) -->

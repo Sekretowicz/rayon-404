@@ -7,7 +7,7 @@
 // 50, 150, 300, 500, 750… — прирост за уровень растёт на 50. Провал — только если вышло время.
 let vig=null,vigHinted=null;
 const vigReward=levelReward;
-const isPatrolCar=c=>!!(c&&(c.police||c.spec.heli)&&!c.dead&&c.burnT<0);   // патрулировать можно на полицейской машине и на вертолёте
+const isPatrolCar=c=>!!(c&&(c.police||c.spec.heli&&!c.spec.jet)&&!c.dead&&c.burnT<0);   // патрулировать можно на полицейской машине и на вертолёте
 const nBand=n=>t('patrol.bandits',{n});
 function vigLevel(L){
   const nCars=Math.min(VIG.maxCars,Math.ceil(L/VIG.crew)),list=[];

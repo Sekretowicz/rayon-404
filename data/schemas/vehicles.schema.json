@@ -406,6 +406,26 @@
                 "damage": { "type": "number", "minimum": 0, "description": "Урон вертолёту за попадание (здоровье вертолёта — vehicles.json › heli › health)" }
               },
               "additionalProperties": false
+            },
+            "pilot": {
+              "type": "object", "description": "Управление игроком (только если самолёт создан через консоль разработчика — в обычной игре он игроку не достаётся): разбег по земле (W — тяга, S — тормоз; на takeoff_kmh сам взлетает), в воздухе не медленнее stall_kmh, F — заход на посадку / второй круг. Пушка и ракеты — как у вертолёта",
+              "required": ["takeoff_kmh", "stall_kmh", "land_kmh", "afterburner", "crash_damage_per_kmh", "spool_up_s", "spool_down_s", "climb_s", "descend_s", "search_m", "strip_m", "gun", "rockets"],
+              "properties": {
+                "takeoff_kmh": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость отрыва, км/ч" },
+                "stall_kmh": { "type": "number", "exclusiveMinimum": 0, "description": "Наименьшая скорость в воздухе, км/ч" },
+                "land_kmh": { "type": "number", "exclusiveMinimum": 0, "description": "Скорость захода на посадку, км/ч" },
+                "afterburner": { "type": "number", "minimum": 1, "description": "Во сколько раз форсаж (W в воздухе) разгоняет сильнее, чем тяга на земле" },
+                "crash_damage_per_kmh": { "type": "number", "minimum": 0, "description": "Урон при ударе о дом или воду у земли: за каждый км/ч скорости" },
+                "spool_up_s": { "type": "number", "exclusiveMinimum": 0, "description": "Запуск двигателей после посадки игрока, с" },
+                "spool_down_s": { "type": "number", "exclusiveMinimum": 0, "description": "Остановка двигателей, с" },
+                "climb_s": { "type": "number", "exclusiveMinimum": 0, "description": "Набор полной высоты после отрыва, с" },
+                "descend_s": { "type": "number", "exclusiveMinimum": 0, "description": "Снижение с полной высоты до земли на посадке, с" },
+                "search_m": { "type": "number", "exclusiveMinimum": 0, "description": "Как далеко от игрока консоль ищет свободное место для самолёта, м" },
+                "strip_m": { "type": "number", "exclusiveMinimum": 0, "description": "Какая свободная полоса земли нужна консоли для постановки самолёта (разбег + набор высоты), м" },
+                "gun": { "type": "object", "description": "Пушка: поля как у heli.gun", "additionalProperties": true },
+                "rockets": { "type": "object", "description": "Ракеты с подвесок (ПКМ / X): поля как у heli.rockets", "additionalProperties": true }
+              },
+              "additionalProperties": false
             }
           },
           "additionalProperties": false

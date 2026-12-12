@@ -97,6 +97,14 @@ for(const[id,v]of Object.entries(DATA.vehicles.vehicles)){const h=v.handling||{}
   if(jt){const kmh=x=>x*DATA_PXM/3.6/60,m=jt.missiles||{};
     s.heli={liftOff:.3,shadow:jt.shadow_m*DATA_PXM,grow:jt.grow};
     s.jet={cruise:kmh(jt.cruise_kmh),burst:kmh(jt.burst_kmh),ramp:jt.turn_up_s,shadow:jt.shadow_m*DATA_PXM,grow:jt.grow};
+    const pl=jt.pilot;   // управление игроком (только из консоли разработчика): общий с вертолётом код пушки и ракет берёт их из s.heli
+    if(dcheck(pl,w+' › jet › pilot: нужен блок управления')){const g=pl.gun||{},rk=pl.rockets||{};
+      Object.assign(s.heli,{spoolUp:pl.spool_up_s,spoolDown:pl.spool_down_s,climb:pl.climb_s,descend:pl.descend_s,search:pl.search_m*DATA_PXM});nums(s.heli,Object.keys(s.heli),w+' › jet › pilot');
+      s.heli.gun={rate:g.interval_s,range:g.range_m*DATA_PXM,speed:g.bullet_speed_mps*DATA_PXM/60,spread:g.spread_deg*PI/180,carDmg:g.car_damage,push:g.push};
+      s.heli.rockets={ammo:rk.ammo,rate:rk.interval_s,reload:rk.reload_s,speed:rk.speed_mps*DATA_PXM/60,range:rk.range_m*DATA_PXM,radius:rk.blast_radius_m*DATA_PXM,carDmg:rk.car_damage,plDmg:rk.player_damage,push:rk.push};
+      nums(s.heli.gun,Object.keys(s.heli.gun),w+' › jet › pilot › gun');nums(s.heli.rockets,Object.keys(s.heli.rockets),w+' › jet › pilot › rockets');
+      s.heli.roll={accel:0,max:0,bank:.66};
+      s.jet.takeoff=kmh(pl.takeoff_kmh);s.jet.stall=kmh(pl.stall_kmh);s.jet.land=kmh(pl.land_kmh);s.jet.burn=pl.afterburner;s.jet.crash=pl.crash_damage_per_kmh/kmh(1);s.jet.strip=pl.strip_m*DATA_PXM;}
     s.jet.msl={ammo:m.ammo,reload:m.reload_s,rate:m.interval_s,range:m.fire_range_m*DATA_PXM,minRange:m.min_range_m*DATA_PXM,cone:m.fire_cone_deg*PI/180,
       speed:m.speed_mps*DATA_PXM/60,turn:m.turn,life:m.life_s,hit:m.hit_radius_m*DATA_PXM,dmg:m.damage};
     nums(s.jet,Object.keys(s.jet).filter(q=>q!=='msl'),w+' › jet');nums(s.jet.msl,Object.keys(s.jet.msl),w+' › jet › missiles');}}

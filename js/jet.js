@@ -2,7 +2,8 @@
 // Обычный скрипт: грузится по порядку из js/boot.js, переменные общие для всех файлов (см. js/README.md).
 'use strict';
 // ---------- ИСТРЕБИТЕЛИ ----------
-// Игроку самолёт не достаётся (в него нельзя сесть, player.js). Он нужен для одного: игрок на вертолёте в воздухе довёл розыск до
+// В обычной игре игрок самолёт не получает: ИИ-самолёты налёта (c.jetAI) в кабину не сесть (player.js). Управлять можно только тем, что создан
+// из консоли разработчика (devSpawn → devPlane, ниже «САМОЛЁТ ИГРОКА»). ИИ-самолёт нужен для одного: игрок на вертолёте в воздухе довёл розыск до
 // law.json › air_strike › min_stars (6★) и набрал разрушений (air_strike › havoc: убитые и уничтоженные машины от пушки и ракет вертолёта, кроме преступников патруля и их машин) — в небе над ним появляется звено (squad) и пытается сбить вертолёт.
 //  • Самолёт всегда на полной высоте (c.alt=1): heliAir — он ни с чем не сталкивается, снаряды и взрывы его не берут, и он
 //    всегда пролетает НАД вертолётом. Рисуется поверх домов вместе с вертолётами (drawHelisAloft в heli.js).
@@ -13,10 +14,14 @@
 //  • Игрок сел или розыск снят — через leave_after_s звено уходит по прямой и исчезает за despawn_distance_m. Пока в воздухе нет
 //    игрока на вертолёте, новых налётов нет; пауза между налётами — cooldown_s.
 // Числа — data/vehicles.json › jet (машина), data/law.json › air_strike (когда и сколько). В режиме разработчика — кнопка «Истребители».
+const JET_GUN={x:50,y:-9};                          // пушка в наплыве левого крыла: оттуда вылетают снаряды (только у самолёта игрока)
 const JET_PYL={x:-6,y:25};                          // подвески ракет под крыльями (px от центра вдоль самолёта и вбок)
 let jetMsl=[],jetHv=0,jetHvWarn=false,jetCool=0,jetWarnT=0;
 const jetLocal=(c,px,py)=>{const sc=1+c.spec.jet.grow,ca=Math.cos(c.a),sa=Math.sin(c.a);return{x:c.x+ca*px*sc-sa*py*sc,y:c.y+sa*px*sc+ca*py*sc};};
 // цель — вертолёт игрока, пока он в воздухе
+const jetKmh=v=>v*60/(PXM/WS)*3.6;                 // px/кадр → км/ч по спидометру этой карты (как в hud.js)
+const jetCar=()=>{const c=heliCar();return c&&c.spec.jet?c:null;};
+const jetZoom=c=>1-(.4+.3*Math.min(1,Math.hypot(c.vx,c.vy)/c.spec.max))*(c.alt||0);   // камера у самолёта игрока: с высотой и скоростью дальше
 const jetTarget=()=>{const c=heliCar();return c&&heliAir(c)?c:null;};
 const jetHunting=c=>{const tg=jetTarget();return tg&&(stars()>=AIRS.stars||c.dev)?tg:null;};
 
@@ -25,10 +30,9 @@ function jetInit(c){
   c.jetAI=true;c.alt=1;c.rpm=1;c.driver=null;c.spd=c.spec.jet.cruise;c.ammo=c.spec.jet.msl.ammo;c.mT=0;c.rl=0;c.pass=false;c.noT=0;c.ab=0;c.bank=0;c.st=0;
   c.vx=Math.cos(c.a)*c.spd;c.vy=Math.sin(c.a)*c.spd;
 }
-function jetStep(c,k){
+function jetStep(c,k,thr,st){
+  if(!c.jetAI){jetPhysics(c,thr||0,st||0,k);return;}   // самолёт игрока (создан из консоли) — своя физика ниже
   const J=c.spec.jet,M=J.msl;
-  if(player.car===c){c.driver=null;player.car=null;}   // сел любым путём (консоль, ?car=) — высаживаем: самолёт ведёт только ИИ
-  if(!c.jetAI)jetInit(c);
   if(c.dead){c.alt=Math.max(0,c.alt-dt*.8);c.x+=c.vx*k;c.y+=c.vy*k;return;}
   c.alt=1;c.rpm=1;c.flash=0;
   const tg=jetHunting(c);
@@ -60,6 +64,143 @@ function jetStep(c,k){
   if(R()<.5*k){const sc=1+J.grow,ca=Math.cos(c.a),sa=Math.sin(c.a);for(const sd of[-1,1])puff(c.x+ca*-16*sc-sa*sd*52*sc,c.y+sa*-16*sc+ca*sd*52*sc,'#eef3f6',1,.2,1.5,3.5);}
 }
 
+// ---------- САМОЛЁТ ИГРОКА (только из консоли разработчика) ----------
+// В обычной игре игрок самолёт не получает; созданный из консоли (devSpawn → devPlane) он управляется так: разбег по земле
+// (W — тяга, S — тормоз), на takeoff_kmh нос поднимается сам, в воздухе не медленнее stall_kmh, W — форсаж, F — заход на посадку
+// и обратно (второй круг), пробег, у остановки F — выйти. Пушка и ракеты — общий с вертолётом код (heli.js, блок spec.heli).
+// земля под самолётом
+// нельзя ничего, кроме земли и асфальта (дом, вода, стена, эстакада метро, край карты — нельзя): нос, хвост, центр и концы крыльев
+function jetBad(c,x,y,a){
+  const ca=Math.cos(a),sa=Math.sin(a),hw=c.spec.w/2*.92,hh=c.spec.h/2*.6;
+  for(const[u,v]of[[1,0],[-.8,0],[0,0],[.2,1],[.2,-1],[-.3,.6],[-.3,-.6]]){const lx=u*hw,ly=v*hh,px=x+ca*lx-sa*ly,py=y+sa*lx+ca*ly,m=maskAt(px,py);
+    if(m!==0&&m!==4||!inBound(px,py)||heliMetroGap(px,py)<0)return true;}
+  return false;
+}
+// сколько свободно впереди от точки (x,y) вдоль курса a: шагом 20 px, по оси и под концами крыльев; до max
+function jetRun(sp,x,y,a,max){
+  const ca=Math.cos(a),sa=Math.sin(a);let n=0;
+  for(let d=sp.w/2;d<=max;d+=20){
+    for(const v of[-34,0,34]){const px=x+ca*d-sa*v,py=y+sa*d+ca*v,m=maskAt(px,py);if(m!==0&&m!==4||!inBound(px,py)||heliMetroGap(px,py)<0)return n;}
+    n=d;}
+  return n;
+}
+// заход на посадку: хватит ли впереди земли на снижение и пробег (грубо: снижение — полсекунды до касания, пробег — v²/2·тормоз)
+function jetStripAhead(c){
+  const J=c.spec.jet,H=c.spec.heli,v=Math.max(Math.hypot(c.vx,c.vy),J.land),ca=Math.cos(c.a),sa=Math.sin(c.a);
+  const d0=Math.max(0,v*60*H.descend*.5-c.alt*0),d1=d0+J.land*J.land/(2*c.spec.brake)+c.spec.w;
+  for(let d=d0;d<=d1;d+=25)if(jetBad(c,c.x+ca*d,c.y+sa*d,c.a))return false;
+  return true;
+}
+// F за штурвалом: в воздухе — заход на посадку / уход на второй круг (true); на земле — false, выходим как из машины
+function jetKey(c){
+  if((c.alt||0)<=0)return false;
+  c.landing=!c.landing;
+  if(!c.landing)toast(t('toast.jet_goaround'),'#9ecbff',1.6);
+  else toast(t(jetStripAhead(c)?'toast.jet_landing':'toast.jet_no_strip'),jetStripAhead(c)?'#9ecbff':'#ffb27a',2.4);
+  return true;
+}
+
+// ---------- ФИЗИКА ----------
+function jetPhysics(c,thr,steer,k){
+  const H=c.spec.heli,J=c.spec.jet,s=c.spec,pilot=c===drivenCar()&&state==='play'&&!c.dead;
+  c.alt=c.alt||0;c.rpm=c.rpm||0;c.ab=c.ab||0;
+  if(pilot&&!c.flown&&!(c.frozen>0)){c.flown=true;c.landing=false;toast(t('toast.jet_controls'),'#ffd23a',4.5);if(c.rpm<.05)sfxJetStart();}
+  if(!pilot)c.flown=false;
+  // двигатели: запускаются, пока игрок внутри; после выхода — глохнут
+  const run=pilot&&!(c.frozen>0);
+  c.rpm=run?Math.min(1,c.rpm+dt/H.spoolUp):Math.max(0,c.rpm-dt/H.spoolDown);
+  const ready=c.rpm>=.9&&run;
+  const ca=Math.cos(c.a),sa=Math.sin(c.a);
+  let fw=Math.max(0,c.vx*ca+c.vy*sa);                    // скорость вдоль курса: боковой снос на колёсах и в воздухе гасится сразу
+  const grounded=c.alt<=0,airborne=c.alt>0;
+  // тяга и тормоза
+  if(c.dead){fw*=Math.pow(grounded?.96:.995,k);}
+  else if(ready){
+    if(thr>0)fw+=s.acc*thr*(airborne?J.burn:1)*k;
+    else if(thr<0)fw-=(airborne?s.acc*1.6:s.brake)*(-thr)*k;
+    else if(airborne&&!c.landing)fw+=(J.cruise-fw)*.012*k;       // без газа — к крейсерской
+    else if(grounded)fw-=s.brake*.3*k;                            // на земле без газа — лёгкое торможение (щитки, парашют): пробег не бесконечный
+    if(c.landing)fw-=Math.max(0,fw-J.land)*.025*k;                // заход: гасим до посадочной
+  }else if(grounded)fw*=Math.pow(.9,k);                           // двигатели не запущены (или брошен) — катится и встаёт
+  if(grounded)fw*=Math.pow(s.coast,k);                            // сопротивление качения
+  fw=clamp(fw,0,s.max);
+  if(airborne&&!c.dead)fw=Math.max(fw,c.landing?J.land*.9:J.stall);   // ниже не замедлиться: в воздухе не висит
+  // высота
+  if(c.dead){c.alt=Math.max(0,c.alt-dt*.8);}
+  else if(c.landing){
+    c.alt=Math.max(0,c.alt-dt/H.descend);
+    if(c.alt<=0){c.landing=false;sfxJetTouch(fw);}                // коснулся: дальше обычный пробег
+  }else if(grounded){
+    if(ready&&thr>0&&fw>=J.takeoff){c.alt=dt/H.climb;sfxJetLift();}        // скорость отрыва — нос вверх
+  }else c.alt=Math.min(1,c.alt+dt/H.climb);
+  // руль: на земле — от скорости (носовое колесо), в воздухе — на большой скорости вираж шире
+  const ms=pilot&&CMD.mouse;
+  if(pilot&&ms&&!steer){
+    const{wx,wy}=CMD,d=angDiff(Math.atan2(wy-c.y,wx-c.x),c.a);
+    if(Math.hypot(wx-c.x,wy-c.y)>60)steer=clamp(d*2.5,-1,1);}
+  if(!pilot||c.dead)steer=0;
+  c.st=(c.st||0)+(steer-(c.st||0))*Math.min(1,s.steer*k);
+  const eff=airborne?.55+.45*(1-fw/s.max):Math.min(1,fw/(J.takeoff*.35))*.8;
+  c.a+=c.st*s.turn*eff*k;
+  c.bank=(c.bank||0)+((airborne?c.st*eff/.8:0)-(c.bank||0))*Math.min(1,dt*4);   // корпус кренится на вираже
+  c.ab+=(((ready&&thr>0)?1:0)-c.ab)*Math.min(1,dt*3);                            // форсаж для рисунка и звука
+  const ca2=Math.cos(c.a),sa2=Math.sin(c.a);
+  c.vx=ca2*fw;c.vy=sa2*fw;
+  // движение: у земли бьётся обо всё, выше lift_off летит над домами и водой
+  const nx=c.x+c.vx*k,ny=c.y+c.vy*k;
+  if(!heliAir(c)&&fw>.05&&jetBad(c,nx,ny,c.a)){
+    const hit=fw;c.vx=c.vy=0;
+    if(!c.dead){damageCar(c,hit*J.crash,c===player.car,'collision');
+      puff(nx,ny,'#ffd27a',6,4,.4,3);puff(nx,ny,'#555',4,2,.9,6);shake=Math.min(14,hit*1.4);carCrashSfx(c,nx,ny,hit);}
+  }else{c.x=clamp(nx,20,W-20);c.y=clamp(ny,20,W-20);}
+  // белый след крыльев на скорости и высоте
+  if(heliAir(c)&&c.alt>.6&&fw>J.cruise*1.05&&R()<.55*k&&!c.dead){
+    const L=heliScale(c);for(const sd of[-1,1]){const px=c.x+ca2*-16*L-sa2*sd*52*L,py=c.y+sa2*-16*L+ca2*sd*52*L;puff(px,py,'#eef3f6',1,.2,1.5,3.5);}}
+  c.flash=Math.max(0,(c.flash||0)-dt);
+}
+
+// на полосе нет твёрдых объектов карты (стойки, ограды: деревья и фонари самолёт сносит, но стойка остановит) — вдоль оси и под крыльями
+function jetRunObjFree(x,y,a,len){
+  if(!OBJ_HOOK.solid)return true;const ca=Math.cos(a),sa=Math.sin(a);
+  for(let d=60;d<=len;d+=30)for(const v of[-40,0,40])if(OBJ_HOOK.solid(x+ca*d-sa*v,y+sa*d+ca*v))return false;
+  return true;
+}
+// dev: ближайшая полоса земли и асфальта нужной длины (разбег + набор высоты) вокруг (x,y): кольцами наружу, 8 курсов
+function jetFindStrip(sp,x,y){
+  const need=sp.jet.strip,g={spec:sp};
+  for(let r=0;r<=2400;r+=120){const n=r?Math.max(6,Math.round(r/100)):1;
+    for(let i=0;i<n;i++){const an=i/n*2*PI,px=x+Math.cos(an)*r,py=y+Math.sin(an)*r;
+      for(let q=0;q<8;q++){const a=q*PI/4;if(jetRun(sp,px,py,a,need)>=need&&heliSpotOk(g,px,py,a,false)&&jetRunObjFree(px,py,a,need))return{x:px,y:py,a};}}}
+  return null;
+}
+// стоянка на территории первой военной части: место и курс, при которых впереди свободная полоса на strip_m (из подходящих — с самой
+// длинной, при равных — поближе к середине части); ищется один раз. В городе длинной свободной полосы обычно нет — консоль ставит самолёт сюда
+let jetPadSpot;
+function jetPad(){
+  if(jetPadSpot!==undefined)return jetPadSpot;
+  jetPadSpot=null;const id=Object.keys(SPECS).find(k=>SPECS[k].jet);
+  if(!id||!BASES.length)return null;
+  const sp=SPECS[id],need=sp.jet.strip,b=BASES[0],hp=heliPad(),g={spec:sp},cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;
+  let best=null;
+  for(let k=0;k<8;k++){const a=k*PI/4;
+    for(let x=b.x0+60;x<=b.x1-60;x+=60)for(let y=b.y0+60;y<=b.y1-60;y+=60){
+      if(!inBase(b,x,y)||hp&&Math.hypot(x-hp.x,y-hp.y)<300)continue;
+      const r=jetRun(sp,x,y,a,need*1.5);if(r<need)continue;
+      const key=Math.min(r,need*1.5)*10-Math.hypot(x-cx,y-cy)*.05;
+      if(best&&key<=best.key)continue;
+      if(heliSpotOk(g,x,y,a,false)&&jetRunObjFree(x,y,a,need))best={x,y,a,key,type:id};}}
+  jetPadSpot=best;return best;
+}
+// dev (devSpawn): самолёт игрока на ближайшей длинной полосе, иначе на полосе у военной части, иначе на ближайшем свободном месте;
+// DEV.drive — игрок сразу в кабине (и переезжает к самолёту)
+function devPlane(type){
+  const sp=SPECS[type],c=makeCar(type,player.x,player.y,player.a,null),at=jetFindStrip(sp,player.x,player.y)||jetPad()||heliFindSpot(c,player.x+Math.cos(player.a)*120,player.y+Math.sin(player.a)*120);
+  if(!at){toast(t('dev.no_place'),'#ff6b6b',1.4);return;}
+  c.x=at.x;c.y=at.y;if(at.a!==undefined)c.a=at.a;cars.push(c);
+  if(DEV.drive&&state==='play'){if(player.car){player.car.driver=null;player.car=null;}
+    c.driver='player';player.car=c;player.x=c.x;player.y=c.y;cam.x=c.x;cam.y=c.y;c.looted=true;carName=c.spec.name;carNameT=2.2;}
+  else toast(c.spec.name+' · '+Math.round(Math.hypot(c.x-player.x,c.y-player.y)/PXM)+' m','#c9a6ff',2);
+}
 // ---------- РАКЕТЫ ----------
 function jetLaunch(c,tg){
   const M=c.spec.jet.msl,sd=c.rside=-(c.rside||1),m=jetLocal(c,JET_PYL.x+10,sd*JET_PYL.y),ca=Math.cos(c.a),sa=Math.sin(c.a);
@@ -110,7 +251,7 @@ function jetBlastHavoc(x,y,r,fn){
 // раз в полсекунды (heli.js › updHelis): условия налёта, счёт секунд, вызов звена
 function jetDirector(){
   if(!AIRS)return;
-  const tg=jetTarget(),active=cars.filter(c=>c.spec.jet&&!c.dead&&!c.leaving&&!c.gone).length,ok=tg&&stars()>=AIRS.stars;
+  const tg=jetTarget(),active=cars.filter(c=>c.spec.jet&&c.jetAI&&!c.dead&&!c.leaving&&!c.gone).length,ok=tg&&stars()>=AIRS.stars;
   jetHv=Math.max(0,jetHv-AIRS.hv.decay*.5);jetCool=Math.max(0,jetCool-.5);
   if(jetHv<AIRS.hv.limit*.5)jetHvWarn=false;
   else if(ok&&!jetHvWarn){jetHvWarn=true;toast(t('toast.jets_warn'),'#ffb27a',2.6);}                  // половина счётчика — предупреждение
@@ -134,6 +275,22 @@ function devJet(){
 }
 
 // ---------- ЗВУК ----------
+function sfxJetStart(){   // запуск: щелчки, стартёр и нарастающий свист
+  try{audio();const t0=AC.currentTime+.01,out=crunchOut(.5);
+    for(let i=0;i<3;i++)noiseHit(t0+i*.2,.05,'highpass',3000,3000,.8,.35,out);
+    const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';f.type='lowpass';f.frequency.value=1400;
+    o.frequency.setValueAtTime(90,t0);o.frequency.exponentialRampToValueAtTime(900,t0+2.3);
+    g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.2,t0+.6);g.gain.exponentialRampToValueAtTime(.0001,t0+2.7);
+    o.connect(f);f.connect(g);g.connect(out);o.start(t0);o.stop(t0+2.8);}catch(_){}
+}
+function sfxJetLift(){    // отрыв: короткий хлопок форсажа
+  try{audio();const t0=AC.currentTime+.005,out=crunchOut(.55);toneHit(t0,.4,'sine',90,40,.7,out);noiseHit(t0,.6,'lowpass',1800,200,.8,.6,out);}catch(_){}
+}
+function sfxJetTouch(v=0){ // касание полосы: удар шасси и взвизг покрышек
+  try{audio();const t0=AC.currentTime+.005,out=crunchOut(.6),q=clamp(v/6,.3,1);toneHit(t0,.35,'sine',85,38,.9*q,out);noiseHit(t0,.25,'lowpass',700,90,.7,.5*q,out);
+    noiseHit(t0+.03,.5,'bandpass',2600,1500,1.6,.22*q,out);}catch(_){}
+}
+
 // Двигатели синтезируются на ходу (Web Audio, без файлов): вой компрессора, рёв струи, гул форсажа и свист. Звучит самый громкий
 // самолёт рядом: пролёт над головой слышно издалека.
 let JSND=null;
@@ -153,15 +310,15 @@ function jetSndInit(){
 }
 function jetSound(){
   let h=null,hv=0;
-  for(const c of cars)if(c.spec.jet&&!c.dead&&c.jetAI){const v=sfxVol(c.x,c.y,3200,0);if(v>hv){hv=v;h=c;}}
+  for(const c of cars)if(c.spec.jet&&!c.dead&&(c.jetAI||(c.rpm||0)>.01)){const v=(c===player.car?1:sfxVol(c.x,c.y,3200,0))*Math.min(1,(c.rpm||0)*4);if(v>hv){hv=v;h=c;}}
   if(!h&&!JSND)return;
   try{if(!JSND)jetSndInit();
     const S=JSND,T=AC.currentTime,set=(p,v,tc=.08)=>p.setTargetAtTime(v,T,tc);
     if(!h||state==='menu'){set(S.out.gain,0,.2);return;}
-    const ab=h.ab||0,pw=clamp(.4+ab*.6,0,1);
-    set(S.w1.frequency,900+900*pw);set(S.w2.frequency,(900+900*pw)*1.5+5);set(S.wg.gain,.05*(1-.4*ab));
-    set(S.jF.frequency,600+1400*pw);set(S.jg.gain,.8*(.3+pw*.9));
-    set(S.rg.gain,.6*(.3+ab*.8));set(S.cg.gain,.18*pw);
+    const ab=h.ab||0,r=h.rpm||0,pw=clamp((.25+Math.hypot(h.vx,h.vy)/h.spec.max*.3+ab*.45)*r,0,1);
+    set(S.w1.frequency,260+1700*r*(.6+.4*pw));set(S.w2.frequency,(260+1700*r*(.6+.4*pw))*1.5+5);set(S.wg.gain,.05*Math.min(1,r*2.5)*(1-.4*ab));
+    set(S.jF.frequency,420+1500*pw);set(S.jg.gain,.8*r*r*(.25+pw*.9));
+    set(S.rg.gain,.6*r*(.3+ab*.8));set(S.cg.gain,.18*pw);
     set(S.out.gain,hv*.42,.15);
   }catch(_){}
 }
@@ -193,7 +350,7 @@ function jetStar(x,y,r){       // красная звезда в белой ок
   ctx.fillStyle='#c4231c';ctx.fill();ctx.strokeStyle='rgba(245,242,230,.95)';ctx.lineWidth=1.3;ctx.stroke();
 }
 function drawJetCar(c,w,h){
-  const alt=c.alt??1,J=c.spec.jet,sc=1+(J?J.grow:.2)*alt,dead=c.dead,ab=c.ab||0,msl=J&&J.msl,ammo=c.ammo??(msl?msl.ammo:0);
+  const alt=c.alt??1,J=c.spec.jet,sc=1+(J?J.grow:.2)*alt,dead=c.dead,ab=c.ab||0,own=!c.jetAI&&c.spec.heli&&c.spec.heli.rockets,msl=own||(J&&J.msl),ammo=own?(c.rk??own.ammo):(c.ammo??(msl?msl.ammo:0));
   const body=dead?'#2a2927':c.col,dk=dead?'#1c1b1a':c.col2,lt=dead?'#33302e':shade(c.col,.2),hi=dead?'#3a3735':shade(c.col,.34),dd=dead?'#151413':shade(c.col2,-.25);
   const edge='rgba(22,26,30,.5)',lin=(x0,y0,x1,y1,st)=>{const g=ctx.createLinearGradient(x0,y0,x1,y1);for(const[o,col]of st)g.addColorStop(o,col);return g;};
   // тень: с высотой уезжает от солнца (мировой вектор → в оси самолёта)
@@ -202,10 +359,12 @@ function drawJetCar(c,w,h){
   const bk=(c.bank||0)*.66;                                                       // крен на вираже: корпус сжимается поперёк
   ctx.save();ctx.translate(0,Math.sin(bk)*8);ctx.scale(sc,sc*Math.cos(bk));
   ctx.lineJoin='round';
+  // шасси (убирается, едва оторвался): основные стойки и носовая
+  if(!c.jetAI&&alt<.2){ctx.fillStyle='#121212';ctx.fillRect(-14,-17,10,4);ctx.fillRect(-14,13,10,4);ctx.fillRect(40,-1.6,6,3.2);}
   // ракеты под крыльями: по 2 на сторону, торчат носом и хвостом из-под крыла
   if(!dead&&msl){const per=msl.ammo/2;
     for(const sd of[-1,1]){const n=sd<0?Math.ceil(ammo/2):Math.floor(ammo/2);
-      for(let i=0;i<Math.min(n,per);i++){const y=sd*(JET_PYL.y-3.6+i*7.2);
+      for(let i=0;i<Math.min(n,per);i++){const y=sd*(JET_PYL.y+(i-(per-1)/2)*(per>1?5.4:0));
         ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(-23,y-.4,30,2.6);
         ctx.fillStyle='#d9dcd4';rr(-24,y-1.2,30,2.4,1.1);ctx.fill();ctx.fillStyle='#8f948a';ctx.fillRect(-24,y-2,3,4);ctx.fillRect(-6,y-2,2.4,4);ctx.fillStyle='#b83a2c';ctx.fillRect(4.5,y-1.2,2.4,2.4);}}}
   // стабилизаторы: ниже всего — градиент к задней кромке, рули высоты отдельно
@@ -277,6 +436,9 @@ function drawJetCar(c,w,h){
   ctx.beginPath();ctx.moveTo(33,-5);ctx.lineTo(33,5);ctx.moveTo(14,0);ctx.lineTo(47,0);ctx.stroke();
   ctx.fillStyle='rgba(190,225,255,.3)';ctx.beginPath();ctx.moveTo(44,-1.2);ctx.lineTo(38,-3.8);ctx.lineTo(24,-5);ctx.lineTo(22,-3.6);ctx.lineTo(36,-2.4);ctx.fill();
   ctx.fillStyle=dd;ctx.fillRect(14,-4.6,5,9.2);
+  // пушка: вспышка у наплыва левого крыла (самолёт игрока)
+  if(c.flash>0){ctx.fillStyle='rgba(255,220,120,.95)';ctx.beginPath();ctx.moveTo(JET_GUN.x,JET_GUN.y-2);ctx.lineTo(JET_GUN.x+9+FR()*5,JET_GUN.y);ctx.lineTo(JET_GUN.x,JET_GUN.y+2);ctx.fill();
+    ctx.fillStyle='rgba(255,250,225,.9)';ctx.beginPath();ctx.arc(JET_GUN.x+1,JET_GUN.y,2,0,7);ctx.fill();}
   // номер «404» и приёмник воздушного давления
   ctx.save();ctx.translate(-42,0);ctx.rotate(PI/2);ctx.fillStyle='rgba(30,34,38,.7)';ctx.font='bold 6px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('404',0,0);ctx.restore();
   ctx.strokeStyle='#2c3034';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(88,0);ctx.lineTo(95,0);ctx.stroke();

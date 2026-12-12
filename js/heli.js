@@ -21,9 +21,10 @@ const HELI_GUN={x:42,len:18};                      // пушка: где сто�
 let heliShots=[],heliRockets=[],heliPadSpot,heliT=0;
 const heliAir=c=>!!c.spec.heli&&(c.alt||0)>=c.spec.heli.liftOff;       // в воздухе: без столкновений
 const heliAloft=c=>!!c.spec.heli&&(c.alt||0)>0;                         // оторвался от земли: рисуется поверх домов
-const heliCar=()=>{const c=drivenCar();return c&&c.spec.heli&&!c.spec.jet&&!c.dead?c:null;};   // истребитель (jet.js) игроку не достаётся
+const heliCar=()=>{const c=drivenCar();return c&&c.spec.heli&&!c.dead?c:null;};   // вертолёт или самолёт игрока (самолёт — только из консоли, jet.js)
 const heliScale=c=>1+(c.alt||0)*(c.spec.heli?c.spec.heli.grow:0);
-const heliZoom=()=>{const c=heliCar();return c?1-.28*c.alt:1;};       // камера отъезжает с высотой
+const heliOx=c=>c.spec.jet?0:HELI_OX;                                    // сдвиг рисунка от центра корпуса (у самолёта рисунок по центру)
+const heliZoom=()=>{const c=heliCar();return c?c.spec.jet?jetZoom(c):1-.28*c.alt:1;};       // камера отъезжает с высотой (у самолёта ещё и со скоростью)
 
 // запас до эстакады метро (путей, платформ, поездов), px: <0 — точка на ней или ближе, чем занимает корпус; в воздухе её можно пролетать, на земле — нельзя
 function heliMetroGap(x,y){
@@ -52,6 +53,7 @@ function heliFindSpot(c,x,y){
 }
 // F за штурвалом: в воздухе (или уже оторвался) — начать посадку и вернуть true; на земле — false, выходим как из машины
 function heliKey(c){
+  if(c.spec.jet)return jetKey(c);                            // самолёт: F — заход на посадку (jet.js)
   if((c.alt||0)<=0)return false;
   if(c.landing)return true;
   const sp=heliFindSpot(c,c.x+c.vx*30,c.y+c.vy*30)||heliFindSpot(c,c.x,c.y);   // с учётом скорости — чтобы не тормозить назад
@@ -113,8 +115,8 @@ function heliPhysics(c,thr,steer,k){
 
 // ---------- ПУШКА ----------
 // точка рисунка (px от втулки: x — вперёд, y — вправо) в мировых координатах — со сдвигом рисунка и увеличением на высоте
-function heliLocal(c,px,py){const sc=heliScale(c),lx=(px+HELI_OX)*sc,ly=py*sc,ca=Math.cos(c.a),sa=Math.sin(c.a);return{x:c.x+ca*lx-sa*ly,y:c.y+sa*lx+ca*ly};}
-const heliMuzzle=c=>heliLocal(c,HELI_GUN.x+HELI_GUN.len,0);                      // дуло пушки
+function heliLocal(c,px,py){const sc=heliScale(c),lx=(px+heliOx(c))*sc,ly=py*sc,ca=Math.cos(c.a),sa=Math.sin(c.a);return{x:c.x+ca*lx-sa*ly,y:c.y+sa*lx+ca*ly};}
+const heliMuzzle=c=>c.spec.jet?heliLocal(c,JET_GUN.x,JET_GUN.y):heliLocal(c,HELI_GUN.x+HELI_GUN.len,0);                      // дуло пушки
 function heliFire(c){
   const G=c.spec.heli.gun,m=heliMuzzle(c),a=c.a+(R()*2-1)*G.spread;
   heliShots.push({x:m.x,y:m.y,vx:Math.cos(a)*G.speed+c.vx,vy:Math.sin(a)*G.speed+c.vy,left:G.range,G});
@@ -127,7 +129,7 @@ function heliFire(c){
 // пуск: с крыла, которое по очереди (c.rside), — сначала то, где ракет больше
 function heliRocket(c){
   const K=c.spec.heli.rockets;if(c.rk<=0)return;
-  const sd=c.rside=-(c.rside||1),m=heliLocal(c,18,sd*16),ca=Math.cos(c.a),sa=Math.sin(c.a);
+  const sd=c.rside=-(c.rside||1),pl=c.spec.jet?JET_PYL:{x:18,y:16},m=heliLocal(c,pl.x,sd*pl.y),ca=Math.cos(c.a),sa=Math.sin(c.a);
   c.rk--;c.rkT=0;
   heliRockets.push({x:m.x,y:m.y,vx:ca*K.speed*.45+c.vx,vy:sa*K.speed*.45+c.vy,a:c.a,v:K.speed,left:K.range,K,age:0});
   puff(m.x-ca*14,m.y-sa*14,'#d8d2c4',6,2.2,.6,6);puff(m.x,m.y,'#ffb24a',3,2,.1,3);shake=Math.max(shake,2.5);

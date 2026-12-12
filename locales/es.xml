@@ -255,6 +255,10 @@
     <s id="jets_scrambled">¡Cazas en el aire! Van a por tu helicóptero</s>
     <s id="jet_missile">¡Misil! ¡Cambia de rumbo!</s>
     <s id="jets_warn">Las autoridades se alarman por la destrucción desde el aire… pronto saldrán cazas</s>
+    <s id="jet_controls">¡Caza! Los motores arrancan… W: acelerador y poscombustión, S: freno, A/D: virar (o ratón), despega solo a velocidad, clic izq. / Espacio: cañón, clic der. / X: misiles, F: aterrizar</s>
+    <s id="jet_landing">Aproximación… F: dar la vuelta</s>
+    <s id="jet_no_strip">¡No hay pista delante! F: dar la vuelta</s>
+    <s id="jet_goaround">Dando la vuelta</s>
   </toast>
   <taxi>
     <list id="talk">
@@ -394,6 +398,7 @@
     <s id="gear_manual">M{g}</s>
     <s id="store_sign">ULTRAMARINOS</s>
     <s id="atelier_sign">SASTRERÍA</s>
+    <s id="jet_speed">{n} km/h</s>
   </hud>
   <!-- developer mode (js/dev.js) -->
   <dev>
