@@ -320,6 +320,8 @@ def story_keys(doc):
             keys.add(arg["label"])
         if name == "deadline" and "fail" in arg:
             keys.add(arg["fail"])
+        if name in ("tail", "ram"):
+            keys |= {arg[f] for f in ("label", "fail_seen", "fail_lost", "fail_early", "fail_gun", "fail_escape") if f in arg}
     keys |= {o["text"] for o in doc.get("outfits", []) if o.get("text")}
     return keys
 
@@ -337,7 +339,7 @@ def story_refs(d):
             err.append(f"story.json › outfits › {i}: нет образа «{o['look']}» в looks")
         if o["after"] not in doc["missions"]:
             err.append(f"story.json › outfits › {i}: after — нет миссии «{o['after']}»")
-    all_spawned = {st[n].get("tag") for k in ("missions", "cutscenes") for it in doc.get(k, {}).values() for st in it["steps"] for n in st if n in ("actor", "spawn_ped", "spawn_car", "drive", "raid")}   # актёры живут между кат-сценами одной миссии
+    all_spawned = {st[n].get("tag") for k in ("missions", "cutscenes") for it in doc.get(k, {}).values() for st in it["steps"] for n in st if n in ("actor", "spawn_ped", "spawn_car", "drive", "raid", "tail_car", "driver_out")}   # актёры живут между кат-сценами одной миссии
     for kind in ("missions", "cutscenes"):
         for sid, item in doc.get(kind, {}).items():
             if kind == "missions" and item.get("after") and item["after"] not in doc["missions"]:
@@ -375,6 +377,16 @@ def story_refs(d):
                 elif name in ("gunner", "chase"):
                     used += [(where, arg[f]) for f in ("car", "tag", "driver", "gunner") if f in arg]
                 elif name == "crates":
+                    used.append((where, arg["car"]))
+                elif name == "tail_car":
+                    if arg["type"] not in veh:
+                        err.append(f"{where}: нет машины «{arg['type']}» в vehicles.json")
+                    spawned.add(arg["tag"])
+                elif name in ("driver_in", "driver_out"):
+                    used += [(where, arg["car"]), (where, arg["tag"])]
+                    if name == "driver_out":
+                        spawned.add(arg["tag"])
+                elif name in ("tail", "ram"):
                     used.append((where, arg["car"]))
                 elif name == "protect":
                     used.append((where, arg["tag"]))

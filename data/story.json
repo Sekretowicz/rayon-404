@@ -6,7 +6,8 @@
     "hero_mafia": { "shirt": "#262630", "stripe": "#8f92a0", "fedora": { "col": "#1c1c24", "band": "#8a1c24" } },
     "colonel": { "shirt": "#4b5a2e", "officer": true, "hair": "#9a9a9a" },
     "ensign": { "shirt": "#5c6b34", "officer": true },
-    "soldier": { "shirt": "#4b5a2e", "unit": "army" }
+    "soldier": { "shirt": "#4b5a2e", "unit": "army" },
+    "professor": { "shirt": "#3f6ea8", "hair": "#e6e6e6", "stripe": "#b9d0f0", "fedora": { "col": "#d8dde6", "band": "#1f3550" } }
   },
   "outfits": [
     { "look": "hero_mafia", "after": "mafia_summit", "text": "story.suit_mafia" }
@@ -146,9 +147,102 @@
         { "goto": { "at": { "point": "heist.warehouse" }, "label": "story.heist_goto_wh", "r_m": 14, "car": "van" } },
         { "win": { "reward": 6000, "text": "story.heist_win" } }
       ]
+    },
+    "mafia_spy": {
+      "title": "story.spy_title",
+      "map": "butovo",
+      "after": "mafia_heist",
+      "start": { "at": { "point": "mafia.gate" }, "r_m": 5, "icon": "🎲" },
+      "steps": [
+        { "say": { "who": "story.who_hero", "text": "story.spy_1" } },
+        { "goto": { "at": { "point": "mafia.don" }, "label": "story.spy_goto_don", "r_m": 5, "in": "foot" } },
+        { "cutscene": "mafia_spy_intro" },
+        { "tail_car": { "type": "lux", "at": { "point": "spy.club_car" }, "deg": 90, "tag": "prof_car", "color": 8 } },
+        { "goto": { "at": { "point": "fc.gate" }, "label": "story.spy_goto_club", "r_m": 28, "in": "car" } },
+        { "cutscene": "mafia_spy_club" },
+        { "tail": { "car": "prof_car", "to": { "point": "spy.lot" }, "label": "story.spy_obj_tail", "k": 0.6, "near_m": 45, "far_m": 210, "fill_s": 7, "drain_s": 10, "lost_s": 8, "grace_s": 6, "see_m": 150, "fail_seen": "story.spy_fail_seen", "fail_lost": "story.spy_fail_lost", "fail_early": "story.spy_fail_early" } },
+        { "cutscene": "mafia_spy_lot" },
+        { "say": { "who": "story.who_hero", "text": "story.spy_call1" } },
+        { "say": { "who": "story.who_don", "text": "story.spy_call2" } },
+        { "say": { "who": "story.who_don", "text": "story.spy_call3" } },
+        { "say": { "who": "story.who_don", "text": "story.spy_call4" } },
+        { "ram": { "car": "prof_car", "to": { "point": "skull.a" }, "label": "story.spy_obj_ram", "k": 0.75, "k_hurt": 0.95, "hp": 320, "mark": true, "far_m": 450, "lost_s": 14, "fail_gun": "story.spy_fail_gun", "fail_escape": "story.spy_fail_escape", "fail_lost": "story.spy_fail_lost" } },
+        { "say": { "who": "story.who_hero", "text": "story.spy_done" } },
+        { "win": { "reward": 7000, "text": "story.spy_win" } }
+      ]
     }
   },
   "cutscenes": {
+    "mafia_spy_intro": {
+      "steps": [
+        { "fade": { "to": 1, "s": 0.4 } },
+        { "actor": { "at": { "point": "mafia.don_seat", "dx_m": -1.4, "dy_m": 0.2 }, "tag": "don", "gang": "mafia", "look": "don", "face": "player" } },
+        { "cam": { "at": { "tag": "don" }, "zoom": 3, "s": 0 } },
+        { "fade": { "to": 0, "s": 0.6 } },
+        { "say": { "who": "story.who_don", "text": "story.spy_i1", "by": "don" } },
+        { "say": { "who": "story.who_don", "text": "story.spy_i2", "by": "don" } },
+        { "cam": { "at": "player", "zoom": 3, "s": 1.0 } },
+        { "say": { "who": "story.who_hero", "text": "story.spy_i3" } },
+        { "cam": { "at": { "tag": "don" }, "zoom": 3, "s": 0.8 } },
+        { "say": { "who": "story.who_don", "text": "story.spy_i4", "by": "don" } },
+        { "say": { "who": "story.who_don", "text": "story.spy_i5", "by": "don" } },
+        { "say": { "who": "story.who_don", "text": "story.spy_i6", "by": "don" } },
+        { "fade": { "to": 1, "s": 0.6 } },
+        { "despawn": { "tag": "don" } },
+        { "cam": { "at": "player", "zoom": 1, "s": 0 } },
+        { "fade": { "to": 0, "s": 0.6 } }
+      ]
+    },
+    "mafia_spy_club": {
+      "steps": [
+        { "fade": { "to": 1, "s": 0.4 } },
+        { "actor": { "at": { "point": "fc.gate", "dx_m": -2 }, "tag": "prof", "gang": "mafia", "look": "professor", "face": { "tag": "prof_car" } } },
+        { "cam": { "at": { "point": "fc.gate" }, "zoom": 2.4, "s": 0 } },
+        { "fade": { "to": 0, "s": 0.6 } },
+        { "wait": 0.8 },
+        { "say": { "who": "story.who_hero", "text": "story.spy_c1" } },
+        { "cam": { "at": { "tag": "prof" }, "zoom": 2.8, "s": 0.6, "wait": false } },
+        { "act": { "tag": "prof", "walk": { "tag": "prof_car" } } },
+        { "driver_in": { "car": "prof_car", "tag": "prof" } },
+        { "cam": { "at": { "tag": "prof_car" }, "zoom": 2.4, "s": 0.5 } },
+        { "say": { "who": "story.who_hero", "text": "story.spy_c2" } },
+        { "fade": { "to": 1, "s": 0.4 } },
+        { "cam": { "at": "player", "zoom": 1, "s": 0 } },
+        { "fade": { "to": 0, "s": 0.5 } }
+      ]
+    },
+    "mafia_spy_lot": {
+      "steps": [
+        { "fade": { "to": 1, "s": 0.4 } },
+        { "actor": { "at": { "point": "spy.talk" }, "tag": "skull_a", "gang": "skull", "face": { "point": "spy.prof" } } },
+        { "actor": { "at": { "point": "spy.skull_b" }, "tag": "skull_b", "gang": "skull", "face": { "point": "spy.prof" } } },
+        { "cam": { "at": { "point": "spy.prof" }, "zoom": 2.6, "s": 0 } },
+        { "driver_out": { "car": "prof_car", "tag": "prof", "face": { "tag": "skull_a" } } },
+        { "fade": { "to": 0, "s": 0.6 } },
+        { "act": { "tag": "prof", "walk": { "point": "spy.prof" } } },
+        { "say": { "who": "story.who_professor", "text": "story.spy_l1", "by": "prof" } },
+        { "cam": { "at": { "tag": "skull_a" }, "zoom": 3, "s": 0.8 } },
+        { "say": { "who": "story.who_skull", "text": "story.spy_l2", "by": "skull_a" } },
+        { "cam": { "at": { "tag": "prof" }, "zoom": 3, "s": 0.8 } },
+        { "say": { "who": "story.who_professor", "text": "story.spy_l3", "by": "prof" } },
+        { "cam": { "at": { "tag": "skull_a" }, "zoom": 3, "s": 0.8 } },
+        { "say": { "who": "story.who_skull", "text": "story.spy_l4", "by": "skull_a" } },
+        { "cam": { "at": { "tag": "prof" }, "zoom": 3, "s": 0.8 } },
+        { "say": { "who": "story.who_professor", "text": "story.spy_l5", "by": "prof" } },
+        { "cam": { "at": { "tag": "skull_a" }, "zoom": 3, "s": 0.8 } },
+        { "say": { "who": "story.who_skull", "text": "story.spy_l6", "by": "skull_a" } },
+        { "cam": { "at": { "point": "spy.lot" }, "zoom": 2.2, "s": 0.8, "wait": false } },
+        { "act": { "tag": "skull_a", "walk": { "point": "spy.skull_b", "dx_m": 14, "dy_m": 10 }, "wait": false } },
+        { "act": { "tag": "skull_b", "walk": { "point": "spy.skull_b", "dx_m": 14, "dy_m": 10 }, "wait": false } },
+        { "act": { "tag": "prof", "walk": { "tag": "prof_car" } } },
+        { "fade": { "to": 1, "s": 0.4 } },
+        { "driver_in": { "car": "prof_car", "tag": "prof", "face": { "point": "spy.out" } } },
+        { "despawn": { "tag": "skull_a" } },
+        { "despawn": { "tag": "skull_b" } },
+        { "cam": { "at": "player", "zoom": 1, "s": 0 } },
+        { "fade": { "to": 0, "s": 0.5 } }
+      ]
+    },
     "mafia_heist_intro": {
       "steps": [
         { "fade": { "to": 1, "s": 0.4 } },

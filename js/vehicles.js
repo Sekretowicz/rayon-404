@@ -58,7 +58,8 @@ function carPush(a,b,s){
 function carDmgMul(spec,kind){return spec.dmgMul[kind]??spec.dmgMul['*']??1;}
 // урон, дошедший до машины: из d вычитается mass_soak вида × масса (тяжёлую лёгкий удар не берёт вовсе), остаток — на долю damage_taken
 function carDamageTaken(spec,d,kind){return Math.max(0,d-DMG_KINDS[kind].soak*spec.mass)*carDmgMul(spec,kind);}
-function damageCar(c,d,byPlayer=false,kind='collision'){if(DEV.god&&c===player.car)return;if(c.dead)return;d=carDamageTaken(c.spec,d,kind);if(d<=0)return;if(byPlayer)c.plHitT=time;c.hp-=d;
+function damageCar(c,d,byPlayer=false,kind='collision'){if(DEV.god&&c===player.car)return;if(c.dead)return;if(c.ramOnly&&(kind==='bullet'||kind==='explosion'))c.ramFoul=true;   // таран без оружия (missions/tail.js)
+  d=carDamageTaken(c.spec,d,kind);if(d<=0)return;if(byPlayer)c.plHitT=time;c.hp-=d;
   const blame=()=>{if(c.plHitT!==undefined&&time-c.plHitT<=BLAME_S)c.byPlayer=true;};
   if(c.hp<=-c.spec.hp*OVERKILL){blame();explode(c);return;}
   if(c.hp<=0&&c.burnT<0){blame();c.burnT=2.6;if(c===player.car)toast(t('toast.car_burning'),'#ff8a3a',2.2);}}
@@ -354,7 +355,7 @@ function updAI(c){
     if(!c.routeOk||c.chaseMode!==chase||cop&&c.roleX!==c.role){c.chaseMode=chase;c.roleX=c.role;initRoute(c,chase);}
     followRoute(c,chase);tx=c.wx;ty=c.wy;
     const e=EDGES[c.e],v0=Math.max(0,fwdOf(c)),fr=aiFrame(c),scan=aiScan(c,DODGE.look+v0*DODGE.lookS+80,AIP.rejoin+150,e.lw*2.4,fr.h);   // что впереди и рядом, в осях полосы (carai.js)
-    const base=chase==='flee'?Math.min(c.spec.max*.92,4.7)*(dpl<1100?1:.75):chase==='scene'?sceneSpeed(c):c.race?c.spec.max*c.race.k:chase?c.spec.max*.9:Math.min((c.police?2.4:2.1)*A.cm,c.spec.max*.9);   // у водителя свой темп (traffic.json › ai › cruise_spread)
+    const base=chase==='flee'?Math.min(c.spec.max*.92,4.7)*(dpl<1100?1:.75):chase==='scene'?sceneSpeed(c):c.race?c.spec.max*c.race.k:chase?c.spec.max*.9*(c.goal&&c.goal.k||1):Math.min((c.police?2.4:2.1)*A.cm,c.spec.max*.9);   // у водителя свой темп (traffic.json › ai › cruise_spread)
     const dodging=chase!=='scene'&&dodgeStep(c,scan,base,chase,fr);
     if(c.dodge){const pp=c.pi>0?c.path[c.pi-1]:null,q=c.path[c.pi],h=pp&&Math.hypot(q.x-pp.x,q.y-pp.y)>1?Math.atan2(q.y-pp.y,q.x-pp.x):c.a;tx-=Math.sin(h)*c.dodge;ty+=Math.cos(h)*c.dodge;}   // объезд: цель смещена вбок от полосы
     tsp=base;

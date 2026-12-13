@@ -72,6 +72,10 @@ Object.assign(dbg,{
         const task=STORY.main,st=task.wait&&task.steps[task.i-1],key=st&&Object.keys(st)[0];
         if(key==='goto'&&st[key].car){const c=(STORY.tags.get(st[key].car)||[])[0];if(c&&player.car!==c){player.x=c.x;player.y=c.y;boardCar(c);}}
         if(key==='goto'||(STORY.obj&&STORY.obj.loc&&!CUT.on)){const p=storyLoc(STORY.obj.loc);if(p&&Math.hypot(p.x-player.x,p.y-player.y)>8*PXM){const c=player.car;if(c){c.x=p.x;c.y=p.y;c.vx=c.vy=0;}player.x=p.x;player.y=p.y;}}
+        if(key==='goto'&&st[key].in==='foot'&&player.car){const c=player.car;c.driver=null;c.pass=false;player.car=null;}   // миссия ждёт пешехода, а прошлая оставила игрока в машине
+        if(key==='goto'&&st[key].in==='car'&&!player.car)devSpawn('sport');                           // нужна машина — берём любую
+        if(key==='tail'&&TAIL.car&&TAIL.goal&&tailDist(TAIL.car,TAIL.goal)>12){const c=TAIL.car,g=TAIL.goal;c.x=g.x;c.y=g.y;c.vx=c.vy=0;player.x=g.x+90*PXM;player.y=g.y;if(player.car){player.car.x=player.x;player.car.y=player.y;player.car.vx=player.car.vy=0;}}   // слежка: машина сразу на месте, игрок поодаль (missions/tail.js)
+        if(key==='ram'&&TAIL.car&&!TAIL.car.dead)damageCar(TAIL.car,1e5,true);                  // таран: машина разбита сразу
         if(key==='crates'&&HEIST.car){HEIST.loaded=HEIST.n;HEIST.crates.length=0;}   // ящики: погружены сразу (missions/heist.js)
         if(key==='wait_flag')storyFlag(st[key]);
         if(key==='wait_stars'){wanted=0;calm=0;}

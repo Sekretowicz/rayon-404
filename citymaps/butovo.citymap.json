@@ -202255,6 +202255,40 @@
     "store_door_y": 2443.92,
     "store_class": "medium"
    }
+  },
+  {
+   "id": "b_x1",
+   "typeId": "bt_generic",
+   "x": 1868,
+   "y": 3236,
+   "rot": 180,
+   "overrides": {
+    "width": 30,
+    "depth": 14,
+    "floors": 2,
+    "color": "#8d8a85"
+   },
+   "props": {
+    "name": "Заброшенный цех",
+    "footprint_fill": 1.0
+   }
+  },
+  {
+   "id": "b_x2",
+   "typeId": "bt_generic",
+   "x": 1864,
+   "y": 3292,
+   "rot": 0,
+   "overrides": {
+    "width": 24,
+    "depth": 11,
+    "floors": 1,
+    "color": "#7c7770"
+   },
+   "props": {
+    "name": "Недострой",
+    "footprint_fill": 1.0
+   }
   }
  ],
  "districts": [
@@ -306945,6 +306979,81 @@
    "props": {
     "story": "heist.warehouse"
    }
+  },
+  {
+   "id": "o_x3",
+   "asset": "story_point",
+   "x": 3792,
+   "y": 962,
+   "props": {
+    "story": "spy.club_car"
+   }
+  },
+  {
+   "id": "o_x4",
+   "asset": "story_point",
+   "x": 1884,
+   "y": 3262,
+   "props": {
+    "story": "spy.lot"
+   }
+  },
+  {
+   "id": "o_x5",
+   "asset": "story_point",
+   "x": 1870,
+   "y": 3279,
+   "props": {
+    "story": "spy.talk"
+   }
+  },
+  {
+   "id": "o_x6",
+   "asset": "story_point",
+   "x": 1881,
+   "y": 3283,
+   "props": {
+    "story": "spy.skull_b"
+   }
+  },
+  {
+   "id": "o_x7",
+   "asset": "story_point",
+   "x": 1876,
+   "y": 3250,
+   "props": {
+    "story": "spy.prof"
+   }
+  },
+  {
+   "id": "o_x8",
+   "asset": "story_point",
+   "x": 1836,
+   "y": 3252,
+   "props": {
+    "story": "spy.out"
+   }
+  },
+  {
+   "id": "o_x9",
+   "asset": "garbage_container",
+   "x": 1888,
+   "y": 3248,
+   "props": {}
+  },
+  {
+   "id": "o_x10",
+   "asset": "garbage_container",
+   "x": 1891,
+   "y": 3250,
+   "props": {}
+  },
+  {
+   "id": "o_x11",
+   "asset": "garbage_container",
+   "x": 1894,
+   "y": 3247,
+   "props": {}
   }
  ]
 }

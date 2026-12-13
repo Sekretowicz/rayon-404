@@ -69,6 +69,7 @@ const GAME_FILES=[
   'story.js',
   'missions/escort.js',
   'missions/heist.js',
+  'missions/tail.js',
   'population.js',
   'input.js',
   'cmd.js',

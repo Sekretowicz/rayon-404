@@ -862,6 +862,37 @@
     <s id="heist_fail_van">The van is wrecked — the cargo is lost</s>
     <s id="heist_fail_goon">The Don's man is dead. The Don won't forgive that</s>
     <s id="heist_win">Cargo delivered, the audit is toast: +${n}</s>
+    <s id="spy_title">The Tail</s>
+    <s id="spy_1">The don is calling. Says it's delicate, not for other ears.</s>
+    <s id="spy_goto_don">See the don</s>
+    <s id="spy_i1">Remember the restaurant and the Skulls? They knew where we were sitting. Knew the hour.</s>
+    <s id="spy_i2">When the shooting started, the Professor vanished. Before anyone else. Coincidence?</s>
+    <s id="spy_i3">You think it was him?</s>
+    <s id="spy_i4">I think I need someone who hasn't been seen. Someone he doesn't know by sight. To untangle this.</s>
+    <s id="spy_i5">The Professor is often at the Knockdown, on Barteneva Street. They take bets on fights there. Go and wait for him to come out.</s>
+    <s id="spy_i6">And remember: tail him carefully. Get close and he'll notice. Fall behind and you'll lose him. I don't ask twice.</s>
+    <s id="spy_goto_club">Drive to the Knockdown club</s>
+    <s id="spy_c1">There he is. The Professor in person.</s>
+    <s id="spy_c2">Getting into his car. Time to follow, but not too close.</s>
+    <s id="spy_obj_tail">Follow the Professor's car: don't get too close and don't lose it</s>
+    <s id="spy_l1">You're late. The don suspects nothing: he thinks I simply ran from the shooting.</s>
+    <s id="spy_l2">So the ambush at the restaurant went off on your tip?</s>
+    <s id="spy_l3">Exactly mine. Kuzmich and the others think you sniffed it out yourselves.</s>
+    <s id="spy_l4">Then one last thing: where is the don ever alone?</s>
+    <s id="spy_l5">At home, at night. Few guards. But I need guarantees: after this, the don must not see the morning.</s>
+    <s id="spy_l6">You'll get your guarantees. Soon Butovo will be ours.</s>
+    <s id="spy_call1">Don, it's me. The Professor met with the Skulls. I heard everything: he tipped them off about the restaurant.</s>
+    <s id="spy_call2">What?.. The Professor?! All those years at one table…</s>
+    <s id="spy_call3">A disgrace that is washed away only with blood. He must not reach his own.</s>
+    <s id="spy_call4">But no noise: no guns. Let it look like an ordinary accident. Ram his car until it goes up.</s>
+    <s id="spy_obj_ram">Wreck the Professor's car by ramming. No weapons!</s>
+    <s id="spy_done">Done. An ordinary accident, like many others.</s>
+    <s id="spy_fail_seen">The Professor noticed the tail.</s>
+    <s id="spy_fail_lost">The Professor got away.</s>
+    <s id="spy_fail_early">The Professor's car got banged up: he realized everything and vanished.</s>
+    <s id="spy_fail_gun">Shooting and explosions gave it away. It doesn't look like an accident.</s>
+    <s id="spy_fail_escape">The Professor reached the Skulls and got away.</s>
+    <s id="spy_win">The Professor "had an accident". The don is pleased. +${n}</s>
   </story>
   <burglar>
     <s id="depot_sign">WAREHOUSE</s>
@@ -1356,4 +1387,13 @@
     <s id="count">Crates: {n}/{m}</s>
     <s id="deadline">Deadline {t} · {h}:{m} left · now {now}</s>
   </heist>
+
+  <tail>
+    <s id="suspicion">Suspicion</s>
+    <s id="lost_bar">Losing sight</s>
+    <s id="too_far">Keep up, you'll lose him!</s>
+    <s id="too_close">Too close, he'll notice!</s>
+    <s id="ram_bar">Professor's car</s>
+    <s id="no_guns">No weapons: ram only!</s>
+  </tail>
 </locale>
