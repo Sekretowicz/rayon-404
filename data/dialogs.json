@@ -70,12 +70,14 @@
             { "if": { "not": { "has": "shotgun" } }, "text": "doom.c_shotgun", "do": [ { "give": "shotgun" } ], "to": "gave" },
             { "if": { "not": { "has": "rifle" } }, "text": "doom.c_rifle", "do": [ { "give": "rifle" } ], "to": "gave" },
             { "if": { "not": { "has": "plasma" } }, "text": "doom.c_plasma", "do": [ { "give": "plasma" } ], "to": "gave" },
+            { "text": "doom.c_corruption", "to": "corruption" },
             { "text": "doom.c_who", "to": "who" },
             { "text": "doom.c_bye", "to": "end" }
           ]
         },
         "gave": { "text": "doom.gave", "choices": [ { "text": "doom.c_ok", "to": "greet" } ] },
-        "who": { "text": "doom.who", "choices": [ { "text": "doom.c_ok", "to": "greet" } ] }
+        "who": { "text": "doom.who", "choices": [ { "text": "doom.c_ok", "to": "greet" } ] },
+        "corruption": { "text": "doom.corruption", "choices": [ { "text": "doom.c_ok", "to": "greet" } ] }
       }
     },
     "hell_skull": {

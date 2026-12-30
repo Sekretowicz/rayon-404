@@ -1065,6 +1065,8 @@
     <s id="c_ok">Got it</s>
     <s id="c_bye">See you</s>
     <s id="c_plasma">Give me a plasma gun</s>
+    <s id="c_corruption">Could you defeat corruption in our district?</s>
+    <s id="corruption">(Silent for a long while. Cracks his neck.) The Cyberdemon, fine, but I did say within reason!</s>
   </doom>
 
   <skull>
