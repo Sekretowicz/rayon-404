@@ -70,6 +70,7 @@ const GAME_FILES=[
   'missions/escort.js',
   'missions/heist.js',
   'missions/tail.js',
+  'missions/club.js',
   'population.js',
   'input.js',
   'cmd.js',

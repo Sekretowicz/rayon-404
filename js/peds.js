@@ -35,6 +35,7 @@ function updPed(p,k){
   if(p.frozen>0&&frozenPed(p))return;              // ледяная статуя (freeze.js): стоит, пока не оттает; задели — разбился
   if(p.chill>0)k*=1-.8*p.chill;                     // озяб, но ещё не замёрз — еле шевелится
   if(p.exit&&boardExiting(p))return;             // ещё выбирается из машины (boarding.js)
+  if(p.thug){updThug(p,k);return;}                  // «бык» с кулаками (missions/club.js)
   if(p.raider){updRaider(p,k);return;}            // стрелок сюжетной засады (missions/escort.js)
   if(p.ally){updAlly(p,k);return;}                  // свой в бою (там же)
   if(p.actor){storyActor(p,k);return;}            // актёр кат-сцены: стоит, смотрит, жестикулирует, ходит по шагу act (story.js)
@@ -124,7 +125,7 @@ function punch(){
   if(HELLK){for(const m of HELLK.mobs)if(!m.dead&&Math.hypot(m.x-fx,m.y-fy)<m.r+14){hellHurt(m,F.dmg*(m===HELLK.boss?F.bossMul||1:1),m.x,m.y,player.a);sfxPunch('body');shake=Math.max(shake,mel?5:1);return;}}   // враг ада (hell.js)
   for(const p of peds)if(!p.dead&&levelMate(p)&&Math.hypot(p.x-fx,p.y-fy)<20){
     p.hp-=F.dmg;const vx=ca*3,vy=sa*3;
-    moveCircle(p,vx*4,vy*4,4.5);addWanted(.25);if(p.cop&&!p.soldier)wantedAtLeast(1);sfxPunch('body');
+    moveCircle(p,vx*4,vy*4,4.5);if(!p.thug)addWanted(.25);if(p.cop&&!p.soldier)wantedAtLeast(1);sfxPunch('body');
     if(p.cop)bustT=0;                                  // отбился от копа — задержание начинается заново
     if(p.hp<=0)killPed(p,true,vx,vy);else if(p.gang)gangAlert(p.x,p.y,p.fac);else if(p.soldier){wantedAtLeast(1);soldierAlarm(p);}else if(!p.cop&&!p.bandit)civHit(p);
     return;

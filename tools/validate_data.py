@@ -339,7 +339,7 @@ def story_refs(d):
             err.append(f"story.json › outfits › {i}: нет образа «{o['look']}» в looks")
         if o["after"] not in doc["missions"]:
             err.append(f"story.json › outfits › {i}: after — нет миссии «{o['after']}»")
-    all_spawned = {st[n].get("tag") for k in ("missions", "cutscenes") for it in doc.get(k, {}).values() for st in it["steps"] for n in st if n in ("actor", "spawn_ped", "spawn_car", "drive", "raid", "tail_car", "driver_out")}   # актёры живут между кат-сценами одной миссии
+    all_spawned = {st[n].get("tag") for k in ("missions", "cutscenes") for it in doc.get(k, {}).values() for st in it["steps"] for n in st if n in ("actor", "spawn_ped", "spawn_car", "drive", "raid", "brawl", "tail_car", "driver_out")}   # актёры живут между кат-сценами одной миссии
     for kind in ("missions", "cutscenes"):
         for sid, item in doc.get(kind, {}).items():
             if kind == "missions" and item.get("after") and item["after"] not in doc["missions"]:
@@ -394,6 +394,15 @@ def story_refs(d):
                         err.append(f"{where}: protect без fail")
                 elif name == "combat":
                     used += [(where, tg) for tg in [*arg.get("allies", []), arg.get("vip"), arg.get("cover")] if tg]
+                elif name == "brawl":
+                    spawned.add(arg["tag"])
+                elif name == "bout" and not arg.get("off"):
+                    ids = {q["id"] for q in d["fights"].get("fighters", [])}
+                    for k in ("a", "b"):
+                        if arg[k] not in ids:
+                            err.append(f"{where}: нет бойца «{arg[k]}» в fights.json")
+                    if arg["win"] not in (arg["a"], arg["b"]):
+                        err.append(f"{where}: win — не из этой пары")
                 elif name == "raid":
                     if arg["type"] not in veh:
                         err.append(f"{where}: нет машины «{arg['type']}» в vehicles.json")

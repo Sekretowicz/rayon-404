@@ -13,7 +13,8 @@
 'use strict';
 const STORY_DATA=DATA.story,STORY_KEY='r404story';
 const STORY={main:null,id:null,cut:null,cutId:null,tags:new Map(),flags:new Set(),sub:null,obj:null,limit:null,card:null,
-  fade:{v:0,from:0,to:0,t:0,d:0},done:new Set(),marks:[],scan:0,startPos:new Map()};
+  fade:{v:0,from:0,to:0,t:0,d:0},done:new Set(),marks:[],scan:0,startPos:new Map(),
+  check:{}};   // check — контрольные точки проваленных миссий (шаг checkpoint), только до перезагрузки
 const CUT={on:false,bars:0,cam:null,skippable:true,letterbox:true};   // bars — 0…1, плавно выезжают полосы
 try{for(const id of JSON.parse(localStorage.getItem(STORY_KEY)||'[]'))STORY.done.add(id);}catch(_){}
 const storySave=()=>{try{localStorage.setItem(STORY_KEY,JSON.stringify([...STORY.done]));}catch(_){}};
@@ -71,7 +72,9 @@ function storyStart(id,force){
   if(force){if(STORY.cut)cutEnd();if(STORY.main)storyEnd(false,'story.aborted');}
   else if(!storyAvailable(id)||!storyReady(id)||!storyCanStart())return false;
   Object.assign(STORY,{main:taskNew(m.steps),id,obj:null,limit:null,sub:null,card:{text:m.title,t:3}});
-  STORY.tags.clear();STORY.flags.clear();storyLog('start',id);return true;
+  STORY.tags.clear();STORY.flags.clear();
+  if(!force&&STORY.check[id])STORY.main.i=STORY.check[id];   // прошлый раз дошли до контрольной точки — с неё
+  storyLog('start',id);return true;
 }
 // ---------- ОБРАЗЫ ----------
 const storyLook=l=>(typeof l==='string'?(STORY_DATA.looks||{})[l]:l)||{};   // имя из story.json › looks или объект
@@ -84,9 +87,9 @@ function storyDress(){
 function storyUndress(){if(!STORY.baseLook)return;for(const k of Object.keys(PLAYER_LOOK))delete PLAYER_LOOK[k];Object.assign(PLAYER_LOOK,STORY.baseLook);}
 function storyEnd(ok,textKey,reward){
   if(!STORY.main)return;
-  const id=STORY.id;STORY.main=null;STORY.obj=null;STORY.limit=null;escortEnd(ok);heistEnd();tailEnd();storyClearActors();STORY.tags.clear();
+  const id=STORY.id;STORY.main=null;STORY.obj=null;STORY.limit=null;escortEnd(ok);heistEnd();tailEnd();clubEnd();storyClearActors();STORY.tags.clear();
   if(reward){money+=reward;addFloat(player.x,player.y-20,'+$'+reward,'#6dff8a');}
-  if(ok){const had=storyWorn();STORY.done.add(id);storySave();saveAuto('story');
+  if(ok){delete STORY.check[id];const had=storyWorn();STORY.done.add(id);storySave();saveAuto('story');
     const got=storyWorn().find(o=>!had.includes(o));if(got){storyDress();if(got.text)STORY.card={text:got.text,t:4};}}
   toast(t(textKey||(ok?'story.done':'story.failed'),{n:reward||0}),ok?'#6dff8a':'#ff6b6b',3.2);
   storyLog(ok?'win':'fail',id,textKey||'');
@@ -104,7 +107,7 @@ function cutscenePlay(id){
   STORY.cut=taskNew(def.steps);STORY.cutId=id;storyLog('cutscene',id);return true;
 }
 function cutEnd(){
-  CUT.on=false;CUT.cam=null;STORY.cut=null;STORY.cutId=null;STORY.sub=null;if(STORY.card&&STORY.card.low)STORY.card=null;if(!STORY.main){escortEnd(true);storyClearActors();}   // кат-сцена без миссии (отладка): актёры уходят вместе с ней
+  CUT.on=false;CUT.cam=null;STORY.cut=null;STORY.cutId=null;STORY.sub=null;if(STORY.card&&STORY.card.low)STORY.card=null;if(!STORY.main){escortEnd(true);clubEnd();storyClearActors();}   // кат-сцена без миссии (отладка): актёры уходят вместе с ней
   const f=STORY.fade;Object.assign(f,{from:f.v,to:0,t:0,d:.4});          // не оставляем игрока с чёрным экраном
 }
 const cutSkip=()=>{if(CUT.on&&CUT.skippable&&STORY.cut)STORY.cut.skip=true;};
@@ -238,6 +241,7 @@ storyStep('teleport',l=>{const p=storyLoc(l);if(!p)return storyBad('teleport: м
 storyStep('toast',key=>{toast(t(key),'#9fe8ff',2.6);});
 storyStep('time_limit',a=>{STORY.limit={t:a.s,fail:a.fail};});
 storyStep('call',name=>{const f=window[name];if(typeof f!=='function')return storyBad('call: нет функции «'+name+'»');return f();});
+storyStep('checkpoint',(_,task)=>{if(task===STORY.main)STORY.check[STORY.id]=task.i;});   // провал после этого шага — миссия начнётся отсюда
 storyStep('win',(a,task)=>{task.i=task.steps.length;storyEnd(true,a.text,a.reward);});
 storyStep('fail',(key,task)=>{task.i=task.steps.length;storyEnd(false,key);});
 
@@ -253,6 +257,7 @@ function storyTick(){
   escRaidTick();                                   // засада подъезжает и в кат-сцене (missions/escort.js)
   heistTick();                                     // ящики в фургон и срок по часам (missions/heist.js)
   tailTick();                                      // слежка и таран (missions/tail.js)
+  clubTick();                                      // постановочный бой на ринге (missions/club.js)
   if(STORY.cut&&taskTick(STORY.cut))cutEnd();
   if(STORY.main){
     escortTick();if(!STORY.main){storyMarksUpdate();return;}      // охраняемый погиб (missions/escort.js)

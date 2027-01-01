@@ -170,6 +170,70 @@
         { "say": { "who": "story.who_hero", "text": "story.spy_done" } },
         { "win": { "reward": 7000, "text": "story.spy_win" } }
       ]
+    },
+    "mafia_eyes": {
+      "title": "story.eyes_title",
+      "map": "butovo",
+      "after": "mafia_spy",
+      "start": {"at": {"point": "mafia.gate"}, "r_m": 5, "icon": "🥊"},
+      "steps": [
+        {"say": {"who": "story.who_hero", "text": "story.eyes_1"}},
+        {"goto": {"at": {"point": "mafia.don"}, "label": "story.eyes_goto_don", "r_m": 5, "in": "foot"}},
+        {"cutscene": "mafia_eyes_intro"},
+        {"goto": {"at": {"point": "fc.gate"}, "label": "story.eyes_goto_club", "r_m": 28}},
+        {"goto": {"at": {"m": [3853.25, 963.58]}, "label": "story.eyes_goto_ring", "r_m": 4, "in": "foot"}},
+        {"cutscene": "mafia_eyes_bouts"},
+        {"goto": {"at": {"point": "mafia.don"}, "label": "story.eyes_goto_back", "r_m": 5, "in": "foot"}},
+        {"cutscene": "mafia_eyes_report"},
+        {"win": {"reward": 1500, "text": "story.eyes_win"}}
+      ]
+    },
+    "mafia_allin": {
+      "title": "story.allin_title",
+      "map": "butovo",
+      "after": "mafia_eyes",
+      "start": {"at": {"point": "mafia.gate"}, "r_m": 5, "icon": "🥊"},
+      "steps": [
+        {"say": {"who": "story.who_hero", "text": "story.allin_1"}},
+        {"goto": {"at": {"point": "mafia.don"}, "label": "story.allin_goto_don", "r_m": 5, "in": "foot"}},
+        {"cutscene": "mafia_allin_intro"},
+        {"goto": {"at": {"point": "fc.gate"}, "label": "story.allin_goto_club", "r_m": 28}},
+        {"goto": {"at": {"point": "fc.lockers"}, "label": "story.allin_goto_kid", "r_m": 4, "in": "foot"}},
+        {"cutscene": "mafia_allin_kid"},
+        {"actor": {"at": {"m": [3826.14, 936.7]}, "tag": "barman", "look": {"shirt": "#1f2a2a", "hair": "#1a1a1a"}, "face": "player"}},
+        {"goto": {"at": {"point": "fc.bar"}, "label": "story.allin_goto_bar", "r_m": 3, "in": "foot"}},
+        {"say": {"who": "story.who_hero", "text": "story.allin_q1"}},
+        {"say": {"who": "story.who_barman", "text": "story.allin_q2", "by": "barman"}},
+        {"actor": {"at": {"m": [3855.03, 963.88]}, "tag": "student", "look": {"shirt": "#3d7a8a", "hair": "#6b4a2a"}, "face": "player"}},
+        {"goto": {"at": {"m": [3853.25, 963.58]}, "label": "story.allin_goto_student", "r_m": 3, "in": "foot"}},
+        {"say": {"who": "story.who_student", "text": "story.allin_q3", "by": "student"}},
+        {"goto": {"at": {"point": "fc.guard"}, "label": "story.allin_goto_host", "r_m": 3, "in": "foot"}},
+        {"say": {"who": "story.who_hero", "text": "story.allin_q4"}},
+        {"say": {"who": "story.who_host", "text": "story.allin_q5"}},
+        {"cutscene": "mafia_allin_phone"},
+        {"goto": {"at": {"point": "fc.cashier"}, "label": "story.allin_goto_bet", "r_m": 3, "in": "foot"}},
+        {"say": {"who": "story.who_hero", "text": "story.allin_c1"}},
+        {"say": {"who": "story.who_cashier", "text": "story.allin_c2"}},
+        {"cutscene": "mafia_allin_bout"},
+        {"checkpoint": true},
+        {"goto": {"at": {"point": "fc.gate"}, "label": "story.allin_goto_car", "r_m": 5, "in": "foot"}},
+        {"cutscene": "mafia_allin_ambush"},
+        {"brawl": {"tag": "thugs", "n": 4, "at": {"m": [3810.03, 955.27]}, "hp": 60, "dmg": 3}},
+        {"objective": "story.allin_obj_fight"},
+        {"wait_dead": {"tag": "thugs"}},
+        {"say": {"who": "story.who_skull", "text": "story.allin_w1"}},
+        {"raid": {"tag": "raiders", "type": "sport", "gang": "skull", "crew": 3, "kmh": 60, "color": ["#4a1f6e", "#c58aff"], "cars": [{"from": {"m": [3801.41, 994.39]}, "to": {"m": [3807.87, 968.09]}}]}},
+        {"objective": "story.allin_obj_guns"},
+        {"wait_dead": {"tag": "raiders"}},
+        {"set": {"stars": 0}},
+        {"goto": {"at": {"point": "fc.cashier"}, "label": "story.allin_goto_win", "r_m": 3, "in": "foot"}},
+        {"say": {"who": "story.who_cashier", "text": "story.allin_c3"}},
+        {"say": {"who": "story.who_hero", "text": "story.allin_c4"}},
+        {"say": {"who": "story.who_kid", "text": "story.allin_c5"}},
+        {"goto": {"at": {"point": "mafia.don"}, "label": "story.allin_goto_back", "r_m": 5, "in": "foot"}},
+        {"cutscene": "mafia_allin_report"},
+        {"win": {"reward": 8000, "text": "story.allin_win"}}
+      ]
     }
   },
   "cutscenes": {
@@ -650,6 +714,194 @@
         { "despawn": { "tag": "byk" } },
         { "cam": { "at": "player", "zoom": 1, "s": 0 } },
         { "fade": { "to": 0, "s": 0.5 } }
+      ]
+    },
+    "mafia_eyes_intro": {
+      "steps": [
+        {"fade": {"to": 1, "s": 0.4}},
+        {"actor": {"at": {"point": "mafia.don_seat", "dx_m": -1.4, "dy_m": 0.2}, "tag": "don", "look": "don", "face": "player", "gang": "mafia"}},
+        {"cam": {"at": {"tag": "don"}, "zoom": 3, "s": 0}},
+        {"fade": {"to": 0, "s": 0.6}},
+        {"say": {"who": "story.who_don", "text": "story.eyes_i1", "by": "don"}},
+        {"say": {"who": "story.who_don", "text": "story.eyes_i2", "by": "don"}},
+        {"say": {"who": "story.who_hero", "text": "story.eyes_i3"}},
+        {"say": {"who": "story.who_don", "text": "story.eyes_i4", "by": "don"}},
+        {"fade": {"to": 1, "s": 0.6}},
+        {"despawn": {"tag": "don"}},
+        {"cam": {"at": "player", "zoom": 1, "s": 0}},
+        {"fade": {"to": 0, "s": 0.6}}
+      ]
+    },
+    "mafia_eyes_bouts": {
+      "steps": [
+        {"fade": {"to": 1, "s": 0.4}},
+        {"set": {"clock": 20}},
+        {"actor": {"at": {"m": [3851.67, 963.31]}, "tag": "cap", "look": {"shirt": "#5a6470", "hair": "#2f3640"}, "face": "player"}},
+        {"actor": {"at": {"m": [3855.03, 963.88]}, "tag": "student", "look": {"shirt": "#3d7a8a", "hair": "#6b4a2a"}, "face": "player"}},
+        {"actor": {"at": {"m": [3853.18, 965.19]}, "tag": "regular", "look": {"shirt": "#7a5a3a", "hair": "#b8b0a0"}, "face": "player"}},
+        {"bout": {"a": "bull", "b": "fly", "win": "bull", "s": 9}},
+        {"cam": {"at": {"point": "fc.ring"}, "zoom": 2.4, "s": 0}},
+        {"fade": {"to": 0, "s": 0.6}},
+        {"say": {"who": "story.who_hero", "text": "story.eyes_b1"}},
+        {"bout_end": true},
+        {"say": {"who": "story.who_hero", "text": "story.eyes_b2"}},
+        {"cam": {"at": {"tag": "cap"}, "zoom": 3, "s": 0.6}},
+        {"say": {"who": "story.who_cap", "text": "story.eyes_b3", "by": "cap"}},
+        {"fade": {"to": 1, "s": 0.4}},
+        {"bout": {"a": "shark", "b": "monolith", "win": "monolith", "s": 10}},
+        {"cam": {"at": {"point": "fc.ring"}, "zoom": 2.4, "s": 0}},
+        {"fade": {"to": 0, "s": 0.4}},
+        {"say": {"who": "story.who_hero", "text": "story.eyes_b4"}},
+        {"bout_end": true},
+        {"say": {"who": "story.who_hero", "text": "story.eyes_b5"}},
+        {"cam": {"at": {"tag": "student"}, "zoom": 3, "s": 0.6}},
+        {"say": {"who": "story.who_student", "text": "story.eyes_b6", "by": "student"}},
+        {"say": {"who": "story.who_hero", "text": "story.eyes_b7"}},
+        {"say": {"who": "story.who_student", "text": "story.eyes_b8", "by": "student"}},
+        {"fade": {"to": 1, "s": 0.4}},
+        {"bout": {"a": "kid", "b": "tractor", "win": "kid", "s": 10}},
+        {"cam": {"at": {"tag": "regular"}, "zoom": 3, "s": 0}},
+        {"fade": {"to": 0, "s": 0.4}},
+        {"say": {"who": "story.who_regular", "text": "story.eyes_b9", "by": "regular"}},
+        {"say": {"who": "story.who_hero", "text": "story.eyes_b10"}},
+        {"say": {"who": "story.who_regular", "text": "story.eyes_b11", "by": "regular"}},
+        {"cam": {"at": {"point": "fc.ring"}, "zoom": 2.4, "s": 0.6}},
+        {"bout_end": true},
+        {"say": {"who": "story.who_hero", "text": "story.eyes_b12"}},
+        {"fade": {"to": 1, "s": 0.4}},
+        {"actor": {"at": {"point": "fc.cashier"}, "tag": "payee", "look": {"shirt": "#4a1f6e", "hair": "#111111"}, "face": {"m": [3824.4, 988.53]}}},
+        {"actor": {"at": {"m": [3823.23, 982.85]}, "tag": "manager", "look": {"shirt": "#23262e", "hair": "#777777"}, "face": {"tag": "payee"}}},
+        {"cam": {"at": {"point": "fc.cashier"}, "zoom": 2.8, "s": 0}},
+        {"fade": {"to": 0, "s": 0.5}},
+        {"say": {"who": "story.who_skull", "text": "story.eyes_b13"}},
+        {"say": {"who": "story.who_hero", "text": "story.eyes_b14"}},
+        {"fade": {"to": 1, "s": 0.5}},
+        {"bout": {"off": true}},
+        {"despawn": {"tag": "cap"}},
+        {"despawn": {"tag": "student"}},
+        {"despawn": {"tag": "regular"}},
+        {"despawn": {"tag": "payee"}},
+        {"despawn": {"tag": "manager"}},
+        {"cam": {"at": "player", "zoom": 1, "s": 0}},
+        {"fade": {"to": 0, "s": 0.5}}
+      ]
+    },
+    "mafia_eyes_report": {
+      "steps": [
+        {"fade": {"to": 1, "s": 0.4}},
+        {"actor": {"at": {"point": "mafia.don_seat", "dx_m": -1.4, "dy_m": 0.2}, "tag": "don", "look": "don", "face": "player", "gang": "mafia"}},
+        {"cam": {"at": {"tag": "don"}, "zoom": 3, "s": 0}},
+        {"fade": {"to": 0, "s": 0.6}},
+        {"say": {"who": "story.who_hero", "text": "story.eyes_r1"}},
+        {"say": {"who": "story.who_hero", "text": "story.eyes_r2"}},
+        {"say": {"who": "story.who_don", "text": "story.eyes_r3", "by": "don"}},
+        {"say": {"who": "story.who_don", "text": "story.eyes_r4", "by": "don"}},
+        {"fade": {"to": 1, "s": 0.6}},
+        {"despawn": {"tag": "don"}},
+        {"cam": {"at": "player", "zoom": 1, "s": 0}},
+        {"fade": {"to": 0, "s": 0.6}}
+      ]
+    },
+    "mafia_allin_intro": {
+      "steps": [
+        {"fade": {"to": 1, "s": 0.4}},
+        {"actor": {"at": {"point": "mafia.don_seat", "dx_m": -1.4, "dy_m": 0.2}, "tag": "don", "look": "don", "face": "player", "gang": "mafia"}},
+        {"cam": {"at": {"tag": "don"}, "zoom": 3, "s": 0}},
+        {"fade": {"to": 0, "s": 0.6}},
+        {"say": {"who": "story.who_don", "text": "story.allin_i1", "by": "don"}},
+        {"say": {"who": "story.who_don", "text": "story.allin_i2", "by": "don"}},
+        {"say": {"who": "story.who_hero", "text": "story.allin_i3"}},
+        {"say": {"who": "story.who_don", "text": "story.allin_i4", "by": "don"}},
+        {"fade": {"to": 1, "s": 0.6}},
+        {"despawn": {"tag": "don"}},
+        {"cam": {"at": "player", "zoom": 1, "s": 0}},
+        {"fade": {"to": 0, "s": 0.6}}
+      ]
+    },
+    "mafia_allin_kid": {
+      "steps": [
+        {"fade": {"to": 1, "s": 0.4}},
+        {"set": {"clock": 20}},
+        {"actor": {"at": {"m": [3858.8, 984.79]}, "tag": "kid", "look": {"shirt": "#c98f66", "hair": "#3a2a1a", "stripe": "#d8b020"}, "face": "player"}},
+        {"cam": {"at": {"tag": "kid"}, "zoom": 3, "s": 0}},
+        {"fade": {"to": 0, "s": 0.5}},
+        {"say": {"who": "story.who_hero", "text": "story.allin_k1"}},
+        {"say": {"who": "story.who_kid", "text": "story.allin_k2", "by": "kid"}},
+        {"say": {"who": "story.who_hero", "text": "story.allin_k3"}},
+        {"say": {"who": "story.who_kid", "text": "story.allin_k4", "by": "kid"}},
+        {"say": {"who": "story.who_hero", "text": "story.allin_k5"}},
+        {"say": {"who": "story.who_kid", "text": "story.allin_k6", "by": "kid"}},
+        {"fade": {"to": 1, "s": 0.4}},
+        {"despawn": {"tag": "kid"}},
+        {"cam": {"at": "player", "zoom": 1, "s": 0}},
+        {"fade": {"to": 0, "s": 0.5}}
+      ]
+    },
+    "mafia_allin_phone": {
+      "steps": [
+        {"fade": {"to": 1, "s": 0.4}},
+        {"actor": {"at": {"m": [3830.61, 941.5]}, "tag": "spy", "look": {"shirt": "#4a1f6e", "hair": "#111111"}, "face": {"point": "fc.bar"}}},
+        {"cam": {"at": {"tag": "spy"}, "zoom": 3, "s": 0}},
+        {"fade": {"to": 0, "s": 0.5}},
+        {"say": {"who": "story.who_skull", "text": "story.allin_p1", "by": "spy"}},
+        {"fade": {"to": 1, "s": 0.4}},
+        {"despawn": {"tag": "spy"}},
+        {"despawn": {"tag": "barman"}},
+        {"despawn": {"tag": "student"}},
+        {"cam": {"at": "player", "zoom": 1, "s": 0}},
+        {"fade": {"to": 0, "s": 0.5}}
+      ]
+    },
+    "mafia_allin_bout": {
+      "steps": [
+        {"fade": {"to": 1, "s": 0.4}},
+        {"bout": {"a": "kid", "b": "viking", "win": "kid", "s": 16}},
+        {"cam": {"at": {"point": "fc.ring"}, "zoom": 2.4, "s": 0}},
+        {"fade": {"to": 0, "s": 0.5}},
+        {"say": {"who": "story.who_hero", "text": "story.allin_f1"}},
+        {"say": {"who": "story.who_skull", "text": "story.allin_f2"}},
+        {"bout_end": true},
+        {"say": {"who": "story.who_hero", "text": "story.allin_f3"}},
+        {"fade": {"to": 1, "s": 0.4}},
+        {"bout": {"off": true}},
+        {"cam": {"at": {"point": "fc.cashier"}, "zoom": 2.8, "s": 0}},
+        {"fade": {"to": 0, "s": 0.5}},
+        {"say": {"who": "story.who_cashier", "text": "story.allin_f4"}},
+        {"fade": {"to": 1, "s": 0.4}},
+        {"cam": {"at": "player", "zoom": 1, "s": 0}},
+        {"fade": {"to": 0, "s": 0.5}}
+      ]
+    },
+    "mafia_allin_ambush": {
+      "steps": [
+        {"fade": {"to": 1, "s": 0.4}},
+        {"actor": {"at": {"m": [3812.0, 955.61]}, "tag": "talker", "look": {"shirt": "#4a1f6e", "hair": "#111111"}, "face": "player", "gang": "skull"}},
+        {"actor": {"at": {"m": [3811.02, 952.4]}, "tag": "mate", "look": {"shirt": "#4a1f6e", "hair": "#111111"}, "face": "player", "gang": "skull"}},
+        {"cam": {"at": {"tag": "talker"}, "zoom": 2.8, "s": 0}},
+        {"fade": {"to": 0, "s": 0.5}},
+        {"say": {"who": "story.who_skull", "text": "story.allin_a1", "by": "talker"}},
+        {"say": {"who": "story.who_hero", "text": "story.allin_a2"}},
+        {"say": {"who": "story.who_skull", "text": "story.allin_a3", "by": "talker"}},
+        {"fade": {"to": 1, "s": 0.3}},
+        {"despawn": {"tag": "talker"}},
+        {"despawn": {"tag": "mate"}},
+        {"cam": {"at": "player", "zoom": 1, "s": 0}},
+        {"fade": {"to": 0, "s": 0.4}}
+      ]
+    },
+    "mafia_allin_report": {
+      "steps": [
+        {"fade": {"to": 1, "s": 0.4}},
+        {"actor": {"at": {"point": "mafia.don_seat", "dx_m": -1.4, "dy_m": 0.2}, "tag": "don", "look": "don", "face": "player", "gang": "mafia"}},
+        {"cam": {"at": {"tag": "don"}, "zoom": 3, "s": 0}},
+        {"fade": {"to": 0, "s": 0.6}},
+        {"say": {"who": "story.who_hero", "text": "story.allin_r1"}},
+        {"say": {"who": "story.who_don", "text": "story.allin_r2", "by": "don"}},
+        {"say": {"who": "story.who_don", "text": "story.allin_r3", "by": "don"}},
+        {"fade": {"to": 1, "s": 0.6}},
+        {"despawn": {"tag": "don"}},
+        {"cam": {"at": "player", "zoom": 1, "s": 0}},
+        {"fade": {"to": 0, "s": 0.6}}
       ]
     }
   }

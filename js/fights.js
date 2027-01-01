@@ -178,6 +178,7 @@ function fightsTick(){
   const D=fgD();if(!D||state==='menu')return;
   if(!fgRing()||HELLK)return;
   fgNpcs();
+  if(CLUB.hold)return;                              // ринг занят сюжетом (missions/club.js): вечер ждёт
   if(FGT.bannerT>0)FGT.bannerT-=dt;
   const S=D.schedule,T=D.timing;
   if(!FGT.eve){
@@ -218,7 +219,7 @@ function fgGlove(f,col){   // перчатки поверх рук (drawPedArms 
   ctx.restore();}
 function drawFightClub(L,Rr,Tp,B){   // из draw(): собеседники клуба и бойцы (до перил ринга: они рисуются поверх людей)
   dialogDrawNpcs(L,Rr,Tp,B);
-  const bt=FGT.bt;if(!bt||!fgRing())return;
+  const bt=CLUB.hold?CLUB.bt:FGT.bt;if(!bt||!fgRing())return;
   for(const f of[bt.A,bt.B]){fgView(f);if(f.x<L||f.x>Rr||f.y<Tp||f.y>B)continue;
     f.gest=f.gest>0?1:0;
     drawPed(f,f.def.look.trunks,f.def.look.skin,false);
@@ -229,7 +230,7 @@ function drawFightClub(L,Rr,Tp,B){   // из draw(): собеседники кл
 function fgNear(){const o=fgRing();return!!o&&Math.hypot(player.x-o.x,player.y-o.y)<fgD().schedule.hud_range_m*PXM;}
 function drawFightHud(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  if(state!=='play'||!FGT.eve||!fgNear()||BIL.on||POK.on||CUT.on)return;
+  if(state!=='play'||!FGT.eve||CLUB.hold||!fgNear()||BIL.on||POK.on||CUT.on)return;
   const D=fgD(),T=D.timing,bt=FGT.bt,cx=VW/2,w=Math.min(VW-24,430),x0=cx-w/2,y0=VW<720?(typeof MM==='number'?MM:150)+24:56;   // ниже цели миссии и таймера; на узком экране — под миникартой
   const rrect=ctx.roundRect?(x,y,ww,hh,r)=>{ctx.beginPath();ctx.roundRect(x,y,ww,hh,r);}:(x,y,ww,hh)=>{ctx.beginPath();ctx.rect(x,y,ww,hh);};
   const tk=fgTicket(),ph=FGT.phase;
